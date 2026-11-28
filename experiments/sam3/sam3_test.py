@@ -7,7 +7,8 @@ from PIL import Image, ImageDraw
 from transformers import Sam3Processor, Sam3Model
 t0=time.time()
 W=os.environ.get("SAM3_DIR","/w/sam3"); F=os.environ.get("FRAMES_DIR","/f")
-files=sorted(glob.glob(os.path.join(F,"s*_*.png")))
+meta_path=os.path.join(F,"meta.json")  # render.py lists exactly the frames of its last run
+files=[os.path.join(F,n) for n in json.load(open(meta_path))["frames"]] if os.path.exists(meta_path) else sorted(glob.glob(os.path.join(F,"s*_*.png")))
 if not files: sys.exit(f"no frames matching {F}/s*_*.png; run render.py with FRAMES_DIR pointing at the mounted dir")
 proc=Sam3Processor.from_pretrained(W); model=Sam3Model.from_pretrained(W).eval()
 print(f"load {time.time()-t0:.1f}s", flush=True)
