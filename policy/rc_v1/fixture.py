@@ -16,7 +16,8 @@ from .insert_plan import _Path, _rotate, _route_stages
 from .strategy import HOVER_Z, TABLE_CLEARANCE, Stage, at, tool_rotation
 
 UP = np.array([0.0, 0.0, 1.0])
-LARGE_NUTS = ("nut_m30", "nut_m36")
+LARGE_NUTS = ("nut_m24", "nut_m30", "nut_m36")   # the M24 too: its old drop-in path missed the pocket (natalie/pocket-fix)
+NUT_HOLD_OPENING = {"nut_m24": .304, "nut_m30": .364, "nut_m36": .418}   # gripper opening across the flats
 NUT_ABOVE = 0.004          # nut bottom this far above the pocket floor when let go
 BOLT_TURN_Z = 0.28         # grip point height while turning a bolt head-up (its 5 cm shank hangs below)
 BOLT_RELEASE_DEPTH = 0.015  # tip this far below the bore mouth when let go (keanucodex's recipe)
@@ -191,7 +192,7 @@ def _place_large_nut(kin, part, grasp_rot, grasp_point, fixture, seat, dimension
     rot = _rotate(UP, turn) @ grasp_rot
     centre_at_grasp = np.r_[part.xy, .5 * thickness]
     rim_clearance = float(kin.model.geom_size[kin.pads[0]][1]) + .004
-    opening = .364 if part.part_id == "nut_m30" else .418
+    opening = NUT_HOLD_OPENING[part.part_id]
     release_opening = .64
     targets = {}
 

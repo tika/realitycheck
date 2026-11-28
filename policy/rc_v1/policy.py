@@ -158,9 +158,10 @@ class NataliePolicyV1(Policy):
         if goal["shape"] == "nut" and NUT_ON_EDGE and "wrist" in views and not any(e.source == "wrist" for e in ests):
             # The network hardly sees a nut standing on edge from the wrist (and labels it at random from the
             # sides); the classical detector on the exact wrist camera finds it with its pose and hole axis.
+            # No test against `others`: the network's width of an on-edge nut means nothing, and the classical
+            # detector's false on-edge calls (flat nuts) kept their right size in every first-look wrist frame.
             edge = [c for c in self.perc.classical_parts(views, cams, fixture, order=("wrist",), kit_only=False)
-                    if c.part_id in pids and c.pose == "on_edge" and c.conf >= NUT_ON_EDGE_CONF
-                    and not any(np.linalg.norm(c.xy - o.xy) <= NUT_OTHER_RADIUS for o in others)]
+                    if c.part_id in pids and c.pose == "on_edge" and c.conf >= NUT_ON_EDGE_CONF]
             if edge:
                 ests = edge
         classical = None
@@ -381,7 +382,9 @@ class NataliePolicyV1(Policy):
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
                 return self._out(a)
-            st.phase = "look"
+            # Look again from the home pose: the nut sizes and the on-edge test are measured from there.
+            st.mover.load([Stage("home", self.home_point, self.home_rot, 1.0, 220, "reached")])
+            st.phase = "go_look"
             return self._act(st, obs)
 
         if st.phase == "approach":
