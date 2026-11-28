@@ -106,6 +106,11 @@ WORDS_WIN = frozenset((
     "seat the smaller bolt in its matching hole and the nut in its matching hex pocket",
 ))
 PICTURE_PICK_RADIUS = 0.06   # metres: among several candidates, the one this close to where the pictures saw the part move from
+# A network-detected target bolt takes the resting pose (and 3D head and tip) of the classical silhouette fit of the
+# same bolt (same size, within 4 cm; 287/290 poses right on labelled scenes) instead of the 2D-mask pixel rule, so the
+# direct standing/leaning plans get the bolt they are for. RC_POSE_SHIM=1 on (off by default: keanu's bolt-pose
+# fix, audit B, may replace it).
+POSE_SHIM = os.environ.get("RC_POSE_SHIM", "0") == "1"
 
 
 def weights_dir() -> Path:
@@ -459,6 +464,8 @@ class NataliePolicyV1(Policy):
                     self._recheck(st, obs, views, cams)
                 st.target = self._choose(goal, views, cams, st.fixture)
                 st.notes.extend(f"goal {st.gi}: {msg}" for msg in self.classical_notes)
+                if POSE_SHIM and st.target is not None and st.target.part_id.startswith("bolt"):
+                    st.target = self._classical_pose(st, views, cams, st.target)
             skip = None
             if st.fixture is None or st.target is None:
                 skip = f"look failed (fixture={st.fixture is not None}, target={st.target is not None})"
@@ -720,6 +727,22 @@ class NataliePolicyV1(Policy):
             if st.phase == "go_look":
                 return self._act(st, obs)
         return self._hold()
+
+    def _classical_pose(self, st: EpisodeState, views, cams, tgt):
+        """RC_POSE_SHIM: the classical estimate of the same bolt (same size, within 4 cm), when it has a full pose."""
+        if getattr(tgt, "detector", "network") == "classical":
+            return tgt
+        try:
+            near = [c for c in self.perc.classical_parts(views, cams, st.fixture)
+                    if c.part_id == tgt.part_id and c.pose is not None and c.head_xyz is not None
+                    and c.tip_xyz is not None and np.linalg.norm(np.asarray(c.xy) - np.asarray(tgt.xy)) < 0.04]
+        except Exception:
+            return tgt
+        if not near:
+            return tgt
+        best = min(near, key=lambda c: np.linalg.norm(np.asarray(c.xy) - np.asarray(tgt.xy)))
+        st.notes.append(f"goal {st.gi}: pose shim: classical {best.pose} for the network bolt")
+        return best
 
     @staticmethod
     def _side_pose(st: EpisodeState):
