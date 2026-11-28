@@ -1,0 +1,738 @@
+{
+  "23_diagnostic_starts": {
+    "previous": {
+      "n": 23,
+      "completed": 11,
+      "stops": 3,
+      "mean": 41.6066
+    },
+    "height_only": {
+      "n": 23,
+      "completed": 10,
+      "stops": 0,
+      "mean": 39.4886
+    },
+    "height_with_speed_limit": {
+      "n": 23,
+      "completed": 11,
+      "stops": 0,
+      "mean": 41.7028
+    }
+  },
+  "8_regression_starts": {
+    "previous": {
+      "n": 8,
+      "completed": 4,
+      "stops": 0,
+      "mean": 45.0379
+    },
+    "height_only": {
+      "n": 8,
+      "completed": 4,
+      "stops": 0,
+      "mean": 47.8526
+    },
+    "height_with_speed_limit": {
+      "n": 8,
+      "completed": 4,
+      "stops": 0,
+      "mean": 44.8681
+    }
+  },
+  "episodes": [
+    {
+      "task": "pair_16_24_nb",
+      "seed": 900,
+      "previous": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_only": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pair_16_24_nb",
+      "seed": 901,
+      "previous": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_only": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pair_16_24_nb",
+      "seed": 902,
+      "previous": {
+        "score": 78.1433641635035,
+        "success": true,
+        "stop": null,
+        "steps": 701
+      },
+      "height_only": {
+        "score": 77.03045937562872,
+        "success": true,
+        "stop": null,
+        "steps": 700
+      },
+      "height_with_speed_limit": {
+        "score": 76.79427259279123,
+        "success": true,
+        "stop": null,
+        "steps": 734
+      }
+    },
+    {
+      "task": "pair_16_24_nb",
+      "seed": 903,
+      "previous": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_only": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pair_16_24_nb",
+      "seed": 904,
+      "previous": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_only": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pair_16_24_nb",
+      "seed": 905,
+      "previous": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_only": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pair_16_24_nb",
+      "seed": 906,
+      "previous": {
+        "score": 2.0428523441486774,
+        "success": false,
+        "stop": {
+          "limit": "tcp_force_n",
+          "value": 190.6,
+          "step": 217
+        },
+        "steps": 217
+      },
+      "height_only": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pair_16_24_nb",
+      "seed": 907,
+      "previous": {
+        "score": 75.34696636768805,
+        "success": true,
+        "stop": null,
+        "steps": 904
+      },
+      "height_only": {
+        "score": 74.2141436301983,
+        "success": true,
+        "stop": null,
+        "steps": 909
+      },
+      "height_with_speed_limit": {
+        "score": 74.37040397433124,
+        "success": true,
+        "stop": null,
+        "steps": 935
+      }
+    },
+    {
+      "task": "pair_16_24_nb",
+      "seed": 45702,
+      "previous": {
+        "score": 2.054457812968844,
+        "success": false,
+        "stop": {
+          "limit": "tcp_force_n",
+          "value": 183.9,
+          "step": 218
+        },
+        "steps": 218
+      },
+      "height_only": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pair_24_24_any",
+      "seed": 48200,
+      "previous": {
+        "score": 9.06014103987759,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_only": {
+        "score": 8.356720455539431,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 8.377739253916,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pair_24_24_any",
+      "seed": 48201,
+      "previous": {
+        "score": 71.18273269011083,
+        "success": true,
+        "stop": null,
+        "steps": 775
+      },
+      "height_only": {
+        "score": 73.79706956401604,
+        "success": true,
+        "stop": null,
+        "steps": 774
+      },
+      "height_with_speed_limit": {
+        "score": 73.98446882153145,
+        "success": true,
+        "stop": null,
+        "steps": 802
+      }
+    },
+    {
+      "task": "pair_24_24_any",
+      "seed": 48202,
+      "previous": {
+        "score": 8.987290988469173,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_only": {
+        "score": 8.98867195572726,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 8.989260568142038,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pair_24_24_any",
+      "seed": 48203,
+      "previous": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_only": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 7.5,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pair_24_24_bn",
+      "seed": 900,
+      "previous": {
+        "score": 76.13729958467555,
+        "success": true,
+        "stop": null,
+        "steps": 938
+      },
+      "height_only": {
+        "score": 76.14819367099467,
+        "success": true,
+        "stop": null,
+        "steps": 937
+      },
+      "height_with_speed_limit": {
+        "score": 75.60598154618495,
+        "success": true,
+        "stop": null,
+        "steps": 964
+      }
+    },
+    {
+      "task": "pair_24_24_bn",
+      "seed": 901,
+      "previous": {
+        "score": 4.051209387278313,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_only": {
+        "score": 4.051209387278313,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 4.051209387278313,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pair_24_24_bn",
+      "seed": 902,
+      "previous": {
+        "score": 76.26701562150069,
+        "success": true,
+        "stop": null,
+        "steps": 676
+      },
+      "height_only": {
+        "score": 9.619650695378084,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 79.00608968676254,
+        "success": true,
+        "stop": null,
+        "steps": 702
+      }
+    },
+    {
+      "task": "pair_24_24_bn",
+      "seed": 903,
+      "previous": {
+        "score": 2.1428571428571432,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_only": {
+        "score": 2.1428571428571432,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 2.1428571428571432,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pair_24_24_bn",
+      "seed": 904,
+      "previous": {
+        "score": 2.1428571428571432,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_only": {
+        "score": 2.1428571428571432,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 2.1428571428571432,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pair_24_24_bn",
+      "seed": 905,
+      "previous": {
+        "score": 2.1428571428571432,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_only": {
+        "score": 2.1428571428571432,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 2.1428571428571432,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pair_24_24_bn",
+      "seed": 906,
+      "previous": {
+        "score": 2.048197794293523,
+        "success": false,
+        "stop": {
+          "limit": "tcp_force_n",
+          "value": 176.0,
+          "step": 446
+        },
+        "steps": 446
+      },
+      "height_only": {
+        "score": 2.1428571428571432,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 2.1428571428571432,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pair_24_24_bn",
+      "seed": 907,
+      "previous": {
+        "score": 74.6471086055658,
+        "success": true,
+        "stop": null,
+        "steps": 917
+      },
+      "height_only": {
+        "score": 74.65514682400386,
+        "success": true,
+        "stop": null,
+        "steps": 916
+      },
+      "height_with_speed_limit": {
+        "score": 74.44096410566831,
+        "success": true,
+        "stop": null,
+        "steps": 943
+      }
+    },
+    {
+      "task": "pocket_24",
+      "seed": 45700,
+      "previous": {
+        "score": 81.95581235634695,
+        "success": true,
+        "stop": null,
+        "steps": 218
+      },
+      "height_only": {
+        "score": 97.28701815601515,
+        "success": true,
+        "stop": null,
+        "steps": 217
+      },
+      "height_with_speed_limit": {
+        "score": 97.98081352932995,
+        "success": true,
+        "stop": null,
+        "steps": 244
+      }
+    },
+    {
+      "task": "pocket_24",
+      "seed": 45701,
+      "previous": {
+        "score": 91.8637841919425,
+        "success": true,
+        "stop": null,
+        "steps": 240
+      },
+      "height_only": {
+        "score": 80.33550714088325,
+        "success": true,
+        "stop": null,
+        "steps": 239
+      },
+      "height_with_speed_limit": {
+        "score": 89.83373011862068,
+        "success": true,
+        "stop": null,
+        "steps": 267
+      }
+    },
+    {
+      "task": "pocket_24",
+      "seed": 45702,
+      "previous": {
+        "score": 84.57852321763592,
+        "success": true,
+        "stop": null,
+        "steps": 481
+      },
+      "height_only": {
+        "score": 82.46661490268517,
+        "success": true,
+        "stop": null,
+        "steps": 481
+      },
+      "height_with_speed_limit": {
+        "score": 86.62926247560404,
+        "success": true,
+        "stop": null,
+        "steps": 508
+      }
+    },
+    {
+      "task": "pocket_24",
+      "seed": 45703,
+      "previous": {
+        "score": 80.97305900339876,
+        "success": true,
+        "stop": null,
+        "steps": 251
+      },
+      "height_only": {
+        "score": 91.1230623274993,
+        "success": true,
+        "stop": null,
+        "steps": 250
+      },
+      "height_with_speed_limit": {
+        "score": 78.61247123555873,
+        "success": true,
+        "stop": null,
+        "steps": 277
+      }
+    },
+    {
+      "task": "pocket_24",
+      "seed": 45704,
+      "previous": {
+        "score": 89.21463768438277,
+        "success": true,
+        "stop": null,
+        "steps": 448
+      },
+      "height_only": {
+        "score": 89.24687669312563,
+        "success": true,
+        "stop": null,
+        "steps": 447
+      },
+      "height_with_speed_limit": {
+        "score": 77.31889060076188,
+        "success": true,
+        "stop": null,
+        "steps": 474
+      }
+    },
+    {
+      "task": "pocket_24",
+      "seed": 45705,
+      "previous": {
+        "score": 93.6990198377914,
+        "success": true,
+        "stop": null,
+        "steps": 243
+      },
+      "height_only": {
+        "score": 90.98921285453339,
+        "success": true,
+        "stop": null,
+        "steps": 243
+      },
+      "height_with_speed_limit": {
+        "score": 83.4491992419119,
+        "success": true,
+        "stop": null,
+        "steps": 270
+      }
+    },
+    {
+      "task": "pocket_24",
+      "seed": 48200,
+      "previous": {
+        "score": 0.29612003241198903,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_only": {
+        "score": 0.29612003241198903,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      },
+      "height_with_speed_limit": {
+        "score": 0.29612003241198903,
+        "success": false,
+        "stop": null,
+        "steps": 1200
+      }
+    },
+    {
+      "task": "pocket_24",
+      "seed": 48201,
+      "previous": {
+        "score": 89.59350976644753,
+        "success": true,
+        "stop": null,
+        "steps": 246
+      },
+      "height_only": {
+        "score": 97.9218075149331,
+        "success": true,
+        "stop": null,
+        "steps": 245
+      },
+      "height_with_speed_limit": {
+        "score": 89.44009619715825,
+        "success": true,
+        "stop": null,
+        "steps": 273
+      }
+    },
+    {
+      "task": "pocket_24",
+      "seed": 48202,
+      "previous": {
+        "score": 96.82398271366911,
+        "success": true,
+        "stop": null,
+        "steps": 220
+      },
+      "height_only": {
+        "score": 97.9795797299953,
+        "success": true,
+        "stop": null,
+        "steps": 219
+      },
+      "height_with_speed_limit": {
+        "score": 87.79573918466453,
+        "success": true,
+        "stop": null,
+        "steps": 246
+      }
+    },
+    {
+      "task": "pocket_24",
+      "seed": 48203,
+      "previous": {
+        "score": 76.85962283973916,
+        "success": true,
+        "stop": null,
+        "steps": 488
+      },
+      "height_only": {
+        "score": 87.98081352932995,
+        "success": true,
+        "stop": null,
+        "steps": 488
+      },
+      "height_with_speed_limit": {
+        "score": 82.56143550820246,
+        "success": true,
+        "stop": null,
+        "steps": 516
+      }
+    }
+  ]
+}
