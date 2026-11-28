@@ -3,9 +3,15 @@
 Generated once by modal-devin. This is application code and may be edited.
 """
 
+import os
+
 import modal
 
 from modal_devin import Worker
+
+# CPU sandboxes render with OSMesa. Set OUTPOST_SESSION_GPU (e.g. "L4") at deploy time
+# to reserve a GPU per session for MUJOCO_GL=egl rendering.
+SESSION_GPU = os.environ.get("OUTPOST_SESSION_GPU") or None
 
 worker = Worker.from_env(
     'realitycheck-mujoco',
@@ -46,6 +52,7 @@ def session(session_id: str) -> None:
         # Sandbox options are typed from modal.Sandbox.create:
         cpu=8,
         memory=16384,
+        gpu=SESSION_GPU,
     )
 
 
