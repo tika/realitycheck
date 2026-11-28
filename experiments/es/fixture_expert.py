@@ -65,10 +65,16 @@ class FixtureExpert:
         pts = env.bolt_points("small_bolt")
         a = pts["axis"]
         h = unit(np.array([a[0], a[1], 0.0]))
-        R0 = down_frame(arm.nearest_close(np.array([-h[1], h[0], 0.0])))
+        c0 = arm.nearest_close(np.array([-h[1], h[0], 0.0]))
         g = pts["centre"] + p["lean_along"] * a
         gz = max(g[2] + p["bolt_z"], MIN_TIP_Z) + OPEN_TIP_DEPTH
-        yield from arm.move(np.r_[g[:2], gz + p["hover"]], R0, 1.0)
+        hover = np.r_[g[:2], gz + p["hover"]]
+        for c in (c0, -c0):  # IK can stall in a bad wrist branch; try the flipped closing direction
+            R0 = down_frame(c)
+            yield from turn(arm, hover, R0, 1.0, n=int(p["turn_n"]))
+            yield from arm.move(hover, R0, 1.0, timeout=60)
+            if np.linalg.norm(arm.pos - hover) < 0.02:
+                break
         yield from arm.move(np.r_[g[:2], gz], R0, 1.0)
         yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, p["close_steps"])
         yield from arm.move(np.r_[g[:2], p["lift"]], R0, 0.0)
