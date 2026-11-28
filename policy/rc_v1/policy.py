@@ -196,12 +196,12 @@ class NataliePolicyV1(Policy):
             return min(ests, key=lambda e: (SIZE[e.part_id], -e.conf))
         if goal["size"] == "large":
             return max(ests, key=lambda e: (SIZE[e.part_id], e.conf))
-        # A flat part (washer, nut) seen by the wrist camera: take that estimate. The wrist camera is exact; a side
-        # camera can put the same part several cm off under eval-profile camera jitter, beyond the 3 cm dedupe,
-        # and Tika's detector rates those side views higher (tray washers 17/25/47 grasped 6-22 cm off: 0 points,
-        # 93-94 with the old detector, which saw them in the wrist view only). Bolts keep the side views: their
-        # head and tip pixels give the resting pose (tray 22: a leaning M30 from the wrist view, 101 -> 4).
-        return max(ests, key=lambda e: (e.source == "wrist" and not e.part_id.startswith("bolt"), e.conf))
+        # A washer seen by the wrist camera: take that estimate. The wrist camera is exact; a side camera can put
+        # the same washer several cm off under eval-profile camera jitter, beyond the 3 cm dedupe, and Tika's
+        # detector rates those side views higher (tray washers 17/25/47 grasped 6-22 cm off: 0 points, 92-94 with
+        # the old detector, which saw them in the wrist view only). Bolts keep the side views (their head and tip
+        # pixels give the resting pose: tray 22 and 32 lost with the wrist bolt), nuts too (fixture 15 lost).
+        return max(ests, key=lambda e: (e.source == "wrist" and e.part_id.startswith("washer"), e.conf))
 
     def _with_classical(self, goal: dict, pids, ests: list, views, cams, fixture) -> list:
         """Network and classical parts as one candidate set. The classical detector (bright metal on the dark
