@@ -410,10 +410,14 @@ def create_app(data_dir: Path | None = None) -> Starlette:
         task_id = requested_task if requested_task in allowed_task_ids else default_task
         session_rec = db.get_session_by_token(token)
         expected_pid = (websocket.query_params.get("pid") or "").strip()
+        expected_study = (websocket.query_params.get("study_id") or "").strip()
+        expected_session = (websocket.query_params.get("session_id") or "").strip()
         if (
             not session_rec
             or not session_rec["consent_given"]
             or (expected_pid and session_rec["prolific_pid"] != expected_pid)
+            or (expected_study and session_rec["study_id"] != expected_study)
+            or (expected_session and session_rec["session_id"] != expected_session)
         ):
             await websocket.close(code=4401, reason="Valid participant session token required")
             return
@@ -727,6 +731,7 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                     ep_start_ts = time.monotonic()
                     last_activity_ts = ep_start_ts
                     episode_committed = False
+                    engine_state_uncertain = False
                     await websocket.send_json(_wire_snapshot(snapshot, include_goal=True))
 
         except WebSocketDisconnect:

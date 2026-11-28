@@ -198,9 +198,9 @@
       }
 
       state.sessionToken = data.session_token;
-      state.prolificPid = pid;
-      state.studyId = studyId;
-      state.sessionId = sessionId;
+      state.prolificPid = data.prolific_pid || pid;
+      state.studyId = data.study_id || studyId;
+      state.sessionId = data.session_id || sessionId;
       state.episodesSubmitted = data.episodes_submitted || 0;
       state.completedTaskIds = data.qualifying_task_ids || data.completed_task_ids || [];
       state.completionCode = data.completion_code || null;
@@ -277,8 +277,8 @@
     }
     const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
     const task = state.config.tasks[state.activeTaskIndex];
-    // Authenticate via the HttpOnly rc_session_token cookie; pass non-secret pid to prevent cross-tab identity switches
-    const url = `${proto}//${window.location.host}/ws/teleop?task_id=${encodeURIComponent(task.id)}&pid=${encodeURIComponent(state.prolificPid)}`;
+    // Authenticate via the HttpOnly rc_session_token cookie; bind WS to exact canonical pid/study_id/session_id
+    const url = `${proto}//${window.location.host}/ws/teleop?task_id=${encodeURIComponent(task.id)}&pid=${encodeURIComponent(state.prolificPid)}&study_id=${encodeURIComponent(state.studyId)}&session_id=${encodeURIComponent(state.sessionId)}`;
     const ws = new WebSocket(url);
     state.ws = ws;
 
