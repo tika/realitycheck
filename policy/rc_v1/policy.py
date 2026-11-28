@@ -96,6 +96,7 @@ SURVEY_RING = os.environ.get("RC_SURVEY_RING", "0") == "1"
 SURVEY_TRAY = os.environ.get("RC_SURVEY_TRAY", "0") == "1"
 SURVEY_PUBLIC = os.environ.get("RC_SURVEY_PUBLIC", "0") == "1"
 SURVEY_STACK = os.environ.get("RC_SURVEY_STACK", "0") == "1"
+SURVEY_MULTI = os.environ.get("RC_SURVEY_MULTI", "0") == "1"   # two-goal tasks (pair_*): pair 21.6 -> 20.8 with it
 # After the wrist refine, an align stage over the refined pinch at hover height before the descent (RC_ALIGN_HOVER=0
 # off): natalie/audit-fixes 38b776f's fix, here so the survey's refined pinch is not reached by a diagonal dive.
 ALIGN_HOVER = os.environ.get("RC_ALIGN_HOVER", "1") == "1"
@@ -878,6 +879,8 @@ class NataliePolicyV1(Policy):
             return SURVEY_TRAY
         if goal["seat"] in ("hole", "pocket") and not goal.get("on") and known_wording(obs.get("instruction", "")):
             return SURVEY_PUBLIC
+        if len(st.goals) > 1:
+            return SURVEY_MULTI   # pairs: the surveys' ~200 steps press the 1200-step budget (9/32 either way)
         return True
 
     @staticmethod
