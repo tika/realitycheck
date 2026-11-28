@@ -531,3 +531,17 @@ select {
     padding: 4px 7px;
   }
 }
+
+.replay-panel {
+  margin: 24px 0;
+}
+.replay-panel video {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  background: #102d29;
+  border-radius: 12px;
+}
+.replay-panel label {
+  font-size: 14px;
+}

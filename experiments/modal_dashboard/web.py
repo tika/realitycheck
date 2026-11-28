@@ -9,6 +9,7 @@ import modal
 HERE = Path(__file__).resolve().parent
 app = modal.App("joon-eval-dashboard")
 volume = modal.Volume.from_name("joon-eval-dashboard-data")
+replays = modal.Volume.from_name("joon-eval-dashboard-replays")
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install("fastapi[standard]")
@@ -18,7 +19,7 @@ image = (
 
 @app.function(
     image=image,
-    volumes={"/data": volume},
+    volumes={"/data": volume, "/replays": replays},
     secrets=[modal.Secret.from_name("joon-eval-dashboard-login")],
     max_containers=2,
 )
@@ -28,7 +29,7 @@ def dashboard():
     import threading
 
     from fastapi import FastAPI, Request
-    from fastapi.responses import Response
+    from fastapi.responses import FileResponse, Response
     from fastapi.staticfiles import StaticFiles
 
     snapshot_lock = threading.Lock()
@@ -57,6 +58,13 @@ def dashboard():
             volume.reload()
             contents = Path("/data/dashboard.json").read_bytes()
         return Response(contents, media_type="application/json")
+
+    @api.get("/fixture-{seed}.mp4")
+    def replay(seed: int):
+        path = Path("/replays") / f"fixture-{seed}.mp4"
+        if not path.is_file():
+            return Response(status_code=404)
+        return FileResponse(path, media_type="video/mp4")
 
     api.mount("/", StaticFiles(directory="/site", html=True))
     return api

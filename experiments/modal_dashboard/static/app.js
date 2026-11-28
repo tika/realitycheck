@@ -58,17 +58,22 @@ function render() {
       a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  if (page === "fixture") fixture();
+  if (page === "fixture" || page.startsWith("fixture/"))
+    fixture(page.split("/")[1]);
   else if (page === "judged") judged();
   else if (page.startsWith("runs/")) detail(page.slice(5));
   else if (page === "runs") runs();
   else training();
 }
-function fixture() {
+function fixture(seed) {
   title("Qwen camera policy · pack 60b22aca", "Fixture performance");
   const rows = data.fixture_run.filter(
     (r) => r.task === "bolt_and_nut_to_fixture",
   );
+  const replay =
+    rows.find((r) => String(r.seed) === seed) ||
+    rows.find((r) => r.seed === 903) ||
+    rows[0];
   const tray = data.fixture_run.filter((r) => r.task === "bolt_to_tray");
   const points = mean(rows.map((r) => r.score));
   const trayPoints = mean(tray.map((r) => r.score));
@@ -90,7 +95,34 @@ function fixture() {
       fmt(projection),
       "If all four hidden tasks score zero",
     ) +
-    '</div><div class="layout"><section class="panel"><span class="smallcap">Placement outcomes</span><h2>Bolt insertion is the bottleneck</h2>' +
+    '</div><section class="section replay-panel"><div class="rowhead"><h2>Fixture replay</h2><label>Seed <select id="replay-seed">' +
+    rows
+      .map(
+        (r) =>
+          '<option value="' +
+          esc(r.seed) +
+          '" ' +
+          (r.seed === replay.seed ? "selected" : "") +
+          ">" +
+          esc(r.seed) +
+          "</option>",
+      )
+      .join("") +
+    '</select></label></div><video id="fixture-video" controls playsinline preload="metadata" src="/fixture-' +
+    esc(replay.seed) +
+    '.mp4"></video><p class="sub">Saved simulator trajectory · Seed ' +
+    esc(replay.seed) +
+    " · Nut " +
+    (replay.goals.nut.met ? "seated" : "unseated") +
+    " · Bolt " +
+    (replay.goals.small_bolt.met ? "seated" : "unseated") +
+    " · " +
+    (replay.protective_stop
+      ? "Protective stop (" + esc(replay.protective_stop.limit) + ")"
+      : "Step limit") +
+    " · " +
+    fmt(replay.score) +
+    ' points</p></section><div class="layout"><section class="panel"><span class="smallcap">Placement outcomes</span><h2>Bolt insertion is the bottleneck</h2>' +
     line(
       "Nut seated",
       count((r) => r.goals.nut.met),
@@ -120,7 +152,7 @@ function fixture() {
     table(
       ["Seed", "Nut seated", "Bolt seated", "Engine points", "Protective stop"],
       rows.map((r) => [
-        esc(r.seed),
+        '<a href="#fixture/' + esc(r.seed) + '">Watch ' + esc(r.seed) + "</a>",
         r.goals.nut.met ? "Yes" : "No",
         r.goals.small_bolt.met ? "Yes" : "No",
         fmt(r.score),
@@ -128,6 +160,9 @@ function fixture() {
       ]),
     ) +
     "</div></section>";
+  $("replay-seed").onchange = (e) => {
+    location.hash = "fixture/" + e.target.value;
+  };
 }
 function training() {
   title("Performance", "Training progress");
