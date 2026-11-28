@@ -825,7 +825,8 @@ class NataliePolicyV1(Policy):
         if goal["shape"] == "bolt":
             st.survey_side = self._side_bolt(st, views, cams)
         st.survey_seat = goal_seat(goal, st.target.part_id) if goal["seat"] in ("hole", "pocket") and not goal.get("on") else None
-        if SURVEY_SEAT and st.survey_seat is not None and st.fixture is not None:
+        if SURVEY_SEAT and st.survey_seat is not None and st.fixture is not None and not getattr(st, "seat_surveyed", False):
+            st.seat_surveyed = True   # one fit gives the fixture pose and with it every seat: once per episode
             seat = fixture_to_world(keypoint_local3(st.survey_seat), *st.fixture)
             pose = sv.survey_pose(self.kin, q, np.r_[np.asarray(seat, float)[:2], 0.115], 1.0)
             if pose is not None:
