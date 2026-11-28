@@ -168,12 +168,15 @@ class Calibrator:
     def fit(self, wrist, wrist_jpeg, right_jpeg, keypoints):
         pixels = np.array([keypoints[f"fixture.{name}"]["uv"] for name in LANDMARKS])
         scores = np.array([keypoints[f"fixture.{name}"]["score"] for name in LANDMARKS])
-        if np.count_nonzero(scores > .30) < 4 or not np.isfinite(pixels).all():
+        accepted = (scores > .30) & np.isfinite(scores) & np.isfinite(pixels).all(axis=1)
+        if np.count_nonzero(accepted) < 4:
             raise ValueError("too few visible fixture seat keypoints")
+        pixels, scores = pixels[accepted], scores[accepted]
+        seat_points = SEAT_POINTS[accepted]
 
         # The rigid 2D fit initializes fixture yaw and position in the nominal side-camera frame.
         table = np.array([self.right.at_height(uv, fx.BLOCK_TOP_Z)[:2] for uv in pixels])
-        local = SEAT_POINTS[:, :2]
+        local = seat_points[:, :2]
         cross = (local - local.mean(0)).T @ (table - table.mean(0))
         a, _, b = np.linalg.svd(cross)
         a[:, -1] *= np.linalg.det(a @ b)
@@ -194,7 +197,7 @@ class Calibrator:
         rms = float(np.sqrt(np.mean(wrist_error(update) ** 2)))
         if rms > 3.:
             raise ValueError(f"wrist fixture fit residual {rms:.1f} px")
-        vertices, seats = (in_world(points, fitted) for points in (self.vertices, SEAT_POINTS))
+        vertices, seats = (in_world(points, fitted) for points in (self.vertices, seat_points))
         right_support = observed_support(right_jpeg, project(self.right, vertices))
 
         def right_error(update):

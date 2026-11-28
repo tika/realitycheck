@@ -12,7 +12,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pixel_pick"))
 from pixel_pick import Arm, StageFailed, fx, mujoco, post, tb, tool_rotation  # noqa: E402
-from rc_engine.arm_limits import JOINT_RANGES, SafetyBox, box_margin  # noqa: E402
+from rc_engine.arm_limits import JOINT_RANGES, SafetyBox, box_margin, over_limit  # noqa: E402
 
 TASK = "bolt_and_nut_to_fixture"
 BOLT = "small_bolt"
@@ -111,18 +111,21 @@ class InsertionArm(Arm):
 class MotionEpisode:
     """HTTP motion and proprioceptive IK shared by the two insertion experiments."""
 
-    def __init__(self, port, seed, verbose, arm, *, render_pose=False):
+    def __init__(self, port, seed, verbose, arm, *, task=TASK, max_steps=MAX_STEPS, render_pose=False):
         self.port, self.arm, self.verbose = port, arm, verbose
         self.stage = "reset"
         self.step_options = {"render_pose": True} if render_pose else {}
         self.response = post(port, "/reset", {
-            "task_id": TASK, "seed": seed, "max_steps": MAX_STEPS, **self.step_options,
+            "task_id": task, "seed": seed, "max_steps": max_steps, **self.step_options,
         })
         self.id = self.response["episode_id"]
         self.q_cmd = np.array(tb.HOME_Q)
         self.peak_command = 0.
         self.peak_measured = 0.
         self.used_high_transfer = False
+        self.turn_depth = TIP_DEPTH
+        self.lift_height = LIFT_Z
+        self.safety_abort = None
 
     @property
     def step(self):
@@ -175,6 +178,11 @@ class MotionEpisode:
         mujoco.mj_jacBody(arm.model, arm.data, arm.jacobian, None, arm.flange)
         velocity = np.asarray(self.proprio["joint_vel"])
         self.peak_measured = max(self.peak_measured, float(np.linalg.norm(arm.jacobian[:, :6] @ velocity)))
+        exceeded = over_limit(self.response.get("info", {}).get("safety_peaks", {}))
+        if exceeded and self.stop is None:
+            name, value = exceeded
+            self.safety_abort = {"limit": name, "value": value, "step": self.step}
+            raise MotionFailure(f"engine telemetry exceeded {name}: {value:.1f}")
         if self.response["done"]:
             raise MotionFailure(f"engine ended episode (success={self.response['success']})")
         if any(self.response["info"]["speed_scaled"].values()):
@@ -228,10 +236,10 @@ class MotionEpisode:
             for sign in (1, -1):
                 close = sign * np.cross(heading, UP)
                 target_rot = frame(UP, close) @ start_frame.T
-                final_tip = self.hole - TIP_DEPTH * UP
+                final_tip = self.hole - self.turn_depth * UP
                 final = final_tip - target_rot @ local_tip
                 hover = final.copy()
-                hover[2] = LIFT_Z
+                hover[2] = self.lift_height
                 hover_q = arm.solve(joints, self.opening, hover, target_rot)
                 if hover_q is None:
                     continue
@@ -273,7 +281,7 @@ class MotionEpisode:
         try:
             transfer, rot1 = self.turn_plan()
         except MotionFailure:
-            waypoint = self.hole + np.array([.04, -.12, LIFT_Z - self.hole[2]])
+            waypoint = self.hole + np.array([.04, -.12, self.lift_height - self.hole[2]])
             self.used_high_transfer = True
             self.move("high transfer", waypoint, rotation, 0., speed=.27)
             self.stage = "plan turn"
@@ -388,7 +396,7 @@ def main():
         error = failure = None
         try:
             result = episode.run()
-        except MotionFailure as exc:
+        except (MotionFailure, StageFailed) as exc:
             result, error, failure = "failed", str(exc), episode.stage
         met, measures = episode.evaluate()
         if not met and result == "finished":
