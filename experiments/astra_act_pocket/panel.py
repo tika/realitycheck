@@ -4,22 +4,24 @@ import argparse
 import json
 from pathlib import Path
 
+from experiments.astra_act_pocket.goal_stack_policy import GoalStackPolicy
 from policy.rc_v1.policy import NataliePolicyV1
 from rc_engine.schema import _jpeg_b64, encode_proprio, parse_action
 from rc_engine.tasks.tabletop import TabletopEnv, load_task_file
 
 from experiments.astra_act_pocket.combined import CombinedPolicy
-from experiments.astra_act_pocket.stackmotion import StackPolicy
 from experiments.astra_act_pocket.entry import (
     GentlePublicFixturePolicy,
     PocketPolicy,
     PublicFixturePolicy,
 )
+from experiments.astra_act_pocket.stackmotion import StackPolicy
 
 POLICIES = {
     "team": NataliePolicyV1,
     "combined": CombinedPolicy,
     "stack": StackPolicy,
+    "goal-stack": GoalStackPolicy,
     "specialist": PocketPolicy,
     "public-m30": PublicFixturePolicy,
     "public-m30-gentle": GentlePublicFixturePolicy,
@@ -64,6 +66,9 @@ def run(args):
                 obs = env.reset(seed)
                 goal = env.spec.episode_goal.jpeg(90)
                 episode = f"{task}-{seed}"
+                instruction = env.spec.sentence()
+                if args.unsized_stack and task in ("stack_24", "stack_30"):
+                    instruction = "Centre the washer over the matching bore, then insert the matching bolt through it."
                 pending = []
                 calls = 0
                 for step in range(env.spec.episode_length):
@@ -71,7 +76,7 @@ def run(args):
                         packet = {
                             "images": Views(env),
                             "goal": goal,
-                            "instruction": env.spec.sentence(),
+                            "instruction": instruction,
                             "task_id": env.spec.policy_task_id(),
                             "step": step,
                             "episode_id": episode,
@@ -110,7 +115,12 @@ def run(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("policy", choices=["team", "combined", "stack"])
+    p.add_argument("policy", choices=["team", "combined", "stack", "goal-stack"])
+    p.add_argument(
+        "--unsized-stack",
+        action="store_true",
+        help="Omit the size from stack instructions and retain the episode goal images.",
+    )
     p.add_argument("first", type=int)
     p.add_argument("count", type=int)
     p.add_argument("--tasks", nargs="+", default=TASKS)

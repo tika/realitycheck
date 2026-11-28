@@ -10,6 +10,7 @@ from policy.rc_v1.policy import parse_goals, supported
 from policy.rc_v1.strategy import Mover
 
 from experiments.astra_act_ring.motion import RingMotion
+
 from .combined import CombinedPolicy
 from .stackvision import StackVision
 
@@ -21,6 +22,11 @@ class StackPolicy(CombinedPolicy):
             Path(os.environ.get("RC_WEIGHTS_DIR", "/weights")) / "stack_pose.npz"
         )
 
+    def _stack_size(self, goals, obs):
+        washer, bolt = goals
+        size = washer.get("seat_mm")
+        return size if size == bolt.get("seat_mm") else None
+
     def _act(self, st, obs):
         if st.phase == "plan":
             goals = [g for g in parse_goals(obs["instruction"]) if supported(g)]
@@ -30,9 +36,10 @@ class StackPolicy(CombinedPolicy):
                 and goals[0]["seat"] == "hole"
                 and goals[1]["shape"] == "bolt"
                 and goals[1].get("on") == "washer"
-                and goals[0].get("seat_mm") in (24, 30)
-                and goals[0].get("seat_mm") == goals[1].get("seat_mm")
+                and (size := self._stack_size(goals, obs)) in (24, 30)
             ):
+                for goal in goals:
+                    goal["seat_mm"] = size
                 st.goals = goals
                 st.mover = Mover(self.kin)
                 st.phase = "stack-survey"
