@@ -1,0 +1,74 @@
+{
+ "task_id": "pocket_24_lying_rule_smaller",
+ "kind": "tabletop",
+ "visibility": "public",
+ "description": "coverage cell: pocket / M24 vs M36 nut / start {'nut': 'lying'} / rule wording / 'smaller'",
+ "instructions": [
+  "Seat the smaller nut in the hex pocket that matches its size.",
+  "Put the smaller of the two nuts in its matching hex pocket.",
+  "Place the smaller nut in its hex pocket."
+ ],
+ "parts": [
+  {
+   "id": "nut",
+   "part": "nut_m24",
+   "spawn": {
+    "xy": [
+     0.69,
+     -0.17
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  },
+  {
+   "id": "decoy",
+   "part": "nut_m36",
+   "spawn": {
+    "xy": [
+     0.67,
+     -0.36
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "nut",
+   "seat": "hex_m24"
+  }
+ ],
+ "ordered": false,
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "washer_m16"
+  },
+  {
+   "part": "washer_m20"
+  }
+ ],
+ "decoys": [
+  {
+   "part": "decoy",
+   "not_in": [
+    "hex_m24",
+    "hex_m30",
+    "hex_m36"
+   ]
+  }
+ ],
+ "spawn_swap": true
+}

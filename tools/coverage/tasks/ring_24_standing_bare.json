@@ -1,0 +1,64 @@
+{
+ "task_id": "ring_24_standing_bare",
+ "kind": "tabletop",
+ "visibility": "public",
+ "description": "coverage cell: ring / M24 / start {'bolt': 'standing', 'washer': 'lying'} / bare wording / no decoy",
+ "instructions": [
+  "Place the washer around the standing bolt.",
+  "Put the washer on the bolt standing on its head.",
+  "Slide the washer down over the standing bolt."
+ ],
+ "parts": [
+  {
+   "id": "bolt",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.69,
+     -0.17
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "standing"
+   }
+  },
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.88,
+     -0.16
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "washer",
+   "on": "bolt"
+  }
+ ],
+ "ordered": false,
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "nut_m16"
+  },
+  {
+   "part": "nut_m20"
+  }
+ ],
+ "spawn_swap": true
+}

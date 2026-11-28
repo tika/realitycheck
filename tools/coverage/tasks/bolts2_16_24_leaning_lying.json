@@ -1,0 +1,71 @@
+{
+ "task_id": "bolts2_16_24_leaning_lying",
+ "kind": "tabletop",
+ "visibility": "public",
+ "description": "coverage cell: bolts2 / M16 + M24 bolts / start {'bolt16': 'leaning', 'bolt24': 'lying'} / size wording / two bolts, no decoy",
+ "instructions": [
+  "Insert the M16 bolt and the M24 bolt into the holes that match their sizes.",
+  "Put the M16 bolt in its matching hole, then the M24 bolt in its matching hole.",
+  "Seat the M24 bolt and the M16 bolt in their holes."
+ ],
+ "parts": [
+  {
+   "id": "bolt_a",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.69,
+     -0.17
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "leaning"
+   }
+  },
+  {
+   "id": "bolt_b",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.67,
+     -0.36
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "bolt_a",
+   "seat": "bore_m16"
+  },
+  {
+   "part": "bolt_b",
+   "seat": "bore_m24"
+  }
+ ],
+ "ordered": false,
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "nut_m16"
+  },
+  {
+   "part": "washer_m20"
+  },
+  {
+   "part": "nut_m12"
+  }
+ ],
+ "spawn_swap": true
+}

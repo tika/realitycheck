@@ -1,0 +1,47 @@
+{
+ "task_id": "pocket_30_on_edge_bare",
+ "kind": "tabletop",
+ "visibility": "public",
+ "description": "coverage cell: pocket / M30 nut / start {'nut': 'on_edge'} / bare wording / no decoy",
+ "instructions": [
+  "Seat the nut in the hex pocket that matches its size.",
+  "Put the nut in its matching hex pocket.",
+  "Place the nut in its hex pocket."
+ ],
+ "parts": [
+  {
+   "id": "nut",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.69,
+     -0.17
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "on_edge"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "nut",
+   "seat": "hex_m30"
+  }
+ ],
+ "ordered": false,
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "washer_m16"
+  },
+  {
+   "part": "washer_m20"
+  }
+ ]
+}

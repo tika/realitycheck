@@ -1,0 +1,68 @@
+{
+ "task_id": "nuts2_24_36_lying_lying",
+ "kind": "tabletop",
+ "visibility": "public",
+ "description": "coverage cell: nuts2 / M24 + M36 nuts / start {'nut24': 'lying', 'nut36': 'lying'} / size wording / two nuts, no decoy",
+ "instructions": [
+  "Seat the M24 nut and the M36 nut in the hex pockets that match their sizes.",
+  "Put the M24 nut in its matching hex pocket, then the M36 nut in its matching hex pocket.",
+  "Place the M36 nut and the M24 nut in their hex pockets."
+ ],
+ "parts": [
+  {
+   "id": "nut_a",
+   "part": "nut_m24",
+   "spawn": {
+    "xy": [
+     0.69,
+     -0.17
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  },
+  {
+   "id": "nut_b",
+   "part": "nut_m36",
+   "spawn": {
+    "xy": [
+     0.67,
+     -0.36
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "nut_a",
+   "seat": "hex_m24"
+  },
+  {
+   "part": "nut_b",
+   "seat": "hex_m36"
+  }
+ ],
+ "ordered": false,
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "washer_m16"
+  },
+  {
+   "part": "washer_m20"
+  }
+ ],
+ "spawn_swap": true
+}

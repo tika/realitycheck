@@ -1,0 +1,94 @@
+{
+ "task_id": "p2_lying_on_edge_rule",
+ "kind": "tabletop",
+ "visibility": "public",
+ "description": "coverage cell: fixture / M16 bolt + M30 nut (decoy M24) / start {'bolt': 'lying', 'nut': 'on_edge'} / rule wording / P2 public shape",
+ "instructions": [
+  "Insert the smaller bolt into the hole that matches its size, then seat the nut in the hex pocket that matches its size.",
+  "Put the smaller of the two bolts in its matching hole, then the nut in its matching hex pocket.",
+  "Seat the nut in its hex pocket and the smaller bolt in its hole."
+ ],
+ "parts": [
+  {
+   "id": "bolt",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.7,
+     -0.15
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  },
+  {
+   "id": "decoy",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.7,
+     -0.34
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  },
+  {
+   "id": "nut",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.87,
+     -0.07
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "on_edge"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "bolt",
+   "seat": "bore_m16"
+  },
+  {
+   "part": "nut",
+   "seat": "hex_m30"
+  }
+ ],
+ "ordered": false,
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "washer_m16"
+  },
+  {
+   "part": "washer_m20"
+  }
+ ],
+ "decoys": [
+  {
+   "part": "decoy",
+   "not_in": [
+    "bore_m16",
+    "bore_m24",
+    "bore_m30"
+   ]
+  }
+ ],
+ "spawn_swap": true
+}

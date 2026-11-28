@@ -1,0 +1,256 @@
+"""Coverage matrix runner on Modal: every cell of tools/coverage/cells.json x its seeds x profiles, judged settings.
+
+Run from a harness tree (policy/ of the tree under test + rc_sdk/ + this branch's tools/); tools/coverage_run.sh
+builds it and calls
+
+  RC_EVAL_GPU=L40S RC_WEIGHTS_DIR=~/Desktop/hackathons/rc-weights-2148 ~/Desktop/hackathons/rc-venv/bin/modal run \
+      tools/coverage_modal.py --out <dir> [--entry policy.router:RouterPolicy] [--per-container 24] \
+      [--only cell,cell] [--profiles eval,public]   (RC_COV_MAX_CONTAINERS=8)
+
+Each container gets a pack of its cells' task JSONs (at most MAX_TASKS) plus profiles/eval.json
+(rc-data/wide_profile), starts the organisers' engine through tools/coverage_engine.py (scene log + final
+evaluation log; nothing else changes), loads the policy ONCE (as the judged runner does for a submission) and
+plays its episodes one after another: eval-profile episodes with reset options {"profile": "eval"}, public ones
+with none. Measure-only force/momentum/power, always-on safety box and joint stops, as judged. The harness's
+evaluation shortcut is kept: a policy that holds still for 60 steps (phase "hold") is stopped there (it would
+not change the outcome). A policy exception ends that episode (row 'error') and the policy is loaded afresh.
+At most RC_COV_MAX_CONTAINERS (8) containers run at once (team rule: 8 in total), so raise --per-container, not the fan-out.
+Writes <out>/rows.jsonl: one row per episode (success, score, steps, end_reason, protective_stop, safety_peaks,
+phase, notes incl. the router's 'route:' line, real = realised scene, final_eval = engine evaluation at the end).
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import sys
+import time
+from pathlib import Path
+
+import modal
+
+HERE = Path(__file__).resolve().parents[1]
+ENGINE = Path(os.path.expanduser(os.environ.get("RC_ENGINE_SRC", "~/Desktop/hackathons/rc-pack-new/reality-check-practice/engine")))
+WEIGHTS = Path(os.path.expanduser(os.environ.get("RC_WEIGHTS_DIR", "~/Desktop/hackathons/rc-weights-2148")))
+WIDE_EVAL = Path(os.path.expanduser("~/Desktop/hackathons/rc-data/wide_profile/profiles/eval.json"))
+COV = HERE / "tools" / "coverage"
+MAX_TASKS = 9          # distinct task JSONs per container: the engine loads each eagerly (~1.5 GB)
+MAX_STEPS = 1200
+
+EVAL_GPU = os.environ.get("RC_EVAL_GPU", "L40S")
+MAX_CONTAINERS = int(os.environ.get("RC_COV_MAX_CONTAINERS", "8"))
+GL = {"MUJOCO_GL": "egl", "PYOPENGL_PLATFORM": "egl", "NVIDIA_DRIVER_CAPABILITIES": "all"} if EVAL_GPU else \
+     {"MUJOCO_GL": "osmesa", "PYOPENGL_PLATFORM": "osmesa"}
+EXTRA_ENV = dict(kv.split("=", 1) for kv in os.environ.get("RC_BENCH_ENV", "").split(",") if "=" in kv)
+# Same image as tools/leaning_modal.py / tools/modal_eval.py, so the layers are cached.
+image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .apt_install("libosmesa6", "libgl1", "libglib2.0-0", "libegl1", "libglvnd0")
+    .pip_install("torch==2.14.1", "torchvision==0.29.1",
+                 **({} if EVAL_GPU else {"index_url": "https://download.pytorch.org/whl/cpu"}))
+    .pip_install("mujoco==4.0.1", "numpy==2.2.6", "pillow==13.0.0", "ultralytics==8.4.216",
+                 "opencv-python-headless==4.13.0.92", "scipy==1.18.1")
+    .pip_install("mink==1.4.0", "qpsolvers==4.13.0", "daqp==0.11.2")
+    .env({**GL, "YOLO_OFFLINE": "1", "YOLO_CONFIG_DIR": "/tmp/ultralytics", "OMP_NUM_THREADS": "2",
+          "RC_WEIGHTS_DIR": "/weights", **EXTRA_ENV})
+    .add_local_dir(str(ENGINE / "rc_engine"), "/engine/rc_engine", ignore=["__pycache__"])
+    .add_local_dir(str(HERE / "policy"), "/repo/policy", ignore=["__pycache__"])
+    .add_local_dir(str(HERE / "rc_sdk" / "rc_sdk"), "/repo/rc_sdk", ignore=["__pycache__"])
+    .add_local_dir(str(HERE / "tools"), "/repo/tools", ignore=["__pycache__", "coverage"])
+)
+for _sub in sorted(p.name for p in WEIGHTS.iterdir() if p.is_dir()) if WEIGHTS.is_dir() else []:
+    image = image.add_local_dir(str(WEIGHTS / _sub), f"/weights/{_sub}")
+app = modal.App("rc-coverage", image=image)
+
+
+def _post(port: int, path: str, body: dict) -> dict:
+    import urllib.request
+    req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", json.dumps(body).encode(),
+                                 {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return json.load(r)
+
+
+def _load_policy(entry: str):
+    import importlib
+    mod, cls = entry.split(":")
+    pol = getattr(importlib.import_module(mod), cls)()
+    pol.load()
+    return pol
+
+
+def _play(policy, port: int, task: str, seed: int, profile: str) -> dict:
+    """One episode, as tools/run_policy_local.worker plays it (same envelope, peaks, hold shortcut)."""
+    body = {"task_id": task, "seed": seed}
+    if profile:
+        body["options"] = {"profile": profile}
+    t0 = time.time()
+    r = _post(port, "/reset", body)
+    ep, obs = r["episode_id"], r["observation"]
+    act_s, last, n, held = 0.0, {}, 0, 0
+    peaks: dict = {}
+    peak_step: dict = {}
+    for _ in range(MAX_STEPS):
+        env = {**obs, "episode_id": ep, "step": obs.get("step", n), "task_id": obs.get("task_id", task)}
+        t = time.time()
+        action = policy.act(env)
+        act_s += time.time() - t
+        s = _post(port, "/step", {"episode_id": ep, "step": env["step"], "action": action})
+        n += 1
+        last = s
+        for k, v in ((s.get("info") or {}).get("safety_peaks") or {}).items():
+            if isinstance(v, (int, float)) and v > peaks.get(k, -1.0):
+                peaks[k], peak_step[k] = float(v), n
+        if s.get("done"):
+            break
+        obs = s["observation"]
+        st_now = getattr(policy, "episodes", {}).get(str(ep))
+        held = held + 1 if getattr(st_now, "phase", None) == "hold" else 0
+        if held >= 60:
+            break
+    info = last.get("info") or {}
+    st = getattr(policy, "episodes", {}).get(str(ep))
+    notes = getattr(st, "notes", None)
+    return {"task": task, "seed": seed, "success": bool(last.get("success")), "score": round(float(last.get("score") or 0), 1),
+            "doneness": last.get("doneness"), "quality": last.get("quality"), "steps": n, "done": bool(last.get("done")),
+            "act_s": round(act_s, 1), "wall_s": round(time.time() - t0, 1), "end_reason": info.get("end_reason"),
+            "protective_stop": info.get("protective_stop"), "phase": getattr(st, "phase", None),
+            "notes": list(notes) if notes is not None else None,
+            "safety_peaks": {k: round(v, 1) for k, v in peaks.items()}, "safety_peak_step": peak_step,
+            "speed_scaled": info.get("speed_scaled")}
+
+
+@app.function(cpu=4, memory=32768, timeout=3600, gpu=EVAL_GPU or None, max_containers=MAX_CONTAINERS)
+def run(episodes: list, tasks: dict, profile_doc, entry: str) -> list[dict]:
+    import subprocess
+    import urllib.request
+    t_start = time.time()
+    os.makedirs("/tmp/pack/profiles", exist_ok=True)
+    for tid, doc in tasks.items():
+        Path(f"/tmp/pack/{tid}.json").write_text(json.dumps(doc))
+    Path("/tmp/pack/profiles/eval.json").write_text(json.dumps(profile_doc))
+    scene_log, eval_dir = "/tmp/scene_log.jsonl", "/tmp/evals"
+    cmd = [sys.executable, "/repo/tools/coverage_engine.py", scene_log, eval_dir, "--",
+           "--port", "8090", "--task-packs", "/tmp/pack", "--tasks", ",".join(tasks)]
+    eng = subprocess.Popen(cmd, cwd="/engine", stdout=open("/tmp/engine.log", "w"), stderr=subprocess.STDOUT)
+    ready = False
+    for _ in range(300):
+        try:
+            urllib.request.urlopen("http://127.0.0.1:8090/healthz", timeout=2)
+            _post(8090, "/reset", {"task_id": episodes[0]["task_id"], "seed": 999})
+            ready = True
+            break
+        except Exception:
+            if eng.poll() is not None:
+                break
+            time.sleep(2)
+    t_ready = time.time()
+    if not ready:
+        tail = Path("/tmp/engine.log").read_text()[-3000:]
+        eng.terminate()
+        return [{"key": ep["key"], "error": "engine not ready", "engine_log": tail} for ep in episodes]
+    sys.path.insert(0, "/repo")
+    rows = []
+    policy, load_s = None, 0.0
+    try:
+        for ep in episodes:
+            try:
+                if policy is None:
+                    t = time.time()
+                    policy = _load_policy(entry)
+                    load_s = round(time.time() - t, 1)
+                row = _play(policy, 8090, ep["task_id"], ep["seed"], ep["profile"])
+            except Exception as exc:  # one crash loses one episode; start the next from a fresh policy
+                import traceback
+                row = {"task": ep["task_id"], "seed": ep["seed"], "error": f"{type(exc).__name__}: {exc}"[:500],
+                       "traceback": traceback.format_exc()[-1500:]}
+                policy = None
+            row["key"] = ep["key"]
+            row["policy_load_s"] = load_s
+            ef = Path(eval_dir) / f"{ep['task_id']}__{ep['seed']}.json"
+            row["final_eval"] = json.loads(ef.read_text()) if ef.exists() else None
+            rows.append(row)
+            print(json.dumps({k: row.get(k) for k in ("key", "success", "score", "steps", "end_reason", "phase")}), flush=True)
+    finally:
+        eng.terminate()
+    real = {}
+    if os.path.exists(scene_log):
+        for line in open(scene_log):
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            real[(r["task"], r["seed"], r.get("profile"))] = r   # the last draw of (task, seed, profile) is the episode
+    for r in rows:
+        prof = next((e["profile"] or "public") for e in episodes if e["key"] == r["key"])
+        r["real"] = real.get((r.get("task"), r.get("seed"), prof))
+        r["container_startup_s"] = round(t_ready - t_start, 1)
+    return rows
+
+
+def build_episodes(cells: list[dict], profiles: set[str], only: set[str] | None) -> list[dict]:
+    eps = []
+    for c in sorted(cells, key=lambda c: -c["weight"]):   # likely-hidden families first (interim rows)
+        if only and c["cell"] not in only:
+            continue
+        for prof, seeds in (("eval", c["seeds_eval"]), ("public", c["seeds_public"])):
+            if prof not in profiles:
+                continue
+            for s in seeds:
+                eps.append({"key": f"{c['cell']}:{s}:{prof}", "cell": c["cell"], "task_id": c["cell"], "seed": s,
+                            "profile": "eval" if prof == "eval" else ""})
+    return eps
+
+
+def chunk(eps: list[dict], per: int) -> list[list[dict]]:
+    """Consecutive groups of <= per episodes and <= MAX_TASKS distinct cells (a cell's episodes stay together)."""
+    out, cur, cur_cells = [], [], []
+    by_cell: dict[str, list[dict]] = {}
+    for e in eps:
+        by_cell.setdefault(e["cell"], []).append(e)
+    for cell, group in by_cell.items():
+        if cur and (len(cur) + len(group) > per or len(cur_cells) + 1 > MAX_TASKS):
+            out.append(cur)
+            cur, cur_cells = [], []
+        cur += group
+        cur_cells.append(cell)
+    if cur:
+        out.append(cur)
+    return out
+
+
+@app.local_entrypoint()
+def main(out: str, entry: str = "policy.router:RouterPolicy", per_container: int = 24, only: str = "",
+         profiles: str = "eval,public"):
+    cells = json.loads((COV / "cells.json").read_text())
+    want = set(only.split(",")) if only else None
+    eps = build_episodes(cells, set(profiles.split(",")), want)
+    jobs = chunk(eps, per_container)
+    profile_doc = json.loads(WIDE_EVAL.read_text())
+    outp = Path(os.path.expanduser(out))
+    outp.mkdir(parents=True, exist_ok=True)
+    (outp / "meta.json").write_text(json.dumps({"entry": entry, "harness": str(HERE), "weights": str(WEIGHTS),
+                                                "gpu": EVAL_GPU, "extra_env": EXTRA_ENV, "n": len(eps),
+                                                "containers": len(jobs), "max_containers": MAX_CONTAINERS,
+                                                "eval_profile": profile_doc,
+                                                "started": time.strftime("%Y-%m-%d %H:%M:%S")}, indent=1))
+    print(f"{len(eps)} episodes of {len({e['cell'] for e in eps})} cells in {len(jobs)} containers "
+          f"(<= {MAX_CONTAINERS} at once) -> {outp / 'rows.jsonl'}", flush=True)
+    args = []
+    for c in jobs:
+        tasks = {e["task_id"]: json.loads((COV / "tasks" / f"{e['task_id']}.json").read_text()) for e in c}
+        args.append((c, tasks, profile_doc, entry))
+    n = n_ok = 0
+    t0 = time.time()
+    with (outp / "rows.jsonl").open("a") as fh:
+        for res in run.starmap(args, return_exceptions=True, order_outputs=False):
+            if isinstance(res, Exception):
+                print("container failed:", repr(res)[:300], flush=True)
+                continue
+            for r in res:
+                fh.write(json.dumps(r, default=str) + "\n")
+                fh.flush()
+                n += 1
+                n_ok += bool(r.get("success"))
+            print(f"[{time.strftime('%H:%M:%S')}] +{len(res)} rows ({n} done, {n_ok} ok, {(time.time() - t0) / 60:.1f} min)", flush=True)
+    print("->", outp / "rows.jsonl")

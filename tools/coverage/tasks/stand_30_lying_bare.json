@@ -1,0 +1,51 @@
+{
+ "task_id": "stand_30_lying_bare",
+ "kind": "tabletop",
+ "visibility": "public",
+ "description": "coverage cell: stand / M30 / start {'bolt': 'lying'} / bare wording / no decoy",
+ "instructions": [
+  "Stand the bolt on its head in the tray.",
+  "Place the bolt in the tray, standing on its head.",
+  "Set the bolt upright on its head inside the tray."
+ ],
+ "parts": [
+  {
+   "id": "bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.69,
+     -0.17
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "bolt",
+   "seat": "tray",
+   "pose": "standing"
+  }
+ ],
+ "ordered": false,
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "nut_m16"
+  },
+  {
+   "part": "washer_m20"
+  },
+  {
+   "part": "nut_m12"
+  }
+ ]
+}

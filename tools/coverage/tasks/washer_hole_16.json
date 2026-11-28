@@ -1,0 +1,47 @@
+{
+ "task_id": "washer_hole_16",
+ "kind": "tabletop",
+ "visibility": "public",
+ "description": "coverage cell: washer_hole / M33 over M16 hole / start {'washer': 'lying'} / size wording / no decoy",
+ "instructions": [
+  "Place the washer flat over the M16 hole.",
+  "Centre the washer over the M16 hole.",
+  "Lay the washer flat on top of the hole for the M16 bolt."
+ ],
+ "parts": [
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.69,
+     -0.17
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "washer",
+   "seat": "bore_m16"
+  }
+ ],
+ "ordered": false,
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "nut_m16"
+  },
+  {
+   "part": "nut_m20"
+  }
+ ]
+}

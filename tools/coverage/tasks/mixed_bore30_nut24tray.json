@@ -1,0 +1,67 @@
+{
+ "task_id": "mixed_bore30_nut24tray",
+ "kind": "tabletop",
+ "visibility": "public",
+ "description": "coverage cell: mixed / M30 bolt hole + M24 nut tray / start {'bolt': 'standing', 'nut': 'on_edge'} / size wording / bore + nut to tray",
+ "instructions": [
+  "Insert the M30 bolt into its matching hole and put the M24 nut in the tray.",
+  "Put the M24 nut in the tray, then insert the M30 bolt into the hole that matches its size."
+ ],
+ "parts": [
+  {
+   "id": "bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.69,
+     -0.17
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "standing"
+   }
+  },
+  {
+   "id": "nut",
+   "part": "nut_m24",
+   "spawn": {
+    "xy": [
+     0.88,
+     -0.16
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "on_edge"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "bolt",
+   "seat": "bore_m30"
+  },
+  {
+   "part": "nut",
+   "seat": "tray"
+  }
+ ],
+ "ordered": false,
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "washer_m16"
+  },
+  {
+   "part": "washer_m20"
+  }
+ ],
+ "spawn_swap": true
+}

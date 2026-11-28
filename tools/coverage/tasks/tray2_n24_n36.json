@@ -1,0 +1,67 @@
+{
+ "task_id": "tray2_n24_n36",
+ "kind": "tabletop",
+ "visibility": "public",
+ "description": "coverage cell: tray2 / M24 + M36 nut / start {'nut_a': 'on_edge', 'nut_b': 'lying'} / size wording / two nuts",
+ "instructions": [
+  "Put the M24 nut and the M36 nut in the tray.",
+  "Place both nuts in the tray."
+ ],
+ "parts": [
+  {
+   "id": "nut_a",
+   "part": "nut_m24",
+   "spawn": {
+    "xy": [
+     0.69,
+     -0.17
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "on_edge"
+   }
+  },
+  {
+   "id": "nut_b",
+   "part": "nut_m36",
+   "spawn": {
+    "xy": [
+     0.67,
+     -0.36
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "nut_a",
+   "seat": "tray"
+  },
+  {
+   "part": "nut_b",
+   "seat": "tray"
+  }
+ ],
+ "ordered": false,
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "washer_m16"
+  },
+  {
+   "part": "washer_m20"
+  }
+ ],
+ "spawn_swap": true
+}

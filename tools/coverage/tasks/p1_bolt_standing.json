@@ -1,0 +1,50 @@
+{
+ "task_id": "p1_bolt_standing",
+ "kind": "tabletop",
+ "visibility": "public",
+ "description": "coverage cell: tray / M30 / start {'bolt': 'standing'} / bare wording / P1 public shape, no decoy",
+ "instructions": [
+  "Pick up the bolt and place it in the tray.",
+  "Drop the bolt into the tray.",
+  "Carry the bolt over to the tray."
+ ],
+ "parts": [
+  {
+   "id": "bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.72,
+     -0.22
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "standing"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "bolt",
+   "seat": "tray"
+  }
+ ],
+ "ordered": false,
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "nut_m16"
+  },
+  {
+   "part": "nut_m20"
+  },
+  {
+   "part": "nut_m24"
+  }
+ ]
+}

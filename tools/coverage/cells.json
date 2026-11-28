@@ -1,0 +1,2398 @@
+[
+ {
+  "cell": "tray_b16_lying_size",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M16",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   70,
+   71
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray_b16_standing_size",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M16",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   4,
+   5
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray_b16_leaning_size",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M16",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   52,
+   53
+  ],
+  "seeds_public": [
+   54
+  ],
+  "note": ""
+ },
+ {
+  "cell": "tray_b24_lying_size",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M24",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   4,
+   5
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray_b24_standing_size",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M24",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   50,
+   51
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray_b24_leaning_size",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M24",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   12,
+   13
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray_b30_lying_size",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M30",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   16,
+   17
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray_b30_standing_size",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M30",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   70,
+   71
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray_b30_leaning_size",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M30",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   42,
+   43
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "p1_bolt_lying",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M30",
+  "wording": "bare",
+  "variant": "P1 public shape, no decoy",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   28,
+   29
+  ],
+  "seeds_public": [
+   30
+  ],
+  "note": ""
+ },
+ {
+  "cell": "p1_bolt_standing",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M30",
+  "wording": "bare",
+  "variant": "P1 public shape, no decoy",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   66,
+   67
+  ],
+  "seeds_public": [
+   68
+  ],
+  "note": ""
+ },
+ {
+  "cell": "p1_bolt_leaning",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M30",
+  "wording": "bare",
+  "variant": "P1 public shape, no decoy",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   50,
+   51
+  ],
+  "seeds_public": [
+   52
+  ],
+  "note": ""
+ },
+ {
+  "cell": "p1_washer_lying",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "washer:lying",
+  "sizes": "M33",
+  "wording": "bare",
+  "variant": "P1 public shape, no decoy",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   50,
+   51
+  ],
+  "seeds_public": [
+   52
+  ],
+  "note": ""
+ },
+ {
+  "cell": "tray_b30_lying_rule_larger",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M30 vs M16",
+  "wording": "rule",
+  "variant": "'larger'",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   38,
+   39
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray_b16_lying_rule_shorter",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M16 vs M24",
+  "wording": "rule",
+  "variant": "'shorter'",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   38,
+   39
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray_n24_lying_size",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "nut:lying",
+  "sizes": "M24 nut",
+  "wording": "size",
+  "variant": "decoy nut",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   78,
+   79
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray_n24_on_edge_size",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "nut:on_edge",
+  "sizes": "M24 nut",
+  "wording": "size",
+  "variant": "decoy nut",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   26,
+   27
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray_n30_lying_size",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "nut:lying",
+  "sizes": "M30 nut",
+  "wording": "size",
+  "variant": "decoy nut",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   58,
+   59
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray_n30_on_edge_size",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "nut:on_edge",
+  "sizes": "M30 nut",
+  "wording": "size",
+  "variant": "decoy nut",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   12,
+   13
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray_n36_lying_size",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "nut:lying",
+  "sizes": "M36 nut",
+  "wording": "size",
+  "variant": "decoy nut",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   26,
+   27
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray_n36_on_edge_size",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "nut:on_edge",
+  "sizes": "M36 nut",
+  "wording": "size",
+  "variant": "decoy nut",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   48,
+   49
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray_w33_lying_rule",
+  "goal_type": "tray",
+  "family": "tray",
+  "n_place": 1,
+  "start_pose": "washer:lying",
+  "sizes": "M33 vs M20 washer",
+  "wording": "rule",
+  "variant": "decoy M20 washer",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   46,
+   47
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_16_lying_size",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M16",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   76,
+   77
+  ],
+  "seeds_public": [
+   78
+  ],
+  "note": ""
+ },
+ {
+  "cell": "stand_16_standing_size",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M16",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   12,
+   13
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_16_leaning_size",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M16",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   24,
+   25
+  ],
+  "seeds_public": [
+   26
+  ],
+  "note": ""
+ },
+ {
+  "cell": "stand_24_lying_size",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M24",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   46,
+   47
+  ],
+  "seeds_public": [
+   48
+  ],
+  "note": ""
+ },
+ {
+  "cell": "stand_24_standing_size",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M24",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   10,
+   11
+  ],
+  "seeds_public": [
+   12
+  ],
+  "note": ""
+ },
+ {
+  "cell": "stand_24_leaning_size",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M24",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   0,
+   1
+  ],
+  "seeds_public": [
+   2
+  ],
+  "note": ""
+ },
+ {
+  "cell": "stand_30_lying_size",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M30",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   42,
+   43
+  ],
+  "seeds_public": [
+   44
+  ],
+  "note": ""
+ },
+ {
+  "cell": "stand_30_standing_size",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M30",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   62,
+   63
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_30_leaning_size",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M30",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   6,
+   7
+  ],
+  "seeds_public": [
+   8
+  ],
+  "note": ""
+ },
+ {
+  "cell": "stand_16_lying_rule_smaller",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M16 vs M30",
+  "wording": "rule",
+  "variant": "'smaller'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   10,
+   11
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_30_lying_rule_longer",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M30 vs M24",
+  "wording": "rule",
+  "variant": "'longer'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   20,
+   21
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_24_leaning_rule_larger",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M24 vs M16",
+  "wording": "rule",
+  "variant": "'larger'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   38,
+   39
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_24_lying_pos",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M24 vs M16",
+  "wording": "pos",
+  "variant": "'nearer the tray/robot'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   74,
+   75
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_30_lying_bare",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M30",
+  "wording": "bare",
+  "variant": "no decoy",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   14,
+   15
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_16_standing_bare",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M16",
+  "wording": "bare",
+  "variant": "no decoy",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   72,
+   73
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "bore_16_lying_size",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M16",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   76,
+   77
+  ],
+  "seeds_public": [
+   78
+  ],
+  "note": ""
+ },
+ {
+  "cell": "bore_16_standing_size",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M16",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   66,
+   67
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "bore_16_leaning_size",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M16",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   22,
+   23
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "bore_24_lying_size",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M24",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   46,
+   47
+  ],
+  "seeds_public": [
+   48
+  ],
+  "note": ""
+ },
+ {
+  "cell": "bore_24_standing_size",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M24",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   68,
+   69
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "bore_24_leaning_size",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M24",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   30,
+   31
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "bore_30_lying_size",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M30",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   42,
+   43
+  ],
+  "seeds_public": [
+   44
+  ],
+  "note": ""
+ },
+ {
+  "cell": "bore_30_standing_size",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M30",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   16,
+   17
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "bore_30_leaning_size",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M30",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   72,
+   73
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "bore_16_lying_rule_smaller",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M16 vs M24",
+  "wording": "rule",
+  "variant": "'smaller'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   74,
+   75
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "bore_30_lying_rule_larger",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M30 vs M24",
+  "wording": "rule",
+  "variant": "'larger'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   56,
+   57
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "bore_24_standing_rule_longer",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M24 vs M16",
+  "wording": "rule",
+  "variant": "'longer'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   8,
+   9
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "bore_24_leaning_rule_shorter",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M24 vs M30",
+  "wording": "rule",
+  "variant": "'shorter'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   4,
+   5
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "bore_24_lying_pos",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M24 vs M30",
+  "wording": "pos",
+  "variant": "'nearer the tray/robot'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   40,
+   41
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "bore_16_lying_pos",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M16 vs M24",
+  "wording": "pos",
+  "variant": "'nearer the tray/robot'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   74,
+   75
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "bore_30_lying_bare",
+  "goal_type": "bore",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M30",
+  "wording": "bare",
+  "variant": "no decoy",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   78,
+   79
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "washer_hole_16",
+  "goal_type": "washer_hole",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "washer:lying",
+  "sizes": "M33 over M16 hole",
+  "wording": "size",
+  "variant": "no decoy",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   38,
+   39
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "washer_hole_24",
+  "goal_type": "washer_hole",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "washer:lying",
+  "sizes": "M33 over M24 hole",
+  "wording": "size",
+  "variant": "no decoy",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   72,
+   73
+  ],
+  "seeds_public": [
+   74
+  ],
+  "note": ""
+ },
+ {
+  "cell": "washer_hole_30",
+  "goal_type": "washer_hole",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "washer:lying",
+  "sizes": "M33 over M30 hole",
+  "wording": "size",
+  "variant": "no decoy",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   56,
+   57
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "washer_hole_30_rule",
+  "goal_type": "washer_hole",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "washer:lying",
+  "sizes": "M33 vs M20 washer",
+  "wording": "rule",
+  "variant": "decoy M20 washer",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   78,
+   79
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stack_24_lying_size",
+  "goal_type": "stack",
+  "family": "stack",
+  "n_place": 2,
+  "start_pose": "bolt:lying+washer:lying",
+  "sizes": "M24 vs M16",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": true,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   54,
+   55
+  ],
+  "seeds_public": [
+   56
+  ],
+  "note": ""
+ },
+ {
+  "cell": "stack_24_standing_size",
+  "goal_type": "stack",
+  "family": "stack",
+  "n_place": 2,
+  "start_pose": "bolt:standing+washer:lying",
+  "sizes": "M24 vs M16",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": true,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   52,
+   53
+  ],
+  "seeds_public": [
+   54
+  ],
+  "note": ""
+ },
+ {
+  "cell": "stack_24_leaning_size",
+  "goal_type": "stack",
+  "family": "stack",
+  "n_place": 2,
+  "start_pose": "bolt:leaning+washer:lying",
+  "sizes": "M24 vs M16",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": true,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   44,
+   45
+  ],
+  "seeds_public": [
+   46
+  ],
+  "note": ""
+ },
+ {
+  "cell": "stack_30_lying_size",
+  "goal_type": "stack",
+  "family": "stack",
+  "n_place": 2,
+  "start_pose": "bolt:lying+washer:lying",
+  "sizes": "M30 vs M16",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": true,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   50,
+   51
+  ],
+  "seeds_public": [
+   52
+  ],
+  "note": ""
+ },
+ {
+  "cell": "stack_30_standing_size",
+  "goal_type": "stack",
+  "family": "stack",
+  "n_place": 2,
+  "start_pose": "bolt:standing+washer:lying",
+  "sizes": "M30 vs M16",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": true,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   0,
+   1
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stack_30_leaning_size",
+  "goal_type": "stack",
+  "family": "stack",
+  "n_place": 2,
+  "start_pose": "bolt:leaning+washer:lying",
+  "sizes": "M30 vs M16",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": true,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   42,
+   43
+  ],
+  "seeds_public": [
+   44
+  ],
+  "note": ""
+ },
+ {
+  "cell": "stack_30_lying_rule_larger",
+  "goal_type": "stack",
+  "family": "stack",
+  "n_place": 2,
+  "start_pose": "bolt:lying+washer:lying",
+  "sizes": "M30 vs M24",
+  "wording": "rule",
+  "variant": "'larger', decoy M24",
+  "ordered": true,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   26,
+   27
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stack_24_lying_rule_smaller",
+  "goal_type": "stack",
+  "family": "stack",
+  "n_place": 2,
+  "start_pose": "bolt:lying+washer:lying",
+  "sizes": "M24 vs M30",
+  "wording": "rule",
+  "variant": "'smaller', decoy M30",
+  "ordered": true,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   72,
+   73
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stack_24_lying_unordered",
+  "goal_type": "stack",
+  "family": "stack",
+  "n_place": 2,
+  "start_pose": "bolt:lying+washer:lying",
+  "sizes": "M24 vs M16",
+  "wording": "size",
+  "variant": "decoy bolt, unordered",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   14,
+   15
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stack_30_standing_bare",
+  "goal_type": "stack",
+  "family": "stack",
+  "n_place": 2,
+  "start_pose": "bolt:standing+washer:lying",
+  "sizes": "M30",
+  "wording": "bare",
+  "variant": "no decoy",
+  "ordered": true,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   4,
+   5
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "ring_24_standing_size",
+  "goal_type": "ring",
+  "family": "ring",
+  "n_place": 1,
+  "start_pose": "bolt:standing+washer:lying",
+  "sizes": "M24 vs M16",
+  "wording": "size",
+  "variant": "decoy bolt lying",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   26,
+   27
+  ],
+  "seeds_public": [
+   28
+  ],
+  "note": ""
+ },
+ {
+  "cell": "ring_24_standing_bare",
+  "goal_type": "ring",
+  "family": "ring",
+  "n_place": 1,
+  "start_pose": "bolt:standing+washer:lying",
+  "sizes": "M24",
+  "wording": "bare",
+  "variant": "no decoy",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   30,
+   31
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "ring_30_standing_size",
+  "goal_type": "ring",
+  "family": "ring",
+  "n_place": 1,
+  "start_pose": "bolt:standing+washer:lying",
+  "sizes": "M30 vs M16",
+  "wording": "size",
+  "variant": "decoy bolt lying",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   46,
+   47
+  ],
+  "seeds_public": [
+   48
+  ],
+  "note": ""
+ },
+ {
+  "cell": "ring_30_standing_bare",
+  "goal_type": "ring",
+  "family": "ring",
+  "n_place": 1,
+  "start_pose": "bolt:standing+washer:lying",
+  "sizes": "M30",
+  "wording": "bare",
+  "variant": "no decoy",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   10,
+   11
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "ring_30_standing_rule_larger",
+  "goal_type": "ring",
+  "family": "ring",
+  "n_place": 1,
+  "start_pose": "bolt:standing+washer:lying",
+  "sizes": "M30 vs M24",
+  "wording": "rule",
+  "variant": "'larger', decoy M24 lying",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   76,
+   77
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "ring_24_standing_decoy_standing",
+  "goal_type": "ring",
+  "family": "ring",
+  "n_place": 1,
+  "start_pose": "bolt:standing+washer:lying+decoy:standing",
+  "sizes": "M24 vs M30 (both standing)",
+  "wording": "size",
+  "variant": "decoy bolt also standing",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   66,
+   67
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "ring_30_standing_nut_decoy",
+  "goal_type": "ring",
+  "family": "ring",
+  "n_place": 1,
+  "start_pose": "bolt:standing+washer:lying",
+  "sizes": "M30 + M30 nut",
+  "wording": "size",
+  "variant": "nut on the table (decoy)",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   0,
+   1
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pocket_24_lying_size",
+  "goal_type": "pocket",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "nut:lying",
+  "sizes": "M24 nut",
+  "wording": "size",
+  "variant": "decoy nut",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   78,
+   79
+  ],
+  "seeds_public": [
+   80
+  ],
+  "note": ""
+ },
+ {
+  "cell": "pocket_24_on_edge_size",
+  "goal_type": "pocket",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "nut:on_edge",
+  "sizes": "M24 nut",
+  "wording": "size",
+  "variant": "decoy nut",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   26,
+   27
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pocket_30_lying_size",
+  "goal_type": "pocket",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "nut:lying",
+  "sizes": "M30 nut",
+  "wording": "size",
+  "variant": "decoy nut",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   10,
+   11
+  ],
+  "seeds_public": [
+   12
+  ],
+  "note": ""
+ },
+ {
+  "cell": "pocket_30_on_edge_size",
+  "goal_type": "pocket",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "nut:on_edge",
+  "sizes": "M30 nut",
+  "wording": "size",
+  "variant": "decoy nut",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   44,
+   45
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pocket_36_lying_size",
+  "goal_type": "pocket",
+  "family": "m36",
+  "n_place": 1,
+  "start_pose": "nut:lying",
+  "sizes": "M36 nut",
+  "wording": "size",
+  "variant": "decoy nut",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   74,
+   75
+  ],
+  "seeds_public": [
+   76
+  ],
+  "note": ""
+ },
+ {
+  "cell": "pocket_36_on_edge_size",
+  "goal_type": "pocket",
+  "family": "m36",
+  "n_place": 1,
+  "start_pose": "nut:on_edge",
+  "sizes": "M36 nut",
+  "wording": "size",
+  "variant": "decoy nut",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   64,
+   65
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pocket_36_lying_rule_larger",
+  "goal_type": "pocket",
+  "family": "m36",
+  "n_place": 1,
+  "start_pose": "nut:lying",
+  "sizes": "M36 vs M30 nut",
+  "wording": "rule",
+  "variant": "'larger'",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   22,
+   23
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pocket_24_lying_rule_smaller",
+  "goal_type": "pocket",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "nut:lying",
+  "sizes": "M24 vs M36 nut",
+  "wording": "rule",
+  "variant": "'smaller'",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   40,
+   41
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pocket_30_lying_pos",
+  "goal_type": "pocket",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "nut:lying",
+  "sizes": "M30 vs M24 nut",
+  "wording": "pos",
+  "variant": "'nearer the tray/robot'",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   44,
+   45
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pocket_30_on_edge_bare",
+  "goal_type": "pocket",
+  "family": "other",
+  "n_place": 1,
+  "start_pose": "nut:on_edge",
+  "sizes": "M30 nut",
+  "wording": "bare",
+  "variant": "no decoy",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   56,
+   57
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pair_16_24_lying_lying",
+  "goal_type": "pair",
+  "family": "pair",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M16 bolt + M24 nut (decoy M24)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   16,
+   17
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pair_16_30_lying_lying",
+  "goal_type": "pair",
+  "family": "pair",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M16 bolt + M30 nut (decoy M24)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   0,
+   1
+  ],
+  "seeds_public": [
+   2
+  ],
+  "note": ""
+ },
+ {
+  "cell": "pair_16_36_lying_lying",
+  "goal_type": "pair",
+  "family": "m36",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M16 bolt + M36 nut (decoy M24)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   74,
+   75
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pair_24_24_lying_lying",
+  "goal_type": "pair",
+  "family": "pair",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M24 bolt + M24 nut (decoy M16)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   62,
+   63
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pair_24_30_lying_lying",
+  "goal_type": "pair",
+  "family": "pair",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M24 bolt + M30 nut (decoy M16)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   78,
+   79
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pair_24_36_lying_lying",
+  "goal_type": "pair",
+  "family": "m36",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M24 bolt + M36 nut (decoy M16)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   36,
+   37
+  ],
+  "seeds_public": [
+   38
+  ],
+  "note": ""
+ },
+ {
+  "cell": "pair_30_24_lying_lying",
+  "goal_type": "pair",
+  "family": "pair",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M30 bolt + M24 nut (decoy M16)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   70,
+   71
+  ],
+  "seeds_public": [
+   72
+  ],
+  "note": ""
+ },
+ {
+  "cell": "pair_30_30_lying_lying",
+  "goal_type": "pair",
+  "family": "pair",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M30 bolt + M30 nut (decoy M16)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   22,
+   23
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pair_30_36_lying_lying",
+  "goal_type": "pair",
+  "family": "m36",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M30 bolt + M36 nut (decoy M16)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   60,
+   61
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pair_16_24_leaning_lying",
+  "goal_type": "pair",
+  "family": "pair",
+  "n_place": 2,
+  "start_pose": "bolt:leaning+nut:lying",
+  "sizes": "M16 bolt + M24 nut (decoy M24)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   48,
+   49
+  ],
+  "seeds_public": [
+   50
+  ],
+  "note": ""
+ },
+ {
+  "cell": "pair_24_30_standing_lying",
+  "goal_type": "pair",
+  "family": "pair",
+  "n_place": 2,
+  "start_pose": "bolt:standing+nut:lying",
+  "sizes": "M24 bolt + M30 nut (decoy M16)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   44,
+   45
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pair_30_36_leaning_lying",
+  "goal_type": "pair",
+  "family": "m36",
+  "n_place": 2,
+  "start_pose": "bolt:leaning+nut:lying",
+  "sizes": "M30 bolt + M36 nut (decoy M16)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   40,
+   41
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pair_24_24_lying_on_edge",
+  "goal_type": "pair",
+  "family": "pair",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:on_edge",
+  "sizes": "M24 bolt + M24 nut (decoy M16)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   22,
+   23
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pair_16_36_lying_on_edge",
+  "goal_type": "pair",
+  "family": "m36",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:on_edge",
+  "sizes": "M16 bolt + M36 nut (decoy M24)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   18,
+   19
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pair_30_30_standing_on_edge",
+  "goal_type": "pair",
+  "family": "pair",
+  "n_place": 2,
+  "start_pose": "bolt:standing+nut:on_edge",
+  "sizes": "M30 bolt + M30 nut (decoy M16)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   70,
+   71
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pair_24_30_leaning_on_edge",
+  "goal_type": "pair",
+  "family": "pair",
+  "n_place": 2,
+  "start_pose": "bolt:leaning+nut:on_edge",
+  "sizes": "M24 bolt + M30 nut (decoy M16)",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   76,
+   77
+  ],
+  "seeds_public": [
+   78
+  ],
+  "note": ""
+ },
+ {
+  "cell": "pair_24_30_lying_lying_ord",
+  "goal_type": "pair",
+  "family": "pair",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M24 bolt + M30 nut (decoy M16)",
+  "wording": "size",
+  "variant": "decoy bolt, ordered",
+  "ordered": true,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   42,
+   43
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "pair_16_36_lying_lying_nb",
+  "goal_type": "pair",
+  "family": "m36",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M16 bolt + M36 nut (decoy M24)",
+  "wording": "size",
+  "variant": "decoy bolt, ordered",
+  "ordered": true,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   46,
+   47
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "p2_lying_lying_rule",
+  "goal_type": "fixture",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M16 bolt + M30 nut (decoy M24)",
+  "wording": "rule",
+  "variant": "P2 public shape",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   0,
+   1
+  ],
+  "seeds_public": [
+   2
+  ],
+  "note": ""
+ },
+ {
+  "cell": "p2_lying_on_edge_rule",
+  "goal_type": "fixture",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:on_edge",
+  "sizes": "M16 bolt + M30 nut (decoy M24)",
+  "wording": "rule",
+  "variant": "P2 public shape",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   44,
+   45
+  ],
+  "seeds_public": [
+   46
+  ],
+  "note": ""
+ },
+ {
+  "cell": "p2_leaning_lying_rule",
+  "goal_type": "fixture",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:leaning+nut:lying",
+  "sizes": "M16 bolt + M30 nut (decoy M24)",
+  "wording": "rule",
+  "variant": "P2 public shape",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   52,
+   53
+  ],
+  "seeds_public": [
+   54
+  ],
+  "note": ""
+ },
+ {
+  "cell": "p2_leaning_on_edge_rule",
+  "goal_type": "fixture",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:leaning+nut:on_edge",
+  "sizes": "M16 bolt + M30 nut (decoy M24)",
+  "wording": "rule",
+  "variant": "P2 public shape",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   68,
+   69
+  ],
+  "seeds_public": [
+   70
+  ],
+  "note": ""
+ },
+ {
+  "cell": "p2_lying_lying_shorter",
+  "goal_type": "fixture",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M16 bolt + M30 nut (decoy M24)",
+  "wording": "rule",
+  "variant": "P2 public shape",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   0,
+   1
+  ],
+  "seeds_public": [
+   2
+  ],
+  "note": ""
+ },
+ {
+  "cell": "p2_lying_lying_pos",
+  "goal_type": "fixture",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M16 bolt + M30 nut (decoy M24)",
+  "wording": "pos",
+  "variant": "P2 public shape",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   62,
+   63
+  ],
+  "seeds_public": [
+   64
+  ],
+  "note": ""
+ },
+ {
+  "cell": "p2like_30_36_larger",
+  "goal_type": "fixture",
+  "family": "m36",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M30 bolt + M36 nut (decoy M16)",
+  "wording": "rule",
+  "variant": "P2 shape, 'larger', M36 nut",
+  "ordered": false,
+  "weight": 1.0,
+  "public": false,
+  "seeds_eval": [
+   70,
+   71
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "p2like_24_24_larger_standing",
+  "goal_type": "fixture",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+nut:on_edge",
+  "sizes": "M24 bolt + M24 nut (decoy M16)",
+  "wording": "rule",
+  "variant": "P2 shape, 'larger', standing bolt",
+  "ordered": false,
+  "weight": 1.0,
+  "public": false,
+  "seeds_eval": [
+   28,
+   29
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray2_b24_n30",
+  "goal_type": "tray2",
+  "family": "tray",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M24 bolt + M30 nut",
+  "wording": "size",
+  "variant": "decoy bolt",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   66,
+   67
+  ],
+  "seeds_public": [
+   68
+  ],
+  "note": ""
+ },
+ {
+  "cell": "tray2_b30_w33_standing",
+  "goal_type": "tray2",
+  "family": "tray",
+  "n_place": 2,
+  "start_pose": "bolt:standing+washer:lying",
+  "sizes": "M30 bolt + M33 washer",
+  "wording": "bare",
+  "variant": "no decoy",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   58,
+   59
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "tray2_n24_n36",
+  "goal_type": "tray2",
+  "family": "tray",
+  "n_place": 2,
+  "start_pose": "nut_a:on_edge+nut_b:lying",
+  "sizes": "M24 + M36 nut",
+  "wording": "size",
+  "variant": "two nuts",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   48,
+   49
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "bolts2_16_30_lying_lying",
+  "goal_type": "bolts2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt16:lying+bolt30:lying",
+  "sizes": "M16 + M30 bolts",
+  "wording": "size",
+  "variant": "two bolts, no decoy",
+  "ordered": false,
+  "weight": 1.0,
+  "public": true,
+  "seeds_eval": [
+   38,
+   39
+  ],
+  "seeds_public": [
+   40
+  ],
+  "note": ""
+ },
+ {
+  "cell": "bolts2_24_30_standing_lying",
+  "goal_type": "bolts2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt24:standing+bolt30:lying",
+  "sizes": "M24 + M30 bolts",
+  "wording": "size",
+  "variant": "two bolts, no decoy",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   56,
+   57
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "bolts2_16_24_leaning_lying",
+  "goal_type": "bolts2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt16:leaning+bolt24:lying",
+  "sizes": "M16 + M24 bolts",
+  "wording": "size",
+  "variant": "two bolts, no decoy",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   68,
+   69
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "nuts2_24_36_lying_lying",
+  "goal_type": "nuts2",
+  "family": "m36",
+  "n_place": 2,
+  "start_pose": "nut24:lying+nut36:lying",
+  "sizes": "M24 + M36 nuts",
+  "wording": "size",
+  "variant": "two nuts, no decoy",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   64,
+   65
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "nuts2_30_36_on_edge_lying",
+  "goal_type": "nuts2",
+  "family": "m36",
+  "n_place": 2,
+  "start_pose": "nut30:on_edge+nut36:lying",
+  "sizes": "M30 + M36 nuts",
+  "wording": "size",
+  "variant": "two nuts, no decoy",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   8,
+   9
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "mixed_bore24_washer16",
+  "goal_type": "mixed",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:lying+washer:lying",
+  "sizes": "M24 bolt + washer over M16 hole",
+  "wording": "size",
+  "variant": "bore + washer over another hole",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   28,
+   29
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "mixed_stand24_pocket30",
+  "goal_type": "mixed",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:lying+nut:lying",
+  "sizes": "M24 bolt stand + M30 nut pocket",
+  "wording": "size",
+  "variant": "stand + pocket",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   56,
+   57
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "mixed_bore30_nut24tray",
+  "goal_type": "mixed",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+nut:on_edge",
+  "sizes": "M30 bolt hole + M24 nut tray",
+  "wording": "size",
+  "variant": "bore + nut to tray",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   0,
+   1
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "mixed_pocket36_washer_tray",
+  "goal_type": "mixed",
+  "family": "m36",
+  "n_place": 2,
+  "start_pose": "nut:lying+washer:lying",
+  "sizes": "M36 nut pocket + washer tray",
+  "wording": "size",
+  "variant": "pocket + washer to tray",
+  "ordered": false,
+  "weight": 0.5,
+  "public": false,
+  "seeds_eval": [
+   44,
+   45
+  ],
+  "seeds_public": [],
+  "note": ""
+ }
+]

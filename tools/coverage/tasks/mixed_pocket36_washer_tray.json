@@ -1,0 +1,64 @@
+{
+ "task_id": "mixed_pocket36_washer_tray",
+ "kind": "tabletop",
+ "visibility": "public",
+ "description": "coverage cell: mixed / M36 nut pocket + washer tray / start {'nut': 'lying', 'washer': 'lying'} / size wording / pocket + washer to tray",
+ "instructions": [
+  "Seat the M36 nut in its hex pocket, then put the washer in the tray.",
+  "Put the washer in the tray and the M36 nut in its matching hex pocket."
+ ],
+ "parts": [
+  {
+   "id": "nut",
+   "part": "nut_m36",
+   "spawn": {
+    "xy": [
+     0.69,
+     -0.17
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  },
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.88,
+     -0.16
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "nut",
+   "seat": "hex_m36"
+  },
+  {
+   "part": "washer",
+   "seat": "tray"
+  }
+ ],
+ "ordered": false,
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "nut_m16"
+  }
+ ],
+ "spawn_swap": true
+}
