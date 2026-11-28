@@ -26,6 +26,8 @@ PARAMS = {
     "tray_dy": (0.0, 0.02),
     "drop": (0.06, 0.02),
     "gain": (8.0, 2.0),
+    "along_lean": (-0.03, 0.02),
+    "z_lean": (0.0, 0.02),
 }
 NAMES = list(PARAMS)
 INIT = np.array([v[0] for v in PARAMS.values()])
@@ -63,15 +65,20 @@ class ScriptedController:
         pos, rot = env.part_pose(self.part)
         axis = rot[:, 0]
         if self.shape == "bolt":
-            standing = abs(axis[2]) > 0.7
-            g = pos + p["along"] * axis
-            if standing:
-                z = pos[2] + p["z_stand"]
+            tilt = abs(axis[2])
+            h = np.array([axis[0], axis[1], 0.0])
+            h /= np.linalg.norm(h) + 1e-9
+            if tilt > 0.95:  # standing on its head
+                g = pos + p["along"] * axis
+                z = g[2] + p["z_stand"]
                 close = self._current_close_dir()
-            else:
+            elif tilt > 0.3:  # leaning on the fixture: pinch the raised shank across its axis
+                g = pos + p["along_lean"] * axis
+                z = g[2] + p["z_lean"]
+                close = np.array([-h[1], h[0], 0.0])
+            else:  # lying
+                g = pos + p["along"] * axis
                 z = pos[2] + p["z_lying"]
-                h = np.array([axis[0], axis[1], 0.0])
-                h /= np.linalg.norm(h) + 1e-9
                 close = np.array([-h[1], h[0], 0.0])
             g = g + p["lateral"] * close
         else:
