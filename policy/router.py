@@ -71,6 +71,7 @@ from __future__ import annotations
 
 import concurrent.futures as cf
 import os
+import queue
 import re
 import threading
 import time
@@ -454,8 +455,20 @@ class _Caller:
     the specialist takes no new episode until it has."""
 
     def __init__(self):
-        self.pool = cf.ThreadPoolExecutor(max_workers=1, thread_name_prefix="router-delegate")
+        # One persistent daemon thread (the same thread for every call, so thread-local state is stable; a
+        # daemon, so an abandoned call can never hold the process open at exit).
+        self.jobs: queue.SimpleQueue = queue.SimpleQueue()
         self.pending: cf.Future | None = None
+        threading.Thread(target=self._loop, name="router-delegate", daemon=True).start()
+
+    def _loop(self):
+        while True:
+            fn, arg, fut = self.jobs.get()
+            if fut.set_running_or_notify_cancel():
+                try:
+                    fut.set_result(fn(arg))
+                except BaseException as exc:  # noqa: BLE001 - handed to the caller
+                    fut.set_exception(exc)
 
     @property
     def busy(self) -> bool:
@@ -464,7 +477,8 @@ class _Caller:
     def call(self, fn, obs, timeout: float):
         if self.busy:
             raise TimeoutError("an earlier call is still running")
-        fut = self.pool.submit(fn, obs)
+        fut: cf.Future = cf.Future()
+        self.jobs.put((fn, obs, fut))
         try:
             return fut.result(timeout=timeout)
         except cf.TimeoutError:
