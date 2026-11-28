@@ -489,7 +489,7 @@ class NataliePolicyV1(Policy):
                     self._recheck(st, obs, views, cams)
                 st.target = self._choose(goal, views, cams, st.fixture)
                 st.notes.extend(f"goal {st.gi}: {msg}" for msg in self.classical_notes)
-                if (ws.SEARCH and st.target is None and st.fixture is not None
+                if (ws.SEARCH and st.fixture is not None and (st.target is None or ws.weak(st.target))
                         and self._search_start(st, obs, q, goal)):
                     return self._act(st, obs)
             if (SILHOUETTE_POSE and st.target is not None and st.target.part_id.startswith("bolt")
@@ -807,9 +807,10 @@ class NataliePolicyV1(Policy):
             return False
         st.searched_goal = st.gi
         st.search = {"goal": goal, "poses": poses, "i": 0, "pool": list(getattr(self, "last_candidates", [])),
-                     "seen": [], "found": None, "weak": None, "start": step}
+                     "seen": [], "found": None, "weak": st.target, "start": step}
         self._search_move(st)
-        st.notes.append(f"goal {st.gi}: part not found from the look pose; wrist search over "
+        why = "part not found" if st.target is None else f"only a weak hit ({st.target.part_id}, conf {st.target.conf:.2f})"
+        st.notes.append(f"goal {st.gi}: {why} from the look pose; wrist search over "
                         f"{[p[0] for p in poses]} (seen so far: {sorted(e.part_id for e in st.search['pool'])})")
         return True
 
