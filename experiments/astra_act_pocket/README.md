@@ -148,3 +148,24 @@ The development starts also appear in the six-family panel. Fresh M16 seeds were
 To reproduce the fresh comparison, run the previous and new releases with their respective code and weights. Select `lean-stack` for the previous release and `stand-pose` for this one. For the new release use `python -m experiments.astra_act_pocket.panel stand-pose 37400 12 --tasks stand_16` with the repository evaluation module and `RC_SAFETY_STOP=enforce`.
 
 [Private package](https://github.com/tika/realitycheck/releases/tag/jooncodex-stand-pose-3939e2d) · [Scores](stand-pose-results.json) · [Matched episodes](stand-pose-rollouts.jsonl)
+
+## Wrist-guided M24 nut placement
+
+The offline M24 specialist locates the nut and its matching hex pocket from the overhead wrist image. An image patch classifier distinguishes the requested nut from nearby parts. A second network estimates the pick location, orientation, and whether the nut is standing on edge. A regression model estimates the pocket position and orientation. The policy uses the existing feedback controller for tipping, picking and placement. It activates for an explicitly sized M24 nut or M24 pocket. Instructions with relative size or proximity qualifiers continue through the previous policy.
+
+The training split contains 240 newly rendered wrist views of paired assemblies and 160 of single-nut placement. In 48 held-out paired images, the median errors were 0.72 mm at pickup and 2.66 mm at the pocket. The image classifier selected the correct nut within seven pixels in 44 of those 48 images, 47 of 48 independently rendered single-nut scenes, and 125 of 128 further mixed-bolt scenes. Simulator poses supplied training labels and isolated diagnostic measurements. The released policy receives contestant observations.
+
+| Comparison with 3939e2d | Previous score | M24 specialist | Full completions | Protective stops |
+| --- | ---: | ---: | ---: | ---: |
+| M24 development, 12 episodes | 8.44 | 57.46 | 1 → 8 | 10 → 0 |
+| Held-out M24, 18 episodes | 7.24 | 59.20 | 1 → 13 | 11 → 1 |
+| Fresh packaged M24, 8 episodes | 1.49 | 45.04 | 0 → 4 | 6 → 0 |
+| Cross-size practice, 72 episodes, weighted | 63.41 | 64.94 | 38 → 42 | 15 → 6 |
+
+The 18 held-out episodes used six starts per task. Single-nut placement improved from 0 to 6 completions, nut-first M16-bolt/M24-nut pairs from 1 to 3, and bolt-first M30-bolt/M24-nut pairs from 0 to 4. The remaining stop occurred during lowering on the nut-first task. In the eight fresh packaged episodes, the new policy completed three of four single-nut placements and one of four two-part assemblies.
+
+The cross-size panel covers four starts per configuration, all nine unordered bolt/nut size combinations, three standing-bolt sizes, two ring sizes, two stack sizes and both public tasks. Twelve M24 pair rows were measured for both policies. Sixty rows outside the route reuse their measured baseline scores. Each task family's mean receives the published public or hidden weight. Keanu separately reported 57.91 on a 136-start team benchmark for the preceding release 3939e2d. These two panels use different task mixes. The official score for this release is unknown.
+
+To reproduce the training data, run the repository's `scenes` module into the same `train` directory for `pair_24_24_any 41000 240` and `pocket_24 43000 160`. Run `python -m experiments.astra_act_pocket.vision ROOT base.pt --steps 900`, followed by `python -m experiments.astra_act_pocket.ranker ROOT base.pt m24_pose.pt`. Put the ranked checkpoint at the weights root. To run the packaged detector and controller, use `experiments.astra_act_pocket.small_nut:SmallNutPolicy`. The repository's panel command for the final holdout is `python -m experiments.astra_act_pocket.panel small-nut 48200 4 --tasks pair_24_24_any pocket_24` with force stops enforced. The package passed all ten contestant SDK checks.
+
+[Private package](https://github.com/tika/realitycheck/releases/tag/jooncodex-m24-pocket-ae63018) · [Summary](small-nut-results.json) · [Paired episodes](small-nut-rollouts.jsonl)

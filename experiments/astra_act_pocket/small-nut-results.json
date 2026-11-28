@@ -1,0 +1,426 @@
+{
+  "pack": "b19c5a62",
+  "baseline": "3939e2d",
+  "entry": "experiments.astra_act_pocket.small_nut:SmallNutPolicy",
+  "safety": "enforce",
+  "cross_size_method": "Nine unordered bolt and pocket combinations, three stand sizes, two ring and two stack sizes, two public tasks; four practice starts per configuration. Inherited rows use the prior observation-only policy scores where the new M24 route is inactive. Stack rows use da1ca2d, which has the same stack behavior. Use equal means within each family and published family weights.",
+  "sdk_passed": 10,
+  "training": {
+    "paired": 240,
+    "isolated": 160
+  },
+  "vision_checks": {
+    "pair_16_24": {
+      "correct_choice": 44,
+      "n": 48,
+      "median_pick_mm": 0.719,
+      "median_seat_mm": 2.663
+    },
+    "isolated_pocket": {
+      "correct_choice": 47,
+      "n": 48
+    },
+    "two_bolt_sizes": {
+      "correct_choice": 125,
+      "n": 128
+    },
+    "correct_choice_definition": "ranked patch within 7 pixels of the labelled nut centre"
+  },
+  "scores": {
+    "development": {
+      "all": {
+        "previous": {
+          "n": 12,
+          "completed": 1,
+          "stops": 10,
+          "mean": 8.4435
+        },
+        "candidate": {
+          "n": 12,
+          "completed": 8,
+          "stops": 0,
+          "mean": 57.4581
+        }
+      },
+      "pair_24_24_any": {
+        "previous": {
+          "n": 6,
+          "completed": 1,
+          "stops": 4,
+          "mean": 16.2132
+        },
+        "candidate": {
+          "n": 6,
+          "completed": 2,
+          "stops": 0,
+          "mean": 28.3896
+        }
+      },
+      "pocket_24": {
+        "previous": {
+          "n": 6,
+          "completed": 0,
+          "stops": 6,
+          "mean": 0.6738
+        },
+        "candidate": {
+          "n": 6,
+          "completed": 6,
+          "stops": 0,
+          "mean": 86.5266
+        }
+      }
+    },
+    "held_out": {
+      "all": {
+        "previous": {
+          "n": 18,
+          "completed": 1,
+          "stops": 11,
+          "mean": 7.2374
+        },
+        "candidate": {
+          "n": 18,
+          "completed": 13,
+          "stops": 1,
+          "mean": 59.198
+        }
+      },
+      "pair_16_24_nb": {
+        "previous": {
+          "n": 6,
+          "completed": 1,
+          "stops": 3,
+          "mean": 14.2936
+        },
+        "candidate": {
+          "n": 6,
+          "completed": 3,
+          "stops": 1,
+          "mean": 39.4953
+        }
+      },
+      "pair_30_24_bn": {
+        "previous": {
+          "n": 6,
+          "completed": 0,
+          "stops": 2,
+          "mean": 7.4185
+        },
+        "candidate": {
+          "n": 6,
+          "completed": 4,
+          "stops": 0,
+          "mean": 51.0512
+        }
+      },
+      "pocket_24": {
+        "previous": {
+          "n": 6,
+          "completed": 0,
+          "stops": 6,
+          "mean": 0.0
+        },
+        "candidate": {
+          "n": 6,
+          "completed": 6,
+          "stops": 0,
+          "mean": 87.0475
+        }
+      }
+    },
+    "final_package": {
+      "all": {
+        "previous": {
+          "n": 8,
+          "completed": 0,
+          "stops": 6,
+          "mean": 1.4915
+        },
+        "candidate": {
+          "n": 8,
+          "completed": 4,
+          "stops": 0,
+          "mean": 45.0379
+        }
+      },
+      "pair_24_24_any": {
+        "previous": {
+          "n": 4,
+          "completed": 0,
+          "stops": 2,
+          "mean": 2.9829
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 1,
+          "stops": 0,
+          "mean": 24.1825
+        }
+      },
+      "pocket_24": {
+        "previous": {
+          "n": 4,
+          "completed": 0,
+          "stops": 4,
+          "mean": 0.0
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 65.8933
+        }
+      }
+    },
+    "m30_transfer_trial": {
+      "all": {
+        "previous": {
+          "n": 20,
+          "completed": 5,
+          "stops": 5,
+          "mean": 23.1979
+        },
+        "candidate": {
+          "n": 20,
+          "completed": 8,
+          "stops": 0,
+          "mean": 34.2401
+        }
+      },
+      "pair_16_30_any": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 1,
+          "mean": 23.8973
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 0,
+          "stops": 0,
+          "mean": 7.831
+        }
+      },
+      "pair_24_30_any": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 1,
+          "mean": 23.362
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 41.4763
+        }
+      },
+      "pair_24_30_bn": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 1,
+          "mean": 22.0227
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 39.558
+        }
+      },
+      "pair_24_30_nb": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 1,
+          "mean": 22.7753
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 41.4763
+        }
+      },
+      "pair_30_30_any": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 1,
+          "mean": 23.9323
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 40.859
+        }
+      }
+    },
+    "m30_preserve_order_trial": {
+      "all": {
+        "previous": {
+          "n": 12,
+          "completed": 3,
+          "stops": 3,
+          "mean": 23.7306
+        },
+        "candidate": {
+          "n": 12,
+          "completed": 5,
+          "stops": 0,
+          "mean": 35.6013
+        }
+      },
+      "pair_16_30_any": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 1,
+          "mean": 23.8973
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 1,
+          "stops": 0,
+          "mean": 25.1549
+        }
+      },
+      "pair_24_30_any": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 1,
+          "mean": 23.362
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 40.8973
+        }
+      },
+      "pair_30_30_any": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 1,
+          "mean": 23.9323
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 40.7516
+        }
+      }
+    },
+    "cross_size": {
+      "all": {
+        "previous": {
+          "n": 72,
+          "completed": 38,
+          "stops": 15,
+          "mean": 48.1313
+        },
+        "candidate": {
+          "n": 72,
+          "completed": 42,
+          "stops": 6,
+          "mean": 52.217
+        }
+      },
+      "bolt_and_nut_to_fixture": {
+        "previous": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 57.6973
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 57.6973
+        }
+      },
+      "bolt_to_tray": {
+        "previous": {
+          "n": 4,
+          "completed": 4,
+          "stops": 0,
+          "mean": 101.7823
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 4,
+          "stops": 0,
+          "mean": 101.7823
+        }
+      },
+      "pair": {
+        "previous": {
+          "n": 36,
+          "completed": 10,
+          "stops": 12,
+          "mean": 25.645
+        },
+        "candidate": {
+          "n": 36,
+          "completed": 14,
+          "stops": 3,
+          "mean": 33.8165
+        }
+      },
+      "ring": {
+        "previous": {
+          "n": 8,
+          "completed": 8,
+          "stops": 0,
+          "mean": 89.2408
+        },
+        "candidate": {
+          "n": 8,
+          "completed": 8,
+          "stops": 0,
+          "mean": 89.2408
+        }
+      },
+      "stack": {
+        "previous": {
+          "n": 8,
+          "completed": 5,
+          "stops": 0,
+          "mean": 53.3531
+        },
+        "candidate": {
+          "n": 8,
+          "completed": 5,
+          "stops": 0,
+          "mean": 53.3531
+        }
+      },
+      "stand": {
+        "previous": {
+          "n": 12,
+          "completed": 8,
+          "stops": 3,
+          "mean": 63.6302
+        },
+        "candidate": {
+          "n": 12,
+          "completed": 8,
+          "stops": 3,
+          "mean": 63.6302
+        }
+      },
+      "weighted": {
+        "previous": 63.4104,
+        "candidate": 64.9426
+      }
+    }
+  },
+  "package_sha256": "c4236c2e902930fc46e0090243a10bb31f8d7dce372ec17f32cf6a1a521d21ef"
+}
