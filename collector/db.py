@@ -55,7 +55,7 @@ class CollectorDB:
                     num_steps INTEGER NOT NULL DEFAULT 0,
                     duration_ms INTEGER NOT NULL DEFAULT 0,
                     task_complete INTEGER NOT NULL DEFAULT 0,
-                    wrong_part_penalty INTEGER NOT NULL DEFAULT 0,
+                    wrong_part_penalty INTEGER DEFAULT NULL,
                     storage_dir TEXT NOT NULL,
                     total_bytes INTEGER NOT NULL DEFAULT 0,
                     notes TEXT NOT NULL DEFAULT '',
@@ -130,6 +130,7 @@ class CollectorDB:
         session_id: str = "",
         consent_given: bool = True,
         user_agent: str = "",
+        supplied_token: str = "",
     ) -> dict[str, Any]:
         now = utc_now_iso()
         new_token = secrets.token_urlsafe(24)
@@ -144,6 +145,10 @@ class CollectorDB:
 
             if existing:
                 token = existing["session_token"]
+                if not supplied_token or not secrets.compare_digest(supplied_token, token):
+                    raise PermissionError(
+                        "Existing participant session requires its original browser session cookie."
+                    )
                 conn.execute(
                     """
                     UPDATE participant_sessions
@@ -195,6 +200,7 @@ class CollectorDB:
             "episodes_submitted": len(ep_list),
             "completed_episodes_submitted": len(completed),
             "completed_task_ids": [e["task_id"] for e in completed],
+            "all_task_ids": [e["task_id"] for e in ep_list],
             "episodes": ep_list,
         }
 
@@ -225,7 +231,27 @@ class CollectorDB:
             "episodes_submitted": len(ep_list),
             "completed_episodes_submitted": len(completed),
             "completed_task_ids": [e["task_id"] for e in completed],
+            "all_task_ids": [e["task_id"] for e in ep_list],
             "episodes": ep_list,
+        }
+
+    def get_storage_usage(self, prolific_pid: str, study_id: str, session_id: str) -> dict[str, int]:
+        with self._connect() as conn:
+            sess = conn.execute(
+                """
+                SELECT COUNT(*) AS n, COALESCE(SUM(total_bytes), 0) AS b
+                FROM episodes
+                WHERE prolific_pid = ? AND study_id = ? AND session_id = ?
+                """,
+                (prolific_pid, study_id, session_id),
+            ).fetchone()
+            glob = conn.execute(
+                "SELECT COALESCE(SUM(total_bytes), 0) AS b FROM episodes"
+            ).fetchone()
+        return {
+            "session_episodes": int(sess["n"]),
+            "session_bytes": int(sess["b"]),
+            "total_bytes": int(glob["b"]),
         }
 
     def insert_episode(self, episode: dict[str, Any]) -> dict[str, Any]:

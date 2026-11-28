@@ -20,6 +20,7 @@ import math
 import os
 import random
 import sys
+import threading
 import urllib.request
 import uuid
 from abc import ABC, abstractmethod
@@ -107,7 +108,7 @@ class _Camera:
         return (u, v, z)
 
 
-def _encode_jpeg_b64(img: Image.Image, quality: int = 76) -> str:
+def _encode_jpeg_b64(img: Image.Image, quality: int = 60) -> str:
     buf = io.BytesIO()
     img.save(buf, format="JPEG", quality=quality)
     return base64.b64encode(buf.getvalue()).decode("ascii")
@@ -149,6 +150,9 @@ class BaseSimSession(ABC):
     @abstractmethod
     def get_snapshot(self) -> dict[str, Any]:
         """Return current observation, action, and status without stepping."""
+
+    def close(self) -> None:
+        """Release any backend resources (e.g., an exclusive engine slot)."""
 
 
 class MockRealityCheckSession(BaseSimSession):
@@ -198,23 +202,24 @@ class MockRealityCheckSession(BaseSimSession):
             HOME_Q[5] + yaw,
         ]
 
-    def _joints_to_ee(self, q: list[float]) -> tuple[list[float], float]:
-        """Approximate inverse of _ee_to_joints for direct joint_delta steps."""
+    def _joints_to_ee_unclamped(self, q: list[float]) -> tuple[list[float], float]:
+        """Exact linear inverse of _ee_to_joints without workspace clamping."""
         dx = (q[0] - HOME_Q[0]) / 2.4
-        # Solve linear 2x2 for (dy, dz) from q[1], q[2]:
-        # q1 - h1 = -2.6 dz + 0.8 dy
-        # q2 - h2 =  2.1 dz - 1.4 dy
         a = q[1] - HOME_Q[1]
         b = q[2] - HOME_Q[2]
-        det = (-2.6) * (-1.4) - (0.8) * (2.1)  # 3.64 - 1.68 = 1.96
+        det = (-2.6) * (-1.4) - (0.8) * (2.1)  # 1.96
         dz = (a * (-1.4) - 0.8 * b) / det
         dy = ((-2.6) * b - a * 2.1) / det
+        return [self.HOME_EE[0] + dx, self.HOME_EE[1] + dy, self.HOME_EE[2] + dz], q[5] - HOME_Q[5]
+
+    def _joints_to_ee(self, q: list[float]) -> tuple[list[float], float]:
+        """Approximate inverse of _ee_to_joints for direct joint_delta steps."""
+        raw_ee, yaw = self._joints_to_ee_unclamped(q)
         ee = [
-            max(self.EE_MIN[0], min(self.EE_MAX[0], self.HOME_EE[0] + dx)),
-            max(self.EE_MIN[1], min(self.EE_MAX[1], self.HOME_EE[1] + dy)),
-            max(self.EE_MIN[2], min(self.EE_MAX[2], self.HOME_EE[2] + dz)),
+            max(self.EE_MIN[0], min(self.EE_MAX[0], raw_ee[0])),
+            max(self.EE_MIN[1], min(self.EE_MAX[1], raw_ee[1])),
+            max(self.EE_MIN[2], min(self.EE_MAX[2], raw_ee[2])),
         ]
-        yaw = q[5] - HOME_Q[5]
         return ee, yaw
 
     def reset(self, task_id: str, seed: int | None = None) -> dict[str, Any]:
@@ -292,14 +297,42 @@ class MockRealityCheckSession(BaseSimSession):
 
         prev_q = list(self.joint_pos)
         candidate_q = [prev_q[i] + deltas[i] for i in range(6)]
-        self.ee_pos, self.ee_yaw = self._joints_to_ee(candidate_q)
-        self.ee_yaw = max(-math.pi, min(math.pi, self.ee_yaw))
-        # Re-sync joints to clamped workspace pose so boundary/floor contact cannot drift joints or slide sideways
-        self.joint_pos = self._ee_to_joints(self.ee_pos, self.ee_yaw)
-        applied_deltas = [
-            max(-MAX_JOINT_DELTA, min(MAX_JOINT_DELTA, self.joint_pos[i] - prev_q[i]))
-            for i in range(6)
-        ]
+        raw_ee, raw_yaw = self._joints_to_ee_unclamped(candidate_q)
+        raw_x, raw_y, raw_z = raw_ee
+        out_of_bounds = (
+            raw_x < self.EE_MIN[0]
+            or raw_x > self.EE_MAX[0]
+            or raw_y < self.EE_MIN[1]
+            or raw_y > self.EE_MAX[1]
+            or raw_z < self.EE_MIN[2]
+            or raw_z > self.EE_MAX[2]
+            or raw_yaw < -math.pi
+            or raw_yaw > math.pi
+        )
+        if out_of_bounds:
+            # Clamp only the out-of-bounds axes while preserving joints 3 and 4
+            clamped_ee = [
+                max(self.EE_MIN[0], min(self.EE_MAX[0], raw_x)),
+                max(self.EE_MIN[1], min(self.EE_MAX[1], raw_y)),
+                max(self.EE_MIN[2], min(self.EE_MAX[2], raw_z)),
+            ]
+            clamped_yaw = max(-math.pi, min(math.pi, raw_yaw))
+            surrogate_q = self._ee_to_joints(clamped_ee, clamped_yaw)
+            target_q = [
+                surrogate_q[0],
+                surrogate_q[1],
+                surrogate_q[2],
+                candidate_q[3],
+                candidate_q[4],
+                surrogate_q[5],
+            ]
+            applied_deltas = [
+                max(-MAX_JOINT_DELTA, min(MAX_JOINT_DELTA, target_q[i] - prev_q[i]))
+                for i in range(6)
+            ]
+        else:
+            applied_deltas = deltas
+
         self.joint_pos = [prev_q[i] + applied_deltas[i] for i in range(6)]
         self.ee_pos, self.ee_yaw = self._joints_to_ee(self.joint_pos)
         self.joint_vel = [d / 0.05 for d in applied_deltas]  # 50 ms step
@@ -656,23 +689,99 @@ class MockRealityCheckSession(BaseSimSession):
         return {
             "observation": observation,
             "action": copy.deepcopy(self.last_action),
+            "target_joint_pos": [round(q, 6) for q in self.joint_pos],
             "status": status,
         }
 
 
+class EngineBusyError(RuntimeError):
+    """Raised when every configured `rc_engine` URL is currently leased by another session."""
+
+
+_ENGINE_POOL_LOCK = threading.Lock()
+_IN_USE_ENGINES: set[str] = set()
+
+
+def _get_rc_engine_urls() -> list[str]:
+    raw = os.environ.get("RC_ENGINE_URLS") or os.environ.get("RC_ENGINE_URL") or ""
+    return [u.strip().rstrip("/") for u in raw.split(",") if u.strip()]
+
+
+def _acquire_engine_url() -> str:
+    urls = _get_rc_engine_urls()
+    with _ENGINE_POOL_LOCK:
+        for url in urls:
+            if url not in _IN_USE_ENGINES:
+                _IN_USE_ENGINES.add(url)
+                return url
+    raise EngineBusyError(
+        "All simulator engine slots are currently in use; please wait a moment and try again."
+    )
+
+
+def _release_engine_url(url: str) -> None:
+    with _ENGINE_POOL_LOCK:
+        _IN_USE_ENGINES.discard(url)
+
+
+def fetch_engine_tasks(base_url: str) -> list[dict[str, Any]]:
+    """Fetch task definitions from a running `rc_engine` server (`GET /tasks`)."""
+    req = urllib.request.Request(f"{base_url.rstrip('/')}/tasks", method="GET")
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        raw = json.loads(resp.read().decode("utf-8"))
+    items = raw.get("tasks", raw) if isinstance(raw, dict) else raw
+    tasks: list[dict[str, Any]] = []
+    for item in items:
+        if isinstance(item, str):
+            tasks.append({"id": item, "title": item, "instruction": "", "max_steps": 1200})
+        elif isinstance(item, dict):
+            tid = str(item.get("id") or item.get("task_id") or "")
+            if not tid:
+                continue
+            tasks.append(
+                {
+                    "id": tid,
+                    "title": str(item.get("title") or item.get("name") or tid),
+                    "instruction": str(item.get("instruction") or ""),
+                    "max_steps": int(item.get("max_steps") or 1200),
+                }
+            )
+    return tasks
+
+
+def get_active_tasks() -> list[dict[str, Any]]:
+    """Return tasks from `rc_engine` (`GET /tasks`) when configured, else local mock tasks."""
+    urls = _get_rc_engine_urls()
+    if urls:
+        return fetch_engine_tasks(urls[0])
+    from collector.tasks import load_tasks
+
+    return load_tasks()
+
+
 class RcEngineHttpSession(BaseSimSession):
-    """Client adapter driving a real `rc_engine` HTTP server (`/reset`, `/step`)."""
+    """Client adapter driving a real `rc_engine` HTTP server (`/reset`, `/step`, `/tasks`)."""
 
     backend_name = "rc_engine_http"
     backend_label = "MuJoCo rc_engine (HTTP)"
 
-    def __init__(self, base_url: str) -> None:
+    def __init__(self, base_url: str, *, release_on_close: bool = True) -> None:
         self.base_url = base_url.rstrip("/")
+        self._release_on_close = release_on_close
+        self._closed = False
         self.episode_id = ""
         self.seed = 0
+        self.done = False
+        self.commanded_target_q: list[float] = list(HOME_Q)
         self.last_snapshot: dict[str, Any] = {}
         self.last_action: dict[str, Any] = {"type": "joint_delta", "values": [0.0] * 6, "gripper": 1.0}
-        self.max_steps = 400
+        self.max_steps = 1200
+
+    def close(self) -> None:
+        if not self._closed:
+            self._closed = True
+            if self._release_on_close:
+                _release_engine_url(self.base_url)
 
     def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
         req = urllib.request.Request(
@@ -685,27 +794,43 @@ class RcEngineHttpSession(BaseSimSession):
             return json.loads(resp.read().decode("utf-8"))
 
     def _wrap_response(self, resp: dict[str, Any], action: dict[str, Any]) -> dict[str, Any]:
-        obs = resp.get("observation") or resp
-        self.episode_id = str(obs.get("episode_id") or self.episode_id)
+        raw_obs = resp.get("observation") if isinstance(resp.get("observation"), dict) else resp
+        obs = copy.deepcopy(raw_obs)
+        # Engine returns episode_id at the top level; copy into observation for downstream consumers
+        top_ep_id = resp.get("episode_id") or obs.get("episode_id") or self.episode_id
+        self.episode_id = str(top_ep_id)
+        obs["episode_id"] = self.episode_id
+
+        self.done = bool(resp.get("done", False))
         self.last_action = action
+        wrong_part = resp.get("wrong_part_penalty") if "wrong_part_penalty" in resp else None
         status = {
             "backend": self.backend_name,
+            "episode_id": self.episode_id,
             "step": int(obs.get("step", 0)),
             "max_steps": int(resp.get("max_steps", self.max_steps)),
+            "done": self.done,
             "task_complete": bool(resp.get("success", resp.get("task_complete", False))),
-            "wrong_part_penalty": bool(resp.get("wrong_part_penalty", False)),
+            "wrong_part_penalty": None if wrong_part is None else bool(wrong_part),
             "held_part_id": resp.get("held_part_id"),
             "parts": resp.get("parts", []),
         }
-        self.last_snapshot = {"observation": obs, "action": copy.deepcopy(action), "status": status}
+        self.last_snapshot = {
+            "observation": obs,
+            "action": copy.deepcopy(action),
+            "target_joint_pos": [round(q, 6) for q in self.commanded_target_q],
+            "status": status,
+        }
         return self.last_snapshot
 
     def reset(self, task_id: str, seed: int | None = None) -> dict[str, Any]:
-        payload: dict[str, Any] = {"task_id": task_id}
-        if seed is not None:
-            payload["seed"] = seed
-        resp = self._post("/reset", payload)
-        self.seed = int(resp.get("seed", seed or 0))
+        chosen_seed = int(seed) if seed is not None else random.randint(0, 2**31 - 1)
+        self.seed = chosen_seed
+        self.done = False
+        self.commanded_target_q = list(HOME_Q)
+        resp = self._post("/reset", {"task_id": task_id, "seed": chosen_seed})
+        if "seed" in resp:
+            self.seed = int(resp["seed"])
         return self._wrap_response(
             resp, {"type": "joint_delta", "values": [0.0] * 6, "gripper": 1.0}
         )
@@ -719,11 +844,11 @@ class RcEngineHttpSession(BaseSimSession):
         dyaw: float = 0.0,
         gripper: float | None = None,
     ) -> dict[str, Any]:
-        # Real rc_engine accepts joint_delta; map cartesian input via simple clamped delta or
-        # forward to engine if it supports cartesian IK; callers can also send step_joint_delta directly.
-        cur_g = 1.0
-        if self.last_snapshot:
-            cur_g = float(self.last_snapshot["observation"]["proprio"].get("gripper", 1.0))
+        # Note: true Cartesian IK on the UR12e requires `mink`/`ikpy` with `engine/rc_engine/embodiment.py`.
+        if self.done and self.last_snapshot:
+            return self.last_snapshot
+        # Preserve last commanded gripper target instead of overwriting with measured proprio opening
+        cur_g = float(self.last_action.get("gripper", 1.0))
         next_g = cur_g if gripper is None else max(0.0, min(1.0, float(gripper)))
         deltas = [
             max(-MAX_JOINT_DELTA, min(MAX_JOINT_DELTA, dx * 2.0)),
@@ -736,33 +861,36 @@ class RcEngineHttpSession(BaseSimSession):
         return self.step_joint_delta(deltas, next_g)
 
     def step_joint_delta(self, values: list[float], gripper: float) -> dict[str, Any]:
+        if self.done and self.last_snapshot:
+            return self.last_snapshot
         clipped = [max(-MAX_JOINT_DELTA, min(MAX_JOINT_DELTA, float(v))) for v in values[:6]]
         while len(clipped) < 6:
             clipped.append(0.0)
         next_g = max(0.0, min(1.0, float(gripper)))
         action = {"type": "joint_delta", "values": [round(v, 6) for v in clipped], "gripper": round(next_g, 4)}
         resp = self._post("/step", {"episode_id": self.episode_id, "action": action})
+        # Accumulate commanded target from HOME_Q + applied deltas (not measured joint_pos)
+        self.commanded_target_q = [self.commanded_target_q[i] + clipped[i] for i in range(6)]
         return self._wrap_response(resp, action)
 
     def get_snapshot(self) -> dict[str, Any]:
         return self.last_snapshot
 
 
-def _get_rc_engine_url() -> str:
-    return os.environ.get("RC_ENGINE_URL", "").strip()
-
-
 def get_backend_info() -> tuple[str, str]:
     """Report the backend that `create_sim_session()` will actually instantiate."""
-    engine_url = _get_rc_engine_url()
-    if engine_url:
-        return (RcEngineHttpSession.backend_name, f"{RcEngineHttpSession.backend_label} ({engine_url})")
+    urls = _get_rc_engine_urls()
+    if urls:
+        return (
+            RcEngineHttpSession.backend_name,
+            f"{RcEngineHttpSession.backend_label} ({len(urls)} slot{'s' if len(urls) != 1 else ''})",
+        )
     return (MockRealityCheckSession.backend_name, MockRealityCheckSession.backend_label)
 
 
 def create_sim_session() -> BaseSimSession:
-    """Instantiate `RcEngineHttpSession` when `RC_ENGINE_URL` is set, otherwise `MockRealityCheckSession`."""
-    engine_url = _get_rc_engine_url()
-    if engine_url:
-        return RcEngineHttpSession(engine_url)
+    """Acquire an `RcEngineHttpSession` from `RC_ENGINE_URL(S)` when set, else `MockRealityCheckSession`."""
+    if _get_rc_engine_urls():
+        url = _acquire_engine_url()
+        return RcEngineHttpSession(url, release_on_close=True)
     return MockRealityCheckSession()

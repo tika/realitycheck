@@ -349,7 +349,18 @@ button.sm, .btn.sm {
 
 @media (max-width: 860px) {
   .cam-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .cam-frame img {
+    max-height: 155px;
+    object-fit: cover;
+  }
+}
+
+@media (max-width: 520px) {
+  .cam-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 

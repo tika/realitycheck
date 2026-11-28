@@ -10,6 +10,13 @@
     activeTaskIndex: 0,
     ws: null,
     waitingReply: false,
+    queuedStep: null,
+    wsConnected: false,
+    reconnectDelayMs: 1000,
+    reconnectTimer: null,
+    episodeDone: false,
+    currentStep: 0,
+    lastEngineTickAt: 0,
     gripperClosed: false,
     heldKeys: new Set(),
     heldButtonDelta: null,
@@ -62,7 +69,7 @@
       el("prolificPidInput").value = `demo_${rand}`;
       el("studyIdInput").value = "hackathon_sim";
       el("sessionIdInput").value = `sess_${rand}`;
-      el("consentCheckbox").checked = true;
+      showAlert("");
     });
 
     el("startSessionBtn").addEventListener("click", startSession);
@@ -116,6 +123,7 @@
     // Keyboard teleop
     window.addEventListener("keydown", (e) => {
       if (el("stepTeleop").classList.contains("hidden")) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (document.activeElement && ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
 
       const key = e.key.toLowerCase();
@@ -128,6 +136,13 @@
       } else if (key === "r" && !e.repeat) {
         e.preventDefault();
         resetEpisode();
+      }
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (!el("stepTeleop").classList.contains("hidden") && state.currentStep > 0) {
+        e.preventDefault();
+        e.returnValue = "";
       }
     });
 
@@ -174,7 +189,7 @@
       state.studyId = studyId;
       state.sessionId = sessionId;
       state.episodesSubmitted = data.episodes_submitted || 0;
-      state.completedTaskIds = data.completed_task_ids || [];
+      state.completedTaskIds = data.qualifying_task_ids || data.completed_task_ids || [];
       state.completionCode = data.completion_code || null;
       state.prolificRedirectUrl = data.prolific_redirect_url || null;
 
@@ -237,12 +252,26 @@
   }
 
   function connectWebSocket() {
-    if (state.ws) state.ws.close();
+    if (state.reconnectTimer) {
+      clearTimeout(state.reconnectTimer);
+      state.reconnectTimer = null;
+    }
+    if (state.ws) {
+      state.ws.onclose = null;
+      state.ws.close();
+    }
     const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
     const task = state.config.tasks[state.activeTaskIndex];
     const url = `${proto}//${window.location.host}/ws/teleop?token=${encodeURIComponent(state.sessionToken)}&task_id=${encodeURIComponent(task.id)}`;
     const ws = new WebSocket(url);
     state.ws = ws;
+
+    ws.onopen = () => {
+      state.wsConnected = true;
+      state.reconnectDelayMs = 1000;
+      el("saveEpisodeBtn").disabled = false;
+      showAlert("");
+    };
 
     ws.onmessage = (evt) => {
       const msg = JSON.parse(evt.data);
@@ -254,10 +283,28 @@
       } else if (msg.type === "error") {
         showAlert(msg.error || "Simulator error");
       }
+      if (state.queuedStep && state.wsConnected && !state.waitingReply) {
+        const next = state.queuedStep;
+        state.queuedStep = null;
+        sendStep(next.dx, next.dy, next.dz, next.dyaw, next.gripper);
+      }
     };
 
-    ws.onclose = () => {
+    ws.onclose = (evt) => {
       state.waitingReply = false;
+      state.wsConnected = false;
+      state.queuedStep = null;
+      el("saveEpisodeBtn").disabled = true;
+      if (evt.code === 4401) {
+        showAlert("Session expired. Reload the page to sign in again.");
+        return;
+      }
+      const delaySec = Math.round(state.reconnectDelayMs / 1000);
+      showAlert(`Connection lost — reconnecting in ${delaySec}s (your in-progress episode is preserved)...`);
+      state.reconnectTimer = setTimeout(() => {
+        state.reconnectDelayMs = Math.min(8000, state.reconnectDelayMs * 2);
+        connectWebSocket();
+      }, state.reconnectDelayMs);
     };
   }
 
@@ -266,17 +313,29 @@
     const st = msg.status;
     if (!obs || !st) return;
 
+    state.episodeDone = Boolean(st.done);
+    state.currentStep = st.step || 0;
+    if (st.resumed) {
+      showAlert(`Reconnected — resumed episode at step ${st.step}.`, true);
+    }
+    if (obs.instruction) {
+      el("taskInstruction").textContent = obs.instruction;
+    }
+
     el("camLeft").src = `data:image/jpeg;base64,${obs.images.left}`;
     el("camWrist").src = `data:image/jpeg;base64,${obs.images.wrist}`;
     el("camRight").src = `data:image/jpeg;base64,${obs.images.right}`;
 
-    if (obs.step === 0 && obs.goal) {
+    if (obs.goal) {
       el("goalLeft").src = `data:image/jpeg;base64,${obs.goal.left}`;
       el("goalWrist").src = `data:image/jpeg;base64,${obs.goal.wrist}`;
       el("goalRight").src = `data:image/jpeg;base64,${obs.goal.right}`;
     }
 
-    state.gripperClosed = obs.proprio.gripper < 0.5;
+    const commandedG = msg.action && typeof msg.action.gripper === "number"
+      ? msg.action.gripper
+      : obs.proprio.gripper;
+    state.gripperClosed = commandedG < 0.5;
     el("hudStep").textContent = `${st.step} / ${st.max_steps}`;
     el("hudGripper").textContent = state.gripperClosed
       ? `CLOSED (${obs.proprio.gripper.toFixed(1)})`
@@ -301,8 +360,13 @@
   }
 
   function sendStep(dx, dy, dz, dyaw, gripperOverride = null) {
-    if (!state.ws || state.ws.readyState !== WebSocket.OPEN || state.waitingReply) return;
+    if (!state.ws || state.ws.readyState !== WebSocket.OPEN || state.episodeDone) return;
+    if (state.waitingReply) {
+      state.queuedStep = { dx, dy, dz, dyaw, gripper: gripperOverride };
+      return;
+    }
     state.waitingReply = true;
+    state.lastEngineTickAt = performance.now();
     const payload = { type: "step", dx, dy, dz, dyaw };
     if (gripperOverride !== null) payload.gripper = gripperOverride;
     state.ws.send(JSON.stringify(payload));
@@ -336,7 +400,7 @@
 
   function handleEpisodeSaved(msg) {
     state.episodesSubmitted = msg.episodes_submitted;
-    state.completedTaskIds = msg.completed_task_ids || [];
+    state.completedTaskIds = msg.qualifying_task_ids || msg.completed_task_ids || [];
     if (msg.completion_code) {
       state.completionCode = msg.completion_code;
       state.prolificRedirectUrl = msg.prolific_redirect_url;
@@ -380,6 +444,15 @@
       if (state.heldKeys.has("c")) dyaw += 0.12;
       if (dx || dy || dz || dyaw) {
         sendStep(dx, dy, dz, dyaw);
+      } else if (
+        state.config &&
+        state.config.sim_backend === "rc_engine_http" &&
+        state.wsConnected &&
+        !state.episodeDone &&
+        !state.waitingReply &&
+        performance.now() - state.lastEngineTickAt >= 200
+      ) {
+        sendStep(0, 0, 0, 0);
       }
     }, 65);
   }

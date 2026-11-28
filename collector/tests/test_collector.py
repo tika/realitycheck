@@ -29,7 +29,13 @@ from rc_sdk.contract import observation_error  # noqa: E402
 
 from collector.app import create_app  # noqa: E402
 from collector.db import CollectorDB  # noqa: E402
-from collector.sim_backend import MockRealityCheckSession, get_backend_info  # noqa: E402
+from collector.sim_backend import (  # noqa: E402
+    EngineBusyError,
+    MockRealityCheckSession,
+    create_sim_session,
+    get_active_tasks,
+    get_backend_info,
+)
 from collector.tasks import get_completion_details, load_tasks  # noqa: E402
 
 
@@ -165,8 +171,20 @@ class SimContractTest(unittest.TestCase):
             conn.close()
 
             db = CollectorDB(db_path)
-            existing = db.upsert_session(prolific_pid="legacy_pid", study_id="study1", session_id="sess1")
-            self.assertTrue(existing["session_token"])
+            with db._connect() as conn:
+                row = conn.execute(
+                    "SELECT session_token FROM participant_sessions WHERE prolific_pid = 'legacy_pid'"
+                ).fetchone()
+            self.assertTrue(row and row["session_token"])
+            with self.assertRaises(PermissionError):
+                db.upsert_session(prolific_pid="legacy_pid", study_id="study1", session_id="sess1")
+            existing = db.upsert_session(
+                prolific_pid="legacy_pid",
+                study_id="study1",
+                session_id="sess1",
+                supplied_token=row["session_token"],
+            )
+            self.assertEqual(existing["session_token"], row["session_token"])
             created = db.upsert_session(prolific_pid="new_pid", study_id="study1", session_id="sess2")
             self.assertTrue(created["session_token"])
             self.assertNotEqual(existing["session_token"], created["session_token"])
@@ -318,17 +336,22 @@ class CollectorServerTest(unittest.TestCase):
                     self.assertEqual(init_msg["type"], "state")
                     self.assertIsNone(observation_error(init_msg["observation"]))
 
-                    # Step 1: close gripper (0.0) with positive dx
+                    # Step 1: close gripper (0.0) with positive dx (wire payload omits duplicate goal JPEGs)
                     await ws.send_json({"type": "step", "dx": 0.015, "dy": 0.0, "dz": 0.0, "gripper": 0.0})
                     step1 = await ws.receive_json()
                     self.assertEqual(step1["status"]["step"], 1)
-                    self.assertIsNone(observation_error(step1["observation"]))
+                    self.assertNotIn("goal", step1["observation"])
+                    self.assertIsNone(
+                        observation_error({**step1["observation"], "goal": init_msg["observation"]["goal"]})
+                    )
 
                     # Step 2: open gripper (1.0) with negative dx
                     await ws.send_json({"type": "step", "dx": -0.015, "dy": 0.0, "dz": 0.0, "gripper": 1.0})
                     step2 = await ws.receive_json()
                     self.assertEqual(step2["status"]["step"], 2)
-                    self.assertIsNone(observation_error(step2["observation"]))
+                    self.assertIsNone(
+                        observation_error({**step2["observation"], "goal": init_msg["observation"]["goal"]})
+                    )
 
                     await ws.send_json({"type": "save", "notes": "=CMD() formula test"})
                     saved = await ws.receive_json()
@@ -408,6 +431,192 @@ class CollectorServerTest(unittest.TestCase):
         self.assertEqual(
             self._get_json("/api/episodes", headers=self.admin_headers)["total_matching"], 0
         )
+
+    def test_session_validation_cookie_and_direct_joint_delta(self) -> None:
+        # Non-object JSON, string "false" consent, and short PID "x" must return 400
+        code, _ = self._request_json("POST", "/api/sessions", [])  # type: ignore[arg-type]
+        self.assertEqual(code, 400)
+        code, _ = self._request_json(
+            "POST", "/api/sessions", {"prolific_pid": "valid_pid", "consent_given": "false"}
+        )
+        self.assertEqual(code, 400)
+        code, _ = self._request_json(
+            "POST", "/api/sessions", {"prolific_pid": "x", "consent_given": True}
+        )
+        self.assertEqual(code, 400)
+
+        # Existing session cannot be hijacked without its cookie
+        code, created = self._request_json(
+            "POST",
+            "/api/sessions",
+            {"prolific_pid": "cookie_owner_1", "study_id": "s1", "session_id": "sess1", "consent_given": True},
+        )
+        self.assertEqual(code, 200)
+        code, _ = self._request_json(
+            "POST",
+            "/api/sessions",
+            {"prolific_pid": "cookie_owner_1", "study_id": "s1", "session_id": "sess1", "consent_given": True},
+        )
+        self.assertEqual(code, 403)
+        code, resumed = self._request_json(
+            "POST",
+            "/api/sessions",
+            {"prolific_pid": "cookie_owner_1", "study_id": "s1", "session_id": "sess1", "consent_given": True},
+            headers={"Cookie": f"rc_session_token={created['session_token']}"},
+        )
+        self.assertEqual(code, 200)
+        self.assertEqual(resumed["session_token"], created["session_token"])
+
+        # Direct 6-joint delta inside workspace bounds preserves joints 3 and 4
+        sim = MockRealityCheckSession()
+        sim.reset("mock_bolt_to_tray", seed=3)
+        q3_before = sim.joint_pos[3]
+        snap = sim.step_joint_delta([0.0, 0.0, 0.0, 0.05, 0.0, 0.0], 1.0)
+        self.assertAlmostEqual(sim.joint_pos[3] - q3_before, 0.05, places=5)
+        self.assertAlmostEqual(snap["action"]["values"][3], 0.05, places=5)
+
+    def test_rc_engine_http_adapter_contract_and_slot_lease(self) -> None:
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        from collector.sim_backend import HOME_Q
+
+        state = {"step": 0, "ep_id": "eng_ep_1", "reset_seed": None, "last_step_action": None}
+
+        class FakeEngineHandler(BaseHTTPRequestHandler):
+            def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+                return
+
+            def do_GET(self) -> None:
+                if self.path == "/tasks":
+                    body = json.dumps({"tasks": [{"id": "bolt_to_tray", "title": "Bolt to Tray", "instruction": "Place bolt."}]}).encode()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                self.send_response(404)
+                self.end_headers()
+
+            def do_POST(self) -> None:
+                length = int(self.headers.get("Content-Length", "0"))
+                payload = json.loads(self.rfile.read(length).decode("utf-8"))
+                if self.path == "/reset":
+                    if not isinstance(payload.get("seed"), int):
+                        self.send_response(400)
+                        self.end_headers()
+                        self.wfile.write(b'{"error":"seed must be int"}')
+                        return
+                    state["step"] = 0
+                    state["reset_seed"] = payload["seed"]
+                    resp = {
+                        "episode_id": state["ep_id"],
+                        "done": False,
+                        "observation": {
+                            "schema_version": 3,
+                            "step": 0,
+                            "task_id": payload["task_id"],
+                            "instruction": "Engine washer variant instruction",
+                            "images": {"left": "", "wrist": "", "right": ""},
+                            "goal": {"left": "", "wrist": "", "right": ""},
+                            "proprio": {
+                                "joint_pos": list(HOME_Q),
+                                "joint_vel": [0.0] * 6,
+                                "ee_pos": [0.5, 0.0, 0.4],
+                                "ee_quat": [0.0, 0.0, 1.0, 0.0],
+                                "gripper": 1.0,
+                            },
+                        },
+                    }
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(json.dumps(resp).encode())
+                    return
+                if self.path == "/step":
+                    if payload.get("episode_id") != state["ep_id"]:
+                        self.send_response(409)
+                        self.end_headers()
+                        self.wfile.write(b'{"error":"unknown_episode"}')
+                        return
+                    if state["step"] >= 2:
+                        self.send_response(409)
+                        self.end_headers()
+                        self.wfile.write(b'{"error":"episode_done"}')
+                        return
+                    state["step"] += 1
+                    state["last_step_action"] = payload["action"]
+                    # Simulate lagging measured joint_pos and partial gripper opening (0.65)
+                    lagged_q = [q - 0.02 for q in HOME_Q]
+                    resp = {
+                        "episode_id": state["ep_id"],
+                        "done": state["step"] >= 2,
+                        "success": state["step"] >= 2,
+                        "observation": {
+                            "schema_version": 3,
+                            "step": state["step"],
+                            "task_id": "bolt_to_tray",
+                            "instruction": "Engine washer variant instruction",
+                            "images": {"left": "", "wrist": "", "right": ""},
+                            "goal": {"left": "", "wrist": "", "right": ""},
+                            "proprio": {
+                                "joint_pos": lagged_q,
+                                "joint_vel": [0.0] * 6,
+                                "ee_pos": [0.5, 0.0, 0.4],
+                                "ee_quat": [0.0, 0.0, 1.0, 0.0],
+                                "gripper": 0.65,
+                            },
+                        },
+                    }
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(json.dumps(resp).encode())
+                    return
+
+        srv = HTTPServer(("127.0.0.1", 0), FakeEngineHandler)
+        eng_port = srv.server_address[1]
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        prev_url = os.environ.get("RC_ENGINE_URL")
+        os.environ["RC_ENGINE_URL"] = f"http://127.0.0.1:{eng_port}"
+        try:
+            tasks = get_active_tasks()
+            self.assertEqual([tk["id"] for tk in tasks], ["bolt_to_tray"])
+
+            sess = create_sim_session()
+            try:
+                # Second concurrent session must fail with EngineBusyError while slot is held
+                with self.assertRaises(EngineBusyError):
+                    create_sim_session()
+
+                s0 = sess.reset("bolt_to_tray")
+                self.assertIsInstance(state["reset_seed"], int)
+                self.assertEqual(s0["observation"]["episode_id"], "eng_ep_1")
+                self.assertIsNone(s0["status"]["wrong_part_penalty"])
+
+                # Command gripper close (0.0), then move without gripper override -> must keep 0.0, not measured 0.65
+                s1 = sess.step_cartesian(dx=0.01, gripper=0.0)
+                self.assertEqual(s1["action"]["gripper"], 0.0)
+                s2 = sess.step_cartesian(dx=0.01)
+                self.assertEqual(state["last_step_action"]["gripper"], 0.0)
+                self.assertTrue(s2["status"]["done"])
+                # Commanded target_joint_pos accumulates from HOME_Q + applied deltas (not lagged measured joint_pos)
+                self.assertAlmostEqual(s2["target_joint_pos"][0], HOME_Q[0] + 0.04, places=5)
+                # Stepping after done=True short-circuits instead of hitting 409 episode_done
+                s3 = sess.step_cartesian(dx=0.01)
+                self.assertEqual(s3["observation"]["step"], 2)
+            finally:
+                sess.close()
+
+            # Slot is released after close()
+            sess2 = create_sim_session()
+            sess2.close()
+        finally:
+            if prev_url is None:
+                os.environ.pop("RC_ENGINE_URL", None)
+            else:
+                os.environ["RC_ENGINE_URL"] = prev_url
+            srv.shutdown()
+            srv.server_close()
 
 
 if __name__ == "__main__":

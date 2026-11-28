@@ -19,10 +19,12 @@
   }
 
   function updateExportLinks() {
-    el("exportZipAll").href = "/api/export/zip";
+    const status = el("filterStatus") ? el("filterStatus").value : "";
+    const qs = status ? `?status=${encodeURIComponent(status)}` : "";
+    el("exportZipAll").href = `/api/export/zip${qs}`;
     el("exportZipApproved").href = "/api/export/zip?status=approved";
-    el("exportJsonl").href = "/api/export/jsonl";
-    el("exportCsv").href = "/api/export/csv";
+    el("exportJsonl").href = `/api/export/jsonl${qs}`;
+    el("exportCsv").href = `/api/export/csv${qs}`;
   }
 
   async function init() {
@@ -52,7 +54,10 @@
     });
 
     el("filterPid").addEventListener("input", () => loadEpisodes(true));
-    el("filterStatus").addEventListener("change", () => loadEpisodes(true));
+    el("filterStatus").addEventListener("change", () => {
+      updateExportLinks();
+      loadEpisodes(true);
+    });
     el("filterTask").addEventListener("change", () => loadEpisodes(true));
     el("refreshBtn").addEventListener("click", () => loadEpisodes(true));
     el("loadMoreBtn").addEventListener("click", () => loadEpisodes(false));
