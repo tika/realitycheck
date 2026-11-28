@@ -78,6 +78,9 @@ def part_rest_height(part_id: str) -> float:
 # geometry alone labelled 618 of 723 bolts right, the detector's class 440).
 BOLT_SIZES = ("bolt_m16x50", "bolt_m24x70", "bolt_m30x100")
 RELABEL_MARGIN = 0.5                # log-likelihood the geometry must prefer another size by
+# A mask can only look shorter than its bolt (foreshortening), never longer: a smaller size is refused for a
+# mask longer than that size ever measured (held-out: wrong relabels 33 -> 1, right labels 622 -> 654 of 723).
+BOLT_MAX_LENGTH = {"bolt_m16x50": 0.084, "bolt_m24x70": 0.135}
 with open(Path(__file__).resolve().parent / "assets" / "bolt_size_model.json") as _f:
     BOLT_SIZE_MODEL = json.load(_f)
 
@@ -120,6 +123,8 @@ def checked_size(inst: "Instance", cam: Camera) -> str:
     if best == inst.part_id or ll[best] - ll[inst.part_id] <= RELABEL_MARGIN:
         return inst.part_id
     if BOLT_SIZES.index(best) < BOLT_SIZES.index(inst.part_id):
+        if m[2] > BOLT_MAX_LENGTH[best]:
+            return inst.part_id
         ys, xs = np.nonzero(inst.mask)
         h, w = inst.mask.shape
         if xs.min() <= 1 or ys.min() <= 1 or xs.max() >= w - 2 or ys.max() >= h - 2:
