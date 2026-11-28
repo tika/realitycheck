@@ -19,6 +19,10 @@ CONTROL_DT = 0.05
 FLANGE_SPEED_CAP = 0.45          # m/s implied by the command lead; the stop is 0.6 m/s on any 5 ms substep
 J1_RANGE = (math.radians(-258 + 3), math.radians(-78 - 3))
 J3_RANGE = (math.radians(-160 + 3), math.radians(-30 - 3))
+# Safety box on every UR joint origin, robot base frame (contestants/SAFETY.md), with a 2 cm margin.
+BOX_LO = np.array([-0.50, -0.60, -0.20]) + 0.02
+BOX_HI = np.array([0.95, 0.45, np.inf]) - np.array([0.02, 0.02, 0.0])
+BOX_BODIES = ("shoulder_link", "upper_arm_link", "forearm_link", "wrist_1_link", "wrist_2_link", "wrist_3_link", "tool0")
 REACHED = 0.004                  # metres
 TURNED = 0.05                    # radians
 GRIPPER_STILL = 0.002
@@ -70,6 +74,9 @@ class Mover:
         self.last_opening = None
         self.log: list[dict] = []
         self.flange = kin.model.body("tool0").id
+        self.box_ids = [kin.model.body(n).id for n in BOX_BODIES]
+        self.after_lift = None   # optional callable(opening) -> bool: False drops the rest (empty grasp)
+        self.box_holds = 0
 
     def load(self, stages: list[Stage]) -> None:
         self.stages, self.i, self.steps, self.still, self.last_opening = list(stages), 0, 0, 0, None
@@ -80,6 +87,10 @@ class Mover:
 
     def _finish(self, distance: float, why: str) -> None:
         st = self.stages[self.i]
+        if st.name == "lift" and self.after_lift is not None and not self.after_lift(self.last_opening or 1.0):
+            self.log.append({"stage": "lift", "steps": self.steps, "end": "empty-grasp"})
+            self.stages = self.stages[: self.i]            # nothing in the hand: stop this plan
+            return
         self.log.append({"stage": st.name, "steps": self.steps, "mm_to_go": round(distance * 1000, 1), "end": why,
                          "grip_point": [round(float(v), 4) for v in self.kin.grip_point(self.last_opening or 1.0)]})
         self.i += 1
@@ -104,7 +115,18 @@ class Mover:
         if speed > FLANGE_SPEED_CAP:
             lead = lead * (FLANGE_SPEED_CAP / speed)
         nxt = q + lead
-        return np.clip(nxt - base, -0.05, 0.05)
+        dq_out = np.clip(nxt - base, -0.05, 0.05)
+        # Never command a pose with a joint origin outside the safety box: shrink the step, else hold.
+        for scale in (1.0, 0.5, 0.25, 0.0):
+            cand = base + scale * dq_out
+            kin.set_joints(cand)
+            pos = kin.data.xpos[self.box_ids]          # robot model frame = base frame
+            if np.all(pos >= BOX_LO) and np.all(pos <= BOX_HI):
+                if scale < 1.0:
+                    self.box_holds += 1
+                return scale * dq_out
+        self.box_holds += 1
+        return np.zeros(6)
 
     def action(self, q, opening: float, q_cmd=None) -> tuple[np.ndarray, float] | None:
         """Joint deltas and gripper target for this step, or None when every stage is finished.

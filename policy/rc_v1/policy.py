@@ -23,6 +23,7 @@ try:  # the judged image and the starter both provide rc_sdk; keep the class usa
 except ImportError:  # pragma: no cover
     Policy = object
 
+from . import bolt_strategies as bs
 from .fixture import bolt_insert_stages, bolt_pinch, nut_grasp_axis, nut_place_stages, seat_for
 from .geometry import CELL, fixture_to_world, keypoint_local3, seat_local
 from .instructions import parse_goals
@@ -185,6 +186,22 @@ class NataliePolicyV1(Policy):
                 st.notes.append(f"goal {st.gi}: {skip}, skipping")
                 self._next_goal(st)
                 return self._hold()
+            st.mover.after_lift = bs.holding
+            if goal["seat"] == "tray" and st.target.part_id.startswith("bolt") and st.target.head_px is not None:
+                try:  # standing or leaning bolt: Keanu's whole pick-and-place plans
+                    pose = bs.classify_bolt_pose(st.target.camera, st.target.head_px, st.target.tip_px,
+                                                 st.target.part_id, st.fixture)
+                    st.target = bs.with_pose(st.target, pose)
+                except ValueError as exc:
+                    st.notes.append(f"goal {st.gi}: bolt pose unclear ({exc}); treating as lying")
+                pose = getattr(st.target, "pose", None)
+                if pose in (bs.STANDING, bs.LEANING):
+                    tray = fixture_to_world(keypoint_local3("tray"), *st.fixture)
+                    plan = bs.plan_standing_bolt if pose == bs.STANDING else bs.plan_leaning_bolt
+                    st.mover.load(plan(self.kin, q, st.target, tray, st.fixture, feel=False))
+                    st.notes.append(f"goal {st.gi}: {pose} bolt plan")
+                    st.phase = "place"
+                    return self._act(st, obs)
             st.mover.load(pick_stages(self.kin, q, *self._pinch(goal, st.target))[:1])
             st.phase = "approach"
 

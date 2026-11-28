@@ -52,6 +52,10 @@ class PartEstimate:
     pose: str | None = None     # bolts: "lying" | "standing" | "leaning" (None: not classified)
     head_xyz: np.ndarray | None = None  # bolts: world head centre, when a strategy needs 3D
     tip_xyz: np.ndarray | None = None   # bolts: world tip, when a strategy needs 3D
+    head_px: np.ndarray | None = None   # bolts: head centre pixel in `camera`
+    tip_px: np.ndarray | None = None    # bolts: shank end pixel in `camera`
+    camera: object = None               # the geometry.Camera the pixels belong to (exact wrist or calibrated side)
+    seen_from: np.ndarray | None = None  # that camera's world xy
 
 
 def part_rest_height(part_id: str) -> float:
@@ -166,8 +170,12 @@ class Perception:
             lo, hi = np.percentile(t, 20), np.percentile(t, 80)
             w_lo = np.ptp(n[t <= lo]) if (t <= lo).sum() > 3 else 0.0
             w_hi = np.ptp(n[t >= hi]) if (t >= hi).sum() > 3 else 0.0
+            est.camera, est.seen_from = cam, np.asarray(cam.pos[:2], float)
             if abs(w_hi - w_lo) > 1.0:  # pixels: the head is wider than the shank
                 head_px = inst.axis_px if w_hi > w_lo else -inst.axis_px
+                th = (pts - inst.centroid) @ head_px     # along the axis, towards the head
+                est.head_px = inst.centroid + np.percentile(th, 88) * head_px
+                est.tip_px = inst.centroid + np.percentile(th, 1) * head_px
                 z = part_rest_height(inst.part_id)
                 a = cam.to_plane(inst.centroid, z)
                 b = cam.to_plane(inst.centroid + 10 * head_px, z)
