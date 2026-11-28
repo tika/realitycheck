@@ -116,6 +116,19 @@ def stage_key(path: Path) -> tuple[int, str]:
     return (STAGE_ORDER.index(stem) if stem in STAGE_ORDER else len(STAGE_ORDER), stem)
 
 
+def read_log(path: Path) -> str | None:
+    """The text of a results file, read through one descriptor that refuses links; None if it is not a plain, modest file."""
+    try:
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError:
+        return None
+    with os.fdopen(descriptor, "rb") as handle:
+        info = os.fstat(handle.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_LOG_BYTES:
+            return None
+        return handle.read(MAX_LOG_BYTES).decode("utf-8", errors="replace")
+
+
 def copy_frame(source: Path, target: Path) -> float | None:
     """Copy one frame without following a link at the last step; returns its modification time, or None if refused."""
     try:
@@ -175,15 +188,21 @@ def main() -> None:
         shutil.rmtree(out)
     data, total = [], 0
     def is_run(p: Path) -> bool:
-        log = p / "results.jsonl"
-        return (not p.is_symlink() and p.is_dir() and not log.is_symlink() and log.is_file()
-                and log.resolve().is_relative_to(runs) and log.stat().st_size < MAX_LOG_BYTES)
+        return not p.is_symlink() and p.is_dir() and p.resolve().is_relative_to(runs) and (p / "results.jsonl").exists()
 
     for folder in sorted((p for p in runs.iterdir() if is_run(p)), key=lambda p: -p.stat().st_mtime):
         rows = {}
-        for line in (folder / "results.jsonl").read_text(encoding="utf-8").splitlines():
+        log = read_log(folder / "results.jsonl")      # checked and read through the same descriptor
+        if log is None:
+            continue
+        for line in log.splitlines():
             if line.strip():
-                row = json.loads(line)
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(row, dict):
+                    continue
                 rows[(row.get("task"), row.get("seed"))] = row      # a rerun of a seed replaces the earlier row
         episodes = []
         for (task, seed), row in sorted(rows.items(), key=lambda item: (str(item[0][0]), str(item[0][1]))):
