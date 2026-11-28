@@ -417,7 +417,7 @@ class Perception:
         return out, notes
 
     def calibrate_sides(self, keypoints: dict, fixture, cams: dict[str, Camera], min_conf: float = 0.5,
-                        max_reproj_px: float = 6.0) -> dict[str, Camera]:
+                        max_reproj_px: float = float("inf")) -> dict[str, Camera]:
         """Replace each side camera's nominal pose with this episode's pose, solved (PnP) from the fixture
         keypoints it sees and their 3D positions given the wrist-measured fixture pose."""
         out = dict(cams)
@@ -429,7 +429,7 @@ class Perception:
             if kp is None or name not in cams:
                 continue
             ok = kp[:, 2] >= min_conf
-            if ok.sum() < 6:
+            if ok.sum() < 3:
                 continue
             res = calibrate_camera(P[ok], kp[ok, :2], cams[name])
             if res is not None and res[1] <= max_reproj_px:

@@ -37,7 +37,8 @@ image = (
           "YOLO_CONFIG_DIR": "/tmp/ultralytics", "OMP_NUM_THREADS": "2", "RC_WEIGHTS_DIR": "/weights",
           "RC_SIZE_CHECK": os.environ.get("RC_SIZE_CHECK", "1"),
           "RC_CLASSICAL_VETO": os.environ.get("RC_CLASSICAL_VETO", "0"),
-          "RC_WRIST_CLASSICAL": os.environ.get("RC_WRIST_CLASSICAL", "1")})
+          "RC_WRIST_CLASSICAL": os.environ.get("RC_WRIST_CLASSICAL", "1"),
+          "RC_FIXTURE_REFINE": os.environ.get("RC_FIXTURE_REFINE", "1")})
     .add_local_dir(str(ENGINE / "rc_engine"), "/engine/rc_engine", ignore=["__pycache__"])
     .add_local_dir(str(REPO / "policy"), "/repo/policy", ignore=["__pycache__"])
     .add_local_dir(str(REPO / "rc_sdk" / "rc_sdk"), "/repo/rc_sdk", ignore=["__pycache__"])

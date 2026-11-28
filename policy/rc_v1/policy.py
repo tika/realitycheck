@@ -31,6 +31,7 @@ from . import insert_plan as ip
 from .fixture import (LARGE_NUTS, bolt_insert_stages, bolt_pinch, nut_approach_stages, nut_grasp_axis,
                       nut_lay_flat_stages, nut_pick_stages, nut_place_stages, seat_for,
                       washer_over_hole_stages)
+from .fixture_refine import FixtureRefiner
 from .geometry import CELL, fixture_to_world, keypoint_local3, seat_local
 from .instructions import parse_goals
 from .kinematics import Kinematics
@@ -49,6 +50,10 @@ CLASSICAL_REFINE_MAX_SHIFT = 0.06
 CLASSICAL_FALLBACK = True   # the network's parts cannot satisfy the goal: add the classical detector's
 # The classical detector may correct the network's size label of a part both see. Off: with the metric size
 # check it dropped correct detections (fixture 932: the M16 bolt vetoed, 72.3 -> 7.5). RC_CLASSICAL_VETO=1 on.
+# keanucodex's fixture refine (keanu/perception f9e8c61): fit the cyan block in the wrist view (exact camera) for the
+# fixture pose, then recalibrate the right camera on its silhouette. Held out (keanudevin 19:12): bore mouths max
+# 16.3 -> 2.7 mm, right-camera ground error at the parts 26.6 -> 5.0 mm median. RC_FIXTURE_REFINE=0 turns it off.
+FIXTURE_REFINE = os.environ.get("RC_FIXTURE_REFINE", "1") == "1"
 CLASSICAL_VETO = os.environ.get("RC_CLASSICAL_VETO", "0") == "1"
 CLASSICAL_POSE = True       # a bolt the classical detector found keeps its fitted pose and 3D head and tip
 
@@ -104,6 +109,7 @@ class EpisodeState:
         self.mover: Mover | None = None
         self.target = None
         self.fixture = None
+        self.right_camera = None  # the side camera is fixed for this episode
         self.grasp_rot = None
         self.grasp_point = None
         self.cache: dict[int, dict] = {}
@@ -124,6 +130,7 @@ class NataliePolicyV1(Policy):
         w = weights_dir() / "rc_v1"
         self.kin = Kinematics()
         self.perc = Perception(str(w / "part_seg.pt"), str(w / "fixture_pose.pt") if (w / "fixture_pose.pt").exists() else None)
+        self.fixture_refiner = FixtureRefiner(CELL) if FIXTURE_REFINE else None
         self.episodes: dict[str, EpisodeState] = {}
         self.kin.set_joints(np.asarray(CELL["home_q"]))
         self.home_point, self.home_rot = self.kin.grip_point(1.0), self.kin.rotation()
@@ -254,8 +261,22 @@ class NataliePolicyV1(Policy):
             nominal = nominal_cameras(self.kin.wrist_camera(q))
             kps = {c: self.perc.detect_seats(img) for c, img in views.items()}
             if st.fixture is None:
-                st.fixture = self.perc.fixture_pose(views, nominal, keypoints=kps)
+                pose = self.perc.fixture_pose(views, nominal, keypoints=kps)
+                st.fixture = pose
+                if self.fixture_refiner is not None and pose is not None:
+                    st.fixture = self.fixture_refiner.fit_pose(views.get("wrist"), nominal["wrist"], pose)
+                    if st.fixture != pose:
+                        delta_mm = 1000 * np.linalg.norm(np.asarray(st.fixture[:2]) - pose[:2])
+                        st.notes.append(f"fixture refined by {delta_mm:.2f} mm")
             cams = self.perc.calibrate_sides(kps, st.fixture, nominal)
+            if self.fixture_refiner is not None and st.right_camera is None and st.fixture is not None:
+                camera = self.fixture_refiner.calibrate_right(
+                    views.get("right"), nominal["right"], st.fixture, cams["right"])
+                if camera is not cams["right"]:
+                    st.right_camera = camera
+                    st.notes.append("right camera refined from cyan silhouette")
+            if st.right_camera is not None:
+                cams["right"] = st.right_camera
             st.target = self._choose(goal, views, cams, st.fixture)
             st.notes.extend(f"goal {st.gi}: {msg}" for msg in self.classical_notes)
             skip = None
