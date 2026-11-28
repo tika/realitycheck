@@ -155,6 +155,29 @@ def test_decision_picks_washer_m33() -> None:
     assert result["axis"] == [[240.4, 190.6], [260.4, 190.6]]
 
 
+def test_decision_names_the_part_and_gives_head_and_tip_only_for_bolts() -> None:
+    """A washer decision names its part and carries no head or tip; a bolt decision carries both."""
+    washer = chooser.decision(
+        _make_keypoints({**DEFAULT_BORES, "washer_m33.centre": (300.0, 200.0, 0.9)}),
+        "Put the washer in the tray.",
+    )
+    assert washer["part"] == "washer_m33"
+    assert "head" not in washer and "tip" not in washer
+
+    small = chooser.decision(
+        _make_keypoints(
+            {
+                **DEFAULT_BORES,
+                "bolt_m16x50.head": (200.0, 150.0, 0.8),
+                "bolt_m16x50.tip": (230.0, 170.0, 0.8),
+            }
+        ),
+        "Insert the smaller bolt into the hole.",
+    )
+    assert small["part"] == "bolt_m16x50"
+    assert small["head"] == [200.0, 150.0] and small["tip"] == [230.0, 170.0]
+
+
 def test_decision_picks_smaller_bolt_over_higher_scoring_bolt() -> None:
     """Instruction mentioning a smaller bolt selects bolt_m16x50 even if m24x70 scores higher."""
     kps = _make_keypoints(
@@ -257,8 +280,16 @@ def test_bolt_decision_matches_pixel_pick_contract() -> None:
         "axis",
         "bore_far",
         "bore_near",
+        "part",
+        "head",
+        "tip",
         "rationale",
     }
+    # The executor rebuilds the bolt's 3D pose from the head and tip pixels and the named part's drawing.
+    assert result["part"] == "bolt_m30x100"
+    assert result["head"] == [320.2, 175.7]
+    assert result["tip"] == [240.8, 130.1]
+    assert result["axis"] == [result["head"], result["tip"]]
 
     points = [result["pinch"], result["bore_far"], result["bore_near"], *result["axis"]]
     assert len(result["axis"]) == 2
