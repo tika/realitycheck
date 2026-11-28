@@ -8,6 +8,8 @@ Eight independent BFL FLUX 3 Image edits from two real fixture frames, at the `7
 
 The archive identifies the sources as episode 0, right and wrist cameras, from [`w3joe/reality-check-dataset` at `39a058fa`](https://huggingface.co/datasets/w3joe/reality-check-dataset/blob/39a058fa0a71ab0ae60dbdc14a83bab9e4964551/README.md). The source image names and SHA-256 hashes are in `labels.jsonl`. The archive does not specify the two exact frame indices. The pinned dataset card says no dataset licence was specified; the archive notes Captika's confirmation of training rights, not permission to redistribute. This directory therefore contains metadata and code only: no original frames, crops, or generated images.
 
+Authorized teammates who need the reviewed images (8 edits, with the two wrist exclusions marked) can request the corrected private bundle from Tika. Don't rehost it publicly.
+
 `targeted_config` records what was requested; `verified_counts` records what was seen. Three total bores is the known fixture design; the visibly open count is recorded separately. The right and wrist edits for the same target are independent, not views of one synthetic scene.
 
 | Output ID | Review | Observation |
