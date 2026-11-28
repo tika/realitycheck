@@ -1,0 +1,155 @@
+
+===== variant relabel: 150 scenes, 290 bolts; calibrated camera ok in 174 bolts =====
+not detected: {('lying', 'no detection near the bolt'): 73, ('leaning', 'no detection near the bolt'): 21, ('lying', 'no head/tip pixels'): 5, ('standing', 'no detection near the bolt'): 4}  total 103  by truth {'lying': 78, 'leaning': 21, 'standing': 4}
+truth counts (all bolts): {'lying': 194, 'leaning': 51, 'standing': 45}  by part {('lying', 'm16'): 105, ('lying', 'm24'): 72, ('leaning', 'm16'): 21, ('leaning', 'm30'): 16, ('lying', 'm30'): 17, ('standing', 'm30'): 17, ('standing', 'm16'): 14, ('leaning', 'm24'): 14, ('standing', 'm24'): 14}
+
+truth     part  n   lying-misfit mm (min/med/p90/max)   standing-misfit mm (min/med/p90/max)  (fits missing: n)
+lying     m16   33      0.2/   4.5/  13.0/  16.8        13.7/  38.0/  70.4/  74.2   (0)
+lying     m24   67      2.0/  14.0/  21.9/  26.7         4.4/  46.3/ 100.0/ 169.9   (0)
+lying     m30   16      2.9/  18.1/  30.4/  34.6        30.8/  83.2/ 174.4/ 242.4   (0)
+leaning   m16    8      4.4/  11.7/  14.9/  17.0        29.0/  31.9/  37.4/  37.4   (0)
+leaning   m24    8     22.5/  28.6/  36.2/  36.2        45.5/  53.1/  62.7/  62.7   (0)
+leaning   m30   14     33.6/  44.3/  58.0/  58.8        56.7/  69.9/  73.4/  74.0   (0)
+standing  m16   10     14.0/  25.8/  34.0/  34.0         8.7/   9.8/  17.6/  17.6   (0)
+standing  m24   14     20.5/  41.9/  48.5/  49.8        12.8/  17.7/  21.8/  22.1   (0)
+standing  m30   17     28.0/  53.5/  68.9/  74.8         8.9/  16.2/  23.2/  24.9   (0)
+
+confusion (rows truth, cols predicted), detected bolts only
+ LOOSE_FIT 1.0:
+    lying     {'lying': 62, 'standing': 3, 'error': 51}
+    leaning   {'leaning': 24, 'error': 6}
+    standing  {'standing': 8, 'error': 33}
+    wrong 93/187  (lying called standing: 3; lying called error 51; standing called error 33)
+ LOOSE_FIT 1.5:
+    lying     {'lying': 84, 'standing': 4, 'error': 28}
+    leaning   {'lying': 2, 'leaning': 24, 'error': 4}
+    standing  {'standing': 15, 'error': 26}
+    wrong 64/187  (lying called standing: 4; lying called error 28; standing called error 26)
+ LOOSE_FIT 2.0:
+    lying     {'lying': 102, 'standing': 4, 'error': 10}
+    leaning   {'lying': 6, 'leaning': 24}
+    standing  {'standing': 32, 'error': 9}
+    wrong 29/187  (lying called standing: 4; lying called error 10; standing called error 9)
+ LOOSE_FIT 2.5:
+    lying     {'lying': 109, 'standing': 4, 'error': 3}
+    leaning   {'lying': 6, 'leaning': 24}
+    standing  {'standing': 41}
+    wrong 13/187  (lying called standing: 4; lying called error 3; standing called error 0)
+ LOOSE_FIT 3.0:
+    lying     {'lying': 112, 'standing': 4}
+    leaning   {'lying': 6, 'leaning': 24}
+    standing  {'standing': 41}
+    wrong 10/187  (lying called standing: 4; lying called error 0; standing called error 0)
+ LOOSE_FIT 4.0:
+    lying     {'lying': 112, 'standing': 4}
+    leaning   {'lying': 6, 'leaning': 24}
+    standing  {'standing': 41}
+    wrong 10/187  (lying called standing: 4; lying called error 0; standing called error 0)
+ vs 2.5, L=1.0: 87 bolts change in 81 scenes [('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error')]
+ vs 2.5, L=1.5: 55 bolts change in 55 scenes [('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('standing', 'standing', 'error')]
+ vs 2.5, L=2.0: 16 bolts change in 16 scenes [('lying', 'lying', 'error'), ('standing', 'standing', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('standing', 'standing', 'error'), ('standing', 'standing', 'error')]
+ vs 2.5, L=2.5: 0 bolts change in 0 scenes []
+ vs 2.5, L=3.0: 3 bolts change in 3 scenes [('lying', 'error', 'lying'), ('lying', 'error', 'lying'), ('lying', 'error', 'lying')]
+ vs 2.5, L=4.0: 3 bolts change in 3 scenes [('lying', 'error', 'lying'), ('lying', 'error', 'lying'), ('lying', 'error', 'lying')]
+
+===== variant calibrated: 150 scenes, 290 bolts; calibrated camera ok in 174 bolts =====
+not detected: {('lying', 'no detection near the bolt'): 109, ('leaning', 'no detection near the bolt'): 27, ('lying', 'no head/tip pixels'): 1, ('standing', 'no detection near the bolt'): 20, ('leaning', 'no head/tip pixels'): 2}  total 159  by truth {'lying': 110, 'leaning': 29, 'standing': 20}
+truth counts (all bolts): {'lying': 194, 'leaning': 51, 'standing': 45}  by part {('lying', 'm16'): 105, ('lying', 'm24'): 72, ('leaning', 'm16'): 21, ('leaning', 'm30'): 16, ('lying', 'm30'): 17, ('standing', 'm30'): 17, ('standing', 'm16'): 14, ('leaning', 'm24'): 14, ('standing', 'm24'): 14}
+
+truth     part  n   lying-misfit mm (min/med/p90/max)   standing-misfit mm (min/med/p90/max)  (fits missing: n)
+lying     m16   33      0.2/   4.5/  13.0/  16.8        13.7/  38.0/  70.4/  74.2   (0)
+lying     m24   35      2.7/  16.2/  23.4/  26.7         4.4/  39.2/  73.9/ 103.9   (0)
+lying     m30   16      2.9/  18.1/  30.4/  34.6        30.8/  83.2/ 174.4/ 242.4   (0)
+leaning   m16    8      4.4/  11.7/  14.9/  17.0        29.0/  31.9/  37.4/  37.4   (0)
+leaning   m30   14     33.6/  44.3/  58.0/  58.8        56.7/  69.9/  73.4/  74.0   (0)
+standing  m16    8     14.0/  25.2/  34.0/  34.0         8.7/   9.8/  17.0/  17.0   (0)
+standing  m30   17     28.0/  53.5/  68.9/  74.8         8.9/  16.2/  23.2/  24.9   (0)
+
+confusion (rows truth, cols predicted), detected bolts only
+ LOOSE_FIT 1.0:
+    lying     {'lying': 46, 'standing': 1, 'error': 37}
+    leaning   {'leaning': 20, 'error': 2}
+    standing  {'standing': 8, 'error': 17}
+    wrong 57/131  (lying called standing: 1; lying called error 37; standing called error 17)
+ LOOSE_FIT 1.5:
+    lying     {'lying': 62, 'standing': 2, 'error': 20}
+    leaning   {'lying': 2, 'leaning': 20}
+    standing  {'standing': 13, 'error': 12}
+    wrong 36/131  (lying called standing: 2; lying called error 20; standing called error 12)
+ LOOSE_FIT 2.0:
+    lying     {'lying': 74, 'standing': 2, 'error': 8}
+    leaning   {'lying': 2, 'leaning': 20}
+    standing  {'standing': 20, 'error': 5}
+    wrong 17/131  (lying called standing: 2; lying called error 8; standing called error 5)
+ LOOSE_FIT 2.5:
+    lying     {'lying': 79, 'standing': 2, 'error': 3}
+    leaning   {'lying': 2, 'leaning': 20}
+    standing  {'standing': 25}
+    wrong 7/131  (lying called standing: 2; lying called error 3; standing called error 0)
+ LOOSE_FIT 3.0:
+    lying     {'lying': 82, 'standing': 2}
+    leaning   {'lying': 2, 'leaning': 20}
+    standing  {'standing': 25}
+    wrong 4/131  (lying called standing: 2; lying called error 0; standing called error 0)
+ LOOSE_FIT 4.0:
+    lying     {'lying': 82, 'standing': 2}
+    leaning   {'lying': 2, 'leaning': 20}
+    standing  {'standing': 25}
+    wrong 4/131  (lying called standing: 2; lying called error 0; standing called error 0)
+ vs 2.5, L=1.0: 53 bolts change in 51 scenes [('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error')]
+ vs 2.5, L=1.5: 29 bolts change in 29 scenes [('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('standing', 'standing', 'error')]
+ vs 2.5, L=2.0: 10 bolts change in 10 scenes [('lying', 'lying', 'error'), ('standing', 'standing', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('standing', 'standing', 'error'), ('standing', 'standing', 'error')]
+ vs 2.5, L=2.5: 0 bolts change in 0 scenes []
+ vs 2.5, L=3.0: 3 bolts change in 3 scenes [('lying', 'error', 'lying'), ('lying', 'error', 'lying'), ('lying', 'error', 'lying')]
+ vs 2.5, L=4.0: 3 bolts change in 3 scenes [('lying', 'error', 'lying'), ('lying', 'error', 'lying'), ('lying', 'error', 'lying')]
+
+===== variant nominal: 150 scenes, 290 bolts; calibrated camera ok in 0 bolts =====
+not detected: {('lying', 'no detection near the bolt'): 109, ('leaning', 'no detection near the bolt'): 27, ('lying', 'no head/tip pixels'): 1, ('standing', 'no detection near the bolt'): 20, ('leaning', 'no head/tip pixels'): 2}  total 159  by truth {'lying': 110, 'leaning': 29, 'standing': 20}
+truth counts (all bolts): {'lying': 194, 'leaning': 51, 'standing': 45}  by part {('lying', 'm16'): 105, ('lying', 'm24'): 72, ('leaning', 'm16'): 21, ('leaning', 'm30'): 16, ('lying', 'm30'): 17, ('standing', 'm30'): 17, ('standing', 'm16'): 14, ('leaning', 'm24'): 14, ('standing', 'm24'): 14}
+
+truth     part  n   lying-misfit mm (min/med/p90/max)   standing-misfit mm (min/med/p90/max)  (fits missing: n)
+lying     m16   33      0.2/   7.2/  10.5/  16.8        12.1/  38.0/  70.4/  74.2   (0)
+lying     m24   35      2.7/  16.5/  23.4/  25.9         4.4/  34.3/  74.9/ 103.9   (0)
+lying     m30   16      2.9/  13.8/  26.2/  30.4        29.0/  90.1/ 172.6/ 216.1   (0)
+leaning   m16    8      4.3/  11.7/  18.4/  21.2        29.0/  32.8/  37.4/  37.4   (0)
+leaning   m30   14     33.6/  44.5/  67.2/  72.0        56.7/  66.5/  73.4/  74.0   (0)
+standing  m16    8     21.9/  24.4/  34.0/  34.0         7.5/  11.3/  17.0/  17.0   (0)
+standing  m30   17     28.0/  54.1/  68.9/  74.8         8.6/  16.9/  23.5/  25.0   (0)
+
+confusion (rows truth, cols predicted), detected bolts only
+ LOOSE_FIT 1.0:
+    lying     {'lying': 44, 'leaning': 3, 'standing': 1, 'error': 36}
+    leaning   {'lying': 3, 'leaning': 17, 'error': 2}
+    standing  {'leaning': 2, 'standing': 8, 'error': 15}
+    wrong 62/131  (lying called standing: 1; lying called error 36; standing called error 15)
+ LOOSE_FIT 1.5:
+    lying     {'lying': 66, 'leaning': 3, 'standing': 2, 'error': 13}
+    leaning   {'lying': 5, 'leaning': 17}
+    standing  {'leaning': 2, 'standing': 13, 'error': 10}
+    wrong 35/131  (lying called standing: 2; lying called error 13; standing called error 10)
+ LOOSE_FIT 2.0:
+    lying     {'lying': 74, 'leaning': 3, 'standing': 3, 'error': 4}
+    leaning   {'lying': 5, 'leaning': 17}
+    standing  {'leaning': 2, 'standing': 17, 'error': 6}
+    wrong 23/131  (lying called standing: 3; lying called error 4; standing called error 6)
+ LOOSE_FIT 2.5:
+    lying     {'lying': 76, 'leaning': 3, 'standing': 3, 'error': 2}
+    leaning   {'lying': 5, 'leaning': 17}
+    standing  {'leaning': 2, 'standing': 22, 'error': 1}
+    wrong 16/131  (lying called standing: 3; lying called error 2; standing called error 1)
+ LOOSE_FIT 3.0:
+    lying     {'lying': 78, 'leaning': 3, 'standing': 3}
+    leaning   {'lying': 5, 'leaning': 17}
+    standing  {'leaning': 2, 'standing': 23}
+    wrong 13/131  (lying called standing: 3; lying called error 0; standing called error 0)
+ LOOSE_FIT 4.0:
+    lying     {'lying': 78, 'leaning': 3, 'standing': 3}
+    leaning   {'lying': 5, 'leaning': 17}
+    standing  {'leaning': 2, 'standing': 23}
+    wrong 13/131  (lying called standing: 3; lying called error 0; standing called error 0)
+ vs 2.5, L=1.0: 50 bolts change in 48 scenes [('lying', 'lying', 'error'), ('lying', 'standing', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error')]
+ vs 2.5, L=1.5: 20 bolts change in 20 scenes [('lying', 'standing', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error'), ('standing', 'standing', 'error'), ('lying', 'lying', 'error'), ('lying', 'lying', 'error')]
+ vs 2.5, L=2.0: 7 bolts change in 7 scenes [('standing', 'standing', 'error'), ('lying', 'lying', 'error'), ('standing', 'standing', 'error'), ('standing', 'standing', 'error'), ('lying', 'lying', 'error'), ('standing', 'standing', 'error')]
+ vs 2.5, L=2.5: 0 bolts change in 0 scenes []
+ vs 2.5, L=3.0: 3 bolts change in 3 scenes [('standing', 'error', 'standing'), ('lying', 'error', 'lying'), ('lying', 'error', 'lying')]
+ vs 2.5, L=4.0: 3 bolts change in 3 scenes [('standing', 'error', 'standing'), ('lying', 'error', 'lying'), ('lying', 'error', 'lying')]

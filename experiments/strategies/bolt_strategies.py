@@ -31,7 +31,7 @@ STANDING, LEANING, LYING = "standing", "leaning", "lying"
 
 LYING_FIT = 0.012            # metres: lying fits when the cut points are within this of the drawn length
 STANDING_FIT = 0.010         # metres: standing fits when the tip is within this of straight above the head
-LOOSE_FIT = 2.5              # times its tolerance: the nearest of standing and lying is still taken up to here
+LOOSE_FIT = 3.0              # times its tolerance: the nearest of standing and lying is still taken up to here
 LEAN_TILT_RANGE = (math.radians(8.0), math.radians(75.0))   # tilts searched for the leaning hypothesis
 LEAN_SCAN_STEPS = 135        # half-degree steps across that range
 LEAN_FIT = 0.004             # metres: without an exact solution, the closest tilt must be this near

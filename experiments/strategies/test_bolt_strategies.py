@@ -293,10 +293,69 @@ def test_plans_have_the_interface_signature_and_only_runner_stage_kinds() -> Non
             assert stage.ends_on in ("reached", "still", "count") and 0.0 <= stage.gripper <= 1.0 and stage.limit > 0
 
 
-def test_a_standing_bolt_seen_through_coarse_pixels_is_still_standing():
-    """Mask-derived pixels put a standing bolt 15 to 17 mm off straight: beyond the tolerance, inside the loose one."""
-    import inspect
+def displaced_tip_pixels(camera: PlaneCamera, xy, offset: float) -> tuple[np.ndarray, np.ndarray]:
+    """Head and tip pixels of an M30 standing at `xy`, the tip pixel moved `offset` metres sideways (across
+    the line of sight, so the standing misfit is exactly `offset`) as a coarse mask pixel would be."""
+    head, tip = standing_points(xy)
+    sight = np.array([xy[0], xy[1]]) - EYE[:2]
+    across = np.array([-sight[1], sight[0]]) / np.linalg.norm(sight)
+    return camera.project(head), camera.project(tip + np.array([*(offset * across), 0.0]))
 
-    source = inspect.getsource(bs.reconstruct)
-    assert "LOOSE_FIT" in source and bs.LOOSE_FIT * bs.STANDING_FIT >= 0.017
-    assert bs.LOOSE_FIT * bs.LYING_FIT < 0.040      # a 40 mm lying misfit must not be accepted as lying
+
+def test_a_standing_bolt_with_coarse_pixels_is_still_standing_and_lying_is_the_alternative() -> None:
+    camera = PlaneCamera()
+    head_px, tip_px = displaced_tip_pixels(camera, (0.65, -0.36), 0.016)    # 16 mm off straight: 1.6 times STANDING_FIT
+    pose = bs.classify_bolt_pose(camera, head_px, tip_px, "bolt_m30x100", FIXTURE)
+    assert pose.fits[bs.STANDING] == pytest.approx(0.016, abs=1e-4)
+    assert pose.fits[bs.STANDING] > bs.STANDING_FIT and pose.fits[bs.LYING] > bs.LYING_FIT   # nothing fits exactly
+    assert pose.pose == bs.STANDING and pose.alternatives == (bs.LYING,)
+    assert pose.tilt == 0.0 and pose.head[2] == pytest.approx(M30.head_z(0.0)) and pose.tip[2] == pytest.approx(M30.tip_z(0.0))
+
+
+def test_an_exactly_lying_bolt_stays_lying_with_no_alternative() -> None:
+    camera = PlaneCamera()
+    head_z, tip_z = M30.lying_heights
+    run = math.sqrt(M30.head_to_tip ** 2 - (head_z - tip_z) ** 2)
+    head, tip = np.array([0.62, -0.30, head_z]), np.array([0.62 + run, -0.30, tip_z])
+    pose = bs.classify_bolt_pose(camera, camera.project(head), camera.project(tip), "bolt_m30x100", FIXTURE)
+    assert pose.pose == bs.LYING and pose.alternatives == ()
+    assert pose.fits[bs.LYING] == pytest.approx(0.0, abs=1e-6) and pose.fits[bs.STANDING] > bs.LOOSE_FIT * bs.STANDING_FIT
+
+
+def test_pixels_far_from_every_pose_are_refused() -> None:
+    camera = PlaneCamera()
+    # tip 0.30 m to the side of the head: standing misfit 0.30 m, and the cut points are far further than a bolt apart
+    head_px, tip_px = displaced_tip_pixels(camera, (0.65, -0.36), 0.30)
+    with pytest.raises(ValueError, match="fit no resting pose"):
+        bs.classify_bolt_pose(camera, head_px, tip_px, "bolt_m30x100", FIXTURE)
+    near_miss = displaced_tip_pixels(camera, (0.65, -0.36), 2.0 * bs.LOOSE_FIT * bs.STANDING_FIT)
+    with pytest.raises(ValueError, match="fit no resting pose"):    # twice the loose limit: still refused
+        bs.classify_bolt_pose(camera, *near_miss, "bolt_m30x100", FIXTURE)
+
+
+# Real lying M30 bolts from experiments/strategies/tune (practice tasks stand_30 and bore_30, public tasks): the
+# head and tip pixels the rc_v1 part detector gave on the right camera's start frame, the fixture the policy used,
+# and the misfits those pixels give (metres). Each sits outside LYING_FIT; the first also outside 2.5 times it.
+RECORDED_LYING = [
+    # (name, fixture, head_px, tip_px, lying misfit, standing misfit)
+    ("stand_30 seed 9", (0.5843007289601428, -0.014175366092584107, -1.6039457895566294),
+     (52.656614514167906, 303.1810871593466), (36.55046090771668, 257.3586146856405), 0.03037, 0.03145),
+    ("bore_30 seed 11", (0.6091716648565774, 0.044463513459481394, -1.6905879728035729),
+     (64.69034268489115, 298.87073141429664), (48.28990030583006, 256.5045313408097), 0.02195, 0.02903),
+]
+
+
+@pytest.mark.parametrize("name,fixture,head_px,tip_px,lying,standing", RECORDED_LYING, ids=[row[0] for row in RECORDED_LYING])
+def test_recorded_lying_bolts_near_the_boundary_stay_lying(name, fixture, head_px, tip_px, lying, standing) -> None:
+    pose = bs.classify_bolt_pose(PlaneCamera(), head_px, tip_px, "bolt_m30x100", fixture)
+    assert pose.fits[bs.LYING] == pytest.approx(lying, abs=2e-4) and pose.fits[bs.STANDING] == pytest.approx(standing, abs=2e-4)
+    assert pose.pose == bs.LYING and pose.alternatives == (bs.STANDING,)
+    assert pose.fits[bs.LYING] > bs.LYING_FIT                      # outside the exact tolerance: only the loose one takes it
+
+
+def test_the_stand_30_seed_9_lying_bolt_needs_a_loose_fit_above_2_5(monkeypatch) -> None:
+    name, fixture, head_px, tip_px, lying, _standing = RECORDED_LYING[0]
+    assert lying / bs.LYING_FIT > 2.5
+    monkeypatch.setattr(bs, "LOOSE_FIT", 2.5)
+    with pytest.raises(ValueError, match="fit no resting pose"):
+        bs.classify_bolt_pose(PlaneCamera(), head_px, tip_px, "bolt_m30x100", fixture)

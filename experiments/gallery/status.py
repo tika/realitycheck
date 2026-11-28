@@ -412,7 +412,9 @@ def main() -> None:
             except (OSError, subprocess.SubprocessError, ValueError) as error:
                 print("pull of shared runs failed:", repr(error)[:200], flush=True)
         newest = max((p.stat().st_mtime for p in root.glob("*/results.jsonl")), default=0.0)
-        if args.publish and (fresh or (newest > stamp and now - last_publish > 150)):
+        board = root / "leaderboard.jsonl"       # a new leaderboard snapshot also rebuilds the pages
+        newest = max(newest, board.stat().st_mtime if board.is_file() else 0.0)
+        if args.publish and (fresh or (newest > stamp and now - last_publish > 55)):
             last_publish, stamp = now, newest
             try:
                 publish(root, repo, args.push)
