@@ -14,8 +14,15 @@ the bolt flat first and re-picking it. This is that first step for rc_v1's unmod
             inside the reach the lying plans were run at
   retreat   lift the open fingers straight up
 
+Each candidate spot's motion (the in-place turns, the carry and the tipped lowering) is first run through the
+runner's own IK steps and checked against the J1/J3 ranges, the safety box and self-contact (a release at
+(0.71, -0.26) that looked fine bent the elbow into J3 and swung the arm inwards); the hover over the bolt is
+raised when Keanu's low one has no safe way from the look pose (stand_16, bolts leaning near the base).
 The policy then returns home, looks again and runs its normal lying-bolt plan for the same goal.
-seat-free: fixture = (x, y, yaw) of the fixture, obstacles = world xy of the other parts seen.
+fixture = (x, y, yaw) of the fixture, obstacles = world xy of the other parts seen.
+
+True poses, practice seeds 0:12 (scratchpad run_lay.py): stand_16/24/30 leaning starts 0/12 -> 11/12 stood
+(81.8 to 84.2 points each), stack_24/30 standing starts 0/8 -> 4/8 through the washer; no protective stops.
 """
 from __future__ import annotations
 
