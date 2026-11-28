@@ -73,6 +73,12 @@ POSE_SHIM = int(os.environ.get("RC_POSE_SHIM", "3") or 0)
 # The rule for bolt-through-washer (stack) goals, which lean_stack plays through this look: P1 (0) unless
 # RC_POSE_SHIM_STACK names a mode (Keanu's 136: stack_30 7/8 64.4 -> 6/8 57.1 with mode 3 there).
 POSE_SHIM_STACK = int(os.environ.get("RC_POSE_SHIM_STACK", "0") or 0)
+# Where the rule applies (RC_POSE_SHIM_SCOPE): "narrow" (default) = a plain stand goal (stand the bolt on its head in
+# the tray: the mask rule's lying geometry kept, P1's standing label taken) and the M16 bolt of the public fixture
+# wording (fixture 905/918/923/930); every other bolt keeps P1 (Keanu's 136 on #174 + words-only router lost
+# pair_30_36_nb 8/8 -> 5/8 on M30 bolts, stack_30 7/8 -> 6/8, pair_16_24_nb 4/8 -> 3/8 with the rule everywhere).
+# "all": every bolt goal but stack.
+POSE_SHIM_SCOPE = os.environ.get("RC_POSE_SHIM_SCOPE", "narrow")
 # P3 (a separate change from the pose fix): a part already seated on the fixture (a bolt head in a bore, a nut
 # in a pocket) is not offered as a candidate for a new pick. RC_SEATED_EXCLUDE=0 turns it off.
 SEATED_EXCLUDE = os.environ.get("RC_SEATED_EXCLUDE", "1") == "1"
@@ -547,6 +553,7 @@ class NataliePolicyV1(Policy):
 
         if st.phase == "plan":
             st.goals = [g for g in parse_goals(obs.get("instruction", "")) if supported(g)]
+            st.instruction = obs.get("instruction", "")
             st.plain_stand = plain_stand(st.goals)
             if GOAL_IMAGES and not st.plain_stand:
                 st.goals = self._goals_from_pictures(st, obs, q, st.goals)
@@ -983,7 +990,7 @@ class NataliePolicyV1(Policy):
         try:
             fits, notes = self.perc.silhouette_fits(views, cams, st.fixture)
             goal = st.goals[st.gi] if st.goals and st.gi < len(st.goals) else {}
-            mode = POSE_SHIM_STACK if goal.get("on") == "washer" else POSE_SHIM
+            mode = self._pose_mode(st, goal, part)
             if mode in (2, 3):
                 fits = self._look_tie_break(st, part, fits)
             posed, note = self.perc.silhouette_pose(part, fits, st.fixture)
@@ -1004,6 +1011,18 @@ class NataliePolicyV1(Policy):
         st.notes.append(f"goal {st.gi}: {note}" if note else
                         f"goal {st.gi}: no confident silhouette fit for {part.part_id}; pose from the mask rule")
         return posed
+
+    @staticmethod
+    def _pose_mode(st: EpisodeState, goal: dict, part) -> int:
+        """The RC_POSE_SHIM mode for this bolt goal (see RC_POSE_SHIM_SCOPE); 0 = P1 as is."""
+        if goal.get("on") == "washer":
+            return POSE_SHIM_STACK
+        if POSE_SHIM_SCOPE == "all" or getattr(st, "plain_stand", False):
+            return POSE_SHIM
+        if (goal.get("seat") == "hole" and part.part_id == "bolt_m16x50"
+                and known_wording(getattr(st, "instruction", ""))):
+            return POSE_SHIM
+        return 0
 
     def _look_tie_break(self, st: EpisodeState, part, fits: list) -> list:
         """RC_POSE_SHIM 2/3: when the wrist and right silhouette fits of this bolt disagree on its rest pose, keep only
