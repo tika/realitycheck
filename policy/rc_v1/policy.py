@@ -89,6 +89,14 @@ SURVEY_TILT_OBLIQUE = np.radians(24)   # extra tilt when the side camera cannot 
 # After the wrist refine, an align stage over the refined pinch at hover height before the descent (RC_ALIGN_HOVER=0
 # off): natalie/audit-fixes 38b776f's fix, here so the survey's refined pinch is not reached by a diagonal dive.
 ALIGN_HOVER = os.environ.get("RC_ALIGN_HOVER", "1") == "1"
+# Survey before place: for a fixture seat (bore, hex pocket) the wrist also looks at the seat from a close oblique
+# pose before the plan is made (the insertion plans are whole plans fixed at the look), and the seat estimators
+# (survey.SEAT_ESTIMATORS; default: keanucodex's fixture silhouette fit on that view) may move the seat by at most
+# SEAT_GATE. RC_SURVEY_SEAT=0 turns it off.
+SURVEY_SEAT = os.environ.get("RC_SURVEY_SEAT", "1") == "1"
+EPISODE_STEPS = 1200
+SURVEY_MIN_STEPS_LEFT = 450   # no survey for a goal started with fewer steps than this left
+SEAT_GATE = 0.010
 
 
 # Every request also carries pictures of the finished scene (obs["goal"]). goal_reader compares them with
@@ -229,6 +237,10 @@ class NataliePolicyV1(Policy):
         for shape in ("bolt", "nut", "washer"):   # the default survey estimator goes last; plug-ins go first
             sv.PART_ESTIMATORS[shape] = [e for e in sv.PART_ESTIMATORS.get(shape, []) if not isinstance(e, sv.WristPartEstimator)]
             sv.register_part_estimator(shape, sv.WristPartEstimator(self.perc, lambda: time.monotonic() + 2.0), first=False)
+        for kind in ("bore", "pocket"):
+            sv.SEAT_ESTIMATORS[kind] = [e for e in sv.SEAT_ESTIMATORS.get(kind, []) if not isinstance(e, sv.FixtureSeatEstimator)]
+            if self.fixture_refiner is not None:
+                sv.register_seat_estimator(kind, sv.FixtureSeatEstimator(self.fixture_refiner), first=False)
         self.episodes: dict[str, EpisodeState] = {}
         self.kin.set_joints(np.asarray(CELL["home_q"]))
         self.home_point, self.home_rot = self.kin.grip_point(1.0), self.kin.rotation()
@@ -480,7 +492,10 @@ class NataliePolicyV1(Policy):
             st.mover.after_lift = bs.holding
             if SURVEY and getattr(st, "survey_goal", None) != st.gi:
                 st.survey_goal = st.gi
-                if self._start_survey(st, obs, q, goal, views, cams):
+                left = EPISODE_STEPS - int(obs.get("step", 0))
+                if left < SURVEY_MIN_STEPS_LEFT:   # a survey costs ~50-100 steps: not when the episode is nearly out
+                    st.notes.append(f"goal {st.gi}: no survey ({left} steps left)")
+                elif self._start_survey(st, obs, q, goal, views, cams):
                     return self._act(st, obs)
             if (BOLT_RELOOK and not SURVEY and goal["shape"] == "bolt" and goal["seat"] == "hole" and st.target.source != "wrist"
                     and st.target.part_id in BOLT_RELOOK_IDS and getattr(st, "bolt_relook_goal", None) != st.gi
@@ -608,11 +623,21 @@ class NataliePolicyV1(Policy):
                 st.mover.load(pick_stages(self.kin, q, *self._pinch(goal, st.target))[:1])
             st.phase = "approach"
 
+        if st.phase == "seat_survey":
+            a = st.mover.action(q, opening, st.q_cmd)
+            if a is not None:
+                return self._out(a)
+            self._finish_seat_survey(st, obs, q)
+            if self._load_part_survey(st, q, st.goals[st.gi]):
+                return self._act(st, obs)
+            st.phase = "survey"   # no part survey from here: go on as after one
+
         if st.phase == "survey":
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
                 return self._out(a)
-            self._finish_survey(st, obs, q)
+            if getattr(st, "part_surveyed", True):
+                self._finish_survey(st, obs, q)
             goal = st.goals[st.gi]
             st.keep_target = True
             if self._survey_needs_home(goal, st.target):
@@ -794,14 +819,58 @@ class NataliePolicyV1(Policy):
         return None
 
     def _start_survey(self, st: EpisodeState, obs, q, goal, views, cams) -> bool:
-        """Load the move to a survey pose over the target; False when no survey pose is reachable."""
+        """Load the move to a survey pose over the seat (fixture seats) or the target; False when none is reachable."""
         st.look_cams = dict(cams)
         st.survey_side = None
-        tilt = sv.SURVEY_TILT
         if goal["shape"] == "bolt":
             st.survey_side = self._side_bolt(st, views, cams)
-            if st.survey_side is None:
-                tilt = SURVEY_TILT_OBLIQUE      # no side view of the orientation: look more obliquely instead
+        st.survey_seat = goal_seat(goal, st.target.part_id) if goal["seat"] in ("hole", "pocket") and not goal.get("on") else None
+        if SURVEY_SEAT and st.survey_seat is not None and st.fixture is not None:
+            seat = fixture_to_world(keypoint_local3(st.survey_seat), *st.fixture)
+            pose = sv.survey_pose(self.kin, q, np.r_[np.asarray(seat, float)[:2], 0.115], 1.0)
+            if pose is not None:
+                grip, rot, n = pose
+                st.mover.load([Stage("seat-survey", grip, rot, 1.0, 160, "reached"),
+                               Stage("seat-survey-still", grip, rot, 1.0, 2, "count")])
+                st.phase = "seat_survey"
+                st.notes.append(f"goal {st.gi}: seat survey over {st.survey_seat} from z {grip[2]:.2f} (~{n} steps)")
+                return True
+            st.notes.append(f"goal {st.gi}: seat survey pose unreachable")
+        return self._load_part_survey(st, q, goal)
+
+    def _finish_seat_survey(self, st: EpisodeState, obs, q) -> None:
+        """Refine the seat from the wrist view; the fixture pose moves only when the seat moves within SEAT_GATE."""
+        name = st.survey_seat
+        kind = "bore" if name.startswith("bore") else "pocket"
+        try:
+            img = decode_jpeg(obs["images"]["wrist"])
+            cam = self.kin.wrist_camera(q)
+            old = np.asarray(fixture_to_world(keypoint_local3(name), *st.fixture), float)
+            est = sv.run_seat_estimators(kind, name, img, cam, q, old, st.fixture, st.notes)
+        except Exception as exc:
+            st.notes.append(f"goal {st.gi}: seat survey failed ({type(exc).__name__}: {exc})")
+            return
+        if est is None:
+            st.notes.append(f"goal {st.gi}: seat survey: no confident fit of {name}, keeping it")
+            return
+        new_fixture = est.extra.get("fixture")
+        if new_fixture is None:   # an estimator that gives only the seat: shift the fixture by as much
+            d = np.asarray(est.seat_xy, float) - old[:2]
+            new_fixture = (st.fixture[0] + d[0], st.fixture[1] + d[1], st.fixture[2])
+        new = np.asarray(fixture_to_world(keypoint_local3(name), *new_fixture), float)
+        shift = float(np.linalg.norm(new[:2] - old[:2]))
+        if shift > SEAT_GATE:
+            st.notes.append(f"goal {st.gi}: seat survey moved {name} {shift * 1000:.1f} mm, beyond the gate: kept")
+            return
+        st.fixture = tuple(float(v) for v in new_fixture)
+        st.notes.append(f"goal {st.gi}: seat survey ({est.source}) moved {name} {shift * 1000:.1f} mm")
+
+    def _load_part_survey(self, st: EpisodeState, q, goal) -> bool:
+        """Load the move to a survey pose over the target part; False when no survey pose is reachable."""
+        st.part_surveyed = False
+        tilt = sv.SURVEY_TILT
+        if goal["shape"] == "bolt" and st.survey_side is None:
+            tilt = SURVEY_TILT_OBLIQUE      # no side view of the orientation: look more obliquely instead
         point = np.r_[np.asarray(st.target.xy, float), part_rest_height(st.target.part_id)]
         req = sv.required_pose(goal["shape"])
         if req is not None:
@@ -818,6 +887,7 @@ class NataliePolicyV1(Policy):
         st.mover.load([Stage("survey", grip, rot, 1.0, 160, "reached"),
                        Stage("survey-still", grip, rot, 1.0, 2, "count")])
         st.phase = "survey"
+        st.part_surveyed = True
         st.notes.append(f"goal {st.gi}: survey over {st.target.part_id} from z {grip[2]:.2f} "
                         f"(tilt {np.degrees(tilt):.0f}, side view {'yes' if st.survey_side is not None else 'no'}, ~{n} steps)")
         return True
@@ -877,6 +947,10 @@ class NataliePolicyV1(Policy):
     def _survey_needs_home(goal: dict, target) -> bool:
         """Whole plans (insertion, standing/leaning, hidden patterns) were tuned from the home look pose."""
         if goal["shape"] == "washer" and goal.get("on") == "bolt":
+            return True
+        if goal["shape"] == "nut" and goal["seat"] == "pocket":
+            # The large-nut approach and its edge look from above were tuned from home: from the survey pose the
+            # routed approach took another branch and the edge look missed an on-edge nut (pocket_24 seed 0).
             return True
         if goal["shape"] != "bolt":
             return False

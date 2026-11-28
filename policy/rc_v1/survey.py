@@ -31,6 +31,7 @@ SURVEY_TILT = math.radians(12)   # beyond the camera's own ~23 deg mount: ~35 de
 SURVEY_MIN_Z = 0.20         # grip point never lower than this during a survey (fixture block top is 0.115)
 SURVEY_GATE = 0.06          # metres: a survey estimate further than this from the rough one is another part
 SURVEY_SIM_STEPS = 160      # IK steps simulated per candidate pose
+SURVEY_BOX_MARGIN = 0.04    # metres inside the Mover's own box margin: the real arm lags and overshoots
 
 
 @dataclass
@@ -78,7 +79,7 @@ def simulate(kin, q, target, rot, opening=1.0, steps=SURVEY_SIM_STEPS):
         nxt[2] = np.clip(nxt[2], *J3_RANGE)
         kin.set_joints(nxt)
         pos = kin.data.xpos[box_ids]
-        if not (np.all(pos >= BOX_LO) and np.all(pos <= BOX_HI)):
+        if not (np.all(pos >= BOX_LO + SURVEY_BOX_MARGIN) and np.all(pos <= BOX_HI - SURVEY_BOX_MARGIN)):
             return False, i, q
         q = nxt
     return False, steps, q
@@ -88,39 +89,43 @@ def survey_pose(kin, q, point, opening=1.0, distance=SURVEY_DISTANCE, tilt=SURVE
     """(grip-point target, tool rotation, simulated steps) for a wrist look at world `point`, or None.
 
     The camera is rigid on the tool: from the current pose get its offset and view direction in the tool
-    frame, then for each candidate tool rotation (tool down at a few yaws, tilted `tilt` so the camera looks
-    more obliquely) put the camera `distance` back along its view ray from `point`. The first candidate the
-    simulated IK reaches without leaving J1/J3 or the box wins, the nearer yaws first."""
+    frame, then for each candidate tool rotation (tool down at the home look pose's yaw, tilted so the camera
+    looks more obliquely) put the camera `distance` back along its view ray from `point`. Candidates go from
+    the requested tilt and range to milder ones; the first the simulated IK reaches without leaving J1/J3 or
+    the box (with a margin) wins. Only the home yaw: a survey turned 90 deg left the wrist unable to turn back
+    to the home pose within 220 steps (bolt_and_nut_to_fixture 901), and at 180 deg the IK's rotation error
+    vanishes. None: no survey here (the caller acts on the estimate it has)."""
+    from .geometry import CELL
     point = np.asarray(point, float)
+    kin.set_joints(np.asarray(CELL["home_q"], float))
+    home_rot = kin.rotation()
     kin.set_joints(q)
     r0 = kin.rotation()
     grip0 = kin.grip_point(opening)
     cam = kin.wrist_camera()
     c_local = r0.T @ (cam.pos - grip0)
     v_local = r0.T @ (-cam.rot[:, 2])             # the camera looks along its -z
-    yaw0 = math.atan2(r0[1, 0], r0[0, 0])
+    base = _down(math.atan2(home_rot[1, 0], home_rot[0, 0]))
+    v = base @ v_local
+    h = np.array([v[0], v[1], 0.0])
+    side = np.cross(np.array([0.0, 0.0, 1.0]), h / max(np.linalg.norm(h), 1e-9))
     best = None
-    for dyaw in (0.0, math.pi / 2, -math.pi / 2, math.pi):
-        base = _down(yaw0 + dyaw)
-        v = base @ v_local
-        h = np.array([v[0], v[1], 0.0])
-        if np.linalg.norm(h) < 1e-6:
-            continue
-        side = np.cross(np.array([0.0, 0.0, 1.0]), h / np.linalg.norm(h))
-        for sign in (1.0, -1.0):
-            rot = _rodrigues(side, sign * tilt) @ base
-            v2 = rot @ v_local
-            if math.atan2(np.linalg.norm(v2[:2]), -v2[2]) < math.atan2(np.linalg.norm(v[:2]), -v[2]):
-                continue                           # this sign looks more steeply, not more obliquely
-            cam_pos = point - distance * v2
-            grip = cam_pos - rot @ c_local
-            if grip[2] < min_z:
-                grip = grip + np.array([0.0, 0.0, min_z - grip[2]])
-            ok, n, _ = simulate(kin, q, grip, rot, opening)
-            if ok and (best is None or n < best[2] - 15):
-                best = (grip, rot, n)
-            break
-        if best is not None and dyaw == 0.0:
+    for t, d in ((tilt, distance), (0.5 * tilt, distance), (0.0, distance), (0.0, 0.36)):
+        rot = base
+        if t > 0:
+            for sign in (1.0, -1.0):
+                cand = _rodrigues(side, sign * t) @ base
+                v2 = cand @ v_local
+                if math.atan2(np.linalg.norm(v2[:2]), -v2[2]) > math.atan2(np.linalg.norm(v[:2]), -v[2]):
+                    rot = cand                     # this sign looks more obliquely
+                    break
+        cam_pos = point - d * (rot @ v_local)
+        grip = cam_pos - rot @ c_local
+        if grip[2] < min_z:
+            grip = grip + np.array([0.0, 0.0, min_z - grip[2]])
+        ok, n, _ = simulate(kin, q, grip, rot, opening)
+        if ok:
+            best = (grip, rot, n)
             break
     kin.set_joints(q)
     return best
@@ -207,6 +212,42 @@ def register_part_estimator(shape: str, est, first: bool = True) -> None:
 def register_seat_estimator(kind: str, est, first: bool = True) -> None:
     lst = SEAT_ESTIMATORS.setdefault(kind, [])
     lst.insert(0, est) if first else lst.append(est)
+
+
+class FixtureSeatEstimator:
+    """keanucodex's fixture silhouette fit (fixture_refine.FixtureRefiner) on the close survey view: the whole
+    block is in view at the survey range, so the fit gives the fixture pose and with it every seat."""
+
+    def __init__(self, refiner):
+        self.refiner = refiner
+
+    def __call__(self, seat_name, image, camera, joints, rough_seat, fixture):
+        from .geometry import fixture_to_world, keypoint_local3
+        if fixture is None:
+            return None
+        new = self.refiner.fit_pose(image, camera, fixture)
+        if new is None or np.allclose(np.asarray(new, float), np.asarray(fixture, float)):
+            return None
+        xy = np.asarray(fixture_to_world(keypoint_local3(seat_name), *new), float)[:2]
+        return SurveyEstimate(seat_name, xy, seat_xy=xy, seat_yaw=float(new[2]), confidence=1.0,
+                              source="fixture silhouette", extra={"fixture": tuple(new)})
+
+
+def run_seat_estimators(kind, seat_name, image, camera, joints, rough_seat, fixture, notes=None):
+    """First answer from the seat estimators of this kind ("bore" | "pocket" | "tray" | "bolt")."""
+    for est in SEAT_ESTIMATORS.get(kind, []):
+        rp = getattr(est, "required_pose", None)
+        if rp is not None and np.max(np.abs(np.asarray(joints, float) - np.asarray(rp[0], float))) > rp[1]:
+            continue
+        try:
+            out = est(seat_name, image, camera, joints, rough_seat, fixture)
+        except Exception as exc:
+            if notes is not None:
+                notes.append(f"seat estimator {type(est).__name__} failed ({type(exc).__name__})")
+            continue
+        if out is not None:
+            return out
+    return None
 
 
 def required_pose(shape: str):
