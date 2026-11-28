@@ -37,7 +37,7 @@ base_image = (
     .apt_install("libosmesa6", "libgl1", "libegl1", "libglfw3", "ripgrep", "build-essential")
     .uv_pip_install("mujoco==4.0.1", "numpy", "pillow", "safetensors", "fastapi", "uvicorn", "modal")
     # NVIDIA "graphics" capability lets EGL create a GPU context when a GPU is reserved.
-    .env({"MUJOCO_GL": "osmesa", "NVIDIA_DRIVER_CAPABILITIES": "all"})
+    .env({"MUJOCO_GL": "egl" if SESSION_GPU else "osmesa", "NVIDIA_DRIVER_CAPABILITIES": "all"})
 )
 
 # Adds the modal-devin runtime after all user image customization.
