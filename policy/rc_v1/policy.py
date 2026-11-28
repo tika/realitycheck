@@ -30,6 +30,7 @@ from . import hidden_stack as hk
 from . import hidden_stand as hs
 from . import insert_plan as ip
 from . import ring_look as rl
+from . import sim_check as sc
 from .fixture import (LARGE_NUTS, bolt_insert_stages, bolt_pinch, nut_approach_stages, nut_grasp_axis,
                       nut_lay_flat_stages, nut_pick_stages, nut_place_stages, seat_for,
                       washer_over_hole_stages)
@@ -587,21 +588,32 @@ class NataliePolicyV1(Policy):
                         st.notes.append(f"goal {st.gi}: bolt pose unclear ({exc}); assuming lying")
                 if getattr(tgt, "pose", None) is None:
                     tgt.pose = bs.LYING
+                stages = None
                 try:
                     if goal.get("pose") == "standing":
                         seat = fixture_to_world(keypoint_local3("tray"), *st.fixture)
-                        stages = hs.plan_stand_in_tray(self.kin, q, tgt, seat, st.fixture)
                         what = "stand-in-tray"
+                        stages = hs.plan_stand_in_tray(self.kin, q, tgt, seat, st.fixture)
                     else:
                         seat_name = goal_seat(goal, tgt.part_id)
                         seat = fixture_to_world(keypoint_local3(seat_name), *st.fixture)
-                        stages = hk.plan_bolt_through_washer(self.kin, q, tgt, seat, st.fixture)
                         what = f"bolt-through-washer into {seat_name}"
+                        stages = hk.plan_bolt_through_washer(self.kin, q, tgt, seat, st.fixture)
                 except (ValueError, KeyError, TypeError) as exc:
                     st.notes.append(f"goal {st.gi}: plan declined ({exc}), skipping")
-                    self._next_goal(st)
+                    st.target = tgt
+                    if not (goal.get("pose") == "standing" and sc.begin(
+                            self, st, q, opening, "stand_tray", "stand", None,
+                            lambda kin, q_, t: hs.plan_stand_in_tray(kin, q_, t, seat, st.fixture), None,
+                            f"goal {st.gi}: {tgt.pose} {tgt.part_id} {what} plan")):
+                        self._next_goal(st)
                     return self._hold()
                 st.target = tgt
+                if goal.get("pose") == "standing" and sc.begin(
+                        self, st, q, opening, "stand_tray", "stand", None,
+                        lambda kin, q_, t: hs.plan_stand_in_tray(kin, q_, t, seat, st.fixture), stages,
+                        f"goal {st.gi}: {tgt.pose} {tgt.part_id} {what} plan"):
+                    return self._hold()
                 st.mover.load(stages)
                 st.notes.append(f"goal {st.gi}: {tgt.pose} {tgt.part_id} {what} plan")
                 st.phase = "place"
@@ -617,16 +629,22 @@ class NataliePolicyV1(Policy):
                 if getattr(tgt, "pose", None) is None:
                     tgt.pose = bs.LYING
                 seat_name = goal_seat(goal, tgt.part_id)
+                seat = None if seat_name is None else fixture_to_world(keypoint_local3(seat_name), *st.fixture)
+                note = f"goal {st.gi}: {tgt.pose} {tgt.part_id} insertion plan into {seat_name}"
+                build = lambda kin, q_, t: ip.plan_insert_bolt(kin, q_, t, seat, st.fixture)  # noqa: E731
                 try:
                     if seat_name is None or (tgt.pose == bs.LYING and not tgt.head_known and tgt.head_xyz is None):
                         raise ValueError("no matching bore or no head direction")
-                    seat = fixture_to_world(keypoint_local3(seat_name), *st.fixture)
                     stages = ip.plan_insert_bolt(self.kin, q, tgt, seat, st.fixture)
                 except ValueError as exc:
                     st.notes.append(f"goal {st.gi}: insertion declined ({exc}), skipping")
-                    self._next_goal(st)
+                    st.target = tgt
+                    if seat is None or not sc.begin(self, st, q, opening, "insert", "bore", seat_name, build, None, note):
+                        self._next_goal(st)
                     return self._hold()
                 st.target = tgt
+                if sc.begin(self, st, q, opening, "insert", "bore", seat_name, build, stages, note):
+                    return self._hold()
                 st.mover.load(stages)
                 st.notes.append(f"goal {st.gi}: {tgt.pose} {tgt.part_id} insertion plan into {seat_name}")
                 st.phase = "place"
@@ -640,7 +658,12 @@ class NataliePolicyV1(Policy):
                 if pose in (bs.STANDING, bs.LEANING):
                     tray = fixture_to_world(keypoint_local3("tray"), *st.fixture)
                     plan = bs.plan_standing_bolt if pose == bs.STANDING else bs.plan_leaning_bolt
-                    st.mover.load(plan(self.kin, q, st.target, tray, st.fixture, feel=False))
+                    stages = plan(self.kin, q, st.target, tray, st.fixture, feel=False)
+                    if sc.begin(self, st, q, opening, "standing_tray" if pose == bs.STANDING else "leaning_tray", "tray",
+                                None, lambda kin, q_, t: plan(kin, q_, t, tray, st.fixture, feel=False), stages,
+                                f"goal {st.gi}: {pose} bolt plan"):
+                        return self._hold()
+                    st.mover.load(stages)
                     st.notes.append(f"goal {st.gi}: {pose} bolt plan")
                     st.phase = "place"
                     return self._act(st, obs)
@@ -786,6 +809,15 @@ class NataliePolicyV1(Policy):
                 stages = bolt_insert_stages(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture,
                                             goal_seat(goal, st.target.part_id))
             st.mover.load(stages)
+            st.phase = "place"
+
+        if st.phase == "sim_choose":   # RC_SIM_CHOOSE=1: simulating candidate plans over a few calls, arm held
+            chosen = sc.step(self, st)
+            if chosen is None:          # rc_v1 had declined and no candidate passed in simulation
+                self._next_goal(st)
+                return self._hold()
+            if not chosen:
+                return self._hold()
             st.phase = "place"
 
         if st.phase == "place":
