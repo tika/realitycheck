@@ -53,6 +53,12 @@ def main() -> None:
     cand_d, base_d = Path(args[0]), Path(args[1])
     cand, base = load(cand_d), load(base_d)
     keys = list(dict.fromkeys([*cand, *base]))
+    if cand and base:   # compare like with like: a subset run (RC_BENCH_ONLY) against a full reused base
+        only_one = [k for k in keys if (k in cand) != (k in base)]
+        keys = [k for k in keys if k in cand and k in base]
+        if only_one:
+            print(f"({len(only_one)} starts in one arm only, left out: {', '.join(sorted(only_one)[:6])}"
+                  f"{' ...' if len(only_one) > 6 else ''})")
     order = {"leaning": 0, "control": 1}
     src_order = {"practice": 0, "sweep": 1}
 
