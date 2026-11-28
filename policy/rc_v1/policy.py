@@ -25,6 +25,7 @@ except ImportError:  # pragma: no cover
 
 from . import bolt_strategies as bs
 from . import goal_reader as gr
+from . import goal_skills as gs
 from . import hidden_ring as hr
 from . import hidden_stack as hk
 from . import hidden_stand as hs
@@ -254,6 +255,11 @@ class NataliePolicyV1(Policy):
         dummy = np.zeros((360, 640, 3), np.uint8)  # warm the models once
         self.perc.detect_parts(dummy, "wrist")
         self.perc.detect_seats(dummy)
+        # Per-goal skills (goal_skills, RC_GOAL_SKILLS): only the plain rc_v1 (the router's), never a subclass.
+        self.goal_skills, skill_errors = {}, {}
+        if gs.ENABLED and type(self) is NataliePolicyV1:
+            self.goal_skills, skill_errors = gs.load(weights_dir())
+            print(f"[rc_v1] goal skills {sorted(self.goal_skills)}; not loaded {skill_errors}", flush=True)
         print(f"[rc_v1] loaded in {time.time() - t:.1f}s from {w}", flush=True)
 
     # ------------------------------------------------------------------ helpers
@@ -468,6 +474,7 @@ class NataliePolicyV1(Policy):
 
         if st.phase == "plan":
             st.goals = [g for g in parse_goals(obs.get("instruction", "")) if supported(g)]
+            st.word_goals = list(st.goals)   # the words' goals, before the pictures fill them in
             st.plain_stand = plain_stand(st.goals)
             if GOAL_IMAGES and not st.plain_stand:
                 st.goals = self._goals_from_pictures(st, obs, q, st.goals)
@@ -489,6 +496,12 @@ class NataliePolicyV1(Policy):
             if a is not None:
                 return self._out(a)
             st.phase = "look"
+
+        # Per-goal delegation (goal_skills, RC_GOAL_SKILLS): a goal a loaded skill wants goes to it, once.
+        if st.phase == "look" and getattr(self, "goal_skills", None):
+            self._skill_begin(st, obs, q)
+        if st.phase == "skill":
+            return self._skill_step(st, obs, q, opening)
 
         if st.phase == "look":
             goal = st.goals[st.gi]
@@ -797,6 +810,66 @@ class NataliePolicyV1(Policy):
             if st.phase == "go_look":
                 return self._act(st, obs)
         return self._hold()
+
+    def _skill_begin(self, st: EpisodeState, obs, q) -> bool:
+        """At the look for goal st.gi: the first loaded skill that wants it takes it (each goal is offered once)."""
+        tried = getattr(st, "skills_tried", set())
+        if st.gi in tried or st.gi >= len(st.goals):
+            return False
+        goal = st.goals[st.gi]
+        for name, (wants, proto, seat) in self.goal_skills.items():
+            try:
+                ok = wants(goal, getattr(st, "word_goals", []))
+            except Exception:
+                ok = False
+            if not ok:
+                continue
+            st.skills_tried = tried | {st.gi}
+            step = int(obs.get("step", 0))
+            try:
+                st.skill = gs.Run(name, proto, seat, st.gi, step, st.q_cmd, q)
+            except Exception as exc:     # a skill that cannot start leaves the goal to rc_v1
+                st.notes.append(f"goal {st.gi}: skill {name} could not start ({type(exc).__name__}: {exc})")
+                return False
+            st.phase = "skill"
+            st.notes.append(f"goal {st.gi}: skill {name} takes it at step {step}")
+            return True
+        return False
+
+    def _skill_step(self, st: EpisodeState, obs, q, opening: float) -> dict:
+        """One step of the running skill; on abstain, failure, budget or stall the goal goes back to rc_v1's own
+        skill (open, lift, home, then rc_v1's look for the same goal)."""
+        run, step = st.skill, int(obs.get("step", 0))
+        why = gs.stuck(run, step, q)
+        if why is None:
+            try:
+                def estimate():
+                    bgr = np.ascontiguousarray(decode_jpeg(obs["images"]["wrist"])[:, :, ::-1])
+                    return gs.checked_estimate(run, run.ctrl.vision.predict(bgr, q), st.fixture)
+
+                before = run.ctrl.phase
+                dq, grip = run.ctrl.action(q, opening, estimate)
+                if before == "pick" and run.ctrl.phase != "pick" and not bs.holding(opening):
+                    raise ValueError(f"grasp missed (opening {opening:.2f})")
+                if run.ctrl.phase == "done":
+                    if gs.ended_on_edge(run):
+                        raise ValueError("the nut is still on its edge after a tip")
+                    st.notes.append(f"goal {st.gi}: skill {run.name} placed it in {step - run.start} steps")
+                    st.done_goals.append(getattr(getattr(run.ctrl, "part", None), "part_id", run.name))
+                    st.skill = None
+                    self._next_goal(st)
+                return self._out((np.asarray(dq, float), float(grip)))
+            except Exception as exc:
+                why = f"{type(exc).__name__}: {exc}"
+        st.notes.append(f"goal {st.gi}: skill {run.name} gives it back ({why}); rc_v1's own skill")
+        print(f"[rc_v1] {st.notes[-1]}", flush=True)
+        st.skill = None
+        if st.mover is None:
+            st.mover = Mover(self.kin)
+        st.mover.load(gs.give_back_stages(self.kin, q, opening, self.home_point, self.home_rot))
+        st.phase = "go_look"
+        a = st.mover.action(q, opening, st.q_cmd)
+        return self._out(a) if a is not None else self._hold()
 
     def _silhouette_posed(self, st: EpisodeState, part, views, cams):
         """Pose fix (P1): the bolt with pose, head and tip from the classical silhouette fit of the same bolt,

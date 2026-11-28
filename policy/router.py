@@ -37,9 +37,28 @@ Weights (RC_WEIGHTS_DIR, /weights when judged):
   lean_stack/{m36_pose.pt, m30_pose.pt, stack_pose.npz, stack_goal.npz, face_scan.npz}   lean_stack
 VisionIKPolicyV3 uses the same 14-class YOLO11s-seg as rc_v1/part_seg.pt (sha256 891b8b1b), so it shares
 rc_v1's loaded model instead of a second copy.
+
+Runtime guard (natalie/router-robust-runtime). Once routed, a specialist keeps the episode only while it acts:
+  watchdog  progress is the arm moving (measured joints), the hand moving (measured opening or the commanded
+            grip) or the specialist's own phase/stage changing while the safety box is not holding the arm.
+            WATCH[family]: no progress for `stall` steps, a specialist that says it has finished ("hold") while
+            the episode goes on (the engine ends an episode 6 steps after success) for `finished` steps, or
+            the episode reaching step `budget` (rc_v1 still needs its own steps), hands the episode back:
+            open, lift, home, then rc_v1 from a fresh state (as a specialist failure does).
+  answers   every answer is checked (six finite values, a finite grip, a chunk of 1 to 16): a malformed
+            answer, a call slower than SLOW_CALL_S, or more than DELEGATE_TOTAL_S of specialist time in the
+            episode is a specialist failure. With CALL_TIMEOUT_S a specialist call runs in a worker thread
+            and a call that does not return in time is abandoned (that specialist takes no new episode
+            while its call is still running).
+  output    whatever happens inside, act() returns a valid action (a hold at the last grip on any error) and
+            a hand-over that would put a second heavy step (rc_v1's plan) into an already slow call holds
+            one step instead, so no call stacks two perception passes.
+On this words-only router the act loop also hands an episode to rc_v1 at its first request when the
+request is not step 0, the arm is not at home or a camera view is missing (rc_v1 copes with those).
 """
 from __future__ import annotations
 
+import concurrent.futures as cf
 import os
 import time
 from typing import Any, Callable
@@ -54,12 +73,42 @@ except ImportError:  # pragma: no cover
 from .rc_v1.geometry import CELL
 from .rc_v1.instructions import parse_goals
 from .rc_v1.policy import EpisodeState, NataliePolicyV1
-from .rc_v1.strategy import J1_RANGE, J3_RANGE, Mover
+from .rc_v1.strategy import J1_RANGE, J3_RANGE, Mover, Stage
 
 HOME_Q = np.asarray(CELL["home_q"], float)
 MAX_DELTA = 0.05
 CATCHUP_TOL = 0.002        # rad: a non-synced delegate is asked again once the command is this close to its own
 CATCHUP_MAX_STEPS = 60     # at most this many catch-up steps in a row (contact can keep the command short)
+HOME_TOL = 0.02            # rad: the arm counts as at home (where the goal pictures were taken) within this
+RETURN_LIFT_Z = 0.25       # metres: a hand-over after the arm has moved lifts the grip point this high first
+VIEWS = ("left", "right", "wrist")
+
+# Runtime guard (see the module docstring). RC_ROUTER_WATCHDOG=0 turns the watchdog off (answers and output
+# checks stay on). Steps per family: rc_v1's successes take 132-196 steps on ring (domain sweep, 22 starts) plus
+# about 100 to come home; ring_act's own successes end by step 228 (18/18 on the matrix pads), lean_stack's by
+# 688 (9/30 sweep), so stack gets no budget: rc_v1 could not finish a stack after lean_stack's latest success.
+WATCHDOG = os.environ.get("RC_ROUTER_WATCHDOG", "1") == "1"
+Q_MOVE = 0.02          # rad: measured joint motion (max over joints, from the last progress) that is progress
+OPEN_MOVE = 0.05       # measured gripper opening change that is progress
+WATCH = {"ring": {"stall": 50, "finished": 30, "budget": 500},
+         "stack": {"stall": 150, "finished": 0, "budget": 0}}
+WATCH_DEFAULT = {"stall": 150, "finished": 0, "budget": 0}
+for _item in os.environ.get("RC_ROUTER_WATCH", "").split(","):     # "ring=50/30/500,stack=150/30/0" (testing)
+    if "=" in _item:
+        _fam, _vals = _item.split("=", 1)
+        try:
+            _s, _f, _b = (int(v) for v in _vals.split("/"))
+            WATCH[_fam.strip()] = {"stall": _s, "finished": _f, "budget": _b}
+        except ValueError:
+            pass
+SLOW_CALL_S = float(os.environ.get("RC_ROUTER_SLOW_CALL_S", "4.0"))        # one specialist call slower than this
+# (lean_stack: 0.5-1.6 s per call at worst, once 2.2 s, on 16 eval stack starts; ring_act 0.2 s)
+DELEGATE_TOTAL_S = float(os.environ.get("RC_ROUTER_DELEGATE_TOTAL_S", "40"))  # specialist seconds per episode
+CALL_TIMEOUT_S = float(os.environ.get("RC_ROUTER_CALL_TIMEOUT_S", "6.0"))    # 0: specialist calls run inline
+DEFER_S = float(os.environ.get("RC_ROUTER_DEFER_S", "0.35"))   # a call already this slow does not also start rc_v1
+MAX_CHUNK = 16
+MAX_INSTRUCTION = 2000   # characters of the instruction the router and its policies are given
+
 
 # family -> owners in order of preference: the first one that loaded and accepts the instruction gets the
 # episode; rc_v1 always accepts (and takes anything no listed owner could). Chosen from measured mean points
@@ -267,6 +316,80 @@ def load_stack_act(weights_root: str):
     return pol
 
 
+def usable_actions(out) -> list[dict]:
+    """The joint_delta steps in a delegate's answer. Raises ValueError when the answer is no usable action
+    (not a joint_delta or a non-empty action_chunk of them, wrong length, not finite): the router then hands
+    the episode to rc_v1 instead of sending holds for a specialist that is not acting."""
+    if not isinstance(out, dict) or out.get("type") not in ("joint_delta", "action_chunk"):
+        raise ValueError(f"no usable action ({type(out).__name__} {out.get('type') if isinstance(out, dict) else ''})")
+    acts = out.get("actions") if out["type"] == "action_chunk" else [out]
+    if not isinstance(acts, (list, tuple)) or not acts:
+        raise ValueError("no usable action (empty chunk)")
+    if len(acts) > MAX_CHUNK:
+        raise ValueError(f"no usable action (a chunk of {len(acts)}, more than {MAX_CHUNK})")
+    for a in acts:
+        try:
+            values = np.asarray(a.get("values", ()) if isinstance(a, dict) else (), float)
+            grip = float(a.get("gripper", 1.0))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"no usable action (not numbers: {exc})") from None
+        if values.shape != (6,) or not np.all(np.isfinite(values)) or not np.isfinite(grip):
+            raise ValueError("no usable action (values not six finite numbers)")
+    return list(acts)
+
+
+def valid_action(action) -> dict | None:
+    """The action rebuilt with only the fields the runner accepts, or None when it is not a valid action
+    (six finite joint deltas and a finite grip in [0, 1], or a chunk of 1 to 16 of them)."""
+    def one(a):
+        if not isinstance(a, dict) or a.get("type", "joint_delta") != "joint_delta":
+            return None
+        try:
+            values = [float(v) for v in a["values"]]
+            grip = float(a.get("gripper", 1.0))
+        except (KeyError, TypeError, ValueError):
+            return None
+        if len(values) != 6 or not all(np.isfinite(values)) or not np.isfinite(grip):
+            return None
+        return {"type": "joint_delta", "values": [float(np.clip(v, -MAX_DELTA, MAX_DELTA)) for v in values],
+                "gripper": float(np.clip(grip, 0.0, 1.0))}
+    if isinstance(action, dict) and action.get("type") == "action_chunk":
+        acts = action.get("actions")
+        if not isinstance(acts, (list, tuple)) or not 1 <= len(acts) <= MAX_CHUNK:
+            return None
+        out = [one(a) for a in acts]
+        return None if any(a is None for a in out) else {"type": "action_chunk", "actions": out}
+    return one(action)
+
+
+def hold_action(grip: float = 1.0) -> dict:
+    return {"type": "joint_delta", "values": [0.0] * 6, "gripper": float(np.clip(grip, 0.0, 1.0))}
+
+
+class _Caller:
+    """Runs one specialist's act() in its own worker thread with a timeout, so a call that hangs cannot take
+    the episode past the runner's per-call limit: the router abandons it (the thread finishes on its own) and
+    the specialist takes no new episode until it has."""
+
+    def __init__(self):
+        self.pool = cf.ThreadPoolExecutor(max_workers=1, thread_name_prefix="router-delegate")
+        self.pending: cf.Future | None = None
+
+    @property
+    def busy(self) -> bool:
+        return self.pending is not None and not self.pending.done()
+
+    def call(self, fn, obs, timeout: float):
+        if self.busy:
+            raise TimeoutError("an earlier call is still running")
+        fut = self.pool.submit(fn, obs)
+        try:
+            return fut.result(timeout=timeout)
+        except cf.TimeoutError:
+            self.pending = fut
+            raise TimeoutError(f"no answer within {timeout:.1f}s") from None
+
+
 class FilteredEpisode:
     """One episode handed to a filtered delegate. `phase` and `notes` follow rc_v1's EpisodeState so the
     evaluation tools read both kinds alike."""
@@ -287,13 +410,51 @@ class FilteredEpisode:
         self.grip = 1.0                 # the last gripper target sent
         self.catchup = 0                # consecutive catch-up steps (delegates without sync)
         self.catchup_steps = 0
+        self.returning: Mover | None = None   # set when the specialist failed after moving: the way back home
+        # watchdog: the last progress (step, measured joints and opening, commanded grip, phase, box holds)
+        self.prog: dict | None = None
+        self.finished_step: int | None = None
+        self.delegate_s = 0.0           # seconds spent in the specialist's act() this episode
+        self.max_call_s = 0.0
+        self.handed: str | None = None  # why the episode left the specialist
 
     @property
     def notes(self) -> list[str]:
         return [f"route: {self.family} -> {self.owner}",
                 f"filter: {self.steps} steps, {self.calls} delegate calls, {self.scaled} shortened, "
                 f"{self.j_clip} J1/J3-clipped, {self.mover.box_holds} box holds, {self.catchup_steps} catch-up, "
-                f"max wanted lead speed {self.max_lead_speed:.2f} m/s"] + self.errors
+                f"max wanted lead speed {self.max_lead_speed:.2f} m/s, specialist {self.delegate_s:.1f}s "
+                f"(max call {self.max_call_s:.2f}s)"] + self.errors
+
+
+def watchdog(st: FilteredEpisode, step: int, q: np.ndarray, opening: float, cfg: dict) -> str | None:
+    """Why the specialist must hand this episode back now (None: it keeps it). Called once per step, before the
+    specialist is asked; progress is updated from the measured arm and the specialist's last reported phase."""
+    box = st.mover.box_holds
+    if st.prog is None:
+        st.prog = {"step": step, "q": q.copy(), "open": opening, "grip": st.grip, "phase": st.phase, "box": box}
+        return None
+    p = st.prog
+    moved = (float(np.max(np.abs(q - p["q"]))) > Q_MOVE or abs(opening - p["open"]) > OPEN_MOVE
+             or abs(st.grip - p["grip"]) > 0.5)
+    # A new phase is progress only while the box is not holding the arm (a specialist whose own command runs
+    # on through its waypoints while the arm stands at the box edge is not making progress).
+    phased = st.phase != p["phase"] and box == p["box"]
+    if moved or phased:
+        st.prog = {"step": step, "q": q.copy(), "open": opening, "grip": st.grip, "phase": st.phase, "box": box}
+    else:
+        p["phase"], p["box"] = st.phase, box
+    if st.phase == "hold":
+        st.finished_step = step if st.finished_step is None else st.finished_step
+        if cfg.get("finished") and step - st.finished_step >= cfg["finished"]:
+            return f"finished {step - st.finished_step} steps ago without the episode ending"
+        return None       # a finished specialist is judged by the `finished` rule only
+    st.finished_step = None
+    if cfg.get("stall") and step - st.prog["step"] >= cfg["stall"]:
+        return f"no progress for {step - st.prog['step']} steps (phase {st.phase})"
+    if cfg.get("budget") and step >= cfg["budget"]:
+        return f"step budget {cfg['budget']} reached (phase {st.phase})"
+    return None
 
 
 class SafetyFilter:
@@ -306,6 +467,27 @@ class SafetyFilter:
         self.state_of = state_of    # the delegate's own phase name, "hold" when it has finished
         self.accepts = accepts      # instruction -> whether this delegate takes it (None: every routed one)
         self.raw = False            # diagnosis only (RC_ROUTER_RAW): pass the delegate's deltas through unfiltered
+        self.caller = _Caller() if CALL_TIMEOUT_S > 0 else None
+
+    @property
+    def busy(self) -> bool:
+        """An abandoned call of this specialist is still running: it takes no new episode."""
+        return self.caller is not None and self.caller.busy
+
+    def _ask(self, st: FilteredEpisode, obs: dict):
+        t0 = time.monotonic()
+        try:
+            if self.caller is not None:
+                return self.caller.call(self.delegate.act, obs, CALL_TIMEOUT_S)
+            return self.delegate.act(obs)
+        finally:
+            dt = time.monotonic() - t0
+            st.delegate_s += dt
+            st.max_call_s = max(st.max_call_s, dt)
+            if dt > SLOW_CALL_S:
+                raise TimeoutError(f"a call took {dt:.1f}s (over {SLOW_CALL_S:.1f}s)")
+            if st.delegate_s > DELEGATE_TOTAL_S:
+                raise TimeoutError(f"{st.delegate_s:.0f}s of specialist time this episode (over {DELEGATE_TOTAL_S:.0f}s)")
 
     def _lead_speed(self, q: np.ndarray, lead: np.ndarray, mover: Mover) -> float:
         self.kin.set_joints(q)
@@ -329,20 +511,23 @@ class SafetyFilter:
                 # The delegate replans from the command as it really is (it re-issues what was held back).
                 self.sync(self.delegate, st.q_cmd.copy())
                 st.q_intent = st.q_cmd.copy()
-            out = self.delegate.act(obs)
+            out = self._ask(st, obs)
             st.calls += 1
-            acts = out.get("actions", []) if out.get("type") == "action_chunk" else [out]
+            # Every answer must be a usable action (six finite values, a finite grip, 1 to 16 of them): anything
+            # else is a specialist failure (the router hands the episode to rc_v1), never a NaN sent on.
+            acts = usable_actions(out)
             # Without sync the delegate keeps its own idea of the command: follow that trajectory, so a step
             # the filter shortened is made up on the next ones instead of leaving a permanent offset.
             target = st.q_intent.copy()
-            for a in acts[:16]:
+            for a in acts:
                 target = target + np.clip(np.asarray(a.get("values", [0.0] * 6), float), -MAX_DELTA, MAX_DELTA)
-                st.queue.append((target.copy(), float(np.clip(a.get("gripper", 1.0), 0.0, 1.0))))
+                st.queue.append((target.copy(), float(np.clip(a.get("gripper", st.grip), 0.0, 1.0))))
             st.q_intent = target
-            if not st.queue:
-                st.queue.append((st.q_intent.copy(), 1.0))
             if self.state_of is not None:
-                st.phase = self.state_of(self.delegate)
+                try:
+                    st.phase = str(self.state_of(self.delegate))
+                except Exception as exc:   # a phase we cannot read is no phase change, never a failure
+                    st.phase = f"{st.owner}:state unreadable ({type(exc).__name__})"
         target, grip = st.queue.pop(0)
         st.grip = grip
         want = np.clip(target - st.q_cmd, -MAX_DELTA, MAX_DELTA)
@@ -357,6 +542,17 @@ class SafetyFilter:
         st.q_cmd = st.q_cmd + np.asarray(values)
         st.steps += 1
         return {"type": "joint_delta", "values": values, "gripper": grip}
+
+
+def _episode_phase(pol, default: str) -> str:
+    """The phase of a NataliePolicyV1-style delegate's latest episode, with its Mover stage ("place:3/7") so the
+    watchdog sees each finished stage of a long plan as progress; "hold" (finished) stays "hold"."""
+    st = next(reversed(pol.episodes.values()), None) if getattr(pol, "episodes", None) else None
+    phase = getattr(st, "phase", default)
+    mover = getattr(st, "mover", None)
+    if phase == "hold" or mover is None:
+        return phase
+    return f"{phase}:{mover.i}/{len(mover.stages)}"
 
 
 class RouterPolicy(Policy):
@@ -403,7 +599,18 @@ class RouterPolicy(Policy):
             return SafetyFilter(v3, self.rc.kin, sync=sync, state_of=state_of)
         if name == "ring_act":
             from .ring_act.astra_act_ring.instruction import is_ring
-            return SafetyFilter(load_ring_act(root), self.rc.kin, accepts=is_ring)
+
+            def state_of(pol):
+                # RingACTPolicy keeps (controller, replies) per episode, the latest last: survey, then the eight
+                # waypoints of its pick-and-release plan; past the last one it sends zeros ("hold").
+                ctrl = next(reversed(pol.episodes.values()))[0] if pol.episodes else None
+                motion = getattr(ctrl, "motion", None)
+                if ctrl is None or not getattr(ctrl, "moving", False) or motion is None:
+                    return "ring_act:survey"
+                plan = getattr(motion, "plan", None) or []
+                return "hold" if motion.i >= len(plan) else f"ring_act:waypoint {motion.i}"
+
+            return SafetyFilter(load_ring_act(root), self.rc.kin, state_of=state_of, accepts=is_ring)
         if name in ("stack_goal", "lean_stack"):
             pol = load_stack_goal(root) if name == "stack_goal" else load_lean_stack(root)
 
@@ -413,8 +620,7 @@ class RouterPolicy(Policy):
                         and g[1]["shape"] == "bolt" and g[1].get("on") == "washer")
 
             def state_of(p):
-                st = next(reversed(p.episodes.values()), None) if p.episodes else None
-                return getattr(st, "phase", "stack_goal")
+                return _episode_phase(p, "stack_goal")
 
             return SafetyFilter(pol, self.rc.kin, state_of=state_of, accepts=accepts)
         if name == "stack_act":
@@ -427,8 +633,7 @@ class RouterPolicy(Policy):
                         and g[0].get("seat_mm") in (24, 30) and g[0].get("seat_mm") == g[1].get("seat_mm"))
 
             def state_of(p):
-                st = next(reversed(p.episodes.values()), None) if p.episodes else None
-                return getattr(st, "phase", "stack_act")
+                return _episode_phase(p, "stack_act")
 
             return SafetyFilter(pol, self.rc.kin, state_of=state_of, accepts=accepts)
         if name == "pocket_act":
@@ -439,8 +644,7 @@ class RouterPolicy(Policy):
                 return any(m36(g) for g in parse_goals(instruction))
 
             def state_of(p):
-                st = next(reversed(p.episodes.values()), None) if p.episodes else None
-                return getattr(st, "phase", "pocket_act")
+                return _episode_phase(p, "pocket_act")
 
             return SafetyFilter(pol, self.rc.kin, state_of=state_of, accepts=accepts)
         raise KeyError(f"unknown delegate {name}")
@@ -456,32 +660,176 @@ class RouterPolicy(Policy):
                 return fam, name
         return fam, "rc_v1"
 
+    def _to_rc(self, ep_id: str, obs: dict, notes: list[str], q_cmd: np.ndarray | None) -> dict:
+        """rc_v1 takes the episode from this step with a fresh state (it plans and reads the goal pictures as at
+        a first step: the caller makes sure the arm is at home), keeping the notes so far."""
+        rc_st = EpisodeState()
+        if q_cmd is not None:
+            rc_st.q_cmd = np.asarray(q_cmd, float).copy()
+        rc_st.notes.extend(notes)
+        self.rc.episodes[ep_id] = rc_st
+        self.episodes[ep_id] = rc_st
+        # This call already spent DEFER_S (a specialist step, a picture check): hold this step and let rc_v1 plan
+        # on the next call, so one call never carries two heavy passes.
+        spent = time.monotonic() - getattr(self, "_t_call", time.monotonic())
+        if spent > DEFER_S:
+            step = int(obs.get("step", 0))
+            rc_st.notes.append(f"step {step}: rc_v1 plans from the next call (this one already took {spent:.2f}s)")
+            action = hold_action(getattr(self, "_last_grip", {}).get(ep_id, 1.0))
+            rc_st.cache[step] = action
+            return action
+        return self.rc.act(obs)
+
+    def _return_home(self, st: FilteredEpisode, ep_id: str, obs: dict) -> dict:
+        """After a specialist failed with the arm away from home: open, lift, go to the home look pose through
+        rc_v1's Mover (same speed and box safety), then hand the episode to rc_v1."""
+        q = np.asarray(obs["proprio"]["joint_pos"], float)
+        opening = float(obs["proprio"]["gripper"])
+        if st.returning is None:
+            kin = self.rc.kin
+            kin.set_joints(q)
+            here, rot = np.asarray(kin.grip_point(opening), float), np.asarray(kin.rotation(), float)
+            up = np.array([here[0], here[1], max(float(here[2]), RETURN_LIFT_Z)])
+            st.returning = Mover(kin)
+            st.returning.load([Stage("open", here, rot, 1.0, 12, "count"),
+                               Stage("lift", up, rot, 1.0, 120, "reached"),
+                               Stage("home", self.rc.home_point, self.rc.home_rot, 1.0, 260, "reached")])
+            st.phase = "return-home"
+        a = st.returning.action(q, opening, st.q_cmd)
+        if a is None:
+            st.errors.append(f"step {int(obs.get('step', 0))}: back at home "
+                             f"({float(np.max(np.abs(q - HOME_Q))):.3f} rad off), rc_v1 plans")
+            return self._to_rc(ep_id, obs, st.notes, st.q_cmd)
+        action = self.rc._out(a)
+        st.q_cmd = st.q_cmd + np.clip(np.asarray(action["values"], float), -MAX_DELTA, MAX_DELTA)
+        st.steps += 1
+        return action
+
+    def _hand_back(self, st: FilteredEpisode, ep_id: str, obs: dict, why: str) -> dict:
+        """The specialist gives the episode up (it failed, or the watchdog says so). Nothing sent yet and the arm
+        at home: rc_v1 starts from this same step. After it has moved: back to the home look pose first (rc_v1
+        reads the goal pictures there), then rc_v1."""
+        step = int(obs.get("step", 0))
+        q = np.asarray(obs["proprio"]["joint_pos"], float)
+        moved = st.steps > 0 or q.shape != (6,) or float(np.max(np.abs(q - HOME_Q))) > HOME_TOL
+        st.handed = why
+        st.errors.append(f"step {step}: route: {st.owner} {why} -> rc_v1" + (" after returning home" if moved else ""))
+        print(f"[router] {st.errors[-1]}", flush=True)
+        st.queue.clear()
+        if not moved:
+            return self._to_rc(ep_id, obs, st.notes, st.q_cmd)
+        try:
+            return self._return_home(st, ep_id, obs)
+        except Exception as exc:  # the way home failed: rc_v1 from where the arm is
+            st.errors.append(f"step {step}: return home failed ({type(exc).__name__}: {exc}), rc_v1 plans here")
+            return self._to_rc(ep_id, obs, st.notes, st.q_cmd)
+
     def act(self, obs: dict[str, Any]) -> dict[str, Any]:
+        """Never raises and always answers a valid action: anything that goes wrong inside holds the arm at the
+        last grip for this step (and, after three in a row on a specialist's episode, rc_v1 takes it)."""
+        self._t_call = time.monotonic()
+        if not hasattr(self, "_last_grip"):
+            self._last_grip: dict[str, float] = {}
+            self._router_errors: dict[str, int] = {}
+        try:
+            ep_id = str(obs.get("episode_id"))
+        except Exception:
+            ep_id = "None"
+        action, error = None, None
+        try:
+            text = obs.get("instruction")
+            if not isinstance(text, str) or len(text) > MAX_INSTRUCTION:
+                # The parser's time grows with the text (2 s for 100k characters, and the first step parses it
+                # several times): no instruction is near this long, so the rest is cut; not a string: as text.
+                obs = {**obs, "instruction": ("" if text is None else str(text))[:MAX_INSTRUCTION]}
+            action = self._act(obs)
+        except Exception as exc:
+            error = f"{type(exc).__name__}: {exc}"
+        checked = valid_action(action)
+        if checked is None:
+            if error is None:
+                error = f"invalid action {str(action)[:120]}"
+            checked = hold_action(self._last_grip.get(ep_id, 1.0))
+            n = self._router_errors[ep_id] = self._router_errors.get(ep_id, 0) + 1
+            try:
+                step = int(obs.get("step", 0))
+                print(f"[router] step {step}: router error ({error}); holding", flush=True)
+                st = self.episodes.get(ep_id)
+                notes = st.errors if isinstance(st, FilteredEpisode) else getattr(st, "notes", None)
+                if isinstance(notes, list) and n <= 5:
+                    notes.append(f"step {step}: router error ({error}); holding")
+                if n >= 3 and isinstance(st, FilteredEpisode):     # the specialist path keeps failing: rc_v1
+                    st.errors.append(f"step {step}: {n} router errors in a row, rc_v1 plans from here")
+                    rc_st = EpisodeState()
+                    rc_st.q_cmd = np.asarray(st.q_cmd, float).copy()
+                    rc_st.notes.extend(st.notes)
+                    self.rc.episodes[ep_id] = self.episodes[ep_id] = rc_st
+                    self._router_errors[ep_id] = 0
+            except Exception:
+                pass
+        else:
+            self._router_errors[ep_id] = 0
+        last = checked["actions"][-1] if checked["type"] == "action_chunk" else checked
+        self._last_grip[ep_id] = float(last["gripper"])
+        for d in (self._last_grip, self._router_errors):
+            while len(d) > 16:
+                d.pop(next(iter(d)))
+        return checked
+
+    def _act(self, obs: dict[str, Any]) -> dict[str, Any]:
         ep_id, step = str(obs.get("episode_id")), int(obs.get("step", 0))
         st = self.episodes.get(ep_id)
         if st is None:
             fam, owner = self.owner(str(obs.get("instruction", "")))
+            if not hasattr(self, "route_notes"):
+                self.route_notes: dict[str, str] = {}
             if owner != "rc_v1":
-                st = FilteredEpisode(owner, fam, Mover(self.rc.kin))
-            else:
-                st = "rc_v1"
+                # Runtime preconditions (this router has no other step-0 check): a specialist starts only from
+                # step 0 with the arm at home, its views present and no abandoned call of it still running.
+                q = np.asarray(obs["proprio"]["joint_pos"], float)
+                images, goal = obs.get("images") or {}, obs.get("goal") or {}
+                why = ("the first request is not step 0" if step != 0 else
+                       "the arm is not at home" if q.shape != (6,) or float(np.max(np.abs(q - HOME_Q))) > HOME_TOL else
+                       "a camera or goal view is missing" if any(v not in images or v not in goal for v in VIEWS) else
+                       "an abandoned call of it is still running" if self.delegates[owner].busy else None)
+                if why is not None:
+                    self.route_notes[ep_id] = f"route: {fam} -> {owner} declined ({why}) -> rc_v1"
+                    print(f"[router] {self.route_notes[ep_id]}", flush=True)
+                    if len(self.route_notes) > 8:
+                        self.route_notes.pop(next(iter(self.route_notes)))
+                    owner = "rc_v1"
+            st = FilteredEpisode(owner, fam, Mover(self.rc.kin)) if owner != "rc_v1" else "rc_v1"
             self.episodes[ep_id] = st
             if len(self.episodes) > 8:
                 self.episodes.pop(next(iter(self.episodes)))
         if isinstance(st, FilteredEpisode):
             if step in st.cache:
                 return st.cache[step]
-            try:
-                action = self.delegates[st.owner].act(st, obs)
-            except Exception as exc:  # the delegate failed: rc_v1 takes over from the command as it stands
-                st.errors.append(f"step {step}: {st.owner} {type(exc).__name__}: {exc}; rc_v1 takes over")
-                print(f"[router] {st.errors[-1]}", flush=True)
-                rc_st = EpisodeState()
-                rc_st.q_cmd = st.q_cmd.copy()
-                rc_st.notes.extend(st.notes)
-                self.rc.episodes[ep_id] = rc_st
-                self.episodes[ep_id] = "rc_v1"
-                return self.rc.act(obs)
+            if st.returning is not None:
+                try:
+                    action = self._return_home(st, ep_id, obs)
+                except Exception as exc:      # the way home failed: rc_v1 from where the arm is
+                    st.errors.append(f"step {step}: return home failed ({type(exc).__name__}: {exc}), rc_v1 plans here")
+                    return self._to_rc(ep_id, obs, st.notes, st.q_cmd)
+            else:
+                why = None
+                if WATCHDOG:
+                    try:
+                        q = np.asarray(obs["proprio"]["joint_pos"], float)
+                        why = watchdog(st, step, q, float(obs["proprio"]["gripper"]),
+                                       WATCH.get(st.family, WATCH_DEFAULT))
+                    except Exception as exc:   # the watchdog is a guard only: its own failure changes nothing
+                        if not any("watchdog failed" in e for e in st.errors):
+                            st.errors.append(f"step {step}: watchdog failed ({type(exc).__name__}: {exc})")
+                if why is not None:
+                    action = self._hand_back(st, ep_id, obs, f"watchdog: {why}")
+                else:
+                    try:
+                        action = self.delegates[st.owner].act(st, obs)
+                    except Exception as exc:
+                        action = self._hand_back(st, ep_id, obs, f"failed ({type(exc).__name__}: {exc})")
+            if not isinstance(self.episodes.get(ep_id), FilteredEpisode):
+                return action      # rc_v1 took over on this step and keeps its own cache from here
             st.cache[step] = action
             if len(st.cache) > 64:
                 st.cache.pop(min(st.cache))
@@ -490,5 +838,6 @@ class RouterPolicy(Policy):
         rc_st = self.rc.episodes.get(ep_id)
         if rc_st is not None and self.episodes.get(ep_id) == "rc_v1":
             self.episodes[ep_id] = rc_st   # the evaluation tools read phase/notes/mover from here
-            rc_st.notes.insert(0, f"route: {family(str(obs.get('instruction', '')))} -> rc_v1")
+            rc_st.notes.insert(0, getattr(self, "route_notes", {}).pop(ep_id, None)
+                               or f"route: {family(str(obs.get('instruction', '')))} -> rc_v1")
         return action
