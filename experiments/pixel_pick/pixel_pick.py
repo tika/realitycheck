@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 import sys
@@ -62,6 +63,8 @@ IK_GAIN = 0.5
 IK_DAMPING = 3e-4
 MAX_POS_ERROR = 0.06         # metres of position error fed to one IK step
 REACHED = 0.004              # metres: a stage's target counts as reached inside this
+TURNED = 0.05                # radians: and the tool frame within this of its target
+MIN_PIXEL_GAP = 5.0          # two pixels that define a direction must be at least this far apart
 GRIPPER_STILL = 0.002        # opening change per step under which the fingers count as stopped
 GRIPPER_STILL_STEPS = 4      # for this many steps in a row
 
@@ -75,6 +78,37 @@ RELEASE_OPENING = 0.4        # partial opening to let go without swinging a pad 
 
 class EngineError(RuntimeError):
     pass
+
+
+class StageFailed(RuntimeError):
+    """A motion stage used all its steps without arriving: going on would act on a wrong pose."""
+
+
+def read_decision(path: Path) -> tuple[dict, str]:
+    """The model's decision, checked, and the SHA-256 of the file it came from."""
+    raw = path.read_bytes()
+    decision = json.loads(raw)
+    pairs = [("axis", decision.get("axis"))]
+    points = {"pinch": decision.get("pinch")}
+    if "bore_far" in decision or "bore_near" in decision:
+        points.update(bore_far=decision.get("bore_far"), bore_near=decision.get("bore_near"))
+        pairs.append(("bore_far and bore_near", [decision.get("bore_far"), decision.get("bore_near")]))
+    else:
+        points["place"] = decision.get("place")
+        pairs.append(("place_axis", decision.get("place_axis")))
+    for name, pair in pairs:
+        if not isinstance(pair, list) or len(pair) != 2:
+            raise ValueError(f"decision: {name} must be two pixels")
+        points.update({f"{name}[0]": pair[0], f"{name}[1]": pair[1]})
+    for name, pixel in points.items():
+        ok = (isinstance(pixel, list) and len(pixel) == 2 and all(isinstance(v, (int, float)) and np.isfinite(v) for v in pixel)
+              and 0 <= pixel[0] < WIDTH and 0 <= pixel[1] < HEIGHT)
+        if not ok:
+            raise ValueError(f"decision: {name} must be a pixel [u, v] inside the {WIDTH}x{HEIGHT} frame, got {pixel!r}")
+    for name, pair in pairs:
+        if np.linalg.norm(np.subtract(pair[0], pair[1])) < MIN_PIXEL_GAP:
+            raise ValueError(f"decision: the two pixels of {name} are closer than {MIN_PIXEL_GAP:.0f} px, so they give no direction")
+    return decision, hashlib.sha256(raw).hexdigest()
 
 
 def post(port: int, path: str, body: dict) -> dict:
@@ -206,8 +240,10 @@ class Arm:
         return (self.eye + ray * ((plane_z - self.eye[2]) / ray[2]))[:2]
 
     def step_towards(self, joints: np.ndarray, opening: float, target: np.ndarray,
-                     rot_target: np.ndarray) -> tuple[np.ndarray, float]:
-        """One damped least-squares step: joint deltas that move the grip point and tool frame to the target."""
+                     rot_target: np.ndarray) -> tuple[np.ndarray, float, float]:
+        """One damped least-squares step towards the target pose.
+
+        Returns (joint deltas, metres still to go, radians still to turn)."""
         self.set_joints(joints)
         jac_pos, jac_rot = np.zeros((3, self.model.nv)), np.zeros((3, self.model.nv))
         point = self.grip_point(opening)
@@ -220,7 +256,7 @@ class Arm:
         rot_error = 0.5 * sum(np.cross(current[:, i], rot_target[:, i]) for i in range(3))
         jac = np.vstack((jac_pos[:, :6], jac_rot[:, :6]))
         update = np.linalg.solve(jac.T @ jac + IK_DAMPING * np.eye(6), jac.T @ np.concatenate((pos_error, rot_error)))
-        return np.clip(IK_GAIN * update, -MAX_JOINT_STEP, MAX_JOINT_STEP), distance
+        return np.clip(IK_GAIN * update, -MAX_JOINT_STEP, MAX_JOINT_STEP), distance, float(np.linalg.norm(rot_error))
 
 
 def tool_rotation(axis_xy: np.ndarray, current: np.ndarray) -> np.ndarray:
@@ -238,14 +274,17 @@ def run_stages(port: int, episode_id: str, arm: Arm, stages: list, state: dict, 
     joints, opening = np.asarray(state["joints"], float), float(state["opening"])
     response = None
     for name, target, rotation, gripper, limit, ends_on in stages:
-        distance, still, last_opening = float("nan"), 0, None
+        distance, turn, still, last_opening, arrived = float("nan"), float("nan"), 0, None, False
         for _ in range(limit):
-            delta, distance = arm.step_towards(joints, opening, target, rotation)
-            if ends_on == "reached" and distance < REACHED:
+            delta, distance, turn = arm.step_towards(joints, opening, target, rotation)
+            if ends_on == "reached" and distance < REACHED and turn < TURNED:
+                arrived = True
                 break
             action = {"type": "joint_delta", "values": [round(float(v), 6) for v in delta], "gripper": gripper}
-            response = post(port, "/step", {"episode_id": episode_id, "action": action})
-            state["steps"] += 1
+            # `step` makes the engine refuse the action if it is not at the step this script thinks it is,
+            # which is what happens when a call is repeated after its reply was lost.
+            response = post(port, "/step", {"episode_id": episode_id, "step": state["steps"], "action": action})
+            state["steps"] = int(response["step"])
             proprio = response["observation"]["proprio"]
             joints, opening = np.asarray(proprio["joint_pos"], float), float(proprio["gripper"])
             moved = None if last_opening is None else abs(opening - last_opening)
@@ -259,9 +298,12 @@ def run_stages(port: int, episode_id: str, arm: Arm, stages: list, state: dict, 
         if response is not None:
             save_frames(response["observation"], out, f"after-{name}")
             state["last"] = {key: response.get(key) for key in ("done", "success", "score", "quality", "quality_limit", "doneness")}
+        state["joints"], state["opening"] = joints.tolist(), opening
         if response is not None and response["done"]:
             break
-    state["joints"], state["opening"] = joints.tolist(), opening
+        if ends_on == "reached" and not arrived:
+            raise StageFailed(f"stage '{name}' used all {limit} steps and is still {distance * 1000:.1f} mm and "
+                              f"{np.degrees(turn):.1f} degrees from its target")
     return state
 
 
@@ -292,7 +334,9 @@ def pick(args: argparse.Namespace) -> None:
     """Approach, close on the part and lift it; then save a frame for the calibration look."""
     out = Path(args.out)
     episode = json.loads((out / "episode.json").read_text(encoding="utf-8"))
-    decision = json.loads((out / "decision.json").read_text(encoding="utf-8"))
+    decision, decision_hash = read_decision(out / "decision.json")
+    (out / "state.json").unlink(missing_ok=True)       # never leave an earlier run's state for `place` to pick up
+    (out / "lift-grid.png").unlink(missing_ok=True)
     arm = Arm()
     pinch_xy = arm.pixel_to_table(decision["pinch"], PINCH_PLANE_Z)
     a, b = (arm.pixel_to_table(pixel, PINCH_PLANE_Z) for pixel in decision["axis"])
@@ -311,8 +355,11 @@ def pick(args: argparse.Namespace) -> None:
         ("lift", at(pinch_xy, HOVER_Z), rotation, 0.0, 70, "reached"),
     ]
     state = run_stages(args.port, episode["episode_id"], arm, stages, state, out)
+    if (state["last"] or {}).get("done"):
+        raise StageFailed("the engine ended the episode during the pick: " + json.dumps(state["last"]))
     arm.set_joints(np.asarray(state["joints"], float))
     state.update({
+        "episode_id": episode["episode_id"], "decision_sha256": decision_hash,
         "pinch_xy": pinch_xy.tolist(), "grasp_rotation": rotation.tolist(),
         "axis_deg": round(float(np.degrees(np.arctan2(*(b - a)[::-1]))), 1),
         "holding": bool(0.08 < state["opening"] < 0.95),
@@ -329,8 +376,10 @@ def place(args: argparse.Namespace) -> None:
     """Carry the part to the place pixel, corrected by the calibration look, and let go."""
     out = Path(args.out)
     episode = json.loads((out / "episode.json").read_text(encoding="utf-8"))
-    decision = json.loads((out / "decision.json").read_text(encoding="utf-8"))
+    decision, decision_hash = read_decision(out / "decision.json")
     state = json.loads((out / "state.json").read_text(encoding="utf-8"))
+    if state.get("episode_id") != episode["episode_id"] or state.get("decision_sha256") != decision_hash:
+        raise ValueError("state.json is not from a pick of this episode with this decision.json: run `pick` again")
     arm = Arm()
     # The side cameras are moved a little every episode. To first order that slides the whole frame, so the
     # gap between where the gripper is seen and where the nominal calibration puts it corrects other pixels.
@@ -354,9 +403,13 @@ def place(args: argparse.Namespace) -> None:
     ]
     state = run_stages(args.port, episode["episode_id"], arm, stages, state, out)
     last = state["last"] or {}
+    finished = bool(last.get("done"))
     result = {
         "model": decision.get("model"), "task": episode["task"], "seed": episode["seed"],
         "instruction": episode["instruction"], "steps": state["steps"], **last,
+        # The engine only gives a final score when it ends the episode. If the stages ran out first, the
+        # numbers above are the engine's running estimate, not a result.
+        "episode_finished": finished,
         "calibration_offset_pixels": offset.round(1).tolist(), "fingers_marked": args.fingers,
         "bore_spacing_measured_over_drawn": None if spacing is None else round(spacing, 3),
         "chosen_world_xy": {"pinch": np.round(state["pinch_xy"], 4).tolist(), "place": place_xy.round(4).tolist(),
@@ -365,7 +418,11 @@ def place(args: argparse.Namespace) -> None:
         "decision": decision, "stages": state["stages"],
     }
     (out / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(f"success {last.get('success')}  score {last.get('score')}  steps {state['steps']}  -> {out / 'result.json'}")
+    if finished:
+        print(f"success {last.get('success')}  score {last.get('score')}  steps {state['steps']}  -> {out / 'result.json'}")
+    else:
+        print(f"NOT FINISHED: the stages ended at step {state['steps']} before the engine ended the episode; "
+              f"running score {last.get('score')} is not a result  -> {out / 'result.json'}")
 
 
 def main() -> None:
@@ -384,7 +441,7 @@ def main() -> None:
     args = parser.parse_args()
     try:
         {"observe": observe, "pick": pick, "place": place}[args.command](args)
-    except (EngineError, ValueError, KeyError, FileNotFoundError) as err:
+    except (EngineError, StageFailed, ValueError, KeyError, FileNotFoundError) as err:
         sys.exit(f"pixel_pick {args.command} failed: {err}")
 
 

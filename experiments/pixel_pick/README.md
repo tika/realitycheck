@@ -11,7 +11,8 @@ script turns those into a pick and place through the engine's own `/reset` and `
 | Claude Fable 5.2 | 2x frame with pixel grid, plus magnified crops it asked for | yes | 110.4 | 103 | 1.0 |
 | Gemini 4 Neon | the 2x grid frame only, in an empty folder | yes | 110.4 | 103 | 1.0 |
 
-The two models chose pixels within 2 px of each other. Full records: `results/`.
+The two models' pixels differed by 1 px at the pinch point, 2 px at each hole, and up to 6.4 px at the
+axis points (derived axis angles: see `chosen_world_xy` in each record). Full records: `results/`.
 
 One start, one task, one seed: this shows the pipeline works end to end, not a success rate.
 
