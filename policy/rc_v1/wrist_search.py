@@ -20,7 +20,7 @@ detector in the wrist view when short), merges with what the home look saw (one 
 estimate kept) and stops as soon as its usual choice finds the part with confidence; then it goes back to
 the home look pose and the normal plan continues from there.
 
-RC_WRIST_SEARCH=1 turns it on.
+RC_WRIST_SEARCH=0 turns it off.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ import numpy as np
 from . import survey as sv
 from .geometry import CELL
 
-SEARCH = os.environ.get("RC_WRIST_SEARCH", "0") == "1"
+SEARCH = os.environ.get("RC_WRIST_SEARCH", "1") == "1"   # on: measured net positive (see the commit)
 # Also search when the look pose's only hit is weak (RC_WRIST_SEARCH_WEAK=1): a network detection under
 # WEAK_CONF or a classical one cut by the image border. The hit stays the answer unless the search finds better.
 WEAK = os.environ.get("RC_WRIST_SEARCH_WEAK", "0") == "1"
