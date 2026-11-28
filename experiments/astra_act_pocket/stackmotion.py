@@ -27,6 +27,9 @@ class StackPolicy(CombinedPolicy):
         size = washer.get("seat_mm")
         return size if size == bolt.get("seat_mm") else None
 
+    def _observe_stack(self, st, image, q):
+        return self.stack_vision.predict(image, q, st.goals[0]["seat_mm"])
+
     def _act(self, st, obs):
         if st.phase == "plan":
             goals = [g for g in parse_goals(obs["instruction"]) if supported(g)]
@@ -52,8 +55,8 @@ class StackPolicy(CombinedPolicy):
                 )
                 return {"type": "joint_delta", "values": delta.tolist(), "gripper": 1.0}
             jpeg = np.frombuffer(base64.b64decode(obs["images"]["wrist"]), np.uint8)
-            pick, seat = self.stack_vision.predict(
-                cv2.imdecode(jpeg, cv2.IMREAD_COLOR), q, st.goals[0]["seat_mm"]
+            pick, seat = self._observe_stack(
+                st, cv2.imdecode(jpeg, cv2.IMREAD_COLOR), q
             )
             st.stack_motion = RingMotion()
             st.stack_motion.reset(pick, seat, st.q_cmd)

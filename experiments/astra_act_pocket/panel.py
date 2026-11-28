@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from experiments.astra_act_pocket.goal_stack_policy import GoalStackPolicy
+from experiments.astra_act_pocket.lean_stack import LeanStackPolicy
 from policy.rc_v1.policy import NataliePolicyV1
 from rc_engine.schema import _jpeg_b64, encode_proprio, parse_action
 from rc_engine.tasks.tabletop import TabletopEnv, load_task_file
@@ -15,6 +15,7 @@ from experiments.astra_act_pocket.entry import (
     PocketPolicy,
     PublicFixturePolicy,
 )
+from experiments.astra_act_pocket.goal_stack_policy import GoalStackPolicy
 from experiments.astra_act_pocket.stackmotion import StackPolicy
 
 POLICIES = {
@@ -22,6 +23,7 @@ POLICIES = {
     "combined": CombinedPolicy,
     "stack": StackPolicy,
     "goal-stack": GoalStackPolicy,
+    "lean-stack": LeanStackPolicy,
     "specialist": PocketPolicy,
     "public-m30": PublicFixturePolicy,
     "public-m30-gentle": GentlePublicFixturePolicy,
@@ -115,7 +117,7 @@ def run(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("policy", choices=["team", "combined", "stack", "goal-stack"])
+    p.add_argument("policy", choices=["team", "combined", "stack", "goal-stack", "lean-stack"])
     p.add_argument(
         "--unsized-stack",
         action="store_true",

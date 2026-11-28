@@ -20,6 +20,7 @@ def record(directory, task, first, count):
             env.reset(seed)
             g = env.task.goals[0]
             pos, rot = env.part_pose(g.part)
+            bolt = env.bolt_points(env.task.goals[1].part)
             seat = env.seats[g.seat]
             targets = [
                 np.r_[env.seats[n].xy, env.seats[n].top_z]
@@ -39,6 +40,8 @@ def record(directory, task, first, count):
                 file.with_suffix(".npz"),
                 q=q,
                 pos=pos,
+                bolt_head=bolt["head"],
+                bolt_tip=bolt["tip"],
                 rot=rot,
                 seat=targets,
                 seat_yaw=seat.flat_normal_yaw,

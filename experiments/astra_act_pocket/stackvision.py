@@ -15,7 +15,7 @@ class StackVision:
             self.coef = weights["coef"]
         self.survey = Survey()
 
-    def predict(self, image, q, size):
+    def washer_position(self, image, q):
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         # The right-hand portion of the tabletop is visible below the wrist.
         search = gray[35:310, 225:525]
@@ -34,7 +34,13 @@ class StackVision:
                     225 + max(0, x - 1) + (u * weights).sum() / weights.sum() + h,
                     35 + max(0, y - 1) + (v * weights).sum() / weights.sum() + h,
                 ]
+        return self.survey.xy(q, uv, 0.0025)
+
+    def bore_positions(self, image, q):
         center, features = fixture_features(image)
         relative = (np.r_[1.0, features - self.mean] @ self.coef).reshape(2, 2)
-        bore = self.survey.xy(q, center + relative[(24, 30).index(size)], 0.115)
-        return self.survey.xy(q, uv, 0.0025), np.r_[bore, 0.115]
+        return np.stack([self.survey.xy(q, px, 0.115) for px in center + relative])
+
+    def predict(self, image, q, size):
+        bore = self.bore_positions(image, q)[(24, 30).index(size)]
+        return self.washer_position(image, q), np.r_[bore, 0.115]
