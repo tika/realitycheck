@@ -700,7 +700,7 @@ class NataliePolicyV1(Policy):
                 ax_local = seat_local("bore_m24") - seat_local("bore_m30")
                 c, s = np.cos(yaw), np.sin(yaw)
                 tray_axis = np.array([c * ax_local[0] - s * ax_local[1], s * ax_local[0] + c * ax_local[1]])
-                stages = place_in_tray_stages(self.kin, q, st.grasp_rot, tray, tray_axis)
+                stages = place_in_tray_stages(self.kin, q, st.grasp_rot, tray, tray_axis, held_opening=opening)
             elif goal["seat"] == "pocket":
                 stages = nut_place_stages(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture,
                                           goal_seat(goal, st.target.part_id))
