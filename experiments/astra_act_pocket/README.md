@@ -108,3 +108,25 @@ The six fresh M24 runs went from zero to three completions, and the six M30 runs
 Use the release entry point `experiments.astra_act_pocket.goal_stack_policy:GoalStackPolicy`. To reproduce the classifier, run `stack_goal_data` for each of `stack_24` and `stack_30` with the output directory, task, first seed 25100 and count 108. Run `python -m experiments.astra_act_pocket.stack_goal_train DIRECTORY stack_goal.npz 25100 80 28`. In the existing evaluation setup, run `python -m experiments.astra_act_pocket.panel goal-stack 26900 6 --tasks stack_24 stack_30 --unsized-stack` using the release weights and policy source. The baseline uses the same command with `stack` as the policy selector.
 
 [Paired results](goal-stack-results.json) · [Per-episode records](goal-stack-rollouts.jsonl) · [Private package](https://github.com/tika/realitycheck/releases/tag/jooncodex-goal-stack-f215cd0)
+
+## Leaning bolts in washer-and-bolt assemblies
+
+Three reproduced force stops occurred while the gripper descended for the bolt. The simulator recorded a leaning bolt in all three scenes. The policy had selected a lying grasp. Reducing the approach speed prevented stops but lost one completion on a twelve-episode development panel.
+
+The released policy registers the fixture from the wrist view used for washer pickup. It projects possible bolt head and tip positions along the fixture face and scores the corresponding image patches with a learned model for each diameter. A confident detection supplies a 3D leaning grasp. The policy uses the observed fixture pose again when inserting the bolt. A 320-image training set supplied the endpoint labels. On 48 held-out wrist images the model detected all 14 leaning bolts and produced one false positive. Median head-position error on the true detections was 4.2 mm, and the 90th percentile was 6.1 mm.
+
+| Matched local panel | Previous mean | New mean | Assemblies or tasks completed | Protective stops |
+| --- | ---: | ---: | ---: | ---: |
+| Diagnostic stacks, 12 starts | 46.56 | 64.14 | 7 → 10 | 2 → 0 |
+| Development stacks, 12 starts | 42.17 | 58.83 | 6 → 9 | 2 → 0 |
+| Confirmation stacks, 12 starts | 53.41 | 60.55 | 8 → 9 | 3 → 0 |
+| Fresh packaged stacks, 16 starts | 46.91 | 55.14 | 9 → 11 | 0 → 0 |
+| Six-family regression, 24 starts, weighted | 68.28 | 71.09 | 19 → 20 | 0 → 0 |
+
+The four stack panels use the generic matching-bore instruction and compare against `f215cd0`. Their starting seeds are 26900, 28100, 30300 and 31600 respectively, repeated for both diameters. The six-family comparison uses the earlier `83e402b` package and the previously evaluated regression layouts. All 20 non-stack episodes reproduced their earlier scores. The nine additional stack completions across 52 starts include development episodes. The sixteen fresh starts were run directly through the packaged implementation. The organizer engine enforced its protective stops. Official task composition and service timing remain unmeasured.
+
+The private release includes the complete offline entry `experiments.astra_act_pocket.lean_stack:LeanStackPolicy`, its dependencies, and a separate copy of `face_scan.npz`. Rebuild the vision weights by recording the same datasets as `stack_data` above and running `python -m experiments.astra_act_pocket.lean_scan_train TRAIN_DIR VAL_DIR stack_pose.npz face_scan.npz`. The rebuilt weights matched the release byte for byte. Use `python -m experiments.astra_act_pocket.panel lean-stack 31600 8 --tasks stack_24 stack_30 --unsized-stack` for the fresh stack panel with the release code and weights. The package passed all ten contestant SDK checks.
+
+[Scores](lean-stack-results.json) · [Matched episodes](lean-stack-rollouts.jsonl) · [Private package](https://github.com/tika/realitycheck/releases/tag/jooncodex-lean-stack-da1ca2d)
+
+On the separately run team practice starts 900–907 per size, the packaged policy completed 11/16 explicitly sized stacks with mean 55.94 and 0 protective stops. The summary includes the per-start records.
