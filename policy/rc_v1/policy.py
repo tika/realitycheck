@@ -242,7 +242,7 @@ class NataliePolicyV1(Policy):
             st.mover.after_lift = bs.holding
             if goal["shape"] == "washer" and goal.get("on") == "bolt":
                 # Washer around a standing bolt (hidden_ring): find the bolt it goes on, then one whole plan.
-                bolt_goal = {"shape": "bolt", "size": None, "size_mm": goal.get("on_mm"), "near": None}
+                bolt_goal = {"shape": "bolt", "size": goal.get("on_size"), "size_mm": goal.get("on_mm"), "near": None}
                 bolt = self._choose(bolt_goal, views, cams, st.fixture)
                 try:
                     if bolt is None:
