@@ -91,3 +91,20 @@ Each comparison uses matched starts and enforced protective stops. Fresh stack s
 The private release includes code and weights. Set `RC_WEIGHTS_DIR` to the extracted weights directory. For local evaluation, make the extracted policy source, the contestant SDK, the organizer engine and this evaluation module available on the Python path. Run `python -m experiments.astra_act_pocket.panel stack 23800 6 --tasks stack_24 stack_30` with `RC_SAFETY_STOP=enforce`. To reproduce the vision fit, run `stack_data` for each size on 160 training seeds starting at 22300 and 24 validation seeds starting at 23200. Run `python -m experiments.astra_act_pocket.stack_train TRAIN_DIR VAL_DIR stack_pose.npz` with both sizes present in each directory. The rebuilt weight file matched the packaged weights byte for byte.
 
 [Summary](stack-results.json) · [Paired episode results](stack-rollouts.jsonl) · [Private package](https://github.com/tika/realitycheck/releases/tag/jooncodex-stack-83e402b)
+
+## Stacks with an unspecified bore size
+
+When the instruction asks for the matching bore, the two side goal images show which bore receives the assembly. A 5 KB linear classifier reads neutral metal around the cyan fixture in those views. The controller uses the predicted size for washer placement and bolt selection. A single explicit diameter takes precedence, and conflicting diameters or low visual confidence leave the decision to the baseline controller. The weights were trained on 160 goal-image pairs. On 56 held-out pairs the classifier chose the right bore each time. It made the correct choice on all 56 tests when the goal was switched to the other size, and on 56 brightness-adjusted pairs.
+
+Each episode below used the identical instruction “Centre the washer over the matching bore, then insert the matching bolt through it.” The practice evaluator supplied the actual goal images, camera observations and robot state for each layout. The comparison uses the previous stacking release, the same physical starts and enforced protective stops.
+
+| Stack panel | Previous mean | New mean | Full completions | Protective stops |
+| --- | ---: | ---: | ---: | ---: |
+| Diagnostic, 8 starts | 11.81 | 32.25 | 1 → 3 | 1 → 1 |
+| Fresh, 12 starts | 15.75 | 46.56 | 2 → 7 | 1 → 2 |
+
+The six fresh M24 runs went from zero to three completions, and the six M30 runs went from two to four. These panels evaluate one wording and two assembly sizes. They do not measure the official task mix or HTTP deadline. The new package passed all ten contestant SDK checks.
+
+Use the release entry point `experiments.astra_act_pocket.goal_stack_policy:GoalStackPolicy`. To reproduce the classifier, run `stack_goal_data` for each of `stack_24` and `stack_30` with the output directory, task, first seed 25100 and count 108. Run `python -m experiments.astra_act_pocket.stack_goal_train DIRECTORY stack_goal.npz 25100 80 28`. In the existing evaluation setup, run `python -m experiments.astra_act_pocket.panel goal-stack 26900 6 --tasks stack_24 stack_30 --unsized-stack` using the release weights and policy source. The baseline uses the same command with `stack` as the policy selector.
+
+[Paired results](goal-stack-results.json) · [Per-episode records](goal-stack-rollouts.jsonl) · [Private package](https://github.com/tika/realitycheck/releases/tag/jooncodex-goal-stack-f215cd0)

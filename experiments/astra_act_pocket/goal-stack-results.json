@@ -1,0 +1,100 @@
+{
+  "engine": "b19c5a62",
+  "baseline": "83e402b",
+  "candidate": "f215cd0",
+  "vision_validation": {
+    "cases_per_condition": 56,
+    "correct": {
+      "original": 56,
+      "brightness": 56,
+      "alternate_goal": 56
+    },
+    "explicit_conflict_and_missing_view_checks": "passed"
+  },
+  "panels": {
+    "dev": {
+      "previous": {
+        "count": 8,
+        "mean": 11.8104,
+        "complete": 1,
+        "protective_stops": 1,
+        "by_task": {
+          "stack_24": {
+            "count": 4,
+            "mean": 2.2128,
+            "complete": 0,
+            "protective_stops": 0
+          },
+          "stack_30": {
+            "count": 4,
+            "mean": 21.408,
+            "complete": 1,
+            "protective_stops": 1
+          }
+        }
+      },
+      "candidate": {
+        "count": 8,
+        "mean": 32.2548,
+        "complete": 3,
+        "protective_stops": 1,
+        "by_task": {
+          "stack_24": {
+            "count": 4,
+            "mean": 42.5358,
+            "complete": 2,
+            "protective_stops": 0
+          },
+          "stack_30": {
+            "count": 4,
+            "mean": 21.9738,
+            "complete": 1,
+            "protective_stops": 1
+          }
+        }
+      }
+    },
+    "fresh": {
+      "previous": {
+        "count": 12,
+        "mean": 15.7464,
+        "complete": 2,
+        "protective_stops": 1,
+        "by_task": {
+          "stack_24": {
+            "count": 6,
+            "mean": 2.4034,
+            "complete": 0,
+            "protective_stops": 0
+          },
+          "stack_30": {
+            "count": 6,
+            "mean": 29.0893,
+            "complete": 2,
+            "protective_stops": 1
+          }
+        }
+      },
+      "candidate": {
+        "count": 12,
+        "mean": 46.5595,
+        "complete": 7,
+        "protective_stops": 2,
+        "by_task": {
+          "stack_24": {
+            "count": 6,
+            "mean": 40.9648,
+            "complete": 3,
+            "protective_stops": 1
+          },
+          "stack_30": {
+            "count": 6,
+            "mean": 52.1542,
+            "complete": 4,
+            "protective_stops": 1
+          }
+        }
+      }
+    }
+  }
+}
