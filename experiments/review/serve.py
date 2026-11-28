@@ -182,7 +182,7 @@ class Handler(BaseHTTPRequestHandler):
             if v is None:
                 return self._json({"error": "no such version"}, 404)
             return self._json({"name": name, **summarise(v["rows"]),
-                               "episodes": [episode(r) for r in sorted(v["rows"], key=lambda r: (r["task"], r["seed"]))]})
+                               "eps": [episode(r) for r in sorted(v["rows"], key=lambda r: (r["task"], r["seed"]))]})
         if url.path == "/api/judged":
             return self._json(judged(self.root))
         if url.path == "/api/feedback":

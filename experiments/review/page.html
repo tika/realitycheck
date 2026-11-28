@@ -71,7 +71,7 @@ let state = {versions:[], v:null, c:null, tab:"runs", list:[], idx:-1, fb:{}};
 const $ = s => document.querySelector(s);
 const el = (tag, attrs={}, ...kids) => { const e = document.createElement(tag); for (const [k,v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } for (const k of kids) e.append(k instanceof Node ? k : document.createTextNode(k ?? "")); return e; };
 const get = u => fetch(u).then(r => r.json());
-const fmt = x => x == null ? "n/a" : (typeof x === "number" ? x.toFixed(1) : x);
+const fmt = x => x == null ? "n/a" : (typeof x === "number" ? (Number.isInteger(x) ? String(x) : x.toFixed(1)) : x);
 const media = (dir, task, seed, file) => `/media/${dir}/${task}-${seed}/${file}`;
 const key = e => `${state.v.name}|${e.task}|${e.seed}`;
 
@@ -112,8 +112,8 @@ function render() {
   if (state.tab === "judged") return renderJudged(m);
   const v = state.v; if (!v) return;
   m.append(kpis(v, state.c), el("h2", {}, "By task family"), famTable(v, state.c));
-  const cmpBy = {}; for (const e of state.c?.episodes || []) cmpBy[`${e.task}|${e.seed}`] = e;
-  const byTask = {}; for (const e of v.episodes) (byTask[e.task] ||= []).push(e);
+  const cmpBy = {}; for (const e of state.c?.eps || []) cmpBy[`${e.task}|${e.seed}`] = e;
+  const byTask = {}; for (const e of v.eps) (byTask[e.task] ||= []).push(e);
   state.list = [];
   m.append(el("h2", {}, $("#failOnly").checked ? "Failures (and outcome changes against the comparison)" : "All episodes"));
   for (const [task, eps] of Object.entries(byTask)) {
