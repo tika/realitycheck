@@ -82,7 +82,16 @@ RELABEL_MARGIN = 0.5                # log-likelihood the geometry must prefer an
 # mask longer than that size ever measured (held-out: wrong relabels 33 -> 1, right labels 622 -> 654 of 723).
 BOLT_MAX_LENGTH = {"bolt_m16x50": 0.084, "bolt_m24x70": 0.135}
 with open(Path(__file__).resolve().parent / "assets" / "bolt_size_model.json") as _f:
-    BOLT_SIZE_MODEL = json.load(_f)
+    BOLT_SIZE_MODEL = json.load(_f)   # fitted to part_seg.pt @8488f02; a weights folder may carry its own
+
+
+def load_size_model(part_weights: str) -> dict:
+    """The size model fitted to this detector's masks: bolt_size_model.json next to the weights, else the default."""
+    p = Path(part_weights).parent / "bolt_size_model.json"
+    if p.exists():
+        with open(p) as f:
+            return json.load(f)
+    return BOLT_SIZE_MODEL
 
 
 def metric_widths(inst: "Instance", cam: Camera) -> tuple[float, float, float] | None:
@@ -105,10 +114,10 @@ def metric_widths(inst: "Instance", cam: Camera) -> tuple[float, float, float] |
     return float(np.percentile(w, 25) * k), float(max(w) * k), float((np.ptp(t) + 1) * k)
 
 
-def checked_size(inst: "Instance", cam: Camera) -> str:
+def checked_size(inst: "Instance", cam: Camera, size_model: dict | None = None) -> str:
     """The instance's part id, with a bolt's size replaced by the one its measured widths fit best, when
     that fit is clearly better. A smaller size is never taken from a mask cut off by the image border."""
-    model = BOLT_SIZE_MODEL.get(inst.camera)
+    model = (size_model or BOLT_SIZE_MODEL).get(inst.camera)
     if inst.part_id not in BOLT_SIZES or model is None:
         return inst.part_id
     m = metric_widths(inst, cam)
@@ -139,6 +148,7 @@ class Perception:
         self.seats = YOLO(seat_weights) if seat_weights else None
         self.device = device
         self.size_check = os.environ.get("RC_SIZE_CHECK", "1") != "0"
+        self.size_model = load_size_model(part_weights)
 
     # ------------------------------------------------------------------ raw detections
     def detect_parts(self, img: np.ndarray, camera: str, conf: float = 0.25) -> list[Instance]:
@@ -167,7 +177,7 @@ class Perception:
         if not self.size_check:
             return insts
         for inst in insts:
-            new = checked_size(inst, cam)
+            new = checked_size(inst, cam, self.size_model)
             if new != inst.part_id:
                 inst.relabelled_from = inst.part_id
                 inst.part_id = new
