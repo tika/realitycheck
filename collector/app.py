@@ -384,10 +384,16 @@ def create_app(data_dir: Path | None = None) -> Starlette:
     async def ws_teleop(websocket: WebSocket) -> None:
         _evict_expired_resumable()
         origin = (websocket.headers.get("origin") or "").strip()
-        host = (websocket.headers.get("host") or "").strip()
-        if origin and host:
-            origin_host = origin.split("://", 1)[-1].split("/", 1)[0]
-            if origin_host.lower() != host.lower():
+        if origin:
+            origin_host = origin.split("://", 1)[-1].split("/", 1)[0].lower()
+            allowed_hosts: set[str] = set()
+            for hdr in (websocket.headers.get("host"), websocket.headers.get("x-forwarded-host")):
+                if hdr:
+                    allowed_hosts.add(hdr.split(",", 1)[0].strip().lower())
+            pub_origin = os.environ.get("RC_PUBLIC_ORIGIN", "").strip()
+            if pub_origin:
+                allowed_hosts.add(pub_origin.split("://", 1)[-1].split("/", 1)[0].lower())
+            if allowed_hosts and origin_host not in allowed_hosts:
                 await websocket.close(code=4403, reason="Cross-origin WebSocket rejected")
                 return
         token = (
