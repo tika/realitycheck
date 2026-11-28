@@ -24,6 +24,8 @@ except ImportError:  # pragma: no cover
     Policy = object
 
 from . import bolt_strategies as bs
+from . import hidden_stack as hk
+from . import hidden_stand as hs
 from . import insert_plan as ip
 from .fixture import (bolt_insert_stages, bolt_pinch, nut_grasp_axis, nut_place_stages, seat_for,
                       washer_over_hole_stages)
@@ -51,8 +53,12 @@ def parse_instruction(text: str) -> dict:
 
 
 def supported(goal: dict) -> bool:
-    if goal.get("pose") or goal.get("on") or goal["shape"] is None:
+    if goal["shape"] is None:
         return False
+    if goal.get("pose") == "standing":   # a bolt standing on its head in the tray (hidden_stand)
+        return goal["shape"] == "bolt" and goal["seat"] == "tray"
+    if goal.get("on"):                   # a bolt through the washer on its bore (hidden_stack)
+        return goal["shape"] == "bolt" and goal["on"] == "washer" and goal["seat"] == "hole"
     return (goal["seat"] == "tray" or (goal["seat"] == "pocket" and goal["shape"] == "nut")
             or (goal["seat"] == "hole" and goal["shape"] in ("bolt", "washer")))
 
@@ -214,6 +220,37 @@ class NataliePolicyV1(Policy):
                 self._next_goal(st)
                 return self._hold()
             st.mover.after_lift = bs.holding
+            if goal["shape"] == "bolt" and (goal.get("pose") == "standing" or goal.get("on") == "washer"):
+                # Hidden patterns as whole plans: stand the bolt on its head in the tray, or put it through
+                # the washer already lying on its bore (ported from tikadevin's privileged experts).
+                tgt = st.target
+                if tgt.head_px is not None:
+                    try:
+                        tgt = bs.with_pose(tgt, bs.classify_bolt_pose(tgt.camera, tgt.head_px, tgt.tip_px,
+                                                                      tgt.part_id, st.fixture))
+                    except ValueError as exc:
+                        st.notes.append(f"goal {st.gi}: bolt pose unclear ({exc}); assuming lying")
+                if getattr(tgt, "pose", None) is None:
+                    tgt.pose = bs.LYING
+                try:
+                    if goal.get("pose") == "standing":
+                        seat = fixture_to_world(keypoint_local3("tray"), *st.fixture)
+                        stages = hs.plan_stand_in_tray(self.kin, q, tgt, seat, st.fixture)
+                        what = "stand-in-tray"
+                    else:
+                        seat_name = goal_seat(goal, tgt.part_id)
+                        seat = fixture_to_world(keypoint_local3(seat_name), *st.fixture)
+                        stages = hk.plan_bolt_through_washer(self.kin, q, tgt, seat, st.fixture)
+                        what = f"bolt-through-washer into {seat_name}"
+                except (ValueError, KeyError, TypeError) as exc:
+                    st.notes.append(f"goal {st.gi}: plan declined ({exc}), skipping")
+                    self._next_goal(st)
+                    return self._hold()
+                st.target = tgt
+                st.mover.load(stages)
+                st.notes.append(f"goal {st.gi}: {tgt.pose} {tgt.part_id} {what} plan")
+                st.phase = "place"
+                return self._act(st, obs)
             if goal["shape"] == "bolt" and goal["seat"] == "hole":
                 # keanucodex's camera-only insertion: a whole pick, turn, insert and retreat plan.
                 tgt = st.target
@@ -297,9 +334,9 @@ class NataliePolicyV1(Policy):
             elif goal["seat"] == "pocket":
                 stages = nut_place_stages(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture,
                                           goal_seat(goal, st.target.part_id))
-            elif goal["shape"] == "washer":
-                stages = washer_over_hole_stages(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture,
-                                                 goal_seat(goal, st.target.part_id))
+            elif goal["shape"] == "washer":  # placed from where the pads really closed (hidden_stack)
+                stages = hk.plan_washer_over_bore(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture,
+                                                  goal_seat(goal, st.target.part_id))
             else:
                 stages = bolt_insert_stages(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture,
                                             goal_seat(goal, st.target.part_id))
