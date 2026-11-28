@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from experiments.astra_act_pocket.lean_stack import LeanStackPolicy
+from experiments.astra_act_pocket.small_nut import SmallNutPolicy
 from experiments.astra_act_pocket.stand_pose import StandPosePolicy
 from policy.rc_v1.policy import NataliePolicyV1
 from rc_engine.schema import _jpeg_b64, encode_proprio, parse_action
@@ -26,6 +27,7 @@ POLICIES = {
     "goal-stack": GoalStackPolicy,
     "lean-stack": LeanStackPolicy,
     "stand-pose": StandPosePolicy,
+    "small-nut": SmallNutPolicy,
     "specialist": PocketPolicy,
     "public-m30": PublicFixturePolicy,
     "public-m30-gentle": GentlePublicFixturePolicy,

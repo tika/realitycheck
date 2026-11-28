@@ -82,6 +82,7 @@ def angle_features(rot):
 class NutVision:
     def __init__(self, path, size_mm=36):
         self.edge_z, self.flat_z, self.pocket_z = {
+            24: (0.018, 0.01075, 0.105),
             36: (0.0275, 0.0155, 0.1),
             30: (0.023, 0.0128, 0.102),
         }[size_mm]

@@ -15,8 +15,8 @@ from .vision import angle_features
 
 
 def run(a):
-    env = env_for("pocket_36")
-    model = PocketController(a.weights)
+    env = env_for(f"pocket_{a.size}")
+    model = PocketController(a.weights, a.size)
     try:
         for seed in range(a.first, a.first + a.n):
             obs = env.reset(seed)
@@ -105,4 +105,5 @@ if __name__ == "__main__":
     p.add_argument("mode", choices=["oracle", "camera"])
     p.add_argument("first", type=int)
     p.add_argument("n", type=int)
+    p.add_argument("--size", type=int, choices=(24, 30, 36), default=36)
     run(p.parse_args())
