@@ -1,0 +1,52 @@
+--- a/policy/rc_v1/fixture.py
++++ b/policy/rc_v1/fixture.py
+@@ -219,7 +219,8 @@
+         Stage("carry", carry, rot, 0., 240, "reached"),
+         Stage("pocket-hover", lambda kin, q, log: targets["hover"], rot, 0., 100, "reached"),
+         Stage("pocket-align", lambda kin, q, log: targets["hover"], rot, 0., 10, "count"),
+-        Stage("lower", lambda kin, q, log: targets["lower"], rot, 0., 70, "reached"),
++        Stage("lower", lambda kin, q, log: targets["lower"], rot, 0., 70, "reached",
++              speed_cap=0.04435 if getattr(part, "neon_pair", False) else None),
+         Stage("pocket-settle", lambda kin, q, log: targets["lower"], rot, 0., 12, "count"),
+         Stage("release", release, rot, release_opening, 25, "count"),
+         Stage("retreat", lambda kin, q, log: targets["carry"], rot, 1., 90, "reached"),
+--- a/policy/rc_v1/policy.py
++++ b/policy/rc_v1/policy.py
+@@ -740,6 +740,14 @@
+                 st.notes.append(f"goal {st.gi}: refined by {np.linalg.norm(again.xy - st.target.xy) * 1000:.0f} mm")
+                 st.target = again
+             if goal["seat"] == "pocket" and st.target.part_id in LARGE_NUTS:
++                st.target.neon_pair = (
++                    obs.get("task_id") != "bolt_and_nut_to_fixture"
++                    and st.target.part_id == "nut_m24"
++                    and len(st.goals) == 2
++                    and {(g["shape"], g["seat"]) for g in st.goals} == {("bolt", "hole"), ("nut", "pocket")}
++                )
++                if st.target.neon_pair:
++                    st.notes.append("Neon M24 pair calibration")
+                 stages = nut_pick_stages(self.kin, q, st.target)
+             else:
+                 stages = pick_stages(self.kin, q, *self._pinch(goal, st.target))[1:]
+--- a/policy/rc_v1/strategy.py
++++ b/policy/rc_v1/strategy.py
+@@ -47,6 +47,7 @@
+     gripper: float               # 1 open .. 0 closed
+     limit: int                   # most steps
+     ends_on: str                 # "reached" | "still" | "count"
++    speed_cap: float | None = None
+ 
+ 
+ def tool_rotation(axis_xy, current: np.ndarray) -> np.ndarray:
+@@ -114,8 +115,10 @@
+         kin.mj.mj_jacBody(kin.model, kin.data, jp, None, self.flange)
+         lead = nxt - q                                   # where the servo will drive the arm next
+         speed = float(np.linalg.norm(jp[:, :6] @ lead)) / CONTROL_DT
+-        if speed > FLANGE_SPEED_CAP:
+-            lead = lead * (FLANGE_SPEED_CAP / speed)
++        stage = self.stages[self.i] if self.i < len(self.stages) else None
++        limit = min(FLANGE_SPEED_CAP, stage.speed_cap) if stage and stage.speed_cap else FLANGE_SPEED_CAP
++        if speed > limit:
++            lead = lead * (limit / speed)
+         nxt = q + lead
+         dq_out = np.clip(nxt - base, -0.05, 0.05)
+         # Never command a pose with a joint origin outside the safety box: shrink the step, else hold.

@@ -1,0 +1,59 @@
+--- a/code/experiments/astra_act_pocket/controller.py
++++ b/code/experiments/astra_act_pocket/controller.py
+@@ -20,6 +20,7 @@
+ 
+ class PocketController:
+     def __init__(self, weights, size_mm=36):
++        self.neon_pair = False
+         self.part_id = f"nut_m{size_mm}"
+         self.seat_id = f"hex_m{size_mm}"
+         self.kin = Kinematics()
+@@ -59,6 +60,25 @@
+             self.mover.load(nut_approach_stages(self.kin, q, self.part))
+             self.phase = "approach"
+ 
++    def _limit_pair_lower(self, q, motion):
++        """Use the M24 Neon demonstrations' final approach speed during paired seating."""
++        if not self.neon_pair or self.phase != "place":
++            return motion
++        stage = self.mover.stages[self.mover.i]
++        if stage.name != "lower":
++            return motion
++        self.kin.set_joints(q)
++        jacobian = np.zeros((3, self.kin.model.nv))
++        self.kin.mj.mj_jacBody(self.kin.model, self.kin.data, jacobian, None, self.mover.flange)
++        lead = self.command + motion[0] - q
++        speed = np.linalg.norm(jacobian[:, :6] @ lead) * 20
++        # Mean of the two per-demonstration median descent speeds, in metres/second.
++        speed_limit = 0.04435
++        if speed <= speed_limit:
++            return motion
++        delta = q + lead * (speed_limit / speed) - self.command
++        return np.clip(delta, -0.05, 0.05), motion[1]
++
+     def action(self, q, opening, get_estimate):
+         for _ in range(5):
+             if self.phase == "done":
+@@ -76,6 +96,7 @@
+                 continue
+             motion = self.mover.action(q, opening, self.command)
+             if motion is not None:
++                motion = self._limit_pair_lower(q, motion)
+                 self.command += motion[0]
+                 return motion
+             if self.phase == "tip":
+--- a/code/experiments/astra_act_pocket/entry.py
++++ b/code/experiments/astra_act_pocket/entry.py
+@@ -96,6 +96,12 @@
+                 if action is not None:
+                     return self._out(action)
+             st.pocket = copy.copy(prototype)
++            st.pocket.neon_pair = (
++                st.pocket.part_id == "nut_m24"
++                and obs.get("task_id") != "bolt_and_nut_to_fixture"
++                and len(st.goals) == 2
++                and {g["shape"] for g in st.goals} == {"nut", "bolt"}
++            )
+             st.pocket.reset()
+             st.pocket.command = st.q_cmd.copy()
+             st.phase = "pocket_seating"
