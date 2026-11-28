@@ -23,13 +23,17 @@ WEIGHTS = Path(os.path.expanduser(os.environ.get("RC_WEIGHTS_DIR", "~/Desktop/ha
 PROFILE = Path(os.path.expanduser("~/Desktop/hackathons/rc-data/wide_profile"))
 PRACTICE = Path(os.path.expanduser("~/Desktop/hackathons/rc-data/practice_tasks"))  # matrix.py output (PR #20)
 
+EVAL_GPU = os.environ.get("RC_EVAL_GPU", "")  # e.g. L40S: EGL rendering, about 10x faster than OSMesa on CPU
+GL = {"MUJOCO_GL": "egl", "PYOPENGL_PLATFORM": "egl", "NVIDIA_DRIVER_CAPABILITIES": "all"} if EVAL_GPU else \
+     {"MUJOCO_GL": "osmesa", "PYOPENGL_PLATFORM": "osmesa"}
 image = (
     modal.Image.debian_slim(python_version="3.12")
-    .apt_install("libosmesa6", "libgl1", "libglib2.0-0")
-    .pip_install("torch==2.14.1", "torchvision==0.29.1", index_url="https://download.pytorch.org/whl/cpu")
+    .apt_install("libosmesa6", "libgl1", "libglib2.0-0", "libegl1", "libglvnd0")
+    .pip_install("torch==2.14.1", "torchvision==0.29.1",
+                 **({} if EVAL_GPU else {"index_url": "https://download.pytorch.org/whl/cpu"}))
     .pip_install("mujoco==4.0.1", "numpy==2.2.6", "pillow==13.0.0", "ultralytics==8.4.216",
                  "opencv-python-headless==4.13.0.92", "scipy==1.18.1")
-    .env({"MUJOCO_GL": "osmesa", "PYOPENGL_PLATFORM": "osmesa", "YOLO_OFFLINE": "1",
+    .env({**GL, "YOLO_OFFLINE": "1",
           "YOLO_CONFIG_DIR": "/tmp/ultralytics", "OMP_NUM_THREADS": "2", "RC_WEIGHTS_DIR": "/weights"})
     .add_local_dir(str(ENGINE / "rc_engine"), "/engine/rc_engine", ignore=["__pycache__"])
     .add_local_dir(str(REPO / "policy"), "/repo/policy", ignore=["__pycache__"])
@@ -42,7 +46,7 @@ image = (
 app = modal.App("rc-policy-eval", image=image)
 
 
-@app.function(cpu=4, memory=8192, timeout=3600)
+@app.function(cpu=4, memory=8192, timeout=3600, gpu=EVAL_GPU or None)
 def run(jobs: list, profile: str, entry: str, practice: bool = False) -> list[dict]:
     import subprocess
     import time
