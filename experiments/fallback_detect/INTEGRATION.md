@@ -125,6 +125,60 @@ Limits of this check: right frame only (the judged look also has wrist and left,
 fixture pose came from the right frame alone (found in 114 of 152 goal rows; without it the camera stays
 nominal), and nothing moved.
 
+## Second patch, against 956857e: `perception_fallback_956857e.diff` (use this one)
+
+Why: the first patch only fired when the network returned no part at all. In the first simulated run
+(public tasks, 20 starts each: tray 18/20, fixture 8/20, no stops) five fixture starts still logged
+"look failed (fixture=True, target=False)" for the goal ('bolt', 'small', None, 'hole'): the network saw
+only one of the two bolts, and the size-rule guard refuses a comparison with fewer than two sizes.
+
+What changed in `_choose` (new helper `NataliePolicyV1._with_classical`, and `Perception.classical_merge`
+in place of `classical_veto`):
+
+1. The network runs as before. Then the classical detector is asked when
+   (a) the network has no part of the wanted kind,
+   (b) the goal has a size rule ("smaller", "larger") and the network offers fewer than two different sizes,
+   (c) `CLASSICAL_VETO` is on and the network has parts (to check their size labels).
+2. Merge into one candidate set. Same shape within 3 cm is one physical part. The network estimate stays,
+   unless (c) applies and a classical part there, seen whole with confidence at least 0.60, measures another
+   size and no classical part there agrees: then the classical estimate takes its place (its size and its
+   own head and tip pixels), or the part is dropped if that size is not wanted. In cases (a) and (b) the
+   wanted classical parts the network did not see are added. For a size rule, parts cut by the image border
+   are never added (a cut part reads small).
+3. The policy's own rules (size, near, confidence) then pick, unchanged.
+4. Every change is logged in the episode notes, next to "goals: ..." and "goal N: ...":
+   `goal N: classical detector supplied <part_id>`, `goal N: classical detector resized <a> to <b>`,
+   `goal N: classical detector rejected <a> (it measures <b>)`. Count runs with a search for
+   "classical detector".
+
+Flags in `policy.py`: `CLASSICAL_FALLBACK` (cases a and b), `CLASSICAL_VETO` (case c). Both on. Both off
+gives exactly the 956857e behaviour.
+
+Checked offline (`scratchpad/fallback/check2.py`: the patched 956857e copy, real weights `weights-85c3dbc`,
+`_choose` per goal with flags off then on, start-right and start-wrist frames, wrist camera at the home
+pose, no left frame):
+
+- Applies to a clean `git archive 956857e policy` (`git apply --check` and `patch -p1`), compiles, imports.
+- `runs/fallback-956857e-public`, 60 goals. The five seeds, goal "smaller bolt": 904, 906 and 911 had no
+  target with flags off and now get `bolt_m16x50` (classical supplied it). 903 and 916 resolve to
+  `bolt_m16x50` too, but they already did with flags off in this offline replay (network, wrist), so the
+  replay does not reproduce their failure: in the real run that goal's look came with a left frame, and
+  for 916 after the nut had been moved. Their fix is not verified.
+- Other 15 fixture seeds: the bolt choice is unchanged (M16 in all). Nut goals: 3 that had no target now
+  get `nut_m30` (900, 904, 916); 903 changes from the network's `nut_m24` to `nut_m30`, the size seen in
+  the 19 other seeds. Tray task: 15 of 20 unchanged; 4 that had no target in this replay now get one
+  (`washer_m33`, the instructed part, seeds 903, 905, 909, 911); 910 changes label from `bolt_m24x70` to `bolt_m30x100`
+  (same physical bolt; that task only has M30 bolts). No truth for these frames: "better" is my reading,
+  not a score.
+- All 60 goals have a target with flags on (50 with flags off). Notes: 10 supplied, 3 resized.
+- `runs/head-1268acd-hidden`, 152 goals: no target with flags off 86, of those a target with flags on
+  75; of the 95 goals that logged "look failed" in the 1268acd run, 89 now have a target; no existing
+  target changed; every size named in an instruction is matched (127 of 127); 37 targets are parts cut by
+  the image border; 11 goals still have none (washers and nuts at the bottom edge).
+
+Not verified: anything in motion; the left camera; looks later in an episode; the veto beyond the 3
+relabels above.
+
 ## Known failure modes
 
 - A part cut by the image border: size from the visible arc only. Washers and nuts near the camera sit at
@@ -147,4 +201,6 @@ nominal), and nothing moved.
 - `fallback_detect.py` detector
 - `evaluate.py` the tables above (`--camera nominal`, `--overlays <dir>`)
 - `test_fallback_detect.py` 44 tests: 6 recorded frames in `tests/data/` and synthetic scenes
-- `perception_fallback.diff` the patch
+- `perception_fallback.diff` the first patch (against 1268acd, fallback only when the network sees nothing)
+- `perception_fallback_956857e.diff` the current patch (against clean 956857e)
+- `test_integration_956857e.py` 8 tests: the patch applies to 956857e and the merge rules hold

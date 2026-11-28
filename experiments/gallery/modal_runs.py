@@ -32,6 +32,8 @@ WEIGHTS = Path(os.environ.get("RC_WEIGHTS_SRC", "/weights"))
 POLICY = Path(os.environ.get("RC_POLICY_SRC", "/repo"))
 TASKS = os.environ.get("RC_TASKS_SRC", "")
 GPU = os.environ.get("RC_MODAL_GPU", "") or None        # e.g. L40S: renders with EGL; unset: CPU rendering
+# Several types, comma separated (for example "L40S,A10G,L4"), let Modal take whichever is free first: L40S alone can queue for minutes.
+GPU_CHOICE = [g for g in (GPU or "L40S").split(",") if g]
 EVERY = 4                                                # keep one frame per this many control steps
 FPS = 20                                                 # played back at the control rate, so EVERY times real speed
 
@@ -172,7 +174,7 @@ def on_cpu(task: str, seeds: list[int], entry: str) -> dict:
     return run_task(task, seeds, entry, ("osmesa",))
 
 
-@app.function(gpu=GPU or "L40S", cpu=4, memory=12288, timeout=3000)
+@app.function(gpu=GPU_CHOICE if len(GPU_CHOICE) > 1 else GPU_CHOICE[0], cpu=4, memory=12288, timeout=3000)
 def on_gpu(task: str, seeds: list[int], entry: str) -> dict:
     return run_task(task, seeds, entry, ("egl", "osmesa"))     # fall back to CPU rendering if the GPU cannot draw
 
