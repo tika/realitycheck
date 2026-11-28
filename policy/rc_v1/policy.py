@@ -93,6 +93,11 @@ BOLT_SURVEY_MIN_STEPS_LEFT = 450   # a survey costs ~100-150 steps there and bac
 # Estimators tried in order on the survey view: "spec" the bolt specialist, "p1" the classical silhouette fit +
 # network on the same view (survey.WristPartEstimator, keeps the size class); the first answer wins.
 BOLT_SURVEY_ORDER = tuple(os.environ.get("RC_BOLT_SPEC_ORDER", "spec,p1").split(","))
+# Which bolt goals get the survey: "hole" (default: a bolt into a bore, alone, in a pair or the public fixture task)
+# or "all" (also tray and stand-in-tray goals). Measured on matched starts (experiments/bolt_spec/README.md): bore
+# goals 9 more completions, 2 fewer (both on the later nut goal); tray and stand goals 0 more, 1 fewer, and the
+# ~100 survey steps cost their completed episodes 3-7 points of speed bonus.
+BOLT_SPEC_GOALS = os.environ.get("RC_BOLT_SPEC_GOALS", "hole")
 EPISODE_STEPS = 1200
 
 
@@ -497,6 +502,7 @@ class NataliePolicyV1(Policy):
                 return self._hold()
             st.mover.after_lift = bs.holding
             if (self.bolt_spec is not None and goal["shape"] == "bolt" and st.target.part_id.startswith("bolt")
+                    and (BOLT_SPEC_GOALS == "all" or goal["seat"] == "hole")
                     and getattr(st, "bolt_survey_goal", None) != st.gi):
                 st.bolt_survey_goal = st.gi
                 if self._start_bolt_survey(st, obs, q):

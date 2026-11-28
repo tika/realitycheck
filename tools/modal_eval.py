@@ -46,7 +46,8 @@ image = (
           "RC_BOLT_RELOOK": os.environ.get("RC_BOLT_RELOOK", "1"),
           "RC_ROUTER_TABLE": os.environ.get("RC_ROUTER_TABLE", ""),
           "RC_ROUTER_RAW": os.environ.get("RC_ROUTER_RAW", ""),
-          "RC_BOLT_SPECIALIST": os.environ.get("RC_BOLT_SPECIALIST", "0")})
+          "RC_BOLT_SPECIALIST": os.environ.get("RC_BOLT_SPECIALIST", "0"),
+          "RC_BOLT_SPEC_GOALS": os.environ.get("RC_BOLT_SPEC_GOALS", "hole")})
     .add_local_dir(str(ENGINE / "rc_engine"), "/engine/rc_engine", ignore=["__pycache__"])
     .add_local_dir(str(REPO / "policy"), "/repo/policy", ignore=["__pycache__"])
     .add_local_dir(str(REPO / "rc_sdk" / "rc_sdk"), "/repo/rc_sdk", ignore=["__pycache__"])
