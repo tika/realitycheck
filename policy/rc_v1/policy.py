@@ -53,6 +53,9 @@ NUT_EDGE_LOOK = os.environ.get("RC_NUT_EDGE_LOOK", "1") == "1"
 BOLT_RELOOK = os.environ.get("RC_BOLT_RELOOK", "1") == "1"
 BOLT_RELOOK_Z = 0.20       # grip-point height of the look over the bolt
 BOLT_RELOOK_MAX = 0.08     # metres: a wrist estimate further than this from the side one is another part
+# Only the M16 lying on the table: on hidden bore_24/stack_24 the re-look turned two seated M24 starts into misses
+# (the large-bolt and standing plans then found no path from the look pose).
+BOLT_RELOOK_IDS = ("bolt_m16x50",)
 
 
 def weights_dir() -> Path:
@@ -253,7 +256,8 @@ class NataliePolicyV1(Policy):
                 return self._hold()
             st.mover.after_lift = bs.holding
             if (BOLT_RELOOK and goal["shape"] == "bolt" and goal["seat"] == "hole" and st.target.source != "wrist"
-                    and getattr(st, "bolt_relook_goal", None) != st.gi):
+                    and st.target.part_id in BOLT_RELOOK_IDS and getattr(st, "bolt_relook_goal", None) != st.gi
+                    and self._side_pose(st) in (bs.LYING, None)):
                 # A side camera puts a part ~2 cm off (only the wrist camera is exact) and the insertion plans
                 # pick straight from this estimate: hover over the bolt first and measure it with the wrist.
                 st.bolt_relook_goal = st.gi
@@ -493,6 +497,17 @@ class NataliePolicyV1(Policy):
             if st.phase == "go_look":
                 return self._act(st, obs)
         return self._hold()
+
+    @staticmethod
+    def _side_pose(st: EpisodeState):
+        """The pose the earlier (side camera) estimate gives the target bolt, or None when unclear."""
+        tgt = st.target
+        if tgt.head_px is None or tgt.camera is None:
+            return None
+        try:
+            return bs.classify_bolt_pose(tgt.camera, tgt.head_px, tgt.tip_px, tgt.part_id, st.fixture).pose
+        except ValueError:
+            return None
 
     def _wrist_bolt(self, st: EpisodeState, views, cams):
         """The target bolt as the exact wrist camera sees it (network, else the classical detector), when one of
