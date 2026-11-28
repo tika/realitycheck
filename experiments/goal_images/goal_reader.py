@@ -16,6 +16,8 @@ numpy + cv2 only. Images are BGR (the policy holds RGB frames: flip them before 
 from __future__ import annotations
 
 import math
+import re
+import time
 from dataclasses import dataclass, field, replace
 from typing import Any, Mapping, Sequence
 
@@ -34,8 +36,17 @@ except ImportError:  # standalone: a fallback_detect already on the path, else t
         import fallback_detect as fd
 
 VIEW_ORDER = ("wrist", "right", "left")   # the wrist camera's pose is exact and it looks down on the fixture
-DIFF_THRESHOLD = 26          # 0..255 per channel after a light blur: JPEG noise stays below, a part does not
-METAL_MAX_S, METAL_MIN_V = 80, 105   # the printed grey parts: little colour, brighter than the dark table
+# Every colour level follows the picture it is used on (its bright end, its most saturated end, its table
+# tone): the numbers below are shares of those, set so that a nominal scene gives the levels the first
+# version had fixed (difference 26, metal S < 80 and V > 105, fixture S >= 90 and V >= 110).
+DIFF_SHARE, DIFF_FLOOR = 0.11, 12    # a change: this share of the picture's bright end (98th percentile of grey)
+DIFF_NOISE = 5.0                     # ... and at least this many times the typical difference (JPEG noise)
+METAL_S_SHARE, METAL_V_SHARE = 0.42, 0.44   # metal: under this share of the top saturation, over this share of the bright end
+METAL_OVER_TABLE = 1.3               # ... and this much brighter than the table's median
+FIXTURE_S_SHARE, FIXTURE_V_SHARE, FIXTURE_HUE_REACH = 0.45, 0.45, 14   # the block: around its own dominant hue
+MAX_CAST_GAIN, CAST_DEAD_BAND = 1.5, 0.2    # channel gains that remove a strong colour cast; the rooms' own tints are left alone
+MAX_SHIFT_PX = 6.0                   # a goal picture offset from the current one by up to this is slid back first
+DARK_BRIGHT_END, NOMINAL_BRIGHT_END, MAX_GAIN = 200.0, 235.0, 1.8   # an underexposed picture is brightened for the detector
 MOVED_SHARE = 0.5            # share of a detected part's pixels that changed: it is gone in the goal picture
 SEAT_SHARE = 0.5             # share of a seat's test region where metal appeared: the seat is filled
 WEAK_SHARE = 0.2             # below this a seat shows no sign of a part at all
@@ -56,6 +67,9 @@ REGISTER_MIN_PX = 800        # cyan pixels a view needs before the fixture pose 
 REGISTER_GAIN = 0.02         # overlap a registered pose must win before it replaces the given one
 VIEW_TRUST = {"wrist": 1.0, "right": 0.9, "left": 0.5}   # the classical detector's label, by camera (measured audit)
 RAYS_MEET_M = 0.05           # two views' rays to a blob pass this close: one physical part
+PARTLY_MOVED = 0.85          # a "moved" blob with less than this share changed is two things the detector merged
+SHORT_FOR_A_BOLT = 0.7       # the part that left is this much shorter than the bolt it was taken for: it is not that bolt
+EDGE_NUT_CUTS = (0.046, 0.058)   # across corners of a nut seen on its edge from above: M24 (42 mm), M30 (53 mm), M36 (64 mm)
 LONG_ASPECT, ROUND_ASPECT = 1.6, 1.4   # a part lying in the tray: a bolt is this much longer than wide, a nut or washer is not
 BOLT_LENGTH_CUTS = (0.072, 0.102)      # overall length between M16 (60 mm), M24 (85 mm) and M30 (119 mm)
 ROUND_WIDTH_CUTS = (0.044, 0.054)      # mean width between the M24 (39 mm), M30 (50 mm) nuts and the M36 nut or washer (60 mm)
@@ -147,14 +161,30 @@ def _outline_mask(camera, fixture: Sequence[float], shape: tuple) -> np.ndarray:
     return mask
 
 
+def fixture_colour(now_bgr: np.ndarray, camera, fixture: Sequence[float]) -> np.ndarray:
+    """Pixels of the fixture's colour, found from the picture itself: the dominant hue of the strongly
+    coloured pixels around where the block is expected, then saturation and brightness as shares of
+    this picture's own top levels (so a tint, a cast or dimmer light moves the window with it)."""
+    tone = _tone(now_bgr)
+    hsv = tone["hsv"]
+    strong = (hsv[..., 1] >= FIXTURE_S_SHARE * tone["vivid"]) & (hsv[..., 2] >= FIXTURE_V_SHARE * tone["bright"])
+    near = cv2.dilate(_outline_mask(camera, fixture, strong.shape), np.ones((51, 51), np.uint8)) > 0
+    hues = hsv[..., 0][strong & near]
+    if hues.size < REGISTER_MIN_PX // 2:
+        hues = hsv[..., 0][strong]
+    if hues.size == 0:
+        return np.zeros(strong.shape, np.uint8)
+    main = int(np.argmax(np.bincount(hues, minlength=180)))
+    gap = np.abs(hsv[..., 0].astype(np.int16) - main)
+    return (strong & (np.minimum(gap, 180 - gap) <= FIXTURE_HUE_REACH)).astype(np.uint8)
+
+
 def register_fixture(now_bgr: np.ndarray, camera, fixture: Sequence[float]) -> tuple[tuple, float, float]:
     """The fixture pose that best explains the cyan pixels of THIS view: (pose, overlap before, after).
 
     Seat tests are done in pixels, so each view gets the pose that lines the drawing up with its own
     picture. That absorbs a side camera left at its nominal pose and a fixture pose a few cm off."""
-    hsv = cv2.cvtColor(now_bgr, cv2.COLOR_BGR2HSV)
-    cyan = ((hsv[..., 0] >= fd.FIXTURE_HUE[0]) & (hsv[..., 0] <= fd.FIXTURE_HUE[1]) & (hsv[..., 1] >= fd.FIXTURE_S)
-            & (hsv[..., 2] >= fd.FIXTURE_V)).astype(np.uint8)
+    cyan = fixture_colour(now_bgr, camera, fixture)
     area = int(cyan.sum())
 
     def overlap(pose: Sequence[float]) -> float:
@@ -179,17 +209,77 @@ def register_fixture(now_bgr: np.ndarray, camera, fixture: Sequence[float]) -> t
 
 
 # ------------------------------------------------------------------ picture differences
+class ReaderTimeout(Exception):
+    """The reader ran past the deadline its caller set."""
+
+
+def _check(deadline: float | None) -> None:
+    if deadline is not None and time.perf_counter() > deadline:
+        raise ReaderTimeout("goal reader ran out of time")
+
+
+def white_balance(bgr: np.ndarray) -> np.ndarray:
+    """The picture with a colour cast taken out: most of every view is the dark, nearly neutral table,
+    so the three channels' medians are pulled together (gains limited, a neutral picture is left alone)."""
+    medians = np.median(bgr.reshape(-1, 3), axis=0).astype(np.float64) + 1.0
+    gains = np.clip(medians.mean() / medians, 1.0 / MAX_CAST_GAIN, MAX_CAST_GAIN)
+    if float(np.abs(gains - 1.0).max()) < CAST_DEAD_BAND:
+        return bgr
+    return np.clip(bgr.astype(np.float32) * gains.astype(np.float32), 0, 255).astype(np.uint8)
+
+
+def _tone(bgr: np.ndarray) -> dict:
+    """What the colour levels are scaled by: the picture's bright end, top saturation and table tone
+    (measured after the colour cast is taken out)."""
+    hsv = cv2.cvtColor(white_balance(bgr), cv2.COLOR_BGR2HSV)
+    return {"hsv": hsv, "bright": float(np.percentile(hsv[..., 2], 98)), "vivid": float(np.percentile(hsv[..., 1], 99)),
+            "table_v": float(np.median(hsv[..., 2])), "table_s": float(np.median(hsv[..., 1]))}
+
+
+def _metal(tone: dict) -> np.ndarray:
+    """Grey printed parts: little colour and clearly brighter than the table, by this picture's own levels."""
+    hsv = tone["hsv"]
+    max_s = max(METAL_S_SHARE * tone["vivid"], 1.5 * tone["table_s"] + 15.0)
+    min_v = max(METAL_V_SHARE * tone["bright"], METAL_OVER_TABLE * tone["table_v"])
+    return (hsv[..., 1] < max_s) & (hsv[..., 2] > min_v)
+
+
+def align_goal(now_bgr: np.ndarray, goal_bgr: np.ndarray) -> tuple[np.ndarray, tuple[float, float]]:
+    """The goal picture slid onto the current one when the two are offset by a few pixels (same scene,
+    so phase correlation finds the offset), and that offset."""
+    a = cv2.cvtColor(now_bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    b = cv2.cvtColor(goal_bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    (dx, dy), _response = cv2.phaseCorrelate(b, a)
+    if not (0.4 <= math.hypot(dx, dy) <= MAX_SHIFT_PX):
+        return goal_bgr, (0.0, 0.0)
+    moved = cv2.warpAffine(goal_bgr, np.float32([[1, 0, dx], [0, 1, dy]]), (goal_bgr.shape[1], goal_bgr.shape[0]),
+                           flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return moved, (float(dx), float(dy))
+
+
 def change_masks(now_bgr: np.ndarray, goal_bgr: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """(changed, appeared): pixels that differ between the two pictures, and those of them where metal
     is in the goal picture but not in the current one (a part arrived there)."""
+    goal_bgr, _shift = align_goal(now_bgr, goal_bgr)
     a = cv2.GaussianBlur(now_bgr, (5, 5), 0)
     b = cv2.GaussianBlur(goal_bgr, (5, 5), 0)
     diff = np.abs(a.astype(np.int16) - b.astype(np.int16)).max(axis=2)
-    changed = cv2.morphologyEx((diff > DIFF_THRESHOLD).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
-    hsv_now, hsv_goal = cv2.cvtColor(a, cv2.COLOR_BGR2HSV), cv2.cvtColor(b, cv2.COLOR_BGR2HSV)
-    metal_now = (hsv_now[..., 1] < METAL_MAX_S) & (hsv_now[..., 2] > METAL_MIN_V)
-    metal_goal = (hsv_goal[..., 1] < METAL_MAX_S) & (hsv_goal[..., 2] > METAL_MIN_V)
-    return changed, changed & metal_goal & ~metal_now
+    tone_now, tone_goal = _tone(a), _tone(b)
+    grey_end = float(np.percentile(cv2.cvtColor(a, cv2.COLOR_BGR2GRAY), 98))
+    level = max(DIFF_FLOOR, DIFF_SHARE * grey_end, DIFF_NOISE * float(np.median(diff)) + 6.0)
+    changed = cv2.morphologyEx((diff > level).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
+    return changed, changed & _metal(tone_goal) & ~_metal(tone_now)
+
+
+def for_detector(bgr: np.ndarray) -> np.ndarray:
+    """The picture as the classical detector expects it (it wants a few pixels of a part above a fixed
+    level): a strong colour cast is taken out and an underexposed picture is brightened to the nominal
+    bright end. A picture inside the usual ranges is passed through untouched."""
+    out = white_balance(bgr)
+    bright = float(np.percentile(out.max(axis=2), 99.5))
+    if 20.0 <= bright < DARK_BRIGHT_END:
+        out = cv2.convertScaleAbs(out, alpha=min(MAX_GAIN, NOMINAL_BRIGHT_END / bright), beta=0)
+    return out
 
 
 def _sample(mask: np.ndarray, camera, points3: np.ndarray) -> float | None:
@@ -385,12 +475,13 @@ def _twin(out: list[Source], src: Source, view: str, cameras: Mapping[str, Any])
 
 
 def current_parts(now: Mapping[str, np.ndarray], changed: Mapping[str, np.ndarray], cameras: Mapping[str, Any],
-                  fixture: Sequence[float], views: Sequence[str]) -> list[Source]:
+                  fixture: Sequence[float], views: Sequence[str], deadline: float | None = None) -> list[Source]:
     """Every kit part the classical detector sees now, one entry per physical part, with the share of its
     pixels that changed between the two pictures."""
     out: list[Source] = []
     for view in views:
-        for p in fd.find_parts(now[view], cameras[view], fixture, kit_only=True):
+        _check(deadline)
+        for p in fd.find_parts(for_detector(now[view]), cameras[view], fixture, kit_only=True):
             area = int(p.mask.sum())
             if area == 0:
                 continue
@@ -404,6 +495,70 @@ def current_parts(now: Mapping[str, np.ndarray], changed: Mapping[str, np.ndarra
             elif view != "left" or not any(v in views for v in ("wrist", "right")):
                 out.append(src)      # the left camera's lone detections are too unreliable to start a part
     return out
+
+
+def left_length(src: Source, changed: Mapping[str, np.ndarray], cameras: Mapping[str, Any]) -> float | None:
+    """Length in metres, seen from above by the wrist camera, of the piece of a detected blob that
+    actually left the table (None: the wrist camera does not see it)."""
+    mask = src.masks.get("wrist")
+    if mask is None or "wrist" not in changed or src.px.get("wrist") is None:
+        return None
+    gone = (mask & changed["wrist"]).astype(np.uint8)
+    contours, _ = cv2.findContours(gone, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    if not contours:
+        return None
+    outline = max(contours, key=cv2.contourArea)
+    (cx, cy), (w, h), _angle = cv2.minAreaRect(outline)
+    cam = cameras["wrist"]
+    here = cam.to_plane((cx, cy), 0.02)
+    if here is None:
+        return None
+    px = np.asarray(cam.project(np.array([here, here + [0.05, 0.0, 0.0], here + [0.0, 0.05, 0.0]])), float)
+    scale = 0.5 * (np.linalg.norm(px[1] - px[0]) + np.linalg.norm(px[2] - px[0])) / 0.05
+    return float(max(w, h) / scale) if scale > 1.0 else None
+
+
+def tray_nut_size(appeared: Mapping[str, np.ndarray], cameras: Mapping[str, Any], poses: Mapping[str, Sequence[float]],
+                  view: str) -> tuple[str, dict] | None:
+    """Which kit nut lies in the tray, from a side view: the outline area of the metal that appeared
+    there against the outline each nut would have lying flat in the tray's middle (a hexagonal prism
+    drawn through this view's camera). None when nothing can be measured."""
+    if view not in appeared or view not in cameras:
+        return None
+    cam, pose = cameras[view], poses[view]
+    region = _tray_region(appeared[view].shape, cam, pose, ())
+    if region is None:
+        return None
+    count, labels = cv2.connectedComponents(cv2.morphologyEx(appeared[view].astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)))
+    inside = np.bincount(labels[appeared[view] & (region > 0)], minlength=count)[1:]
+    if count < 2 or inside.max(initial=0) < TRAY_MIN_PX:
+        return None
+    ys, xs = np.nonzero(labels == 1 + int(np.argmax(inside)))
+    seen = float(cv2.contourArea(cv2.convexHull(np.stack([xs, ys], 1).astype(np.float32))))
+    centre, areas = seat_world(TRAY_XY, pose), {}
+    for size in ("m24", "m30", "m36"):
+        _pid, flats, thick = fd.NUTS[size]
+        corner = flats / math.sqrt(3.0)
+        prism = np.vstack([ring_points(centre, TRAY_FLOOR_Z + z, corner, corner, 6) for z in (0.0, thick)])
+        px = np.asarray(cam.project(prism), float)
+        if not np.isfinite(px).all():
+            return None
+        areas[size] = float(cv2.contourArea(cv2.convexHull(px.astype(np.float32))))
+    best = min(areas, key=lambda k: abs(math.log(max(seen, 1.0) / max(areas[k], 1.0))))
+    return best, {"seen_px": round(seen), **{k: round(v) for k, v in areas.items()}}
+
+
+def edge_nut_instead(src: Source, changed: Mapping[str, np.ndarray], cameras: Mapping[str, Any]) -> tuple[str, str] | None:
+    """A nut standing on its edge next to another small part can be merged with it into one long blob and
+    taken for a lying bolt. Then only part of the blob leaves the table, and what leaves is far shorter
+    than that bolt: return the nut it must be (by its width across corners), else None."""
+    if src.kind != "bolt" or src.moved >= PARTLY_MOVED:
+        return None
+    length = left_length(src, changed, cameras)
+    _pid, _dia, shank, head, _flats = fd.BOLTS[src.size]
+    if length is None or length >= SHORT_FOR_A_BOLT * (shank + head):
+        return None
+    return "nut", ("m24", "m30", "m36")[int(np.searchsorted(EDGE_NUT_CUTS, length))]
 
 
 # ------------------------------------------------------------------ hypotheses about the tray and the table
@@ -544,7 +699,8 @@ def _hidden_washer(goals: list[Goal], pool: list[Source], tray_px: int, seats: d
     return [under if g is bolt else g for g in goals[:goals.index(bolt) + 1]] + [through] + goals[goals.index(bolt) + 1:]
 
 
-def _table_goals(pool: list[Source], parts: Sequence[Source], appeared, cameras, poses, views, tray: dict) -> list[Goal]:
+def _table_goals(pool: list[Source], parts: Sequence[Source], appeared, cameras, poses, views, tray: dict,
+                 changed: Mapping[str, np.ndarray] | None = None) -> list[Goal]:
     """Moved parts no bore or pocket explains: into the tray (a bolt lying or standing), or a washer
     around a bolt that stays where it stands."""
     goals: list[Goal] = []
@@ -561,10 +717,16 @@ def _table_goals(pool: list[Source], parts: Sequence[Source], appeared, cameras,
         for i, src in enumerate(list(pool)):
             pose, xy, note = "flat", slots[i], {"tray_px": tray["px"], "view": tray["view"], "blob": tray.get("blob")}
             kind, size = src.kind, src.size
-            if src.kind == "bolt":
+            merged = edge_nut_instead(src, changed, cameras) if (changed is not None and tray.get("blob") is None) else None
+            if merged is not None:      # what left the table says nut; the metal that appeared in the tray says which
+                sized = tray_nut_size(appeared, cameras, poses, tray["view"])
+                kind, size = merged[0], (sized[0] if sized else merged[1])
+                note = {**note, "relabelled": "the piece that left is too short for the bolt it was taken for",
+                        "tray_size": sized[1] if sized else None}
+            elif src.kind == "bolt":
                 pose, xy, scores = tray_pose(src.size, appeared, cameras, poses, views, len(slots))
                 note = {**note, **scores}
-            if len(slots) == 1 and pose != "standing":
+            if merged is None and len(slots) == 1 and pose != "standing":
                 kind, size = tray_identity(src, tray.get("blob"))
                 pose = "lying" if kind == "bolt" else "flat"
             z = TRAY_FLOOR_Z + (0.5 * sum(fd.BOLTS[size][2:4]) if pose == "standing" else 0.01)
@@ -587,33 +749,113 @@ def _table_goals(pool: list[Source], parts: Sequence[Source], appeared, cameras,
     return goals
 
 
-def _ordered(goals: list[Goal], order_hint: Sequence[Mapping] | None) -> list[Goal]:
-    """Physics first (a washer goes over the bore before the bolt goes through it), then the instruction's
-    order where the caller gives one (parser goals: dicts with `shape` and maybe `size_mm`)."""
-    if order_hint:
-        def rank(g: Goal) -> int:
-            for i, h in enumerate(order_hint):
-                if h.get("shape") == g.kind and h.get("size_mm") in (None, int(g.size[1:])):
-                    return i
-            return len(order_hint)
-        goals = sorted(goals, key=rank)             # stable: unmentioned parts keep their place at the end
+ORDER_WORDS_RE = re.compile(r"\b(first|firstly|then|before|after|afterwards|once|followed by|finally|next|lastly|"
+                            r"subsequently|prior to|second|secondly)\b")
+_MENTION_RE = re.compile(r"(?:\bm(\d{2})(?:x\d+)?\s+(?:hex\s+)?)?\b(bolt|screw|nut|washer|spacer)s?\b(?:\s+m(\d{2}))?")
+_KIND_OF_WORD = {"bolt": "bolt", "screw": "bolt", "nut": "nut", "washer": "washer", "spacer": "washer"}
+_BEFORE_FIRST_RE = re.compile(r"^\s*(?:but\s+)?(?:before|prior to)\b([^,]*),(.*)$")       # "Before A, B": B then A
+_LATER_FIRST_RE = re.compile(r"^(.*?\S.*?)\b(?:after|once|but first|but only after)\b(.*)$")   # "A after B": B then A
+GUESS = "guess"
+
+
+def words_order(text: str) -> tuple[list[tuple[str, int | None]], bool]:
+    """(parts as (kind, size in mm or None) in the order the words ask for them, whether the words state
+    an order at all). Reads only part words and time words, so it still works on a sentence the goal
+    parser cannot parse: "Before inserting the bolt, seat the nut" gives nut, bolt."""
+    lowered = " ".join(text.lower().split())
+    explicit = bool(ORDER_WORDS_RE.search(lowered))
+    pieces: list[str] = []
+    for sentence in re.split(r"[.;!?]+", lowered):
+        m = _BEFORE_FIRST_RE.match(sentence)
+        if m:
+            pieces += [m.group(2), m.group(1)]
+            continue
+        m = _LATER_FIRST_RE.match(sentence)
+        if m and _MENTION_RE.search(m.group(1)) and _MENTION_RE.search(m.group(2)):
+            pieces += [m.group(2), m.group(1)]
+            continue
+        pieces.append(sentence)
+    seen: list[tuple[str, int | None]] = []
+    for piece in pieces:
+        for m in _MENTION_RE.finditer(piece):
+            size = m.group(1) or m.group(3)
+            item = (_KIND_OF_WORD[m.group(2)], int(size) if size else None)
+            if item not in seen:
+                seen.append(item)
+    return seen, explicit
+
+
+def _rank(goal: Goal, sequence: Sequence[tuple[str, int | None]]) -> int:
+    """Place of a goal's part in a sequence of (kind, size): an entry with its size first, else its kind."""
+    mm = int(goal.size[1:])
+    exact = [i for i, (kind, size) in enumerate(sequence) if kind == goal.kind and size == mm]
+    loose = [i for i, (kind, size) in enumerate(sequence) if kind == goal.kind and size is None]
+    any_size = [i for i, (kind, _size) in enumerate(sequence) if kind == goal.kind]
+    return (exact or loose or any_size or [len(sequence)])[0]
+
+
+def _physics(goals: list[Goal]) -> list[Goal]:
+    """What must come first whatever the words say: the washer goes over the bore before the bolt goes
+    through it, and a part another one rests on is placed before the part that rests on it."""
     out = [g for g in goals if g.seat_class != "bolt_through_washer"]
     for g in goals:
         if g.seat_class == "bolt_through_washer":
             under = next((i for i, o in enumerate(out) if o.seat_class == "washer_over_bore" and o.seat == g.seat), len(out) - 1)
             out.insert(under + 1, g)
+    for g in [o for o in out if o.seat_class == "washer_on_bolt"]:
+        base = next((o for o in out if o.part_id == g.on and o is not g), None)
+        if base is not None and out.index(base) > out.index(g):
+            out.remove(g)
+            out.insert(out.index(base) + 1, g)
     return out
+
+
+def order_goals(goals: Sequence[Goal], text: str = "", parsed: Sequence[Mapping] | None = None) -> tuple[list[Goal], str]:
+    """The goals in the order to do them, and how that order was found. The pictures cannot show order.
+
+    1. Words: if the instruction states an order (first, then, before, after, once, ...), follow it by
+       part kind, even when the goal parser made nothing of the sentence; else the order the parser's
+       goals come in; else the order the parts are mentioned in.
+    2. Physics always: washer over the bore before the bolt through it; a base before what rests on it.
+    3. Neither: the default (bolts into bores, then nuts into pockets, then the rest) and the answer
+       says "guess", so the caller can log that a scored order may be wrong."""
+    goals = list(goals)
+    spoken, explicit = words_order(text) if text else ([], False)
+    hinted = [(h.get("shape"), h.get("size_mm")) for h in (parsed or [])]
+
+    def covers(sequence: Sequence[tuple]) -> bool:
+        return len(goals) > 1 and all(_rank(g, sequence) < len(sequence) for g in goals)
+
+    how = GUESS if len(goals) > 1 else "one goal"
+    for sequence, name in ((spoken if explicit else [], "ordering words"), (hinted, "parsed order"), (spoken, "mention order")):
+        if covers(sequence):
+            goals, how = sorted(goals, key=lambda g: _rank(g, sequence)), name
+            break
+    fixed = _physics(goals)
+    if [g.key() for g in fixed] != [g.key() for g in goals]:
+        how = "physics" if how == GUESS else how + ", corrected by physics"
+    elif how == GUESS and any(g.seat_class == "bolt_through_washer" for g in fixed) and len(fixed) == 2:
+        how = "physics"
+    return fixed, how
+
+
+def _ordered(goals: list[Goal], order_hint: Sequence[Mapping] | None) -> list[Goal]:
+    """Kept for callers that only have the parser's goals: see order_goals."""
+    return order_goals(goals, "", order_hint)[0]
 
 
 def read_goals(now_images: Mapping[str, np.ndarray], goal_images: Mapping[str, np.ndarray],
                cameras: Mapping[str, Any], fixture: Sequence[float] | None,
-               order_hint: Sequence[Mapping] | None = None, debug: dict | None = None) -> list[Goal]:
+               order_hint: Sequence[Mapping] | None = None, debug: dict | None = None,
+               instruction: str = "", deadline: float | None = None) -> list[Goal]:
     """The goals the goal pictures show, in the order they must (or were asked to) be done.
 
     now_images, goal_images  view name -> BGR picture (wrist, left, right; any subset)
     cameras                  view name -> calibrated camera (project, to_plane, pos)
     fixture                  (x, y, yaw) of the fixture block; None: nothing can be read, returns []
     order_hint               the instruction parser's goals, to keep its order where physics allows
+    instruction              the instruction text (normalised if a normaliser exists): its time words set the order
+    deadline                 a time.perf_counter() value: past it the reader raises ReaderTimeout between stages
     debug                    a dict that receives the masks and the evidence, for overlays
     """
     views = [v for v in VIEW_ORDER if v in now_images and v in goal_images and v in cameras
@@ -622,23 +864,31 @@ def read_goals(now_images: Mapping[str, np.ndarray], goal_images: Mapping[str, n
         return []
     masks = {v: change_masks(now_images[v], goal_images[v]) for v in views}
     changed, appeared = {v: m[0] for v, m in masks.items()}, {v: m[1] for v, m in masks.items()}
-    parts = current_parts(now_images, changed, cameras, fixture, views)
+    _check(deadline)
+    parts = current_parts(now_images, changed, cameras, fixture, views, deadline)
     pool = [p for p in parts if p.moved >= MOVED_SHARE]
-    registered = {v: register_fixture(now_images[v], cameras[v], fixture) for v in views}
+    registered = {}
+    for v in views:
+        _check(deadline)
+        registered[v] = register_fixture(now_images[v], cameras[v], fixture)
     poses = {v: r[0] for v, r in registered.items()}
     seats = seat_evidence(appeared, cameras, poses, views)
     goals = _fixture_goals(pool, seats)
     tray = tray_evidence(appeared, cameras, poses, views, sorted({g.seat for g in goals}))
     goals = _hidden_washer(goals, pool, tray["px"], seats)
-    goals += _table_goals(pool, parts, appeared, cameras, poses, views, tray)
+    goals += _table_goals(pool, parts, appeared, cameras, poses, views, tray, changed)
     if debug is not None:
         debug.update(changed=changed, appeared=appeared, parts=parts, seats=seats, tray=tray, unexplained=list(pool),
                      poses=poses, overlap={v: (round(r[1], 2), round(r[2], 2)) for v, r in registered.items()})
-    return _ordered(goals, order_hint)
+    ordered, how = order_goals(goals, instruction, order_hint)
+    if debug is not None:
+        debug["order"] = how
+    return ordered
 
 
 def still_open(goals: Sequence[Goal], now_images: Mapping[str, np.ndarray], goal_images: Mapping[str, np.ndarray],
-               cameras: Mapping[str, Any], fixture: Sequence[float] | None) -> list[Goal]:
+               cameras: Mapping[str, Any], fixture: Sequence[float] | None,
+               poses: Mapping[str, Sequence[float]] | None = None) -> list[Goal]:
     """The cheap re-check, for a later look from the same arm pose: which of the goals' seats still
     differ from the goal pictures? Seat tests only (no detector, one view). A washer on a bolt has no
     fixed seat to test and is never reported."""
@@ -646,7 +896,7 @@ def still_open(goals: Sequence[Goal], now_images: Mapping[str, np.ndarray], goal
     if fixture is None or not views or not goals:
         return []
     appeared = {v: change_masks(now_images[v], goal_images[v])[1] for v in views}
-    poses = {v: register_fixture(now_images[v], cameras[v], fixture)[0] for v in views}
+    poses = {v: (poses[v] if poses and v in poses else register_fixture(now_images[v], cameras[v], fixture)[0]) for v in views}
     seats = seat_evidence(appeared, cameras, poses, views)
     filled = sorted({g.seat for g in goals if g.seat in seats})
     tray_open = tray_evidence(appeared, cameras, poses, views, filled)["px"] >= TRAY_MIN_PX

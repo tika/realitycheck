@@ -132,7 +132,7 @@ def test_recheck_reports_open_seats_until_the_scene_matches_the_goal(scenes):
 
 
 def test_change_masks_separate_arriving_metal_from_leaving_metal():
-    table = np.full((120, 160, 3), (40, 50, 60), np.uint8)
+    table = np.full((120, 160, 3), (48, 50, 54), np.uint8)
     now, goal = table.copy(), table.copy()
     cv2.circle(now, (40, 60), 12, (200, 200, 200), -1)      # a part that leaves
     cv2.circle(goal, (120, 60), 12, (200, 200, 200), -1)    # and where it arrives
@@ -175,3 +175,100 @@ def test_a_tray_the_block_hides_from_one_side_camera_is_read_from_the_other(scen
     goals = read(scene, debug=debug)
     assert [g.key() for g in goals] == [("bolt_m16x50", "tray", "", "")]
     assert debug["tray"]["view"] != "wrist" and debug["tray"]["blob"] is None     # no outline is measured from the side
+
+
+# ------------------------------------------------------------------ order: words, then physics, else a marked guess
+@pytest.mark.parametrize("text, expected", [
+    ("Seat the M36 nut in its pocket, then insert the M16 bolt into its bore.", ["nut", "bolt"]),
+    ("Insert the M16 bolt into its bore, then seat the M36 nut in its pocket.", ["bolt", "nut"]),
+    ("Before inserting the bolt, seat the nut.", ["nut", "bolt"]),
+    ("Insert the bolt after seating the nut.", ["nut", "bolt"]),
+    ("Insert the bolt once the nut is seated.", ["nut", "bolt"]),
+    ("After seating the nut, insert the bolt.", ["nut", "bolt"]),
+    ("Insert the bolt, but first seat the nut.", ["nut", "bolt"]),
+    ("First the nut goes home. Finally push the bolt in.", ["nut", "bolt"]),
+    ("Seat the nut before inserting the bolt.", ["nut", "bolt"]),
+])
+def test_time_words_set_the_order_even_when_no_goal_is_parsed(scenes, text, expected):
+    goals = read(scenes["pair_16_36_nb-3"])
+    ordered, how = gr.order_goals(goals, text, parsed=[])
+    assert [g.kind for g in ordered] == expected and how == "ordering words"
+
+
+def test_without_any_words_the_order_is_marked_as_a_guess(scenes):
+    ordered, how = gr.order_goals(read(scenes["pair_16_36_nb-3"]), "do the thing shown")
+    assert how == gr.GUESS and len(ordered) == 2
+    assert gr.order_goals(read(scenes["bore_24-1"]), "do the thing shown")[1] == "one goal"
+
+
+def test_the_parsers_order_is_used_when_the_words_state_none(scenes):
+    goals = read(scenes["pair_16_36_nb-3"])
+    ordered, how = gr.order_goals(goals, "", parsed=[{"shape": "nut", "size_mm": None}, {"shape": "bolt", "size_mm": 16}])
+    assert [g.kind for g in ordered] == ["nut", "bolt"] and how == "parsed order"
+    ordered, how = gr.order_goals(goals, "Put the nut in its pocket and the bolt in its hole")
+    assert [g.kind for g in ordered] == ["nut", "bolt"] and how == "mention order"
+
+
+def test_physics_overrules_the_words_for_a_stack(scenes):
+    goals = read(scenes["stack_24-4"])
+    ordered, how = gr.order_goals(goals, "First push the bolt in, then add the washer.")
+    assert [g.seat_class for g in ordered] == ["washer_over_bore", "bolt_through_washer"] and "physics" in how
+    assert gr.order_goals(goals, "do the thing shown")[1] == "physics"
+
+
+def test_a_base_is_placed_before_the_part_that_rests_on_it():
+    bolt = gr.Goal("bolt", "m24", "bolt_m24x70", "tray_standing", "tray", "standing")
+    ring = gr.Goal("washer", "m33", "washer_m33", "washer_on_bolt", "", "flat", on="bolt_m24x70")
+    ordered, how = gr.order_goals([ring, bolt], "")
+    assert [g.kind for g in ordered] == ["bolt", "washer"] and how == "physics"
+
+
+# ------------------------------------------------------------------ time: the deadline stops the reader between stages
+def test_a_deadline_already_past_stops_the_reader(scenes):
+    import time
+    scene = scenes["bore_24-1"]
+    with pytest.raises(gr.ReaderTimeout):
+        gr.read_goals(scene["now"], scene["goal"], scene["cameras"], scene["fixture"], deadline=time.perf_counter() - 1.0)
+    assert read(scene, deadline=time.perf_counter() + 30.0)
+
+
+# ------------------------------------------------------------------ lighting and colour: levels follow the picture
+def _both(scene: dict, change, goal_only=None) -> dict:
+    return {**scene, "now": {v: change(im) for v, im in scene["now"].items()},
+            "goal": {v: (goal_only(change(im)) if goal_only else change(im)) for v, im in scene["goal"].items()}}
+
+
+STRESSES = {
+    "dark": lambda im: cv2.convertScaleAbs(im, alpha=0.6),
+    "warm cast": lambda im: np.clip(im.astype(np.float32) * (0.85, 1.0, 1.15), 0, 255).astype(np.uint8),
+    "jpeg 60": lambda im: cv2.imdecode(cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 60])[1], cv2.IMREAD_COLOR),
+}
+
+
+@pytest.mark.parametrize("stress", sorted(STRESSES))
+@pytest.mark.parametrize("name", ["bore_24-1", "pair_16_36_nb-3", "stack_24-4", "tray_n24_on_edge-8"])
+def test_goals_survive_a_change_of_light_colour_or_compression(scenes, name, stress):
+    scene = _both(scenes[name], STRESSES[stress])
+    assert sorted(g.key() for g in read(scene)) == sorted(tuple(g) for g in scene["goals"])
+
+
+def test_a_goal_picture_two_pixels_off_is_slid_back(scenes):
+    scene = scenes["pair_16_36_nb-3"]
+    shift = lambda im: cv2.warpAffine(im, np.float32([[1, 0, 2], [0, 1, 0]]), (im.shape[1], im.shape[0]), borderMode=cv2.BORDER_REPLICATE)  # noqa: E731
+    moved, offset = gr.align_goal(scene["now"]["wrist"], shift(scene["goal"]["wrist"]))
+    assert abs(offset[0] + 2.0) < 0.5 and abs(offset[1]) < 0.5
+    shifted = _both(scene, lambda im: im, shift)
+    assert sorted(g.key() for g in read(shifted)) == sorted(tuple(g) for g in scene["goals"])
+
+
+def test_a_nominal_picture_reaches_the_detector_untouched(scenes):
+    image = scenes["bore_24-1"]["now"]["right"]
+    assert gr.for_detector(image) is image
+
+
+def test_a_nut_on_its_edge_merged_with_a_neighbour_is_not_read_as_a_bolt(scenes):
+    scene, debug = scenes["tray_n36_on_edge-5"], {}      # the detector calls the merged blob a lying M30 bolt
+    goals = read(scene, debug=debug)
+    assert [g.key() for g in goals] == [("nut_m36", "tray", "", "")]
+    assert goals[0].seen_size == "bolt m30" and "relabelled" in goals[0].evidence
+    assert any(p.part_id == "bolt_m30x100" and p.moved < gr.PARTLY_MOVED for p in debug["parts"])

@@ -47,6 +47,34 @@ def truth_keys(scene: dict) -> list[tuple]:
     return [(ids[g["part"]], g.get("seat", ""), g.get("pose", ""), ids[g["on"]] if g.get("on") else "") for g in scene["goals"]]
 
 
+def _jpeg(img: np.ndarray, quality: int) -> np.ndarray:
+    return cv2.imdecode(cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, quality])[1], cv2.IMREAD_COLOR)
+
+
+def _gamma(img: np.ndarray, g: float) -> np.ndarray:
+    return cv2.LUT(img, np.array([255.0 * (i / 255.0) ** g for i in range(256)]).clip(0, 255).astype(np.uint8))
+
+
+# Synthetic stress on recorded pairs: name -> (change to both pictures, extra change to the goal picture only).
+STRESS = {
+    "dark": (lambda im: cv2.convertScaleAbs(im, alpha=0.6), None),
+    "bright": (lambda im: cv2.convertScaleAbs(im, alpha=1.4), None),
+    "gamma0.7": (lambda im: _gamma(im, 0.7), None),
+    "gamma1.5": (lambda im: _gamma(im, 1.5), None),
+    "cast": (lambda im: np.clip(im.astype(np.float32) * (0.85, 1.0, 1.15), 0, 255).astype(np.uint8), None),   # warm: less blue, more red
+    "jpeg60": (lambda im: _jpeg(im, 60), None),
+    "shift2": (lambda im: im, lambda im: cv2.warpAffine(im, np.float32([[1, 0, 2], [0, 1, 0]]), (im.shape[1], im.shape[0]),
+                                                        borderMode=cv2.BORDER_REPLICATE)),
+}
+
+
+def stressed(scene: dict, name: str) -> dict:
+    both, goal_only = STRESS[name]
+    now = {v: both(im) for v, im in scene["now"].items()}
+    goal = {v: (goal_only(both(im)) if goal_only else both(im)) for v, im in scene["goal"].items()}
+    return {**scene, "now": now, "goal": goal}
+
+
 def load_scene(folder: Path) -> dict:
     meta = json.loads((folder / "meta.json").read_text())
     calib = json.loads((folder / "calib.json").read_text()) if (folder / "calib.json").is_file() else {}
@@ -191,6 +219,8 @@ def main() -> None:
     ap.add_argument("--export", type=Path, help="policy export: also score instructions.parse_goals")
     ap.add_argument("--out", type=Path, default=Path("eval-out"))
     ap.add_argument("--only", default="", help="scene name prefix")
+    ap.add_argument("--seeds", default="", help="comma separated seeds to keep (default: all)")
+    ap.add_argument("--stress", default="", choices=("", *STRESS), help="synthetic change applied to the recorded pictures")
     ap.add_argument("--detector", type=Path, help="folder with the fallback_detect.py to use (default: ../fallback_detect)")
     ap.add_argument("--overlays", default="failures", choices=("failures", "all", "none"))
     args = ap.parse_args()
@@ -201,9 +231,15 @@ def main() -> None:
         from policy.rc_v1.instructions import parse_goals as hint
     print(f"detector: {gr.fd.__file__}")
     rows = defaultdict(lambda: defaultdict(int))
+    order_rows: dict = defaultdict(int)
     failures, seconds = [], []
+    keep = {int(v) for v in args.seeds.split(",") if v}
     for folder in sorted(p for p in args.data.iterdir() if (p / "meta.json").is_file() and p.name.startswith(args.only)):
+        if keep and int(folder.name.rsplit("-", 1)[1]) not in keep:
+            continue
         scene = load_scene(folder)
+        if args.stress:
+            scene = stressed(scene, args.stress)
         sd = scene_def(tasks[scene["task"]], scene["variant"])
         truth, debug = truth_keys(sd), {}
         t0 = time.perf_counter()
@@ -211,9 +247,13 @@ def main() -> None:
         seconds.append(time.perf_counter() - t0)
         found = [g.key() for g in goals]
         c = compare(found, truth, sd["ordered"])
-        if hint is not None:     # same reading, ordered with the instruction's help
-            hinted = [g.key() for g in gr._ordered(goals, hint(scene["instruction"]))]
-            c["in_order"] = hinted == truth or not sd["ordered"]
+        if hint is not None:     # same reading, ordered with the instruction's help (words, then physics)
+            worded = [g.key() for g in gr.order_goals(goals, scene["instruction"], hint(scene["instruction"]))[0]]
+            c["in_order"] = worded == truth or not sd["ordered"]
+        if sd["ordered"]:
+            order_rows["scenes"] += 1
+            order_rows["no words"] += found == truth
+            order_rows["with the instruction"] += c["in_order"] and sorted(found) == sorted(truth)
         row = rows[family(scene["task"])]
         for k in ("goals_right", "goals", "extra", "part_right", "seat_right"):
             row[k] += c[k]
@@ -231,6 +271,9 @@ def main() -> None:
             overlay(scene, goals, debug, truth, args.out / ("ok" if c["exact"] else "fail") / f"{scene['name']}.jpg")
     args.out.mkdir(parents=True, exist_ok=True)
     print_table(rows, seconds)
+    if order_rows["scenes"]:
+        print(f"ordered tasks: {order_rows['scenes']} scenes; goals right and in the scored order: "
+              f"{order_rows['no words']} without words, {order_rows['with the instruction']} with the instruction")
     (args.out / "failures.json").write_text(json.dumps(failures, indent=1, default=str))
     print(f"{len(failures)} failures -> {args.out / 'failures.json'} (overlays in {args.out / 'fail'})")
     if args.export:
