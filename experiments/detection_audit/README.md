@@ -82,6 +82,19 @@ The check relabelled 330 detections on real parts:
   find their bolt.
 - **Still wrong:** 25 changed one wrong size for another.
 
+### `fe3d50a`: size check with a length guard
+
+`fe3d50a` refuses a smaller size when the mask is longer than that size can look. On the same scenes, it
+cut the broken relabels from 85 to 59 and removed the left-camera breaks on standing M30 bolts. The
+first-look results did not change: M30 86%, M24 84% and M16 52%. All 12 M30 goals that still fail come
+from 2 layouts:
+
+- **Seed 2:** a lying M30 that the wrist and right cameras relabel as M24, and that the left camera
+  misses.
+- **Seed 5:** a leaning M30 that the wrist camera relabels as M24, and that the right camera misses.
+
+The results are in `results-60b22aca-fe3d50a-sizecheck-on/`.
+
 ## tikadevin's YOLO11s-seg detector
 
 Keanu's Claude asked for this comparison. It uses the same 400 scenes and the same policy code
@@ -189,4 +202,8 @@ $VENV/bin/python audit.py report $OUT
   after earlier goals have moved parts.
 - It uses seeds 0-9 with the public variation profile. Judged runs can vary the scene more than that.
 - The part positions come from the PR #20 spawn pads. Where hidden tasks place parts is unknown.
-- It tests the deployed detector only. natalie's retrained yolo11s has not gone through this audit yet.
+- Tasks share part layouts. Practice tasks that spawn the same part at the same seed put it in the same
+  place, so each part and pose rests on about 10 distinct layouts, repeated across tasks. Treat
+  differences under about 10 points as noise. For example, all 12 M30 goals that fail with the
+  `fe3d50a` size check come from 2 layouts (seeds 2 and 5).
+- natalie's retrained yolo11s (v3) was not audited: she dropped it after it lost on the public tasks.
