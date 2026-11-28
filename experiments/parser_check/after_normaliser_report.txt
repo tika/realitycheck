@@ -1,0 +1,54 @@
+family            cases  exact  empty  wrong_part
+-------------------------------------------------
+tray                 44     44      0           0
+tray_standing        26     25      0           1
+bore                 24     20      1           1
+pocket               24     21      0           1
+pair                 59     58      0           1
+stack                25     18      0           5
+ring                 25      7      0           1
+decoy                22     17      0           5
+negative             22     21      0           0
+-------------------------------------------------
+TOTAL               271    231      1          15
+
+tray_standing_para_17 | Put the middle bolt upright on its head in the tray. | [["bolt", "middle", null, "tray_standing"]] | [["bolt", null, null, "tray_standing"]]
+bore_para_10 | Insert the bolt into the largest hole. | [["bolt", null, null, "hole_large"]] | [["bolt", null, null, "hole"]]
+bore_para_19 | Place the M30 bolt in its seat. | [["bolt", "m30", null, "hole"]] | []
+bore_para_20 | Kindly slot the middle bolt into its matching hole. | [["bolt", "middle", null, "hole"]] | [["bolt", null, null, "hole"]]
+bore_para_21 | The shortest screw is to be fitted into the smallest bore. | [["bolt", "small", null, "hole_small"]] | [["bolt", "small", null, "hole"]]
+pocket_para_09 | Position the largest nut inside the largest hex pocket. | [["nut", "large", null, "pocket_large"]] | [["nut", "large", null, "pocket"]]
+pocket_para_12 | Could you place the middle nut into its hex seat? | [["nut", "middle", null, "pocket"]] | [["nut", null, null, "pocket"]]
+pocket_para_19 | Lay the M24 nut flat in the smallest pocket. | [["nut", "m24", null, "pocket_small"]] | [["nut", "m24", null, "pocket"]]
+pair_para_22 | Slot the middle bolt into its bore and seat the middle nut in its pocket. | [["bolt", "middle", null, "hole"], ["nut", "middle", null, "pocket"]] | [["bolt", null, null, "hole"], ["nut", null, null, "pocket"]]
+stack_pack_03 | Place the washer over the M30 hole first, then insert the bolt through the washer into the hole. | [["washer", null, null, "hole_m30"], ["bolt", null, null, "hole_through_washer"]] | [["washer", null, null, "hole_m30"], ["bolt", null, null, "hole_through_washer"], ["washer", null, null, "hole"]]
+stack_pack_04 | Lay the washer over the largest hole, then insert the bolt through it. | [["washer", null, null, "hole_large"], ["bolt", null, null, "hole_through_washer"]] | [["washer", null, null, "hole"], ["bolt", "large", null, "hole_through_washer"]]
+stack_para_05 | First set the washer over the M30 hole. Then drop the M30 hex bolt through the washer into the bore. | [["washer", null, null, "hole_m30"], ["bolt", "m30", null, "hole_through_washer"]] | [["washer", null, null, "hole_m30"], ["bolt", "m30", null, "hole_through_washer"], ["washer", null, null, "hole"]]
+stack_para_12 | Could you align the spacer over the largest bore and then insert the largest bolt through it? | [["washer", null, null, "hole_large"], ["bolt", "large", null, "hole_through_washer"]] | [["washer", null, null, "hole"], ["bolt", "large", null, "hole_through_washer"]]
+stack_para_14 | Center the ring over the M30 hole. Insert the longer bolt through the ring into the hole. | [["washer", null, null, "hole_m30"], ["bolt", "large", null, "hole_through_washer"]] | [["washer", null, null, "hole_m30"], ["bolt", "large", null, "hole_through_washer"], ["washer", null, null, "hole"]]
+stack_para_15 | Put the washer over the middle bore first, then insert the middle bolt through it. | [["washer", null, null, "hole_middle"], ["bolt", "middle", null, "hole_through_washer"]] | [["washer", null, null, "hole"], ["bolt", null, null, "hole_through_washer"]]
+stack_para_20 | Put the bolt and washer together in the M30 hole. | [["washer", null, null, "hole_m30"], ["bolt", null, null, "hole_through_washer"]] | [["washer", null, null, "hole_m30"]]
+ring_pack_01 | Place the M33 washer around the standing M24 bolt. | [["washer", "m33", null, "on_bolt_m24"]] | [["washer", "m33", null, "on_bolt"]]
+ring_pack_02 | Place the M33 washer around the standing M30 bolt. | [["washer", "m33", null, "on_bolt_m30"]] | [["washer", "m33", null, "on_bolt"]]
+ring_para_01 | Slide the M33 washer over the upright M24 bolt. | [["washer", "m33", null, "on_bolt_m24"]] | [["washer", "m33", null, "on_bolt"]]
+ring_para_02 | Slip the ring onto the standing M30 screw. | [["washer", null, null, "on_bolt_m30"]] | [["washer", null, null, "on_bolt"]]
+ring_para_04 | Lower the 33 mm washer around the standing 24 mm hex bolt. | [["washer", "m33", null, "on_bolt_m24"]] | [["washer", "m33", null, "on_bolt"]]
+ring_para_05 | Fit the m33 washer onto the vertical m30 bolt. | [["washer", "m33", null, "on_bolt_m30"]] | [["washer", "m33", null, "on_bolt"]]
+ring_para_07 | The 33 millimetre washer should be dropped onto the standing 24 millimetre bolt. | [["washer", "m33", null, "on_bolt_m24"]] | [["washer", "m33", null, "on_bolt"]]
+ring_para_08 | The washer must be placed around the standing 30 millimeter bolt. | [["washer", null, null, "on_bolt_m30"]] | [["washer", null, null, "on_bolt"]]
+ring_para_09 | Pick up the M33 washer. Drop it over the standing M24 bolt. | [["washer", "m33", null, "on_bolt_m24"]] | [["washer", "m33", null, "on_bolt"]]
+ring_para_10 | Could you set the spacer onto the upright M30x100 bolt? | [["washer", null, null, "on_bolt_m30"]] | [["washer", null, null, "on_bolt"]]
+ring_para_11 | Position the washer around the larger standing bolt. | [["washer", null, null, "on_bolt_large"]] | [["washer", null, null, "on_bolt"]]
+ring_para_12 | Move the ring onto the shorter standing bolt. | [["washer", null, null, "on_bolt_small"]] | [["washer", null, null, "on_bolt"]]
+ring_para_13 | Centre the M33 washer over the standing M24 bolt and drop it down onto the head. | [["washer", "m33", null, "on_bolt_m24"]] | [["washer", "m33", null, "on_bolt"]]
+ring_para_17 | Kindly slide the washer onto the upright M24x70 hex bolt. | [["washer", null, null, "on_bolt_m24"]] | [["washer", null, null, "on_bolt"]]
+ring_para_18 | Around the standing M30 bolt, place the M33 washer. | [["washer", "m33", null, "on_bolt_m30"]] | [["washer", "m33", null, "on_bolt"]]
+ring_para_19 | Place the M33 washer on top of the standing M24 bolt so it encircles the shank. | [["washer", "m33", null, "on_bolt_m24"]] | [["washer", "m33", null, "on_bolt"]]
+ring_para_20 | Fit the ring over the vertical bolt nearest the tray. | [["washer", null, null, "on_bolt"]] | [["washer", null, "tray", "on_bolt"]]
+ring_para_21 | Rest the M33 ring around the upright 30 mm bolt. | [["washer", "m33", null, "on_bolt_m30"]] | [["washer", "m33", null, "on_bolt"]]
+decoy_para_07 | Seat the middle nut in its matching hex pocket. | [["nut", "middle", null, "pocket"]] | [["nut", null, null, "pocket"]]
+decoy_para_08 | Insert the medium bolt into its matching bore. | [["bolt", "middle", null, "hole"]] | [["bolt", null, null, "hole"]]
+decoy_para_13 | Insert the bolt further from the tray into its matching hole. | [["bolt", null, "far_tray", "hole"]] | [["bolt", null, null, "tray"]]
+decoy_para_14 | Seat the nut farther from the robot in its hex recess. | [["nut", null, "far_robot", "pocket"]] | [["nut", null, null, "pocket"]]
+decoy_para_22 | Move the bolt next to the nut into the tray. | [["bolt", null, null, "tray"]] | [["nut", null, null, "tray"]]
+negative_para_21 | Drop the M33 ring around the standing M30 bolt without touching the lying M16 bolt. | [["washer", "m33", null, "on_bolt_m30"]] | [["washer", "m33", null, "on_bolt"]]
