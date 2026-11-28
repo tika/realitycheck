@@ -151,7 +151,9 @@ def plan_insert_bolt(kin, q, part, seat, fixture) -> list[Stage]:
     or xy and directed axis_xy also work. The seat is the world XYZ at the
     bore mouth. An optional part.measure_held(kin, q) callback can use the
     current camera frame at "held-look" and return world (head_xyz, tip_xyz)
-    or None when the view is inconclusive.
+    or None when the view is inconclusive. If the callback provides
+    set_prior(tip, axis, opening), it first receives the gripper-frame tip,
+    unit direction from tip to head, and the planner's reference opening.
     """
     bolt = _BOLTS.get(part.part_id)
     if bolt is None:
@@ -255,26 +257,37 @@ def plan_insert_bolt(kin, q, part, seat, fixture) -> list[Stage]:
                             lambda kin, q, log, i=i: turn_point(kin, q, log, i),
                             lambda kin, q, log, i=i: state["waypoints"][i][1], 0., 55, "reached"))
 
-    def line_up(kin, actual_q, log):
-        grip, cursor = path.pose(actual_q, opening)
-        refined = getattr(part, "measure_held", None)
-        if refined is not None and (estimate := refined(kin, actual_q)) is not None:
-            held_head, held_tip = np.asarray(estimate, float)
-            state["tip"] = cursor.T @ (held_tip - grip)
-            state["axis"] = cursor.T @ _unit(held_head - held_tip)
+    def alignment(tip_tool, axis_tool):
         rot = state["rotation"]
-        measured_axis = rot @ state["axis"]
+        measured_axis = rot @ axis_tool
         up_axis = np.cross(measured_axis, UP)
         sine = np.linalg.norm(up_axis)
         if 1e-6 < sine < .25 and measured_axis[2] > 0:
             rot = _rotate(up_axis / sine, np.arctan2(sine, measured_axis[2])) @ rot
-        state["rotation"] = rot
-        state["centre"] = seat - rot @ state["tip"]
-        clearance = state["centre"][2] - seat[2] - np.abs(rot[2]) @ pad_size - .006
-        state["depth"] = min(depth, clearance)
-        if state["depth"] < .003:
+        centre = seat - rot @ tip_tool
+        clearance = centre[2] - seat[2] - np.abs(rot[2]) @ pad_size - .006
+        return rot, centre, min(depth, clearance)
+
+    def line_up(kin, actual_q, log):
+        grip, cursor = path.pose(actual_q, opening)
+        rot, centre, insert_depth = alignment(state["tip"], state["axis"])
+        refined = getattr(part, "measure_held", None)
+        if refined is not None:
+            initialise = getattr(refined, "set_prior", None)
+            if initialise is not None:
+                initialise(state["tip"], state["axis"], opening)
+            estimate = refined(kin, actual_q)
+            if estimate is not None:
+                held_head, held_tip = np.asarray(estimate, float)
+                tip_tool = cursor.T @ (held_tip - grip)
+                axis_tool = cursor.T @ _unit(held_head - held_tip)
+                updated = alignment(tip_tool, axis_tool)
+                if updated[2] >= .003:
+                    rot, centre, insert_depth = updated
+        state["rotation"], state["centre"], state["depth"] = rot, centre, insert_depth
+        if insert_depth < .003:
             raise ValueError("grasp leaves insufficient clearance above the bore")
-        return state["centre"] + .030 * UP
+        return centre + .030 * UP
 
     def final_target(dz):
         return lambda kin, q, log: state["centre"] + dz * UP
@@ -284,6 +297,25 @@ def plan_insert_bolt(kin, q, part, seat, fixture) -> list[Stage]:
 
     def insert_target(kin, q, log):
         return state["centre"] - state["depth"] * UP
+
+    shallow_release = leaning and bolt.length <= .05 and getattr(part, "measure_held", None) is not None
+
+    def confirm_insert(kin, q, log):
+        target = insert_target(kin, q, log)
+        actual, _ = path.pose(q, opening)
+        remaining = actual - target
+        if (4.0 <= log[-1]["mm_to_go"] <= 8.0 and remaining[2] > 0.
+                and np.linalg.norm(remaining[:2]) <= .004):
+            # A shallow lean-in can stop near the mouth while the shaft is still aligned.
+            # Stop driving into contact and let the chamfer guide the bolt on release.
+            state["insert_stop"] = actual
+            return actual
+        return target
+
+    def settle_insert(kin, q, log):
+        if "insert_stop" in state:
+            return state["insert_stop"]
+        return insert_target(kin, q, log)
 
     def release_target(kin, q, log):
         kin.set_joints(q)
@@ -306,8 +338,19 @@ def plan_insert_bolt(kin, q, part, seat, fixture) -> list[Stage]:
         Stage("held-look", line_up, final_rotation, 0., 90, "reached"),
         Stage("bore-approach", final_target(.007), final_rotation, 0., 80, "reached"),
         Stage("bore-align", final_target(.007), final_rotation, 0., 12, "count"),
-        Stage("insert", insert_target, final_rotation, 0., 60, "reached"),
-        Stage("insert-settle", insert_target, final_rotation, 0., 13, "count"),
+    ])
+    if shallow_release:
+        stages.extend([
+            Stage("insert", insert_target, final_rotation, 0., 24, "count"),
+            Stage("insert-confirm", confirm_insert, final_rotation, 0., 36, "reached"),
+            Stage("insert-settle", settle_insert, final_rotation, 0., 13, "count"),
+        ])
+    else:
+        stages.extend([
+            Stage("insert", insert_target, final_rotation, 0., 60, "reached"),
+            Stage("insert-settle", insert_target, final_rotation, 0., 13, "count"),
+        ])
+    stages.extend([
         Stage("release", release_target, final_rotation, bolt.release_opening, 25, "count"),
         Stage("clear-fingers", clear_fingers, final_rotation, bolt.release_opening, 70, "reached"),
         Stage("retreat", retreat, final_rotation, bolt.release_opening, 85, "reached"),
