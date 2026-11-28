@@ -871,7 +871,8 @@ class NataliePolicyV1(Policy):
                 return self._out((np.asarray(dq, float), float(grip)))
             except Exception as exc:
                 why = f"{type(exc).__name__}: {exc}"
-        st.notes.append(f"goal {st.gi}: skill {run.name} gives it back ({why}); rc_v1's own skill")
+        st.notes.append(f"goal {st.gi}: skill {run.name} gives it back ({why}; its phase {getattr(run.ctrl, 'phase', '?')}, "
+                        f"{step - run.start} steps, tips {getattr(run.ctrl, 'tips', '?')}); rc_v1's own skill")
         print(f"[rc_v1] {st.notes[-1]}", flush=True)
         st.skill = None
         if st.mover is None:
