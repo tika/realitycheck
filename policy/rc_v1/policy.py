@@ -502,8 +502,14 @@ class NataliePolicyV1(Policy):
             if SURVEY and getattr(st, "survey_goal", None) != st.gi:
                 st.survey_goal = st.gi
                 left = EPISODE_STEPS - int(obs.get("step", 0))
+                self.kin.set_joints(q)
+                away = float(np.linalg.norm(self.kin.grip_point(opening) - self.home_point))
                 if left < SURVEY_MIN_STEPS_LEFT:   # a survey costs ~50-100 steps: not when the episode is nearly out
                     st.notes.append(f"goal {st.gi}: no survey ({left} steps left)")
+                elif away > 0.03:
+                    # The return to the look pose timed out (public 926: then the survey and the next return timed
+                    # out too, 600 steps): from an odd configuration act on the look estimate as before.
+                    st.notes.append(f"goal {st.gi}: no survey (arm {away * 1000:.0f} mm from the look pose)")
                 elif self._start_survey(st, obs, q, goal, views, cams):
                     return self._act(st, obs)
             if (BOLT_RELOOK and not SURVEY and goal["shape"] == "bolt" and goal["seat"] == "hole" and st.target.source != "wrist"
@@ -846,12 +852,26 @@ class NataliePolicyV1(Policy):
                 return min(found, key=lambda c: np.linalg.norm(c.xy - near))
         return None
 
+    @staticmethod
+    def _look_pose(st: EpisodeState, tgt):
+        """The rest pose the look phase itself would give the target bolt (as without the survey), or None."""
+        if getattr(tgt, "detector", "network") == "classical" and tgt.pose is not None:
+            return tgt.pose
+        if tgt.head_px is None or tgt.camera is None:
+            return None
+        try:
+            return bs.classify_bolt_pose(tgt.camera, tgt.head_px, tgt.tip_px, tgt.part_id, st.fixture).pose
+        except ValueError:
+            return None
+
     def _start_survey(self, st: EpisodeState, obs, q, goal, views, cams) -> bool:
         """Load the move to a survey pose over the seat (fixture seats) or the target; False when none is reachable."""
         st.look_cams = dict(cams)
         st.survey_side = None
+        st.survey_look_pose = None
         if goal["shape"] == "bolt":
             st.survey_side = self._side_bolt(st, views, cams)
+            st.survey_look_pose = self._look_pose(st, st.target)
         st.survey_seat = goal_seat(goal, st.target.part_id) if goal["seat"] in ("hole", "pocket") and not goal.get("on") else None
         if SURVEY_SEAT and st.survey_seat is not None and st.fixture is not None and not getattr(st, "seat_surveyed", False):
             st.seat_surveyed = True   # one fit gives the fixture pose and with it every seat: once per episode
@@ -957,6 +977,15 @@ class NataliePolicyV1(Policy):
             same_dir = float(np.asarray(side.axis_xy) @ np.asarray(wrist.axis_xy)) > 0
         if same_pose and same_dir:
             st.notes.append(f"goal {st.gi}: bolt orientation: side and wrist agree ({wrist.pose})")
+            return wrist
+        look = getattr(st, "survey_look_pose", None)
+        if same_dir and wrist.pose is not None and look == wrist.pose:
+            # Measured (public 900:940 + eval 0:20): on a rest-pose disagreement the side camera's single-view fit
+            # was wrong whenever the look phase's own classification sided with the wrist (eval 10, 14: side
+            # standing, wrist and look lying, the look's insertion scores 74-77; public 930: side lying, wrist and
+            # look leaning). So the look's pose breaks the tie; otherwise the side camera wins.
+            st.notes.append(f"goal {st.gi}: bolt orientation: side says {side.pose}, wrist says {wrist.pose}, "
+                            f"the look phase said {look}: keeping the wrist")
             return wrist
         if side.head_xyz is None or side.tip_xyz is None:
             return wrist
