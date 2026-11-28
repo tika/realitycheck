@@ -1,8 +1,9 @@
 import unittest
+import warnings
 
 import numpy as np
 
-from experiments.noise.train import command_deltas
+from experiments.noise.train import HOME_Q, command_deltas, report_off_home_starts
 
 
 class CommandDeltaTests(unittest.TestCase):
@@ -31,3 +32,13 @@ class CommandDeltaTests(unittest.TestCase):
         np.testing.assert_allclose(first[0], 0.03)
         np.testing.assert_allclose(second[0], -0.01)
         np.testing.assert_allclose(start, np.linspace(-1, 1, 6))
+
+    def test_report_off_home_starts_ignores_small_measurement_error(self):
+        close = np.array(HOME_Q) + 0.009
+        off_home = np.array(HOME_Q) + [0, 0, -0.011, 0, 0, 0]
+
+        with warnings.catch_warnings(record=True) as caught:
+            self.assertEqual(report_off_home_starts([HOME_Q, close]), 0)
+        self.assertEqual(caught, [])
+        with self.assertWarnsRegex(UserWarning, "1/3 demonstration episodes"):
+            self.assertEqual(report_off_home_starts([HOME_Q, close, off_home]), 1)
