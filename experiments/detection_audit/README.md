@@ -82,6 +82,55 @@ The check relabelled 330 detections on real parts:
   find their bolt.
 - **Still wrong:** 25 changed one wrong size for another.
 
+## tikadevin's YOLO11s-seg detector
+
+Keanu's Claude asked for this comparison. It uses the same 400 scenes and the same policy code
+(`a71ddfd` with `RC_SIZE_CHECK=0`). The only change is the part detector: `rc_v1/part_seg.pt` becomes
+tikadevin's `models/tika_yolo11s_seg/best.pt`, from the private dataset `keanucz/realitycheck-demos`
+(revision `a07b697`, sha256 `891b8b1b...`). The fixture keypoint model is still the `8488f02` one. The
+results are in `results-60b22aca-a71ddfd-tika-yolo11s-sizecheck-off/`. The `-on/` folder repeats the run
+with natalie's `a71ddfd` size check.
+
+Both models use the same 14 class names, in a different order. The policy reads each model's own names,
+so each label matches by name. Each pair below is tikadevin index -> natalie index:
+
+- `fixture` 0 -> 0
+- `bolt_m16x50` 1 -> 1
+- `bolt_m24x70` 2 -> 2
+- `bolt_m30x100` 3 -> 3
+- `nut_m24` 4 -> 7
+- `nut_m30` 5 -> 8
+- `nut_m36` 6 -> 9
+- `washer_m33` 7 -> 13
+- `nut_m12` 8 -> 4
+- `nut_m16` 9 -> 5
+- `nut_m20` 10 -> 6
+- `washer_m12` 11 -> 10
+- `washer_m16` 12 -> 11
+- `washer_m20` 13 -> 12
+
+This table shows how often the first look finds the part that the instruction names:
+
+| Goal part | natalie `8488f02` | tikadevin |
+|---|---|---|
+| bolt_m16x50 | 51% | 81% |
+| bolt_m24x70 | 20% | 90% |
+| bolt_m30x100 | 100% | 100% |
+| nut_m24 | 33% | 18% |
+| nut_m30 | 11% | 42% |
+| nut_m36 | 0% | 42% |
+| washer_m33 | 89% | 100% |
+
+- **No mask:** across all cameras, no camera detects 5% of task parts, against 16% for natalie's
+  detector. In the right camera, tikadevin's detector misses 21% of parts that cover 200-399 pixels,
+  against 63%.
+- **Wrong size:** this is still the main failure for nuts. For an M24 nut goal, the policy picks the M30
+  decoy nut 27 times out of 60. In the right camera, a lying M30 nut gets another label 70% of the time,
+  either `nut_m24` or `nut_m36`.
+- **With natalie's size check:** the M24 bolt result rises to 99%, but the M30 bolt result falls to 91%.
+  That is the same M30 -> M24 problem that `fe3d50a` targets.
+- **Caveat:** we do not know which scenes this model trained on, so seeds 0-9 may not be held out for it.
+
 ## Method
 
 `audit.py run` resets the engine in-process and loads one task at a time. For each scene, it:

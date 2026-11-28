@@ -452,6 +452,12 @@ def report(out: Path) -> str:
     table("Goal parts (the part the first instruction names), any camera", goal_rows, "family", lambda r: r["family"],
           [("n", lambda g: str(len(g))), ("missed everywhere", lambda g: pct(rate(g, "any_outcome")[0])),
            ("only wrong class", lambda g: pct(rate(g, "any_outcome", ("confused",))[0]))])
+    def size_bucket(r):
+        px = int(r["right_px"])
+        return "1000+ px" if px >= 1000 else f"{200 * (px // 200):04d}-{200 * (px // 200) + 199:04d} px"
+
+    table("Right camera by the part's visible size (task parts)", task_vis, "true pixels in the right image",
+          size_bucket, right_cols())
     table("Right camera by 3x3 image region (task parts; r0 = top row, c0 = left column)", task_vis, "region",
           lambda r: r["right_region"], right_cols())
     table("Right camera by part, clutter", [r for r in vis if r["role"] == "clutter"], "part", lambda r: r["part_id"],
