@@ -54,7 +54,7 @@ image = (
     .add_local_dir(str(PROFILE), "/profile")
     .add_local_dir(str(PRACTICE), "/practice")
 )
-for _sub in ("ring_act", "pocket_act"):  # the router's optional specialists (policy/ring_act, policy/pocket_act)
+for _sub in ("ring_act", "pocket_act", "stack_act"):  # the router's optional specialists (policy/ring_act, policy/pocket_act)
     if (WEIGHTS / _sub).is_dir():
         image = image.add_local_dir(str(WEIGHTS / _sub), f"/weights/{_sub}")
 app = modal.App("rc-policy-eval", image=image)

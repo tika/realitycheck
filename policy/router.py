@@ -183,6 +183,20 @@ def load_pocket_act(weights_root: str):
     return pol
 
 
+def load_stack_act(weights_root: str):
+    """jooncodex's stack specialist (policy/stack_act: wrist-survey washer seating, then rc_v1 for the bolt).
+    Its load() is NataliePolicyV1.load() plus StackVision from RC_WEIGHTS_DIR/stack_act/stack_pose.npz."""
+    from .stack_act.stackmotion import StackPolicy
+    from .stack_act.stackvision import StackVision
+    path = os.path.join(weights_root, "stack_act", "stack_pose.npz")
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"no {path}")
+    pol = StackPolicy()
+    NataliePolicyV1.load(pol)
+    pol.stack_vision = StackVision(path)
+    return pol
+
+
 class FilteredEpisode:
     """One episode handed to a filtered delegate. `phase` and `notes` follow rc_v1's EpisodeState so the
     evaluation tools read both kinds alike."""
@@ -320,6 +334,20 @@ class RouterPolicy(Policy):
         if name == "ring_act":
             from .ring_act.astra_act_ring.instruction import is_ring
             return SafetyFilter(load_ring_act(root), self.rc.kin, accepts=is_ring)
+        if name == "stack_act":
+            pol = load_stack_act(root)
+
+            def accepts(instruction):
+                g = [x for x in parse_goals(instruction)]
+                return (len(g) == 2 and g[0]["shape"] == "washer" and g[0].get("seat") == "hole"
+                        and g[1]["shape"] == "bolt" and g[1].get("on") == "washer"
+                        and g[0].get("seat_mm") in (24, 30) and g[0].get("seat_mm") == g[1].get("seat_mm"))
+
+            def state_of(p):
+                st = next(reversed(p.episodes.values()), None) if p.episodes else None
+                return getattr(st, "phase", "stack_act")
+
+            return SafetyFilter(pol, self.rc.kin, state_of=state_of, accepts=accepts)
         if name == "pocket_act":
             pol = load_pocket_act(root)
             from .pocket_act.astra_act_pocket.entry import m36
