@@ -63,12 +63,16 @@ def run(jobs: list, profile: str, entry: str, practice: bool = False, record: in
         packs = "/tmp/pack"
     cmd = [sys.executable, "-m", "rc_engine", "--port", "8090"] + (["--task-packs", packs] if packs else [])
     eng = subprocess.Popen(cmd, cwd="/engine", stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
-    for _ in range(120):
+    for _ in range(180):  # wait until a real reset works (a fresh engine can answer 503 while it warms up)
         try:
             urllib.request.urlopen("http://127.0.0.1:8090/healthz", timeout=2)
+            t0 = jobs[0][0]
+            req = urllib.request.Request("http://127.0.0.1:8090/reset", json.dumps({"task_id": t0, "seed": 0}).encode(),
+                                         {"Content-Type": "application/json"})
+            urllib.request.urlopen(req, timeout=60)
             break
         except Exception:
-            time.sleep(1)
+            time.sleep(2)
     sys.path.insert(0, "/repo")
     from tools.run_policy_local import worker
     try:
