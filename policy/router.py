@@ -1,30 +1,37 @@
 """Router: one submission, several camera-only policies. Each episode goes, whole, to the policy that is better
 at its task family, decided from the instruction text only (rc_v1's parse_goals; never the task id).
 
-  family  instruction (parse_goals)                                  default owner
-  ring    one goal: a washer onto / around a bolt (on == "bolt")     ring_act (jooncodex), else tika_v3
-  stand   one goal: a bolt standing on its head in the tray          tika_v3
-  stack   a washer over a bore, then a bolt through it               rc_v1
-  tray    every goal is a part into the tray (no pose, no stack)     rc_v1
-  other   fixture, pair, bore, pocket, anything ambiguous or empty   rc_v1
+  family  instruction (parse_goals)                                         owners (ROUTES, measured below)
+  ring    one goal: a washer onto / around a bolt (on == "bolt")            see ROUTES
+  stand   one goal: a bolt standing on its head in the tray                 see ROUTES
+  stack   a washer over a bore, then a bolt through it                      see ROUTES
+  m36     any goal puts an M36 nut in its pocket (pocket_36, pair_*_36)     see ROUTES
+  pair    a bolt into its bore and a nut into its pocket, both named by size
+  tray    every goal is a part into the tray (no pose, no stack)
+  other   the public fixture task (size rules), bore, pocket, ambiguous or empty: rc_v1
 
 ROUTES is the table: each family lists owners in order of preference, and the first one that loaded and
-accepts the instruction gets the episode (rc_v1 always accepts). Delegates: "tika_v3" (policy/tika_v3) and
-"ring_act" (policy/ring_act, jooncodex's ring ACT; weights in RC_WEIGHTS_DIR/ring_act/, accepts only what its
-own is_ring() reads as a washer on a standing bolt). A delegate that fails to load is skipped.
+accepts the instruction gets the episode (rc_v1 always accepts). Delegates (a delegate that fails to load is
+skipped, its families fall to the next owner):
+  tika_v3     VisionIKPolicyV3, policy/tika_v3 (tikadevin/modal-vla-ik @cc68846)
+  ring_act    jooncodex's ring ACT, policy/ring_act (c3d42e5); takes only what its own is_ring() accepts
+  pocket_act  jooncodex's M36 pocket specialist, policy/pocket_act (661671d); takes only M36-nut goals
 RC_ROUTER_TABLE="ring=ring_act>tika_v3,stack=tika_v3" overrides rows (testing only).
 
-Every delegate except rc_v1 (which already does this itself through Mover) runs behind SafetyFilter: it may
-return a joint_delta or an action_chunk; the router sends one element per control step, tracking the engine's
-command q_cmd = HOME + every delta actually sent, and passes each step through rc_v1's Mover._safe (the
-command's lead over the measured joints is capped so the flange speed through the Jacobian stays under
-0.45 m/s, J1/J3 keep their margins, every joint origin stays inside the safety box). A stalled arm therefore
-cannot build up a command that then snaps it past the 0.6 m/s protective stop.
+Every delegate runs behind SafetyFilter (rc_v1 itself already moves through Mover): it may return a joint_delta
+or an action_chunk; the router sends one element per control step, tracking the engine's command
+q_cmd = HOME + every delta actually sent, and passes each step through rc_v1's Mover._safe (the command's lead
+over the measured joints is capped so the flange speed through the Jacobian stays under 0.45 m/s, J1/J3 keep
+their margins, every joint origin stays inside the safety box). A stalled arm therefore cannot build up a
+command that then snaps it past the 0.6 m/s protective stop. A step the filter shortens is made up later: the
+filter follows the delegate's own command trajectory (or, for tika_v3, re-syncs its command before it plans).
 
-Weights (RC_WEIGHTS_DIR, /weights when judged): rc_v1/part_seg.pt, rc_v1/fixture_pose.pt,
-rc_v1/bolt_size_model.json, and for the ring specialist ring_act/{ring_act.pt, act.pt, wrist.pt, landmarks.npz,
-size.npz, inference.json} (without them ring goes to tika_v3). VisionIKPolicyV3 uses the same 14-class YOLO11s-seg as rc_v1/part_seg.pt
-(sha256 891b8b1b), so it shares rc_v1's loaded model instead of a second copy.
+Weights (RC_WEIGHTS_DIR, /weights when judged):
+  rc_v1/part_seg.pt, rc_v1/fixture_pose.pt, rc_v1/bolt_size_model.json      rc_v1 (and tika_v3, see below)
+  ring_act/{ring_act.pt, act.pt, wrist.pt, landmarks.npz, size.npz, inference.json}    ring_act
+  pocket_act/m36_pose.pt                                                    pocket_act
+VisionIKPolicyV3 uses the same 14-class YOLO11s-seg as rc_v1/part_seg.pt (sha256 891b8b1b), so it shares
+rc_v1's loaded model instead of a second copy.
 """
 from __future__ import annotations
 
