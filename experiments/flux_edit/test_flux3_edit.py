@@ -13,6 +13,31 @@ from experiments.flux_edit import flux3_edit
 
 
 class FluxEditTests(unittest.TestCase):
+    def test_match_input_is_rejected_before_any_request(self):
+        with (
+            patch.object(flux3_edit.urllib.request, "urlopen") as request,
+            redirect_stderr(io.StringIO()),
+            self.assertRaises(SystemExit) as error,
+        ):
+            flux3_edit.main(["source.jpg", "--run", "--resolution", "match_input"])
+        self.assertEqual(error.exception.code, 2)
+        request.assert_not_called()
+
+    def test_polls_through_reasoning_and_generating_after_one_submission(self):
+        poll_url = "https://example.invalid/poll"
+        ready = {"status": "Ready", "result": {}}
+        with (
+            patch.object(flux3_edit.time, "sleep"),
+            patch.object(flux3_edit, "call", side_effect=[
+                {"id": "mock-id", "polling_url": poll_url},
+                {"status": "Pending"}, {"status": "Reasoning"}, {"status": "Generating"}, ready,
+            ]) as call,
+        ):
+            task, result = flux3_edit.edit("test-only", b"source image", "prompt", "768sq")
+        self.assertEqual(task["id"], "mock-id")
+        self.assertEqual(result, ready)
+        self.assertEqual([request.args[0] for request in call.call_args_list], [flux3_edit.ENDPOINT, *[poll_url] * 4])
+
     def test_invalid_counts_fail_before_any_request(self):
         with patch.object(flux3_edit.urllib.request, "urlopen") as request, redirect_stderr(io.StringIO()):
             for flag, value in (("--loose", "-1"), ("--seated", "6"), ("--holes", "6")):

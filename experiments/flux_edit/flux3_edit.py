@@ -106,7 +106,7 @@ def edit(key, image, text, resolution):
         res = call(task["polling_url"], key)
         if res.get("status") == "Ready":
             return task, res
-        if res.get("status") not in ("Pending", "Processing", "Queued", None):
+        if res.get("status") not in ("Pending", "Processing", "Queued", "Reasoning", "Generating", None):
             raise RuntimeError(f"task {task['id']}: {res.get('status')} {res.get('details')}")
     raise TimeoutError(task["id"])
 
@@ -118,7 +118,7 @@ def main(argv=None):
     p.add_argument("--loose", type=count, nargs="+", default=[1, 2, 3])
     p.add_argument("--seated", type=count, nargs="+", default=[0, 1, 2])
     p.add_argument("--holes", type=count, nargs="+", default=[3])
-    p.add_argument("--resolution", default="768sq", choices=["768sq", "1k", "match_input"])
+    p.add_argument("--resolution", default="768sq", choices=PRICE_USD)
     p.add_argument("--source-license", default="UNKNOWN", help="license/provenance of the input images")
     p.add_argument("--max-usd", type=float, default=2.0)
     p.add_argument("--run", action="store_true", help="call the paid API (otherwise dry run)")
@@ -127,7 +127,7 @@ def main(argv=None):
         p.error("--max-usd must be finite and nonnegative")
 
     configs = cells(a.loose, a.seated, a.holes)
-    price = PRICE_USD.get(a.resolution, 0.048)
+    price = PRICE_USD[a.resolution]
     if not a.run:
         size = len(a.images) * len(configs)
         print(f"{MODEL}: up to {size} edits, ~${size * price:.2f} at {a.resolution}")

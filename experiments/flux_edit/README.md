@@ -30,3 +30,5 @@ python experiments/flux_edit/flux3_edit.py right.jpg wrist.jpg --loose 1 2 --sea
 ```
 
 This prints an upper-bound estimate without reading the images or contacting BFL. A paid run requires `--run`, `BFL_API_KEY` in the execution environment, and permission to send the inputs. It applies `--max-usd` only to jobs without a matching generated label and image in the output folder. Generated labels are unverified until reviewed; the archived labels record the exact prompts and verified layouts from the pilot.
+
+Only the fixed-price `768sq` and `1k` resolutions are supported. `match_input` is not available because its variable price prevents enforcing the budget cap before submission.
