@@ -28,3 +28,17 @@ Fixture-masked visual features transfer reference bore centers via a robust simi
 | `unknown` | Insufficient evidence, or no defensible localization/crop. Never substitute it for open, seated, or occluded. |
 
 Treat all rows as proposals (`auto_prelabel`, `human_verified: false`). Crop counts measure coverage, not accuracy. Before using the images, review an episode- and camera-stratified subset using adjacent frames and other views as context; keep unverifiable states unknown. For the next batch, prioritize before/during/after occlusion triplets, and hard negatives (rim shadows, specular glare, and a bolt head over a hole without a visible shank). If the sim group has compatible renders, compare per-bore visibility on its existing starts rather than generating a second trajectory set.
+
+## Focused visual review
+
+`review.py --augment-dir ... --source ... --recipe private-recipe.json --out /private/new-directory`
+renders explicit before/during/after triplets from the fixed side cameras. Each recipe group has
+`name`, `category`, `episode`, `camera`, `bore`, and three ordered `items` with `frame` and
+`phase`. Optionally provide `evidence_camera` and a `correspondence` note when the same bore can
+be matched in both views. Optional per-item `visual`, `evidence_visual`, and `note` record direct
+visual inspection separately from the untouched heuristic. A grazing side view can make a
+gripper's occlusion clear without making the exposed bore state clear; an empty call requires
+seeing the opening in either the primary crop or a credible same-time companion crop. No
+script assigns seated occupancy. Numbered crops, the contact sheet, recipe and review manifest
+are private artifacts; the manifest records the pinned video shard hash and both episode-local
+and source-shard frame indices for each view.
