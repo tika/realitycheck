@@ -46,7 +46,7 @@ let data,
   runFilter = "",
   statusFilter = "all",
   taskFilter = "all";
-const route = () => decodeURIComponent(location.hash.slice(1)) || "training";
+const route = () => decodeURIComponent(location.hash.slice(1)) || "fixture";
 function title(label, name) {
   $("section").textContent = label;
   $("title").textContent = name;
@@ -58,10 +58,76 @@ function render() {
       a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  if (page === "judged") judged();
+  if (page === "fixture") fixture();
+  else if (page === "judged") judged();
   else if (page.startsWith("runs/")) detail(page.slice(5));
   else if (page === "runs") runs();
   else training();
+}
+function fixture() {
+  title("Qwen camera policy · pack 60b22aca", "Fixture performance");
+  const rows = data.fixture_run.filter(
+    (r) => r.task === "bolt_and_nut_to_fixture",
+  );
+  const tray = data.fixture_run.filter((r) => r.task === "bolt_to_tray");
+  const points = mean(rows.map((r) => r.score));
+  const trayPoints = mean(tray.map((r) => r.score));
+  const count = (predicate) =>
+    rows.filter(predicate).length + " / " + rows.length;
+  const projection = (points + trayPoints) / 8;
+  const stops = rows.filter((r) => r.protective_stop);
+  const reasons = [...new Set(stops.map((r) => r.protective_stop.limit))];
+  $("content").innerHTML =
+    '<div class="metrics">' +
+    metric("Mean fixture score", fmt(points), "Both placements required") +
+    metric(
+      "Fixture completions",
+      count((r) => r.success),
+      "Held-out starts 900–909",
+    ) +
+    metric(
+      "Projected leaderboard",
+      fmt(projection),
+      "If all four hidden tasks score zero",
+    ) +
+    '</div><div class="layout"><section class="panel"><span class="smallcap">Placement outcomes</span><h2>Bolt insertion is the bottleneck</h2>' +
+    line(
+      "Nut seated",
+      count((r) => r.goals.nut.met),
+    ) +
+    line(
+      "Bolt seated",
+      count((r) => r.goals.small_bolt.met),
+    ) +
+    line("Protective stops", stops.length + " / " + rows.length) +
+    '<p class="sub">Protective stops during bolt handling: ' +
+    reasons
+      .map(
+        (k) =>
+          esc(k) +
+          " (" +
+          stops.filter((r) => r.protective_stop.limit === k).length +
+          ")",
+      )
+      .join(", ") +
+    ".</p></section>" +
+    '<aside class="panel"><span class="smallcap">Same policy · same seeds</span><h2>Leaderboard estimate</h2>' +
+    line("Tray mean", fmt(trayPoints)) +
+    line("Fixture mean", fmt(points)) +
+    line("Four hidden tasks", "Unmeasured") +
+    '<p class="sub">Each public task contributes one eighth of its mean. Hidden tasks account for 75% of the official score. Judging uses fresh starts.</p><a href="#judged">View official submissions →</a></aside></div>' +
+    '<section class="section"><div class="rowhead"><h2>Fixture starts</h2><a href="https://github.com/tika/realitycheck/pull/22#issuecomment-7242257142">Run report ↗</a></div><div class="card">' +
+    table(
+      ["Seed", "Nut seated", "Bolt seated", "Engine points", "Protective stop"],
+      rows.map((r) => [
+        esc(r.seed),
+        r.goals.nut.met ? "Yes" : "No",
+        r.goals.small_bolt.met ? "Yes" : "No",
+        fmt(r.score),
+        esc(r.protective_stop?.limit || "None"),
+      ]),
+    ) +
+    "</div></section>";
 }
 function training() {
   title("Performance", "Training progress");
@@ -386,7 +452,8 @@ function runs() {
           (r.name + " " + r.app + " " + r.id)
             .toLowerCase()
             .includes(runFilter.toLowerCase()) &&
-          (statusFilter === "all" || statusFilter === stateLabel(r).toLowerCase()),
+          (statusFilter === "all" ||
+            statusFilter === stateLabel(r).toLowerCase()),
       )
       .map((r) => [
         '<a class="link" href="#runs/' +

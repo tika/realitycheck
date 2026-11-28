@@ -1,0 +1,308 @@
+[
+  {
+    "task": "bolt_and_nut_to_fixture",
+    "seed": 900,
+    "score": 0.0,
+    "success": false,
+    "goals": {
+      "small_bolt": {
+        "met": false
+      },
+      "nut": {
+        "met": false
+      }
+    },
+    "protective_stop": {
+      "limit": "plane:front",
+      "value": 0.95,
+      "step": 251
+    }
+  },
+  {
+    "task": "bolt_and_nut_to_fixture",
+    "seed": 901,
+    "score": 7.5,
+    "success": false,
+    "goals": {
+      "small_bolt": {
+        "met": false
+      },
+      "nut": {
+        "met": true
+      }
+    },
+    "protective_stop": {
+      "limit": "joint:J3",
+      "value": -160.007,
+      "step": 1177
+    }
+  },
+  {
+    "task": "bolt_and_nut_to_fixture",
+    "seed": 902,
+    "score": 8.3362274724832,
+    "success": false,
+    "goals": {
+      "small_bolt": {
+        "met": false
+      },
+      "nut": {
+        "met": true
+      }
+    },
+    "protective_stop": {
+      "limit": "joint:J3",
+      "value": -160.002,
+      "step": 790
+    }
+  },
+  {
+    "task": "bolt_and_nut_to_fixture",
+    "seed": 903,
+    "score": 8.705912918492078,
+    "success": false,
+    "goals": {
+      "small_bolt": {
+        "met": false
+      },
+      "nut": {
+        "met": true
+      }
+    },
+    "protective_stop": {
+      "limit": "plane:left",
+      "value": 0.45,
+      "step": 827
+    }
+  },
+  {
+    "task": "bolt_and_nut_to_fixture",
+    "seed": 904,
+    "score": 7.5,
+    "success": false,
+    "goals": {
+      "small_bolt": {
+        "met": false
+      },
+      "nut": {
+        "met": true
+      }
+    },
+    "protective_stop": null
+  },
+  {
+    "task": "bolt_and_nut_to_fixture",
+    "seed": 905,
+    "score": 8.717697977468566,
+    "success": false,
+    "goals": {
+      "small_bolt": {
+        "met": false
+      },
+      "nut": {
+        "met": true
+      }
+    },
+    "protective_stop": {
+      "limit": "plane:left",
+      "value": 0.45,
+      "step": 924
+    }
+  },
+  {
+    "task": "bolt_and_nut_to_fixture",
+    "seed": 906,
+    "score": 1.9112908503366248,
+    "success": false,
+    "goals": {
+      "small_bolt": {
+        "met": false
+      },
+      "nut": {
+        "met": false
+      }
+    },
+    "protective_stop": {
+      "limit": "joint:J3",
+      "value": -160.003,
+      "step": 1155
+    }
+  },
+  {
+    "task": "bolt_and_nut_to_fixture",
+    "seed": 907,
+    "score": 9.190735828702651,
+    "success": false,
+    "goals": {
+      "small_bolt": {
+        "met": false
+      },
+      "nut": {
+        "met": true
+      }
+    },
+    "protective_stop": {
+      "limit": "plane:left",
+      "value": 0.45,
+      "step": 906
+    }
+  },
+  {
+    "task": "bolt_and_nut_to_fixture",
+    "seed": 908,
+    "score": 2.7806533557713164,
+    "success": false,
+    "goals": {
+      "small_bolt": {
+        "met": false
+      },
+      "nut": {
+        "met": false
+      }
+    },
+    "protective_stop": {
+      "limit": "plane:left",
+      "value": 0.451,
+      "step": 845
+    }
+  },
+  {
+    "task": "bolt_and_nut_to_fixture",
+    "seed": 909,
+    "score": 9.02188068172975,
+    "success": false,
+    "goals": {
+      "small_bolt": {
+        "met": false
+      },
+      "nut": {
+        "met": true
+      }
+    },
+    "protective_stop": {
+      "limit": "plane:left",
+      "value": 0.45,
+      "step": 857
+    }
+  },
+  {
+    "task": "bolt_to_tray",
+    "seed": 900,
+    "score": 87.00912693925997,
+    "success": true,
+    "goals": {
+      "bolt": {
+        "met": true
+      }
+    },
+    "protective_stop": null
+  },
+  {
+    "task": "bolt_to_tray",
+    "seed": 901,
+    "score": 89.80625840906421,
+    "success": true,
+    "goals": {
+      "washer": {
+        "met": true
+      }
+    },
+    "protective_stop": null
+  },
+  {
+    "task": "bolt_to_tray",
+    "seed": 902,
+    "score": 90.77766999316952,
+    "success": true,
+    "goals": {
+      "bolt": {
+        "met": true
+      }
+    },
+    "protective_stop": null
+  },
+  {
+    "task": "bolt_to_tray",
+    "seed": 903,
+    "score": 87.40134003723715,
+    "success": true,
+    "goals": {
+      "washer": {
+        "met": true
+      }
+    },
+    "protective_stop": null
+  },
+  {
+    "task": "bolt_to_tray",
+    "seed": 904,
+    "score": 91.66576266274808,
+    "success": true,
+    "goals": {
+      "bolt": {
+        "met": true
+      }
+    },
+    "protective_stop": null
+  },
+  {
+    "task": "bolt_to_tray",
+    "seed": 905,
+    "score": 90.21459558414998,
+    "success": true,
+    "goals": {
+      "washer": {
+        "met": true
+      }
+    },
+    "protective_stop": null
+  },
+  {
+    "task": "bolt_to_tray",
+    "seed": 906,
+    "score": 89.54031630894707,
+    "success": true,
+    "goals": {
+      "bolt": {
+        "met": true
+      }
+    },
+    "protective_stop": null
+  },
+  {
+    "task": "bolt_to_tray",
+    "seed": 907,
+    "score": 89.83984852996335,
+    "success": true,
+    "goals": {
+      "washer": {
+        "met": true
+      }
+    },
+    "protective_stop": null
+  },
+  {
+    "task": "bolt_to_tray",
+    "seed": 908,
+    "score": 90.56393348524385,
+    "success": true,
+    "goals": {
+      "bolt": {
+        "met": true
+      }
+    },
+    "protective_stop": null
+  },
+  {
+    "task": "bolt_to_tray",
+    "seed": 909,
+    "score": 87.688167584278,
+    "success": true,
+    "goals": {
+      "washer": {
+        "met": true
+      }
+    },
+    "protective_stop": null
+  }
+]

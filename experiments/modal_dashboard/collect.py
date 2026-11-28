@@ -179,6 +179,7 @@ def collect(push):
     payload = {
         "runs": sorted(runs.values(), key=lambda r: r["created"], reverse=True),
         "history": history,
+        "fixture_run": read(ROOT / "receipts" / "fixture-held-out.json"),
         "weight": weight,
         "loss": loss,
         "judged": JUDGED,
