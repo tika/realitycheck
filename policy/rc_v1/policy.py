@@ -373,18 +373,18 @@ class NataliePolicyV1(Policy):
                 st.phase = "nut_relook"
                 return self._act(st, obs)
             if goal["seat"] == "pocket" and st.target.part_id in LARGE_NUTS:
-                try:
-                    st.mover.load(nut_approach_stages(self.kin, q, st.target))
-                except ValueError as exc:   # no checked joint path: skip this goal, keep the others
-                    st.notes.append(f"goal {st.gi}: nut approach declined ({exc}), skipping")
-                    self._next_goal(st)
-                    return self._hold()
+                st.mover.load(nut_approach_stages(self.kin, q, st.target))
             else:
                 st.mover.load(pick_stages(self.kin, q, *self._pinch(goal, st.target))[:1])
             st.phase = "approach"
 
         if st.phase == "nut_relook":
-            a = st.mover.action(q, opening, st.q_cmd)
+            try:
+                a = st.mover.action(q, opening, st.q_cmd)
+            except ValueError as exc:   # tipping route found no safe path when it started: skip this goal
+                st.notes.append(f"goal {st.gi}: nut set-down stopped ({exc}), skipping")
+                self._next_goal(st)
+                return self._hold()
             if a is not None:
                 return self._out(a)
             # Look again from the home pose: the nut sizes and the on-edge test are measured from there.
@@ -393,7 +393,18 @@ class NataliePolicyV1(Policy):
             return self._act(st, obs)
 
         if st.phase == "approach":
-            a = st.mover.action(q, opening, st.q_cmd)
+            try:
+                a = st.mover.action(q, opening, st.q_cmd)
+            except ValueError as exc:
+                # The checked nut route is solved when its first stage starts and can find no safe path (public
+                # fixture: after the bolt went in, seeds 903/912/926/935). Fall back to the direct approach
+                # stage the policy used before the pair skills; the pick from there is unchanged.
+                goal = st.goals[st.gi]
+                if not (goal["seat"] == "pocket" and st.target.part_id in LARGE_NUTS):
+                    raise
+                st.notes.append(f"goal {st.gi}: {exc}; direct approach")
+                st.mover.load(pick_stages(self.kin, q, *self._pinch(goal, st.target))[:1])
+                a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
                 return self._out(a)
             goal = st.goals[st.gi]
