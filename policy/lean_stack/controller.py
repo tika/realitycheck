@@ -23,7 +23,8 @@ from .vision import NutVision
 
 
 class PocketController:
-    def __init__(self, weights, size_mm=36):
+    def __init__(self, weights, size_mm=36, tip_clearance=0.011):
+        self.tip_clearance = tip_clearance   # natalie/router-robust-runtime: jooncodex m30-router-7f926c0.patch
         self.part_id = f"nut_m{size_mm}"
         self.seat_id = f"hex_m{size_mm}"
         self.kin = Kinematics()
@@ -56,7 +57,7 @@ class PocketController:
             if self.tips >= 1:
                 self.phase = "done"
                 return
-            self.mover.load(nut_lay_flat_stages(self.kin, q, self.part))
+            self.mover.load(nut_lay_flat_stages(self.kin, q, self.part, clearance=self.tip_clearance))
             self.tips += 1
             self.phase = "tip"
         else:

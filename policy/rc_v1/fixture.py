@@ -125,7 +125,7 @@ def nut_pick_stages(kin, q, part) -> list[Stage]:
     ]
 
 
-def nut_lay_flat_stages(kin, q, part) -> list[Stage]:
+def nut_lay_flat_stages(kin, q, part, clearance=.011) -> list[Stage]:
     """Tip an edge-standing nut over its bottom flat, then let the policy look again."""
     p = CELL["parts"][part.part_id]
     path = _Path(kin)
@@ -140,7 +140,7 @@ def nut_lay_flat_stages(kin, q, part) -> list[Stage]:
     forward = -axis if axis @ part.xy > 0. else axis
     for direction in (forward, -forward):
         walk = np.r_[direction, 0.]
-        start = np.r_[part.xy, z] - (.5 * p["thickness"] + pad_half[0] + .011) * walk
+        start = np.r_[part.xy, z] - (.5 * p["thickness"] + pad_half[0] + clearance) * walk
         finish = np.r_[part.xy, z] + .015 * walk
         above = start + .145 * UP
         rotation = tool_rotation(direction, current)
