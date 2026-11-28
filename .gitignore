@@ -10,3 +10,17 @@ weights/
 *.pt
 *.safetensors
 *.ckpt
+
+# hivemind secrets and state
+coord/.topic
+coord/.tokens
+coord/.agent
+coord/.phones
+coord/.bus_last_*
+coord/.bus_polled_*
+coord/__pycache__/
+
+# hackathon contestant pack (everyone downloads their own)
+pack/
+# per-teammate setup notes holding their tokens
+coord/.invite-*

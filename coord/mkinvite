@@ -1,0 +1,33 @@
+#!/bin/sh
+# Write one teammate's setup block to coord/.invite-<name>.txt (gitignored, mode 600).
+#
+#   coord/mkinvite adam
+#
+# The block holds the topic and only that person's token lines. Send it by DM, never in a
+# group chat, and delete the file afterwards. Nothing secret is printed to the terminal.
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+name=${1:-}
+case "$name" in ''|*[!a-z0-9]*) sed -n '2,7p' "$0" >&2; exit 2 ;; esac
+grep -q "^$name=" "$here/.tokens" || { echo "no tokens for '$name': add them to agents.txt and provision first" >&2; exit 2; }
+
+out=$here/.invite-$name.txt
+umask 077
+{
+  echo "hivemind setup for $name: paste this whole block in the repo root (tokens are yours only)"
+  echo
+  echo "echo '$name' > coord/.agent"
+  echo "echo '$(tr -d '[:space:]' < "$here/.topic")' > coord/.topic"
+  echo "cat > coord/.tokens <<'HIVEMIND_EOF'"
+  grep -E "^$name(codex|gemini|devin)?=" "$here/.tokens"
+  echo "HIVEMIND_EOF"
+  echo "chmod 600 coord/.topic coord/.tokens"
+  echo "coord/hm claude log --since 12h"
+  echo
+  echo "Then start Claude Code here with:"
+  echo "  claude --continue --dangerously-load-development-channels server:hivemind"
+  echo "Codex and Gemini CLI read AGENTS.md / GEMINI.md by themselves."
+  echo "Devin: add secrets HIVEMIND_TOPIC (the topic above), HIVEMIND_TOKEN (your ${name}devin line)"
+  echo "and HIVEMIND_AGENT=${name}devin."
+} > "$out"
+echo "wrote coord/.invite-$name.txt ($(grep -cE '^[a-z0-9]+=tk_' "$out") token lines)"
