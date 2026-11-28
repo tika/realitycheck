@@ -1,0 +1,7 @@
+task,seed,pi07_success,qwen_success,pi07_score,qwen_score,pi07_steps,qwen_steps
+bolt_to_tray,0,False,True,0.0,101.43856189774725,1200,192
+bolt_to_tray,1,False,True,0.0,103.10966175609983,1200,171
+bolt_to_tray,2,False,True,0.0,96.62729500038108,1200,268
+bolt_and_nut_to_fixture,0,False,True,0.0,80.83137688888073,1200,433
+bolt_and_nut_to_fixture,1,False,False,0.0,7.5,1200,1200
+bolt_and_nut_to_fixture,2,False,True,0.0,80.41688623457144,1200,631
