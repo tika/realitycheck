@@ -148,6 +148,16 @@ def _structure(goals: list[dict]) -> str:
             and goals[1]["shape"] == "bolt" and goals[1].get("on") == "washer" and goals[1].get("seat") == "hole"
             and not any(g.get("pose") for g in goals)):
         return "stack"
+    plain = all(not g.get("on") and not g.get("pose") for g in goals)
+    if plain and len(goals) == 1 and goals[0]["shape"] == "bolt" and goals[0].get("seat") == "hole":
+        return "bore"
+    if plain and len(goals) == 1 and goals[0]["shape"] == "nut" and goals[0].get("seat") == "pocket":
+        return "pocket"
+    if (plain and len(goals) == 2 and {g["shape"] for g in goals} == {"bolt", "nut"}
+            and all(g.get("seat") == ("hole" if g["shape"] == "bolt" else "pocket") for g in goals)):
+        return "assembly"     # pair or the public fixture task
+    if plain and goals and all(g.get("seat") == "tray" for g in goals):
+        return "tray"
     return "other"
 
 
@@ -178,6 +188,17 @@ def parse_goals(text: str) -> list[dict]:
                 alt = _parse_clauses(wording)
                 if _structure(alt) == fam:
                     return alt
+        if _structure(goals) == "other":
+            # a decoy side note the normaliser left in ("...into its bore but leave the M12 washer", "...while
+            # leaving the small nut on the table") adds a goal for the decoy: parse the words without the notes
+            # and keep that reading when it is one clean task
+            try:
+                cut = _evidence_text(raw).strip()
+                alt = _parse_clauses(normalise(cut) if normalise is not None else cut) if cut else []
+            except Exception:
+                alt = []
+            if alt and _structure(alt) != "other":
+                return alt
     return goals
 
 

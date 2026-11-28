@@ -58,7 +58,8 @@ app = modal.App("rc-policy-eval-judged", image=image)
 
 
 @app.function(cpu=4, memory=8192, timeout=3600, gpu=EVAL_GPU or None)
-def run(jobs: list, profile: str, entry: str, practice: bool = False, record: int = 0) -> list[dict]:
+def run(jobs: list, profile: str, entry: str, practice: bool = False, record: int = 0,
+        wordings: dict | None = None) -> list[dict]:
     import subprocess
     import time
     import urllib.request
@@ -71,6 +72,12 @@ def run(jobs: list, profile: str, entry: str, practice: bool = False, record: in
         for t in {j[0] for j in jobs}:
             if os.path.exists(f"/practice/{t}.json"):
                 shutil.copy(f"/practice/{t}.json", f"/tmp/pack/{t}.json")
+            elif "__p" in t and wordings and t in wordings:   # a practice task with its instruction replaced
+                base = t.split("__p")[0]
+                spec = json.load(open(f"/practice/{base}.json"))
+                spec["task_id"], spec["instruction"] = t, wordings[t]
+                spec.pop("instructions", None)
+                json.dump(spec, open(f"/tmp/pack/{t}.json", "w"))
         if profile == "eval":  # the engine loads <pack>/profiles/eval.json with the pack (variation.load_eval_profile)
             os.makedirs("/tmp/pack/profiles", exist_ok=True)
             shutil.copy("/profile/profiles/eval.json", "/tmp/pack/profiles/eval.json")
@@ -98,20 +105,30 @@ def run(jobs: list, profile: str, entry: str, practice: bool = False, record: in
 @app.local_entrypoint()
 def main(task: str = "bolt_to_tray", seeds: str = "900:1000", profile: str = "", per_container: int = 4,
          name: str = "", entry: str = "policy.rc_v1.policy:NataliePolicyV1", practice: bool = False,
-         record: int = 0, seed_list: str = ""):
+         record: int = 0, seed_list: str = "", paraphrases: str = ""):
     lo, hi = (int(v) for v in seeds.split(":")[:2])
     tasks = sorted(p.stem for p in PRACTICE.glob("*.json")) if task == "practice" else task.split(",")
+    wordings = {}
+    if paraphrases:   # {task: [instruction, ...]}: each wording becomes its own task <task>__p<k> (same scene)
+        para = json.loads(Path(os.path.expanduser(paraphrases)).read_text())
+        tasks = [t for t in tasks if t not in para] + [f"{t}__p{k}" for t in tasks if t in para
+                                                        for k in range(len(para[t]))]
+        wordings = {f"{t}__p{k}": w for t, ws in para.items() for k, w in enumerate(ws)}
     practice = practice or task == "practice" or any(not t.startswith(("bolt_to_tray", "bolt_and_nut")) for t in tasks)
     seeds_ = [int(v) for v in seed_list.split(",")] if seed_list else list(range(lo, hi))
     chunks = [[(t, s) for s in seeds_[i:i + per_container]] for t in tasks for i in range(0, len(seeds_), per_container)]
     rows = []
-    for res in run.map(chunks, kwargs={"profile": profile, "entry": entry, "practice": practice, "record": record},
+    for res in run.map(chunks, kwargs={"profile": profile, "entry": entry, "practice": practice, "record": record,
+                                       "wordings": wordings},
                        return_exceptions=True):
         if isinstance(res, Exception):
             print("container failed:", repr(res)[:300])
             continue
         rows += res
     rows.sort(key=lambda r: (r["task"], r["seed"]))
+    for r in rows:
+        if r["task"] in wordings:
+            r["instruction"] = wordings[r["task"]]
     out_dir = Path(os.path.expanduser("~/Desktop/hackathons/rc-data/modal_eval")) / (name or "run")
     out_dir.mkdir(parents=True, exist_ok=True)
     import base64 as _b64
