@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import subprocess
 from tempfile import TemporaryDirectory, TemporaryFile
+import warnings
 
 import cv2
 import numpy as np
@@ -114,7 +115,7 @@ def fixture_mask(rgb):
     return np.isin(regions, np.unique(regions[core]))
 
 
-def transform(params):
+def transform(params, on_empty_mask=None):
     if params.get("preset") in ("light_dark", "light_bright"):
         srgb = np.arange(256) / 255
         linear = np.where(srgb <= 0.04045, srgb / 12.92, ((srgb + 0.055) / 1.055) ** 2.4)
@@ -125,6 +126,10 @@ def transform(params):
     if params.get("preset") == "fixture_tint":
         def tint(rgb, _):
             mask = fixture_mask(rgb)
+            if not mask.any():
+                if on_empty_mask is not None:
+                    on_empty_mask()
+                return rgb
             hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
             hsv[mask, 0] = (hsv[mask, 0].astype(np.int16) + params["hue"]) % 180
             hsv[mask, 1] = np.rint(hsv[mask, 1] * params["saturation"]).clip(0, 255).astype(np.uint8)
@@ -282,7 +287,13 @@ def write_video(source, start, length, output, params):
         "-threads", "1", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
         "-movflags", "+faststart", str(output),
     ]
-    apply_frame = transform(params)
+    empty_masks = 0
+
+    def count_empty_mask():
+        nonlocal empty_masks
+        empty_masks += 1
+
+    apply_frame = transform(params, count_empty_mask)
     with subprocess.Popen(encode, stdin=subprocess.PIPE) as writer:
         try:
             for index, frame in enumerate(read_frames(source, start, length)):
@@ -294,6 +305,7 @@ def write_video(source, start, length, output, params):
             writer.stdin.close()
         if writer.wait():
             raise RuntimeError(f"Could not write {output}")
+    return {"frame_total": length, "fixture_mask_empty_frames": empty_masks if params.get("preset") == "fixture_tint" else None}
 
 
 def prepare_variant(source, job):
@@ -334,6 +346,7 @@ def artifact_paths(folder, manifest):
 def validate_variant(folder, rows, expected):
     manifest = json.loads(child_path(folder, "manifest.json").read_text())
     digests = manifest.pop("artifact_sha256", None)
+    stats = manifest.pop("frame_stats", {})
     if manifest != expected:
         raise ValueError(f"{folder}: manifest does not match the requested variant and source provenance")
     paths = artifact_paths(folder, manifest)
@@ -341,8 +354,33 @@ def validate_variant(folder, rows, expected):
         raise ValueError(f"{folder}: output artifact SHA-256 mismatch")
     if not rows.equals(pq.read_table(paths[manifest["parquet"]]), check_metadata=True):
         raise ValueError(f"{folder}: Parquet rows differ from the original episode")
+    if set(stats) != set(CAMERAS):
+        raise ValueError(f"{folder}: missing or unexpected camera frame stats")
+    for camera, values in stats.items():
+        empty = values.get("fixture_mask_empty_frames")
+        total = values.get("frame_total")
+        if (
+            set(values) != {"frame_total", "fixture_mask_empty_frames"}
+            or type(total) is not int
+            or total != len(rows)
+            or (manifest["preset"] == "fixture_tint" and (type(empty) is not int or not 0 <= empty <= total))
+            or (manifest["preset"] != "fixture_tint" and empty is not None)
+        ):
+            raise ValueError(f"{folder}: invalid frame stats for {camera}")
     manifest["artifact_sha256"] = digests
+    manifest["frame_stats"] = stats
     return manifest
+
+
+def warn_empty_masks(manifest):
+    for camera, values in manifest["frame_stats"].items():
+        empty = values["fixture_mask_empty_frames"]
+        if empty:
+            warnings.warn(
+                f"Episode {manifest['episode']} variant {manifest['variant']} {camera}: "
+                f"empty fixture mask in {empty}/{values['frame_total']} frames",
+                stacklevel=2,
+            )
 
 
 def augment(source, output, job):
@@ -351,7 +389,7 @@ def augment(source, output, job):
     output.mkdir(parents=True, exist_ok=True)
     destination = child_path(output, f"episode-{job.episode:03d}-variant-{job.variant:03d}")
     if destination.exists():
-        validate_variant(destination, rows, manifest)
+        warn_empty_masks(validate_variant(destination, rows, manifest))
         return str(destination)
     with TemporaryDirectory(dir=output) as temporary:
         work = Path(temporary) / "episode"
@@ -359,11 +397,16 @@ def augment(source, output, job):
         data = paths[manifest["parquet"]]
         data.parent.mkdir(parents=True)
         pq.write_table(rows, data)
-        for camera, entry in manifest["cameras"].items():
-            write_video(videos[camera], entry["source_start_frame"], manifest["length"], paths[entry["video"]], entry["params"])
+        manifest["frame_stats"] = {
+            camera: write_video(
+                videos[camera], entry["source_start_frame"], manifest["length"], paths[entry["video"]], entry["params"]
+            )
+            for camera, entry in manifest["cameras"].items()
+        }
         manifest["artifact_sha256"] = {relative: checksum(path) for relative, path in paths.items()}
         child_path(work, "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         work.rename(destination)
+    warn_empty_masks(manifest)
     return str(destination)
 
 

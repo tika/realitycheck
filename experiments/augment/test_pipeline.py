@@ -1,11 +1,14 @@
 import unittest
+from importlib import import_module
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import Mock, patch
 
 import numpy as np
 
 from experiments.augment.pipeline import (
-    HELD_OUT, HEIGHT, WIDTH, Job, check_timestamps, child_path, fixture_mask, jobs, parameters, transform, verify_shard,
+    HELD_OUT, HEIGHT, TASK_EPISODES, WIDTH, Job, check_timestamps, child_path, fixture_mask, held_out_split, jobs,
+    parameters, transform, verify_shard, warn_empty_masks,
 )
 
 
@@ -41,6 +44,30 @@ class AugmentationTests(unittest.TestCase):
         self.assertEqual(side["shake"], [0, 0, 0])
         self.assertNotEqual(parameters(Job(3, 1, shake=True), "left")["shake"], [0, 0, 0])
 
+    def test_split_matches_noise_trainer_when_available(self):
+        module = "experiments.noise.train"
+        try:
+            noise = import_module(module)
+        except ModuleNotFoundError as error:
+            if not module.startswith(f"{error.name}.") and error.name != module:
+                raise
+            self.skipTest("Noise trainer is not present; add the jooncodex/astra-grasp-demo checkout to PYTHONPATH")
+
+        episode = np.array([episode for ids in TASK_EPISODES.values() for episode in ids])
+        task = np.array([task for task, ids in TASK_EPISODES.items() for _ in ids])
+
+        class SplitReached(Exception):
+            pass
+
+        def check_split(episodes, held):
+            np.testing.assert_array_equal(episodes, episode)
+            self.assertEqual(frozenset(held), held_out_split(TASK_EPISODES))
+            raise SplitReached
+
+        with patch.object(noise, "dataset", return_value=(None, None, episode, task)):
+            with patch.object(noise.np, "isin", side_effect=check_split), self.assertRaises(SplitReached):
+                noise.train(None, None, seed=0)
+
     def test_same_named_stale_shard_is_rejected(self):
         relative = Path("videos/observation.images.left/chunk-000/file-000.mp4")
         with TemporaryDirectory() as tmp:
@@ -75,3 +102,15 @@ class AugmentationTests(unittest.TestCase):
         result = transform(parameters(Job(3, 1, preset="fixture_tint"), "wrist"))(image, 0)
         np.testing.assert_array_equal(result[~mask], image[~mask])
         self.assertFalse(mask[90, 135])
+
+    def test_empty_fixture_mask_is_counted_and_warned_about(self):
+        notify = Mock()
+        image = np.full((HEIGHT, WIDTH, 3), [80, 72, 64], dtype=np.uint8)
+        tint = transform(parameters(Job(3, 1, preset="fixture_tint"), "wrist"), notify)
+        np.testing.assert_array_equal(tint(image, 0), image)
+        notify.assert_called_once_with()
+        with self.assertWarnsRegex(UserWarning, "wrist: empty fixture mask in 1/20 frames"):
+            warn_empty_masks({
+                "episode": 3, "variant": 1,
+                "frame_stats": {"wrist": {"frame_total": 20, "fixture_mask_empty_frames": 1}},
+            })
