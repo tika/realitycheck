@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review board</title>
+<style>
+  :root { --bg:#f6f6f4; --card:#fff; --ink:#1d1d1b; --mute:#6b6b66; --line:#e2e2dd; --ok:#1f7a4d; --bad:#b3261e; --warn:#a15c00; --acc:#2f5bd3; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151514; --card:#1e1e1c; --ink:#ececea; --mute:#9a9a94; --line:#33332f; --ok:#4cc38a; --bad:#ff6b5e; --warn:#e0a040; --acc:#7da2ff; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.4 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; gap:16px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--card); position:sticky; top:0; z-index:5; }
+  header h1 { font-size:15px; margin:0; }
+  header select, header button { font:inherit; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); }
+  header label { color:var(--mute); }
+  .tabs button.on { border-color:var(--acc); color:var(--acc); }
+  main { padding:16px; max-width:1500px; margin:0 auto; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .kpi b { font-size:22px; display:block; font-variant-numeric:tabular-nums; }
+  .kpi span { color:var(--mute); font-size:12px; }
+  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+  th, td { text-align:left; padding:4px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--mute); font-weight:500; font-size:12px; }
+  .up { color:var(--ok); } .down { color:var(--bad); }
+  h2 { font-size:14px; margin:20px 0 8px; }
+  .task { margin:14px 0; }
+  .task h3 { font-size:13px; margin:0 0 6px; display:flex; gap:10px; align-items:baseline; }
+  .task h3 small { color:var(--mute); font-weight:400; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
+  .tile { background:var(--card); border:2px solid var(--line); border-radius:8px; overflow:hidden; cursor:pointer; position:relative; }
+  .tile.ok { border-color:var(--ok); } .tile.bad { border-color:var(--bad); }
+  .tile.sel { outline:3px solid var(--acc); }
+  .tile img { width:100%; display:block; aspect-ratio:4/3; object-fit:cover; background:#000; }
+  .tile .cap { display:flex; justify-content:space-between; padding:3px 6px; font-size:12px; font-variant-numeric:tabular-nums; }
+  .tile .fb { position:absolute; top:4px; right:4px; background:var(--acc); color:#fff; border-radius:4px; font-size:10px; padding:1px 4px; }
+  .tile .force { position:absolute; top:4px; left:4px; background:var(--warn); color:#fff; border-radius:4px; font-size:10px; padding:1px 4px; }
+  #drawer { position:fixed; right:0; top:0; bottom:0; width:min(760px, 100%); background:var(--card); border-left:1px solid var(--line); padding:14px; overflow:auto; transform:translateX(100%); transition:transform .15s; z-index:10; }
+  #drawer.open { transform:none; }
+  #drawer video { width:100%; border-radius:6px; background:#000; }
+  .stills { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:8px 0; }
+  .stills img { width:100%; border-radius:4px; }
+  .stills figcaption { font-size:11px; color:var(--mute); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .chips button { font:inherit; font-size:12px; padding:4px 8px; border-radius:14px; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer; }
+  .chips button.on { background:var(--acc); border-color:var(--acc); color:#fff; }
+  textarea { width:100%; min-height:60px; font:inherit; padding:6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); }
+  .notes { font-size:12px; color:var(--mute); white-space:pre-wrap; word-break:break-word; }
+  .save { font:inherit; padding:6px 14px; border:0; border-radius:6px; background:var(--acc); color:#fff; cursor:pointer; }
+  .hint { color:var(--mute); font-size:12px; }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--acc); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Review board</h1>
+  <label>Version <select id="ver"></select></label>
+  <label>vs <select id="cmp"><option value="">(none)</option></select></label>
+  <label><input type="checkbox" id="failOnly" checked> failures only</label>
+  <span class="tabs"><button data-tab="runs" class="on">Runs</button> <button data-tab="prio">Priorities</button> <button data-tab="judged">Judged</button></span>
+  <span class="hint">click a tile · j / k next / previous · 1-9 tags · s save · esc close</span>
+</header>
+<main id="main"></main>
+<aside id="drawer"></aside>
+<script>
+const TAGS = ["wrong pose","not found","missed grasp","dropped","half-seated","off-centre","wrong part","did nothing","slow","too much force","other"];
+const FAMS = ["bolt_to_tray","bolt_and_nut_to_fixture","stack","ring","stand","pair"];
+const NAMES = {bolt_to_tray:"Tray", bolt_and_nut_to_fixture:"Fixture", stack:"Washer then bolt (h1?)", stand:"Bolt upright (h2?)", ring:"Washer onto bolt (h3?)", pair:"Pairs (h4?)"};
+let state = {versions:[], v:null, c:null, tab:"runs", list:[], idx:-1, fb:{}};
+const $ = s => document.querySelector(s);
+const el = (tag, attrs={}, ...kids) => { const e = document.createElement(tag); for (const [k,v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } for (const k of kids) e.append(k instanceof Node ? k : document.createTextNode(k ?? "")); return e; };
+const get = u => fetch(u).then(r => r.json());
+const fmt = x => x == null ? "n/a" : (typeof x === "number" ? x.toFixed(1) : x);
+const media = (dir, task, seed, file) => `/media/${dir}/${task}-${seed}/${file}`;
+const key = e => `${state.v.name}|${e.task}|${e.seed}`;
+
+async function loadFeedback() { state.fb = {}; for (const f of await get("/api/feedback")) state.fb[`${f.run}|${f.task}|${f.seed}`] = f; }
+
+async function init() {
+  state.versions = await get("/api/versions");
+  for (const s of ["#ver", "#cmp"]) for (const v of state.versions) $(s).append(el("option", {value:v.name}, `${v.name}  ${v.total == null ? "" : v.total.toFixed(2)}`));
+  $("#ver").onchange = () => openVersion($("#ver").value);
+  $("#cmp").onchange = async () => { state.c = $("#cmp").value ? await get(`/api/version?name=${encodeURIComponent($("#cmp").value)}`) : null; render(); };
+  $("#failOnly").onchange = render;
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b)); render(); });
+  await loadFeedback();
+  const first = state.versions.find(v => v.total != null) || state.versions[0];
+  if (first) { $("#ver").value = first.name; await openVersion(first.name); }
+}
+async function openVersion(name) { state.v = await get(`/api/version?name=${encodeURIComponent(name)}`); render(); }
+
+function kpis(v, c) {
+  const d = (a, b) => (a == null || b == null) ? "" : ` (${a - b >= 0 ? "+" : ""}${(a - b).toFixed(1)})`;
+  const k = (label, val, cval) => el("div", {class:"card kpi"}, el("b", {}, fmt(val) + (c ? d(val, cval) : "")), el("span", {}, label));
+  return el("div", {class:"row"},
+    k("total (judged formula)", v.total, c?.total), k(`completed of ${v.episodes}`, v.completed, c?.completed),
+    k("protective stops", v.stops, c?.stops), k("over 150 N (real arm)", v.over150, c?.over150));
+}
+function famTable(v, c) {
+  const t = el("table", {}, el("tr", {}, el("th", {}, "task"), el("th", {}, "completed"), el("th", {}, "mean"), el("th", {}, ""), ...(c ? [el("th", {}, "vs")] : [])));
+  for (const f of FAMS) { const a = v.families[f]; if (!a) continue; const b = c?.families[f];
+    const diff = b ? a.mean - b.mean : null;
+    t.append(el("tr", {}, el("td", {}, NAMES[f] || f), el("td", {}, `${a.done} / ${a.of}`), el("td", {}, fmt(a.mean)),
+      el("td", {style:"width:30%"}, el("div", {class:"bar"}, el("i", {style:`width:${Math.min(100, a.mean)}%`}))),
+      ...(c ? [el("td", {class: diff > 0.5 ? "up" : diff < -0.5 ? "down" : ""}, b ? `${b.done}/${b.of} ${fmt(b.mean)} (${diff >= 0 ? "+" : ""}${diff.toFixed(1)})` : "")] : []))); }
+  return el("div", {class:"card"}, t);
+}
+function render() {
+  const m = $("#main"); m.replaceChildren();
+  if (state.tab === "prio") return renderPrio(m);
+  if (state.tab === "judged") return renderJudged(m);
+  const v = state.v; if (!v) return;
+  m.append(kpis(v, state.c), el("h2", {}, "By task family"), famTable(v, state.c));
+  const cmpBy = {}; for (const e of state.c?.episodes || []) cmpBy[`${e.task}|${e.seed}`] = e;
+  const byTask = {}; for (const e of v.episodes) (byTask[e.task] ||= []).push(e);
+  state.list = [];
+  m.append(el("h2", {}, $("#failOnly").checked ? "Failures (and outcome changes against the comparison)" : "All episodes"));
+  for (const [task, eps] of Object.entries(byTask)) {
+    const shown = eps.filter(e => !$("#failOnly").checked || !e.success || (cmpBy[`${e.task}|${e.seed}`] && cmpBy[`${e.task}|${e.seed}`].success !== e.success));
+    if (!shown.length) continue;
+    const s = v.tasks[task];
+    const tiles = el("div", {class:"tiles"});
+    for (const e of shown) {
+      const i = state.list.push(e) - 1; const o = cmpBy[`${e.task}|${e.seed}`];
+      const tile = el("div", {class:`tile ${e.success ? "ok" : "bad"}`, onclick:() => openEp(i)},
+        el("img", {loading:"lazy", src:media(e._dir, e.task, e.seed, "end-right.jpg"), alt:`end of ${e.task} ${e.seed}`}),
+        el("div", {class:"cap"}, el("span", {}, `seed ${e.seed}`), el("span", {}, `${fmt(e.score)} · ${e.steps}`)));
+      if (o && o.success !== e.success) tile.append(el("div", {class:"cap"}, el("span", {class: e.success ? "up" : "down"}, e.success ? "gained" : "lost"), el("span", {}, `was ${fmt(o.score)}`)));
+      if (state.fb[key(e)]) tile.append(el("span", {class:"fb"}, "noted"));
+      if ((e.over_real_arm_limit || []).length) tile.append(el("span", {class:"force"}, ">150 N"));
+      tiles.append(tile);
+    }
+    m.append(el("div", {class:"task"}, el("h3", {}, task, el("small", {}, `${s.done} / ${s.of} completed · mean ${fmt(s.mean)}`)), tiles));
+  }
+  if (!state.list.length) m.append(el("p", {class:"hint"}, "Nothing to show with this filter."));
+}
+function openEp(i) {
+  if (i < 0 || i >= state.list.length) return;
+  state.idx = i; const e = state.list[i]; const prev = state.fb[key(e)] || {};
+  document.querySelectorAll(".tile").forEach((t, j) => t.classList.toggle("sel", j === i));
+  const chosen = new Set(prev.tags || []); let prio = prev.prio || "normal";
+  const chips = el("div", {class:"chips"});
+  TAGS.forEach((t, n) => { const b = el("button", {class: chosen.has(t) ? "on" : "", onclick:() => { chosen.has(t) ? chosen.delete(t) : chosen.add(t); b.classList.toggle("on"); }}, `${n + 1} ${t}`); b.dataset.tag = t; chips.append(b); });
+  const prios = el("div", {class:"chips"});
+  for (const p of ["high", "normal", "low"]) { const b = el("button", {class: p === prio ? "on" : "", onclick:() => { prio = p; prios.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); }}, `priority ${p}`); prios.append(b); }
+  const note = el("textarea", {placeholder:"What should happen instead? (optional)"}); note.value = prev.note || "";
+  const status = el("span", {class:"hint"}, prev.at ? `saved ${prev.at}` : "");
+  const save = async () => {
+    const body = {run:state.v.name, task:e.task, seed:e.seed, score:e.score, tags:[...chosen], prio, note:note.value};
+    const r = await fetch("/api/feedback", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+    if (r.ok) { state.fb[key(e)] = {...body, at:"just now"}; status.textContent = "saved"; render(); document.querySelectorAll(".tile")[i]?.classList.add("sel"); }
+    else status.textContent = "save failed";
+  };
+  const d = $("#drawer"); d.replaceChildren(
+    el("div", {class:"row", style:"justify-content:space-between;align-items:center"}, el("b", {}, `${e.task} · seed ${e.seed}`), el("span", {}, `${e.success ? "completed" : "not completed"} · ${fmt(e.score)} points · ${e.steps} steps`), el("button", {class:"save", onclick:closeDrawer}, "close")),
+    el("p", {}, e.instruction || ""),
+    el("video", {src:media(e._dir, e.task, e.seed, "replay.mp4"), controls:"", autoplay:"", muted:"", loop:"", playsinline:""}),
+    el("div", {class:"stills"}, ...["start-right", "end-right", "start-wrist", "end-wrist"].map(n => el("figure", {style:"margin:0"}, el("img", {src:media(e._dir, e.task, e.seed, `${n}.jpg`), alt:n}), el("figcaption", {}, n.replace("-", " "))))),
+    el("h2", {}, "Feedback"), chips, prios, note, el("div", {class:"row", style:"align-items:center;margin-top:8px"}, el("button", {class:"save", onclick:save}, "save (s)"), status),
+    el("h2", {}, "Policy notes"), el("div", {class:"notes"}, `${e.message || ""}\n${e.notes || ""}`),
+    el("div", {class:"notes"}, e.safety_peaks ? `peaks: ${JSON.stringify(e.safety_peaks)}` : ""));
+  d.classList.add("open"); d._save = save; d._chips = chips; d._note = note;
+}
+function closeDrawer() { $("#drawer").classList.remove("open"); $("#drawer").replaceChildren(); state.idx = -1; document.querySelectorAll(".tile").forEach(t => t.classList.remove("sel")); }
+async function renderPrio(m) {
+  const ps = await get("/api/priorities");
+  m.append(el("p", {class:"hint"}, "Each tag ranked by the points of judged-style total its episodes lost (high priority counts double). Paste ", el("a", {href:"/feedback.md", target:"_blank"}, "/feedback.md"), " into an agent's brief."));
+  if (!ps.length) return m.append(el("p", {}, "No feedback yet: open a failed episode and tag it."));
+  const t = el("table", {}, el("tr", {}, el("th", {}, "tag"), el("th", {}, "episodes"), el("th", {}, "points at stake"), el("th", {}, "notes")));
+  for (const p of ps) t.append(el("tr", {}, el("td", {}, p.tag), el("td", {}, p.count), el("td", {}, p.lost.toFixed(2)), el("td", {class:"notes"}, p.notes.slice(0, 4).join("\n"))));
+  m.append(el("div", {class:"card"}, t));
+}
+async function renderJudged(m) {
+  const js = await get("/api/judged");
+  const t = el("table", {}, el("tr", {}, el("th", {}, "run"), el("th", {}, "total"), el("th", {}, "tray"), el("th", {}, "fixture"), el("th", {}, "h1"), el("th", {}, "h2"), el("th", {}, "h3"), el("th", {}, "h4")));
+  for (const j of js) t.append(el("tr", {}, el("td", {}, `#${j.id}`), el("td", {}, fmt(j.total)), el("td", {}, fmt(j.public?.bolt_to_tray)), el("td", {}, fmt(j.public?.bolt_and_nut_to_fixture)), ...["1","2","3","4"].map(h => el("td", {}, fmt(j.hidden?.[h])))));
+  m.append(el("div", {class:"card"}, t));
+}
+document.addEventListener("keydown", ev => {
+  if (ev.target.tagName === "TEXTAREA") { if (ev.key === "Escape") ev.target.blur(); return; }
+  const d = $("#drawer");
+  if (ev.key === "Escape") closeDrawer();
+  else if (ev.key === "j") openEp(state.idx + 1);
+  else if (ev.key === "k") openEp(state.idx - 1);
+  else if (ev.key === "s" && d._save) d._save();
+  else if (/^[1-9]$/.test(ev.key) && d._chips) d._chips.querySelectorAll("button")[+ev.key - 1]?.click();
+});
+init();
+</script>
+</body>
+</html>
