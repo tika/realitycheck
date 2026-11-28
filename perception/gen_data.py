@@ -122,7 +122,7 @@ def _sample(env, task: str, seed: int, out: Path, options: dict | None = None) -
 
 
 def _worker(args):
-    task, seeds, out, profile_dir = args
+    task, seeds, out, profile_dir, packs_dir = args
     _setup()
     from rc_engine.tasks.tabletop import TabletopEnv
     options = None
@@ -132,7 +132,19 @@ def _worker(args):
             raise SystemExit(f"no profiles/eval.json under {profile_dir}")
         options = {"profile": "eval"}
     out = Path(out)
-    env = TabletopEnv(task)
+    if packs_dir and (Path(packs_dir) / f"{task}.json").exists():
+        # Practice tasks from a pack: load only this task's file (engines load packs eagerly, ~1.5 GB each).
+        import shutil
+        import tempfile
+        from rc_engine.packs import load_packs
+        from rc_engine.tasks import builtin_catalog
+        one = Path(tempfile.mkdtemp(prefix="pack_"))
+        shutil.copy(Path(packs_dir) / f"{task}.json", one / f"{task}.json")
+        catalog = builtin_catalog()
+        load_packs(str(one), catalog)
+        env = catalog.make(task)
+    else:
+        env = TabletopEnv(task)
     rows = []
     for seed in seeds:
         try:
@@ -150,6 +162,7 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--chunk", type=int, default=25)
     ap.add_argument("--profile-dir", default="", help="directory with profiles/eval.json to render under (stress tests)")
+    ap.add_argument("--task-packs", default="", help="directory of practice task JSONs; --tasks all = every task in it")
     a = ap.parse_args()
 
     out = Path(os.path.expanduser(a.out))
@@ -157,8 +170,10 @@ def main() -> None:
     (out / "masks").mkdir(parents=True, exist_ok=True)
     lo, hi = (int(x) for x in a.seeds.split(":"))
     profile_dir = os.path.expanduser(a.profile_dir) if a.profile_dir else ""
-    jobs = [(t, list(range(s, min(s + a.chunk, hi))), str(out), profile_dir)
-            for t in a.tasks.split(",") for s in range(lo, hi, a.chunk)]
+    packs_dir = os.path.expanduser(a.task_packs) if a.task_packs else ""
+    tasks = sorted(p.stem for p in Path(packs_dir).glob("*.json")) if a.tasks == "all" else a.tasks.split(",")
+    jobs = [(t, list(range(s, min(s + a.chunk, hi))), str(out), profile_dir, packs_dir)
+            for t in tasks for s in range(lo, hi, a.chunk)]
     t0, n, errors = time.time(), 0, 0
     with open(out / "labels.jsonl", "a") as f, mp.get_context("spawn").Pool(a.workers) as pool:
         for rows in pool.imap_unordered(_worker, jobs):
