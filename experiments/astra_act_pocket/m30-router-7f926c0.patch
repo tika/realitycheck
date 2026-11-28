@@ -1,0 +1,90 @@
+--- a/policy/rc_v1/policy.py
++++ b/policy/rc_v1/policy.py
+@@ -11,6 +11,7 @@
+ """
+ from __future__ import annotations
+
++import copy
+ import os
+ import time
+ from pathlib import Path
+@@ -221,6 +222,8 @@
+         self.perc = Perception(str(w / "part_seg.pt"), str(w / "fixture_pose.pt") if (w / "fixture_pose.pt").exists() else None)
+         self.fixture_refiner = FixtureRefiner(CELL) if FIXTURE_REFINE else None
+         self.episodes: dict[str, EpisodeState] = {}
++        from ..lean_stack.controller import PocketController
++        self.m30_pocket = PocketController(Path(os.environ["RC_WEIGHTS_DIR"]) / "lean_stack" / "m30_pair_pose.pt", 30, tip_clearance=0.031)
+         self.kin.set_joints(np.asarray(CELL["home_q"]))
+         self.home_point, self.home_rot = self.kin.grip_point(1.0), self.kin.rotation()
+         dummy = np.zeros((360, 640, 3), np.uint8)  # warm the models once
+@@ -426,6 +429,29 @@
+             if a is not None:
+                 return self._out(a)
+             st.phase = "look"
++
++        if st.phase == "look":
++            goal = st.goals[st.gi]
++            sizes = {goal[key] for key in ("size_mm", "seat_mm") if goal.get(key) is not None}
++            if (
++                obs.get("task_id") != "bolt_and_nut_to_fixture"
++                and goal["shape"] == "nut" and goal["seat"] == "pocket" and sizes == {30}
++                and not any(goal.get(key) for key in ("on", "near", "size", "seat_size"))
++            ):
++                st.m30_pocket = copy.copy(self.m30_pocket)
++                st.m30_pocket.reset()
++                st.m30_pocket.command = st.q_cmd.copy()
++                st.phase = "m30_pocket"
++                st.notes.append(f"goal {st.gi}: wrist-guided M30 pocket")
++        if st.phase == "m30_pocket":
++            def estimate():
++                bgr = np.ascontiguousarray(decode_jpeg(obs["images"]["wrist"])[:, :, ::-1])
++                return st.m30_pocket.vision.predict(bgr, q)
++
++            action = st.m30_pocket.action(q, opening, estimate)
++            if st.m30_pocket.phase == "done":
++                self._next_goal(st)
++            return self._out(action)
+
+         if st.phase == "look":
+             goal = st.goals[st.gi]
+--- a/policy/rc_v1/fixture.py
++++ b/policy/rc_v1/fixture.py
+@@ -125,7 +125,7 @@
+     ]
+
+
+-def nut_lay_flat_stages(kin, q, part) -> list[Stage]:
++def nut_lay_flat_stages(kin, q, part, clearance=.011) -> list[Stage]:
+     """Tip an edge-standing nut over its bottom flat, then let the policy look again."""
+     p = CELL["parts"][part.part_id]
+     path = _Path(kin)
+@@ -140,7 +140,7 @@
+     forward = -axis if axis @ part.xy > 0. else axis
+     for direction in (forward, -forward):
+         walk = np.r_[direction, 0.]
+-        start = np.r_[part.xy, z] - (.5 * p["thickness"] + pad_half[0] + .011) * walk
++        start = np.r_[part.xy, z] - (.5 * p["thickness"] + pad_half[0] + clearance) * walk
+         finish = np.r_[part.xy, z] + .015 * walk
+         above = start + .145 * UP
+         rotation = tool_rotation(direction, current)
+--- a/policy/lean_stack/controller.py
++++ b/policy/lean_stack/controller.py
+@@ -23,7 +23,8 @@
+
+
+ class PocketController:
+-    def __init__(self, weights, size_mm=36):
++    def __init__(self, weights, size_mm=36, tip_clearance=0.011):
++        self.tip_clearance = tip_clearance
+         self.part_id = f"nut_m{size_mm}"
+         self.seat_id = f"hex_m{size_mm}"
+         self.kin = Kinematics()
+@@ -56,7 +57,7 @@
+             if self.tips >= 1:
+                 self.phase = "done"
+                 return
+-            self.mover.load(nut_lay_flat_stages(self.kin, q, self.part))
++            self.mover.load(nut_lay_flat_stages(self.kin, q, self.part, clearance=self.tip_clearance))
+             self.tips += 1
+             self.phase = "tip"
+         else:

@@ -19,7 +19,8 @@ from .vision import NutVision
 
 
 class PocketController:
-    def __init__(self, weights, size_mm=36):
+    def __init__(self, weights, size_mm=36, tip_clearance=None):
+        self.tip_clearance = tip_clearance
         self.part_id = f"nut_m{size_mm}"
         self.seat_id = f"hex_m{size_mm}"
         self.kin = Kinematics()
@@ -52,7 +53,11 @@ class PocketController:
             if self.tips >= 1:
                 self.phase = "done"
                 return
-            self.mover.load(nut_lay_flat_stages(self.kin, q, self.part))
+            if self.tip_clearance is None:
+                stages = nut_lay_flat_stages(self.kin, q, self.part)
+            else:
+                stages = nut_lay_flat_stages(self.kin, q, self.part, clearance=self.tip_clearance)
+            self.mover.load(stages)
             self.tips += 1
             self.phase = "tip"
         else:
