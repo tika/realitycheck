@@ -146,6 +146,60 @@ def checked_size(inst: "Instance", cam: Camera, size_model: dict | None = None) 
     return best
 
 
+# Metric size check of nut labels. The part detector reads nut sizes badly from the home look (first-look wrist
+# detections of lying nuts: 18 of 159 labelled right, natalie/pocket-fix; the M30 decoy nut read as M24 sends it
+# to the M24 pocket, which zeroes the task). The silhouette's width across the camera's line of sight, cast onto
+# a plane near the nut tops, hardly depends on the view: per camera it is a fixed multiple of the across-flats
+# (home wrist view, 159 lying nuts: M16 22-28, M24 35-41, M30 46-52, M36 56-62 mm; no overlap).
+NUT_ACROSS_FLATS = {"nut_m12": 0.018, "nut_m16": 0.024, "nut_m20": 0.030,
+                    "nut_m24": 0.036, "nut_m30": 0.046, "nut_m36": 0.055}
+NUT_WIDTH_PLANE = 0.02          # metres above the table the outline is cast onto
+NUT_WIDTH_SCALE = {"wrist": 1.065, "right": 1.14}   # measured width / across flats (left camera: too noisy)
+NUT_WIDTH_SCALE_ABOVE = 1.08    # a camera looking down at the nut (> 70 deg): between flats and corners
+NUT_RELABEL_MARGIN = 0.04       # log-ratio the measured width must favour another size by
+
+
+def nut_width(inst: "Instance", cam: Camera) -> tuple[float, float] | None:
+    """(width across the camera's horizontal line of sight in metres, camera elevation in degrees), or None."""
+    import cv2
+    cs, _ = cv2.findContours(inst.mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    if not cs:
+        return None
+    c = max(cs, key=cv2.contourArea).reshape(-1, 2).astype(float)
+    w = [cam.to_plane(uv, NUT_WIDTH_PLANE) for uv in c]
+    w = np.array([x[:2] for x in w if x is not None])
+    if len(w) < 8:
+        return None
+    centre = w.mean(0)
+    view = centre - np.asarray(cam.pos[:2], float)
+    horiz = float(np.linalg.norm(view))
+    elev = float(np.degrees(np.arctan2(float(cam.pos[2]) - NUT_WIDTH_PLANE, horiz)))
+    view = view / (horiz + 1e-9)
+    return float(np.ptp(w @ np.array([-view[1], view[0]]))), elev
+
+
+def checked_nut_size(inst: "Instance", cam: Camera) -> str:
+    """The instance's part id, with a nut's size replaced by the one its measured width fits clearly better.
+    A smaller size is never taken from a mask cut off by the image border (it only looks smaller)."""
+    if inst.part_id not in NUT_ACROSS_FLATS or inst.camera not in NUT_WIDTH_SCALE:
+        return inst.part_id
+    m = nut_width(inst, cam)
+    if m is None or m[0] <= 0:
+        return inst.part_id
+    width, elev = m
+    k = NUT_WIDTH_SCALE_ABOVE if elev > 70.0 else NUT_WIDTH_SCALE[inst.camera]
+    d = {pid: abs(float(np.log(width / (k * af)))) for pid, af in NUT_ACROSS_FLATS.items()}
+    best = min(d, key=d.get)
+    if best == inst.part_id or d[inst.part_id] - d[best] <= NUT_RELABEL_MARGIN:
+        return inst.part_id
+    if NUT_ACROSS_FLATS[best] < NUT_ACROSS_FLATS[inst.part_id]:
+        ys, xs = np.nonzero(inst.mask)
+        h, w = inst.mask.shape
+        if xs.min() <= 1 or ys.min() <= 1 or xs.max() >= w - 2 or ys.max() >= h - 2:
+            return inst.part_id
+    return best
+
+
 class Perception:
     def __init__(self, part_weights: str, seat_weights: str | None, device: str | None = None):
         from ultralytics import YOLO
@@ -153,10 +207,22 @@ class Perception:
         self.seats = YOLO(seat_weights) if seat_weights else None
         self.device = device
         self.size_check = os.environ.get("RC_SIZE_CHECK", "1") != "0"
+        self.nut_size_check = os.environ.get("RC_NUT_SIZE_CHECK", "1") != "0"
         self.size_model = load_size_model(part_weights)
 
     # ------------------------------------------------------------------ raw detections
     def detect_parts(self, img: np.ndarray, camera: str, conf: float = 0.25) -> list[Instance]:
+        # One look asks for many part ids in the same frame: run the network once per frame object.
+        cache = self.__dict__.setdefault("_det_cache", [])
+        for c_img, c_cam, c_conf, c_out in cache:
+            if c_img is img and c_cam == camera and c_conf == conf:
+                return list(c_out)
+        out = self._detect_parts(img, camera, conf)
+        cache.append((img, camera, conf, out))
+        del cache[:-3]
+        return list(out)
+
+    def _detect_parts(self, img: np.ndarray, camera: str, conf: float = 0.25) -> list[Instance]:
         r = self.parts.predict(img, imgsz=self.parts.overrides.get("imgsz", 640), conf=conf, retina_masks=True, verbose=False, device=self.device)[0]
         out = []
         if r.masks is None:
@@ -179,10 +245,13 @@ class Perception:
     size_check = True   # RC_SIZE_CHECK=0 turns the metric relabel off (set in __init__)
 
     def checked(self, insts: list[Instance], cam: Camera) -> list[Instance]:
-        if not self.size_check:
-            return insts
         for inst in insts:
-            new = checked_size(inst, cam, self.size_model)
+            if inst.part_id in NUT_ACROSS_FLATS:
+                new = checked_nut_size(inst, cam) if self.nut_size_check else inst.part_id
+            elif self.size_check:
+                new = checked_size(inst, cam, self.size_model)
+            else:
+                continue
             if new != inst.part_id:
                 inst.relabelled_from = inst.part_id
                 inst.part_id = new

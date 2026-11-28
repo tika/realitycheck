@@ -34,13 +34,15 @@ from .fixture import (LARGE_NUTS, bolt_insert_stages, bolt_pinch, nut_approach_s
 from .geometry import CELL, fixture_to_world, keypoint_local3, seat_local
 from .instructions import parse_goals
 from .kinematics import Kinematics
-from .perception import Perception, decode_jpeg, nominal_cameras
+from .perception import NUT_ACROSS_FLATS, Perception, decode_jpeg, nominal_cameras
 from .strategy import Mover, Stage, pick_stages, place_in_tray_stages
 
 KIT_TARGETS = {"bolt": ("bolt_m16x50", "bolt_m24x70", "bolt_m30x100"),
                "nut": ("nut_m24", "nut_m30", "nut_m36"),
                "washer": ("washer_m33",)}
 SIZE = {pid: (CELL["parts"][pid]["diameter"] or CELL["parts"][pid]["across_flats"] or 0.0) for pid in CELL["parts"]}
+NUT_IDS = tuple(NUT_ACROSS_FLATS)   # every nut class the detector has (kit and clutter)
+NUT_OTHER_RADIUS = 0.05             # metres: a classical nut this near a nut measured as another size is that nut
 REFINE_MAX_SHIFT = 0.04   # metres: a wrist re-look that moves the pinch further than this is distrusted
 CLASSICAL_FALLBACK = True   # no network detection of the wanted part: use the classical detector's
 # The classical detector may overrule the network's size label. Off: with the metric size check it dropped
@@ -133,11 +135,14 @@ class NataliePolicyV1(Policy):
             pids = tuple(p for p in pids if f"_m{goal['size_mm']}" in p) or pids
         # Every view, not just the first one that sees something: a size rule ("the smaller bolt") must
         # compare all candidates, or a lone decoy seen by the wrist camera gets picked (wrong part = 0).
+        # Nuts: collect every nut detection whatever its (metric-checked) size, so the wrist camera's reading of
+        # a part wins over a side camera's other reading of the same part, then keep the wanted sizes.
+        search = NUT_IDS if goal["shape"] == "nut" else pids
         ests = []
         for cam_name in ("wrist", "right", "left"):
             if cam_name not in views:
                 continue
-            for pid in pids:
+            for pid in search:
                 for e in self.perc.find_all(pid, {cam_name: views[cam_name]}, cams, order=(cam_name,)):
                     # One physical part can be detected twice with different size labels: anything within
                     # 3 cm of a kept part is the same part (keep the more confident label; wrist first).
@@ -146,6 +151,8 @@ class NataliePolicyV1(Policy):
                         ests.append(e)
                     elif cam_name == same[0].source and e.conf > same[0].conf:
                         ests[ests.index(same[0])] = e
+        others = [e for e in ests if e.part_id not in pids]   # nuts measured as another size
+        ests = [e for e in ests if e.part_id in pids]
         classical = None
         if CLASSICAL_VETO and ests:
             classical = self.perc.classical_parts(views, cams, fixture)
@@ -155,6 +162,9 @@ class NataliePolicyV1(Policy):
             # classical detector's parts of the wanted ids. Bright metal on a dark table, sized in millimetres.
             classical = classical if classical is not None else self.perc.classical_parts(views, cams, fixture)
             ests = [c for c in classical if c.part_id in pids]
+            # Not a part the network saw and measured as another size (classical xy of a lying nut can be
+            # ~3 cm off, so a wider radius than the duplicate test).
+            ests = [c for c in ests if not any(np.linalg.norm(c.xy - o.xy) <= NUT_OTHER_RADIUS for o in others)]
         if not ests:
             return None
         if goal["size"] in ("small", "large") and (len(ests) < 2 or len({e.part_id for e in ests}) < 2):
