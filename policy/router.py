@@ -57,7 +57,7 @@ MAX_DELTA = 0.05
 # family -> owners in order of preference: the first one that loaded and accepts the instruction gets the
 # episode; rc_v1 always accepts.
 ROUTES = {"ring": ("ring_act", "tika_v3"), "stand": ("tika_v3",), "stack": ("rc_v1",), "tray": ("rc_v1",),
-          "m36": ("rc_v1",), "pair": ("rc_v1",), "other": ("rc_v1",)}
+          "m36": ("pocket_act",), "pair": ("rc_v1",), "other": ("rc_v1",)}
 
 
 def family(instruction: str) -> str:
