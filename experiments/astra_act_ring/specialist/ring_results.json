@@ -1,0 +1,2275 @@
+{
+  "baseline": "keanucz/realitycheck-policy at 267b4478, weights b8a4275",
+  "policy": "public camera observations, goal views, proprioception, instruction",
+  "scope": "Local research panels. The synthetic stress profile is the team-authored WIDE profile. The developer case ring_30_side/76102 is part of off_pad.",
+  "panels": {
+    "off_pad": {
+      "expected": 16,
+      "baseline": {
+        "episodes": 16,
+        "completions": 15,
+        "mean_points": 83.547,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 66.47
+      },
+      "candidate": {
+        "episodes": 16,
+        "completions": 16,
+        "mean_points": 88.335,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 66.47
+      },
+      "paired_rows": [
+        {
+          "task": "ring_24_cross",
+          "seed": 76100,
+          "room": "real_cell",
+          "instruction": "Slip the M33 washer onto the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 89.8201319350918,
+            "steps": 187,
+            "protective_stop": null,
+            "peak_force_N": 58.53998393963936,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 89.8201319350918,
+            "steps": 187,
+            "protective_stop": null,
+            "peak_force_N": 58.53998393963936,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24_cross",
+          "seed": 76101,
+          "room": "industrial_bay",
+          "instruction": "Place the washer around the upright M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 103.97901812381264,
+            "steps": 161,
+            "protective_stop": null,
+            "peak_force_N": 62.26891423860472,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 103.97901812381264,
+            "steps": 161,
+            "protective_stop": null,
+            "peak_force_N": 62.26891423860472,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24_cross",
+          "seed": 76102,
+          "room": "office",
+          "instruction": "Slide the washer over the shank of the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 78.2306241232885,
+            "steps": 203,
+            "protective_stop": null,
+            "peak_force_N": 59.06409329724357,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 78.2306241232885,
+            "steps": 203,
+            "protective_stop": null,
+            "peak_force_N": 59.06409329724357,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24_cross",
+          "seed": 76103,
+          "room": "workshop",
+          "instruction": "Put the M33 washer over the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 102.0132106531468,
+            "steps": 162,
+            "protective_stop": null,
+            "peak_force_N": 66.00200219610305,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 102.0132106531468,
+            "steps": 162,
+            "protective_stop": null,
+            "peak_force_N": 66.00200219610305,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24_near",
+          "seed": 76100,
+          "room": "real_cell",
+          "instruction": "Slip the M33 washer onto the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 82.70453858933466,
+            "steps": 195,
+            "protective_stop": null,
+            "peak_force_N": 48.01722988793525,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 82.70453858933466,
+            "steps": 195,
+            "protective_stop": null,
+            "peak_force_N": 48.01722988793525,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24_near",
+          "seed": 76101,
+          "room": "industrial_bay",
+          "instruction": "Place the washer around the upright M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 77.37553975055171,
+            "steps": 165,
+            "protective_stop": null,
+            "peak_force_N": 50.18572463565425,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 77.37553975055171,
+            "steps": 165,
+            "protective_stop": null,
+            "peak_force_N": 50.18572463565425,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24_near",
+          "seed": 76102,
+          "room": "office",
+          "instruction": "Slide the washer over the shank of the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 73.88771632293512,
+            "steps": 188,
+            "protective_stop": null,
+            "peak_force_N": 49.8026734112468,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 73.88771632293512,
+            "steps": 188,
+            "protective_stop": null,
+            "peak_force_N": 49.8026734112468,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24_near",
+          "seed": 76103,
+          "room": "workshop",
+          "instruction": "Put the M33 washer over the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 99.11348707856331,
+            "steps": 171,
+            "protective_stop": null,
+            "peak_force_N": 48.20418539109432,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 99.11348707856331,
+            "steps": 171,
+            "protective_stop": null,
+            "peak_force_N": 48.20418539109432,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30_far",
+          "seed": 76100,
+          "room": "industrial_bay",
+          "instruction": "Slip the M33 washer onto the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 101.06766871039504,
+            "steps": 197,
+            "protective_stop": null,
+            "peak_force_N": 59.345979289212735,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 101.06766871039504,
+            "steps": 197,
+            "protective_stop": null,
+            "peak_force_N": 59.345979289212735,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30_far",
+          "seed": 76101,
+          "room": "office",
+          "instruction": "Place the washer around the upright M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 100.677181073588,
+            "steps": 194,
+            "protective_stop": null,
+            "peak_force_N": 66.4676824586989,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 100.677181073588,
+            "steps": 194,
+            "protective_stop": null,
+            "peak_force_N": 66.4676824586989,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30_far",
+          "seed": 76102,
+          "room": "workshop",
+          "instruction": "Slide the washer over the shank of the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 74.51488736425519,
+            "steps": 230,
+            "protective_stop": null,
+            "peak_force_N": 58.51492416006575,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 74.51488736425519,
+            "steps": 230,
+            "protective_stop": null,
+            "peak_force_N": 58.51492416006575,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30_far",
+          "seed": 76103,
+          "room": "real_cell",
+          "instruction": "Put the M33 washer over the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 74.06676503556423,
+            "steps": 189,
+            "protective_stop": null,
+            "peak_force_N": 55.02544900412647,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 74.06676503556423,
+            "steps": 189,
+            "protective_stop": null,
+            "peak_force_N": 55.02544900412647,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30_side",
+          "seed": 76100,
+          "room": "industrial_bay",
+          "instruction": "Slip the M33 washer onto the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 77.96109334280533,
+            "steps": 194,
+            "protective_stop": null,
+            "peak_force_N": 44.769218614789,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 77.96109334280533,
+            "steps": 194,
+            "protective_stop": null,
+            "peak_force_N": 44.769218614789,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30_side",
+          "seed": 76101,
+          "room": "office",
+          "instruction": "Place the washer around the upright M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 101.66576266274808,
+            "steps": 189,
+            "protective_stop": null,
+            "peak_force_N": 46.05288125196078,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 101.66576266274808,
+            "steps": 189,
+            "protective_stop": null,
+            "peak_force_N": 46.05288125196078,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30_side",
+          "seed": 76102,
+          "room": "workshop",
+          "instruction": "Slide the washer over the shank of the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 49.83282277172562,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 76.60986290002016,
+            "steps": 248,
+            "protective_stop": null,
+            "peak_force_N": 49.83282277172562,
+            "relook": "goal 0: washer reacquired from overhead, moved 82 mm",
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30_side",
+          "seed": 76103,
+          "room": "real_cell",
+          "instruction": "Put the M33 washer over the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 99.67627836948542,
+            "steps": 192,
+            "protective_stop": null,
+            "peak_force_N": 44.81443974591492,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 99.67627836948542,
+            "steps": 192,
+            "protective_stop": null,
+            "peak_force_N": 44.81443974591492,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        }
+      ]
+    },
+    "practice_pads": {
+      "expected": 16,
+      "baseline": {
+        "episodes": 16,
+        "completions": 14,
+        "mean_points": 81.447,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 54.91
+      },
+      "candidate": {
+        "episodes": 16,
+        "completions": 15,
+        "mean_points": 87.592,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 54.39
+      },
+      "paired_rows": [
+        {
+          "task": "ring_24",
+          "seed": 0,
+          "room": "real_cell",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 93.6475019949794,
+            "steps": 177,
+            "protective_stop": null,
+            "peak_force_N": 51.26536794850565,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 93.6475019949794,
+            "steps": 177,
+            "protective_stop": null,
+            "peak_force_N": 51.26536794850565,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 1,
+          "room": "industrial_bay",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 100.70607207744087,
+            "steps": 202,
+            "protective_stop": null,
+            "peak_force_N": 51.481040180269986,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 100.70607207744087,
+            "steps": 202,
+            "protective_stop": null,
+            "peak_force_N": 51.481040180269986,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 2,
+          "room": "office",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 52.68168351869681,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 52.68168351869681,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 3,
+          "room": "workshop",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 100.49338590990435,
+            "steps": 205,
+            "protective_stop": null,
+            "peak_force_N": 52.046641607111084,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 100.49338590990435,
+            "steps": 205,
+            "protective_stop": null,
+            "peak_force_N": 52.046641607111084,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 4,
+          "room": "real_cell",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 91.86015469285041,
+            "steps": 180,
+            "protective_stop": null,
+            "peak_force_N": 49.848018286450994,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 91.86015469285041,
+            "steps": 180,
+            "protective_stop": null,
+            "peak_force_N": 49.848018286450994,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 5,
+          "room": "industrial_bay",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 73.30665546132643,
+            "steps": 210,
+            "protective_stop": null,
+            "peak_force_N": 48.60301519223701,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 73.30665546132643,
+            "steps": 210,
+            "protective_stop": null,
+            "peak_force_N": 48.60301519223701,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 6,
+          "room": "office",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 101.35312180974776,
+            "steps": 180,
+            "protective_stop": null,
+            "peak_force_N": 48.5974009213081,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 101.35312180974776,
+            "steps": 180,
+            "protective_stop": null,
+            "peak_force_N": 48.5974009213081,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 7,
+          "room": "workshop",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 96.12285027655395,
+            "steps": 201,
+            "protective_stop": null,
+            "peak_force_N": 54.14223127753412,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 96.12285027655395,
+            "steps": 201,
+            "protective_stop": null,
+            "peak_force_N": 54.14223127753412,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 0,
+          "room": "industrial_bay",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 87.77351394646342,
+            "steps": 177,
+            "protective_stop": null,
+            "peak_force_N": 49.57603224642331,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 87.77351394646342,
+            "steps": 177,
+            "protective_stop": null,
+            "peak_force_N": 49.57603224642331,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 1,
+          "room": "office",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 95.20238946419869,
+            "steps": 205,
+            "protective_stop": null,
+            "peak_force_N": 51.54725222187076,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 95.20238946419869,
+            "steps": 205,
+            "protective_stop": null,
+            "peak_force_N": 51.54725222187076,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 2,
+          "room": "workshop",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 93.301415574837,
+            "steps": 181,
+            "protective_stop": null,
+            "peak_force_N": 51.80635117270499,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 93.301415574837,
+            "steps": 181,
+            "protective_stop": null,
+            "peak_force_N": 51.80635117270499,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 3,
+          "room": "real_cell",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 100.28378972354788,
+            "steps": 208,
+            "protective_stop": null,
+            "peak_force_N": 51.99286569869871,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 100.28378972354788,
+            "steps": 208,
+            "protective_stop": null,
+            "peak_force_N": 51.99286569869871,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 4,
+          "room": "industrial_bay",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 88.7068298101075,
+            "steps": 184,
+            "protective_stop": null,
+            "peak_force_N": 50.03117831624415,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 79.47406660785569,
+            "steps": 177,
+            "protective_stop": null,
+            "peak_force_N": 48.435183896503304,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 5,
+          "room": "office",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 50.85160372081934,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 99.05150635118348,
+            "steps": 199,
+            "protective_stop": null,
+            "peak_force_N": 54.28070219118123,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 6,
+          "room": "workshop",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 79.76371365418605,
+            "steps": 216,
+            "protective_stop": null,
+            "peak_force_N": 54.90682018734943,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 88.26619055657804,
+            "steps": 174,
+            "protective_stop": null,
+            "peak_force_N": 52.016744997150695,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 7,
+          "room": "real_cell",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 100.63482773310704,
+            "steps": 203,
+            "protective_stop": null,
+            "peak_force_N": 54.38862049151887,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 100.63482773310704,
+            "steps": 203,
+            "protective_stop": null,
+            "peak_force_N": 54.38862049151887,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        }
+      ]
+    },
+    "other_off_pad_layouts": {
+      "expected": 8,
+      "baseline": {
+        "episodes": 8,
+        "completions": 8,
+        "mean_points": 89.161,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 70.82
+      },
+      "candidate": {
+        "episodes": 8,
+        "completions": 8,
+        "mean_points": 89.161,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 70.82
+      },
+      "paired_rows": [
+        {
+          "task": "roq_0000",
+          "seed": 76621,
+          "room": "industrial_bay",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 91.23309957355035,
+            "steps": 179,
+            "protective_stop": null,
+            "peak_force_N": 63.54413987693717,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 91.23309957355035,
+            "steps": 179,
+            "protective_stop": null,
+            "peak_force_N": 63.54413987693717,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "roq_0001",
+          "seed": 76621,
+          "room": "office",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 79.24183928882695,
+            "steps": 191,
+            "protective_stop": null,
+            "peak_force_N": 60.46854872254154,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 79.24183928882695,
+            "steps": 191,
+            "protective_stop": null,
+            "peak_force_N": 60.46854872254154,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "roq_0002",
+          "seed": 76621,
+          "room": "workshop",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 76.9576051050184,
+            "steps": 185,
+            "protective_stop": null,
+            "peak_force_N": 58.109921120875015,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 76.9576051050184,
+            "steps": 185,
+            "protective_stop": null,
+            "peak_force_N": 58.109921120875015,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "roq_0003",
+          "seed": 76621,
+          "room": "real_cell",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 88.9802583223767,
+            "steps": 179,
+            "protective_stop": null,
+            "peak_force_N": 70.82476305345823,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 88.9802583223767,
+            "steps": 179,
+            "protective_stop": null,
+            "peak_force_N": 70.82476305345823,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "roq_0004",
+          "seed": 76621,
+          "room": "industrial_bay",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 75.45452250203277,
+            "steps": 307,
+            "protective_stop": null,
+            "peak_force_N": 47.22378155460497,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 75.45452250203277,
+            "steps": 307,
+            "protective_stop": null,
+            "peak_force_N": 47.22378155460497,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "roq_0005",
+          "seed": 76621,
+          "room": "office",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 100.07719501788696,
+            "steps": 211,
+            "protective_stop": null,
+            "peak_force_N": 50.86381821631637,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 100.07719501788696,
+            "steps": 211,
+            "protective_stop": null,
+            "peak_force_N": 50.86381821631637,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "roq_0006",
+          "seed": 76621,
+          "room": "workshop",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 98.89614902398937,
+            "steps": 229,
+            "protective_stop": null,
+            "peak_force_N": 47.56174921818886,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 98.89614902398937,
+            "steps": 229,
+            "protective_stop": null,
+            "peak_force_N": 47.56174921818886,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "roq_0007",
+          "seed": 76621,
+          "room": "real_cell",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 102.45002913231625,
+            "steps": 179,
+            "protective_stop": null,
+            "peak_force_N": 42.41808841709978,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 102.45002913231625,
+            "steps": 179,
+            "protective_stop": null,
+            "peak_force_N": 42.41808841709978,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        }
+      ]
+    },
+    "synthetic_stress": {
+      "expected": 4,
+      "baseline": {
+        "episodes": 4,
+        "completions": 2,
+        "mean_points": 50.576,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 61.56
+      },
+      "candidate": {
+        "episodes": 4,
+        "completions": 4,
+        "mean_points": 96.134,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 61.56
+      },
+      "paired_rows": [
+        {
+          "task": "ring_24_cross",
+          "seed": 80416,
+          "room": "sampled_by_profile",
+          "instruction": "Slip the M33 washer onto the standing M24 bolt.",
+          "profile": "eval",
+          "baseline": {
+            "completed": true,
+            "points": 98.76614881796792,
+            "steps": 212,
+            "protective_stop": null,
+            "peak_force_N": 54.01077149090836,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 98.76614881796792,
+            "steps": 212,
+            "protective_stop": null,
+            "peak_force_N": 54.01077149090836,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24_cross",
+          "seed": 80417,
+          "room": "sampled_by_profile",
+          "instruction": "Place the washer around the upright M24 bolt.",
+          "profile": "eval",
+          "baseline": {
+            "completed": true,
+            "points": 103.53779259148956,
+            "steps": 166,
+            "protective_stop": null,
+            "peak_force_N": 61.56445002230555,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 103.53779259148956,
+            "steps": 166,
+            "protective_stop": null,
+            "peak_force_N": 61.56445002230555,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30_side",
+          "seed": 80416,
+          "room": "sampled_by_profile",
+          "instruction": "Slip the M33 washer onto the standing M30 bolt.",
+          "profile": "eval",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 45.130211652570615,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 97.98081352932995,
+            "steps": 244,
+            "protective_stop": null,
+            "peak_force_N": 45.130211652570615,
+            "relook": "goal 0: washer reacquired from overhead, moved 78 mm",
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30_side",
+          "seed": 80417,
+          "room": "sampled_by_profile",
+          "instruction": "Place the washer around the upright M30 bolt.",
+          "profile": "eval",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 0.0,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 84.25037942318778,
+            "steps": 632,
+            "protective_stop": null,
+            "peak_force_N": 47.45287343949345,
+            "relook": "goal 0: washer reacquired from overhead, moved 85 mm",
+            "route": "route: ring -> rc_v1"
+          }
+        }
+      ]
+    },
+    "act_practice_only": {
+      "expected": 16,
+      "baseline": {
+        "episodes": 16,
+        "completions": 14,
+        "mean_points": 81.447,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 54.91
+      },
+      "candidate": {
+        "episodes": 16,
+        "completions": 16,
+        "mean_points": 89.837,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 55.47
+      },
+      "paired_rows": [
+        {
+          "task": "ring_24",
+          "seed": 0,
+          "room": "real_cell",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 93.6475019949794,
+            "steps": 177,
+            "protective_stop": null,
+            "peak_force_N": 51.26536794850565,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 88.91504950791257,
+            "steps": 219,
+            "protective_stop": null,
+            "peak_force_N": 51.11247159539853,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 1,
+          "room": "industrial_bay",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 100.70607207744087,
+            "steps": 202,
+            "protective_stop": null,
+            "peak_force_N": 51.481040180269986,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 72.49265750418672,
+            "steps": 224,
+            "protective_stop": null,
+            "peak_force_N": 55.47057127503774,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 2,
+          "room": "office",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 52.68168351869681,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 92.5753627534803,
+            "steps": 220,
+            "protective_stop": null,
+            "peak_force_N": 54.31794405935202,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 3,
+          "room": "workshop",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 100.49338590990435,
+            "steps": 205,
+            "protective_stop": null,
+            "peak_force_N": 52.046641607111084,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 99.15037499278844,
+            "steps": 225,
+            "protective_stop": null,
+            "peak_force_N": 53.41594727624283,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 4,
+          "room": "real_cell",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 91.86015469285041,
+            "steps": 180,
+            "protective_stop": null,
+            "peak_force_N": 49.848018286450994,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 96.09470455553749,
+            "steps": 217,
+            "protective_stop": null,
+            "peak_force_N": 52.10799558407865,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 5,
+          "room": "industrial_bay",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 73.30665546132643,
+            "steps": 210,
+            "protective_stop": null,
+            "peak_force_N": 48.60301519223701,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 96.25632571568791,
+            "steps": 219,
+            "protective_stop": null,
+            "peak_force_N": 52.84598324746736,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 6,
+          "room": "office",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 101.35312180974776,
+            "steps": 180,
+            "protective_stop": null,
+            "peak_force_N": 48.5974009213081,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 84.17440550608696,
+            "steps": 219,
+            "protective_stop": null,
+            "peak_force_N": 50.24919929269301,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 7,
+          "room": "workshop",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 96.12285027655395,
+            "steps": 201,
+            "protective_stop": null,
+            "peak_force_N": 54.14223127753412,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 87.57462334365995,
+            "steps": 223,
+            "protective_stop": null,
+            "peak_force_N": 54.95944669520012,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 0,
+          "room": "industrial_bay",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 87.77351394646342,
+            "steps": 177,
+            "protective_stop": null,
+            "peak_force_N": 49.57603224642331,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 89.59312176226891,
+            "steps": 215,
+            "protective_stop": null,
+            "peak_force_N": 51.112670127234296,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 1,
+          "room": "office",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 95.20238946419869,
+            "steps": 205,
+            "protective_stop": null,
+            "peak_force_N": 51.54725222187076,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 89.38553827984546,
+            "steps": 222,
+            "protective_stop": null,
+            "peak_force_N": 55.473062811830154,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 2,
+          "room": "workshop",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 93.301415574837,
+            "steps": 181,
+            "protective_stop": null,
+            "peak_force_N": 51.80635117270499,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 91.9426211620343,
+            "steps": 214,
+            "protective_stop": null,
+            "peak_force_N": 54.331587194808876,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 3,
+          "room": "real_cell",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 100.28378972354788,
+            "steps": 208,
+            "protective_stop": null,
+            "peak_force_N": 51.99286569869871,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 91.62999072218963,
+            "steps": 228,
+            "protective_stop": null,
+            "peak_force_N": 53.42818177310319,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 4,
+          "room": "industrial_bay",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 88.7068298101075,
+            "steps": 184,
+            "protective_stop": null,
+            "peak_force_N": 50.03117831624415,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 93.10225069825034,
+            "steps": 215,
+            "protective_stop": null,
+            "peak_force_N": 52.10454422804364,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 5,
+          "room": "office",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 50.85160372081934,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 91.2054294760335,
+            "steps": 217,
+            "protective_stop": null,
+            "peak_force_N": 52.846062780965816,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 6,
+          "room": "workshop",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 79.76371365418605,
+            "steps": 216,
+            "protective_stop": null,
+            "peak_force_N": 54.90682018734943,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 83.07847676734563,
+            "steps": 220,
+            "protective_stop": null,
+            "peak_force_N": 50.25409010646562,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 7,
+          "room": "real_cell",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 100.63482773310704,
+            "steps": 203,
+            "protective_stop": null,
+            "peak_force_N": 54.38862049151887,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 90.22006394389474,
+            "steps": 220,
+            "protective_stop": null,
+            "peak_force_N": 54.577814613677525,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        }
+      ]
+    },
+    "small_washer_experiment": {
+      "expected": 8,
+      "baseline": {
+        "episodes": 8,
+        "completions": 0,
+        "mean_points": 0.0,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 60.78
+      },
+      "candidate": {
+        "episodes": 8,
+        "completions": 0,
+        "mean_points": 0.292,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 60.38
+      },
+      "paired_rows": [
+        {
+          "task": "bench_w16",
+          "seed": 77310,
+          "room": "office",
+          "instruction": "Slip the M16 washer onto the standing M16 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 0.0,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": false,
+            "points": 0.7496290764935203,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 45.478811345160544,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "bench_w16",
+          "seed": 77311,
+          "room": "workshop",
+          "instruction": "Slip the M16 washer onto the standing M16 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 58.252540876152274,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": false,
+            "points": 0.4808780983188255,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 50.62258645205972,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "bench_w16",
+          "seed": 77312,
+          "room": "real_cell",
+          "instruction": "Slip the M16 washer onto the standing M16 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 42.6899971192419,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": false,
+            "points": 0.8135439994538946,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 50.18507772539774,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "bench_w16",
+          "seed": 77313,
+          "room": "industrial_bay",
+          "instruction": "Slip the M16 washer onto the standing M16 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 0.0,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 49.08730532871207,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "bench_w20",
+          "seed": 77310,
+          "room": "workshop",
+          "instruction": "Slip the M20 washer onto the standing M16 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 0.0,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 58.35605324841949,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "bench_w20",
+          "seed": 77311,
+          "room": "real_cell",
+          "instruction": "Slip the M20 washer onto the standing M16 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 60.779287031414995,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 57.739184305130436,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "bench_w20",
+          "seed": 77312,
+          "room": "industrial_bay",
+          "instruction": "Slip the M20 washer onto the standing M16 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 46.7462063503671,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": false,
+            "points": 0.29130878431498186,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 59.70989900687768,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        },
+        {
+          "task": "bench_w20",
+          "seed": 77313,
+          "room": "office",
+          "instruction": "Slip the M20 washer onto the standing M16 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 0.0,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 60.382276838034386,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          }
+        }
+      ]
+    },
+    "gated_act_fresh_pads": {
+      "expected": 8,
+      "baseline": {
+        "episodes": 8,
+        "completions": 8,
+        "mean_points": 87.39,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 53.65
+      },
+      "candidate": {
+        "episodes": 8,
+        "completions": 6,
+        "mean_points": 65.369,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 54.3
+      },
+      "paired_rows": [
+        {
+          "task": "ring_24",
+          "seed": 80520,
+          "room": "real_cell",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 91.77670031345066,
+            "steps": 177,
+            "protective_stop": null,
+            "peak_force_N": 52.81444535996087,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 86.66025182321948,
+            "steps": 214,
+            "protective_stop": null,
+            "peak_force_N": 51.23309596994868,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 80521,
+          "room": "industrial_bay",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 76.1421594242089,
+            "steps": 210,
+            "protective_stop": null,
+            "peak_force_N": 49.698355493556576,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 89.82155217301973,
+            "steps": 225,
+            "protective_stop": null,
+            "peak_force_N": 54.141009943539146,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 80522,
+          "room": "office",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 102.53085259529483,
+            "steps": 178,
+            "protective_stop": null,
+            "peak_force_N": 50.07805386278157,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 88.85074426006662,
+            "steps": 218,
+            "protective_stop": null,
+            "peak_force_N": 54.132774638536524,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_24",
+          "seed": 80523,
+          "room": "workshop",
+          "instruction": "Place the M33 washer around the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 83.99263196115447,
+            "steps": 206,
+            "protective_stop": null,
+            "peak_force_N": 53.65237173584611,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 74.2988940298686,
+            "steps": 226,
+            "protective_stop": null,
+            "peak_force_N": 53.801633839172645,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 80524,
+          "room": "real_cell",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 96.04608166846917,
+            "steps": 176,
+            "protective_stop": null,
+            "peak_force_N": 53.439054644079064,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": false,
+            "points": 3.3035129936926246,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 51.52392812797634,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 80525,
+          "room": "industrial_bay",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 74.72693652519044,
+            "steps": 204,
+            "protective_stop": null,
+            "peak_force_N": 52.833855504757615,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 92.85216202263578,
+            "steps": 221,
+            "protective_stop": null,
+            "peak_force_N": 53.51981319164211,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 80526,
+          "room": "office",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 73.72585917483659,
+            "steps": 177,
+            "protective_stop": null,
+            "peak_force_N": 51.54481012018592,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 84.37991338126795,
+            "steps": 214,
+            "protective_stop": null,
+            "peak_force_N": 54.14965949801682,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        },
+        {
+          "task": "ring_30",
+          "seed": 80527,
+          "room": "workshop",
+          "instruction": "Place the M33 washer around the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 100.17480560739438,
+            "steps": 202,
+            "protective_stop": null,
+            "peak_force_N": 53.20746355353632,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": false,
+            "points": 2.786762997387898,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 54.30485958229421,
+            "relook": null,
+            "route": "route: ring -> ring_act"
+          }
+        }
+      ]
+    },
+    "gated_act_off_pad": {
+      "expected": 8,
+      "baseline": {
+        "episodes": 8,
+        "completions": 7,
+        "mean_points": 76.548,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 50.19
+      },
+      "candidate": {
+        "episodes": 8,
+        "completions": 8,
+        "mean_points": 85.967,
+        "protective_stops": 0,
+        "over_150N": 0,
+        "max_N": 50.19
+      },
+      "paired_rows": [
+        {
+          "task": "ring_24_near",
+          "seed": 76100,
+          "room": "real_cell",
+          "instruction": "Slip the M33 washer onto the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 82.70453858933466,
+            "steps": 195,
+            "protective_stop": null,
+            "peak_force_N": 48.01722988793525,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 82.70453858933466,
+            "steps": 195,
+            "protective_stop": null,
+            "peak_force_N": 48.01722988793525,
+            "relook": null,
+            "route": "route: ring -> ring_act declined (ring scene: washer (0.762, -0.475) 160 mm from pad 1, bolt (0.528, -0.352) 104 mm from pad 0 (tolerance 45 mm): off the pads) -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24_near",
+          "seed": 76101,
+          "room": "industrial_bay",
+          "instruction": "Place the washer around the upright M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 77.37553975055171,
+            "steps": 165,
+            "protective_stop": null,
+            "peak_force_N": 50.18572463565425,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 77.37553975055171,
+            "steps": 165,
+            "protective_stop": null,
+            "peak_force_N": 50.18572463565425,
+            "relook": null,
+            "route": "route: ring -> ring_act declined (ring scene: washer (0.763, -0.437) 145 mm from pad 2, bolt (0.734, -0.274) 85 mm from pad 2 (tolerance 45 mm): off the pads) -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24_near",
+          "seed": 76102,
+          "room": "office",
+          "instruction": "Slide the washer over the shank of the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 73.88771632293512,
+            "steps": 188,
+            "protective_stop": null,
+            "peak_force_N": 49.8026734112468,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 73.88771632293512,
+            "steps": 188,
+            "protective_stop": null,
+            "peak_force_N": 49.8026734112468,
+            "relook": null,
+            "route": "route: ring -> ring_act declined (ring scene: washer (0.771, -0.464) 168 mm from pad 2, bolt (0.569, -0.354) 70 mm from pad 0 (tolerance 45 mm): off the pads) -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_24_near",
+          "seed": 76103,
+          "room": "workshop",
+          "instruction": "Put the M33 washer over the standing M24 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 99.11348707856331,
+            "steps": 171,
+            "protective_stop": null,
+            "peak_force_N": 48.20418539109432,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 99.11348707856331,
+            "steps": 171,
+            "protective_stop": null,
+            "peak_force_N": 48.20418539109432,
+            "relook": null,
+            "route": "route: ring -> ring_act declined (ring scene: washer (0.767, -0.426) 134 mm from pad 2, bolt (0.737, -0.267) 84 mm from pad 2 (tolerance 45 mm): off the pads) -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30_side",
+          "seed": 76100,
+          "room": "industrial_bay",
+          "instruction": "Slip the M33 washer onto the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 77.96109334280533,
+            "steps": 194,
+            "protective_stop": null,
+            "peak_force_N": 44.769218614789,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 77.96109334280533,
+            "steps": 194,
+            "protective_stop": null,
+            "peak_force_N": 44.769218614789,
+            "relook": null,
+            "route": "route: ring -> ring_act declined (ring scene: washer (0.823, -0.523) 220 mm from pad 1, bolt (0.607, -0.411) 90 mm from pad 1 (tolerance 45 mm): off the pads) -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30_side",
+          "seed": 76101,
+          "room": "office",
+          "instruction": "Place the washer around the upright M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 101.66576266274808,
+            "steps": 189,
+            "protective_stop": null,
+            "peak_force_N": 46.05288125196078,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 101.66576266274808,
+            "steps": 189,
+            "protective_stop": null,
+            "peak_force_N": 46.05288125196078,
+            "relook": null,
+            "route": "route: ring -> ring_act declined (ring scene: washer (0.812, -0.482) 181 mm from pad 2, bolt (0.750, -0.241) 87 mm from pad 2 (tolerance 45 mm): off the pads) -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30_side",
+          "seed": 76102,
+          "room": "workshop",
+          "instruction": "Slide the washer over the shank of the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": false,
+            "points": 0.0,
+            "steps": 1200,
+            "protective_stop": null,
+            "peak_force_N": 49.83282277172562,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 79.01450315269491,
+            "steps": 249,
+            "protective_stop": null,
+            "peak_force_N": 49.83282277172562,
+            "relook": "goal 0: washer reacquired from overhead, moved 82 mm",
+            "route": "route: ring -> ring_act declined (ring scene: washer (0.838, -0.460) 161 mm from pad 2, bolt (0.648, -0.413) 99 mm from pad 1 (tolerance 45 mm): off the pads) -> rc_v1"
+          }
+        },
+        {
+          "task": "ring_30_side",
+          "seed": 76103,
+          "room": "real_cell",
+          "instruction": "Put the M33 washer over the standing M30 bolt.",
+          "profile": "public",
+          "baseline": {
+            "completed": true,
+            "points": 99.67627836948542,
+            "steps": 192,
+            "protective_stop": null,
+            "peak_force_N": 44.81443974591492,
+            "relook": null,
+            "route": "route: ring -> rc_v1"
+          },
+          "candidate": {
+            "completed": true,
+            "points": 96.01699723830927,
+            "steps": 191,
+            "protective_stop": null,
+            "peak_force_N": 45.27580226797322,
+            "relook": null,
+            "route": "route: ring -> ring_act declined (ring scene: washer (0.821, -0.503) 202 mm from pad 2, bolt (0.739, -0.267) 82 mm from pad 2 (tolerance 45 mm): off the pads) -> rc_v1"
+          }
+        }
+      ]
+    }
+  }
+}

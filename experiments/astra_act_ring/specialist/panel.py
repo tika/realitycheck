@@ -1,13 +1,18 @@
 """Run one packaged router on specified ring layouts with public observations and force stops."""
 
 import argparse
-import os
 import json
+import os
 from pathlib import Path
 
-from policy.router import RouterPolicy
+if os.environ.get("RING_SPECIALIST") == "1":
+    from policy.ring_specialist import RingSpecialistPolicy as RouterPolicy
+else:
+    from policy.router import RouterPolicy
+
 from rc_engine.schema import _jpeg_b64, encode_proprio, parse_action
 from rc_engine.tasks.tabletop import TabletopEnv, load_task_file
+
 PRACTICE = Path(__file__).resolve().parent / "layouts"
 
 
@@ -38,15 +43,20 @@ def run(args):
         profile = "eval"
     policy = RouterPolicy()
     policy.load()
-    for task in args.tasks:
+    for task_index, task in enumerate(args.tasks):
         spec = load_task_file(args.practice / f"{task}.json", default_visibility="public")
         env = TabletopEnv(spec)
         env.render = False
         try:
             for seed in range(args.first, args.first + args.count):
-                rooms = ("real_cell","industrial_bay","office","workshop")
-                room = os.environ.get("RING_ROOM") or rooms[(seed + list(args.tasks).index(task)) % 4]
-                obs = env.reset(seed, options={"profile":profile,"room": room})
+                rooms = ("real_cell", "industrial_bay", "office", "workshop")
+                room = os.environ.get("RING_ROOM") or rooms[(seed + task_index) % 4]
+                options = {"profile": profile}
+                if profile == "public":
+                    options["room"] = room
+                else:
+                    room = "sampled_by_profile"
+                obs = env.reset(seed, options=options)
                 goal = env.spec.episode_goal.jpeg(90)
                 episode = f"{task}-{seed}"
                 instruction = env.spec.sentence()
@@ -87,11 +97,15 @@ def run(args):
                         {
                             "policy": "router",
                             "task": task,
-                            "seed": seed,"room":room,"profile":profile,"instruction":instruction,
+                            "seed": seed,
+                            "room": room,
+                            "profile": profile,
+                            "instruction": instruction,
                             "score": result.score,
                             "success": result.success,
                             "stop": env.protective_stop,
-                            "calls": calls, "peaks": env.safety_peaks,
+                            "calls": calls,
+                            "peaks": env.safety_peaks,
                             "steps": step + 1,
                             "notes": getattr(policy.episodes.get(episode), "notes", []),
                         }
