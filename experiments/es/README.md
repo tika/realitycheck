@@ -17,3 +17,13 @@ $PY es.py --set lift=0.20 hover=0.05 --out runs/bad_init    # start from broken 
 ```
 
 `RC_ENGINE_SRC` overrides the engine source path.
+
+## Fixture expert (`bolt_and_nut_to_fixture`)
+
+`fixture_expert.py` (privileged state, not a submission): lying M16 is pinched across the shank, the hand is
+turned so the bolt's in-hand axis points up, and the tip is servoed into `bore_m16`. Leaning M16 and edge nuts
+are first set down flat away from the fixture and regrasped. Held-out seeds 100-129: 26/30 success, mean 70.5.
+
+```sh
+PYTHONPATH=. $PY fixture_eval.py $(seq 100 129)
+```
