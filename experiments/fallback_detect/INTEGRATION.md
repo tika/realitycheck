@@ -1,0 +1,150 @@
+# Classical fallback part detector: how the policy uses it
+
+Measured 28 Nov 2026 against policy copy `1268acd`. No simulator was run: every number below is perception on
+recorded frames. Whether the arm then completes a task with these targets is NOT measured.
+
+## What it is
+
+`fallback_detect.py` (numpy + OpenCV, no network, no weights). One entry point:
+
+```python
+parts = find_parts(image_bgr, camera=None, fixture=None, kit_only=False)   # -> list[Part], best first
+```
+
+Each `Part` has `kind` (bolt, nut, washer), `size` (m16, m24, m30, m36, m33), `part_id` (the cell.json id),
+`conf` (0 to 1), `mask` and `contour`, `centre_px`, `xy` (world), `pose` (a hint), `truncated`, and for bolts
+`head_px` (head centre) and `tip_px` (shank end), the same two keypoints as the engine's `bolt_points`.
+
+How: bright unsaturated pixels grown from very bright seeds (thresholds follow the table's tone per scene),
+spread a few pixels into pixels colder than the table (a bolt head's unlit faces), blobs kept if they lie in
+the workspace rectangle on the table plane and are not on the cyan block. Each blob is then compared (IoU)
+with the rendered silhouette of every catalogue part in every resting pose at that spot, using the real
+camera. The size class is therefore metric: 60 / 85 / 119 mm bolts cannot be confused by appearance.
+
+cv2: `perception.py` does not import cv2 at module level today, but already imports it lazily inside
+`Perception.orient` (nut branch), and `geometry.calibrate_camera` does the same. The patch keeps that style
+(`from . import fallback_detect` inside the method). No new dependency.
+
+## The patch
+
+`perception_fallback.diff` (unified, `-p1`, against the `policy-1268acd` copy). Three files:
+
+| file | change |
+|---|---|
+| `policy/rc_v1/fallback_detect.py` | new, byte-identical to the file in this folder |
+| `policy/rc_v1/perception.py` | `Perception.classical_parts(views, cams, fixture)`, `_classical_estimate`, `classical_veto`; two fields on `PartEstimate` (`detector`, `truncated`); three constants |
+| `policy/rc_v1/policy.py` | `NataliePolicyV1._choose`: veto, then fallback; flags `CLASSICAL_FALLBACK`, `CLASSICAL_VETO` |
+
+Apply: `patch -p1 -d <policy repo root> < perception_fallback.diff` (or `git apply`). Checked: applies to a
+fresh copy of `policy-1268acd`, result identical to the copy that was tested, all three files compile, and
+`policy.rc_v1.policy` imports.
+
+Where it hooks in: `_choose` is the only place a target is picked (it is what returns None before the
+"look failed (fixture=True, target=False)" note).
+
+1. The network runs exactly as before over wrist, right, left.
+2. Veto (`CLASSICAL_VETO`): if the network returned estimates, the classical detector runs on the right
+   frame; a network estimate is dropped when a classical part of the same shape lies within 3 cm, has another
+   size, confidence at least 0.60, is not cut by the image border, and no classical part there agrees.
+3. Fallback (`CLASSICAL_FALLBACK`): if no estimate is left, the classical parts with the wanted ids become
+   the candidates. The rest of `_choose` (size rules, near rules, confidence) is unchanged.
+
+`classical_parts` turns each `Part` into the same `PartEstimate` the network path makes: an `Instance` is
+built from the classical mask and passed through the existing `locate` and `orient` (so nuts still get
+`flat_yaw`), then bolts get `head_px` / `tip_px` / `axis_xy` from the fitted model. For bolts the pixel cast
+to the table as `xy` is the centre of mass interpolated between tip and head, because `fixture.bolt_pinch`
+treats `xy` as the centre of mass: 2.8 mm median (4.9 p90) from the true one on the 194 lying bolts, the
+same as the mask centroid the network path uses (2.8 / 6.1), where the fitted model's middle was 10.7 mm off. Frames in the policy are
+RGB; the method converts to BGR. It uses `cams["right"]`, which is the calibrated camera after
+`calibrate_sides`. Right view only (`order=("right",)`): left and wrist are untested.
+
+To switch it off without reverting: set both flags to False in `policy.py`.
+
+## Measured: 160 labelled right-camera scenes, 290 bolts (`evaluate.py`)
+
+Found = a bolt detection within 40 px of the true midpoint. Right = one with the true part id (the rule of
+`tune/measure.py`). YOLO numbers are read from `tune/results.json`.
+
+| pose | n | classical found / right | YOLO found / right | union right |
+|---|---|---|---|---|
+| lying | 194 | 194 / 194 | 116 / 84 | 194 |
+| leaning | 51 | 51 / 51 | 30 / 22 | 51 |
+| standing | 45 | 45 / 45 | 41 / 25 | 45 |
+| all | 290 | 290 / 290 | 187 / 131 | 290 |
+
+Per part id (right): M16 140/140 (YOLO 49), M24 100/100 (YOLO 35), M30 50/50 (YOLO 47).
+
+| pixel error, median / p90 | classical | YOLO (its 131 detections) |
+|---|---|---|
+| head | 0.8 / 1.9 px | 3.4 / 5.2 px |
+| tip | 0.8 / 2.7 px | 2.5 / 4.0 px |
+
+- False bolt detections: 0 in 160 images.
+- `camera=None` (nominal right camera): also 290 / 290, head 0.7 / 2.0 px, tip 1.0 / 2.9 px. What gets
+  worse is the world position: bolt middle 2.0 mm median (3.7 p90) for lying bolts with the true camera,
+  20.9 mm median with the nominal one. So None is fine for "which part, what size", not for where to grasp.
+- Runtime per 640x360 frame on this Mac: median 25.5 ms, worst 59.6 ms when idle (median 49 ms, worst
+  129 ms while a YOLO job ran beside it).
+- The policy's own `classify_bolt_pose` fed with the classical pixels: lying 186/194 (8 called standing),
+  leaning 45/51 (6 called lying), standing 45/45. With YOLO pixels it was 127 right of the 131 it detected.
+- The detector's own `pose` hint is weak for upright bolts (leaning called lying 36 of 51, standing called
+  lying 6 of 45). Do not use it; the patch does not.
+
+These 160 scenes are the ones the thresholds were tuned on (and only 100 of the frames are distinct), so
+290 / 290 is an in-sample number. Along the way it was 259, then 287, then 290.
+
+## Held-out and unlabelled frames (no truth, checked against the instruction)
+
+- `runs/candidate-85c3dbc-public`, seeds 900 to 919, 40 start frames never used for tuning, nominal camera:
+  all 20 `bolt_and_nut_to_fixture` frames show one M16 bolt, one M24 bolt and one M30 nut; the 20
+  `bolt_to_tray` frames show exactly one M30 bolt (10) or one M33 washer (10), and that is the part the
+  instruction names in 20 of 20. Some frames also show a kit-size nut (M24) that no instruction mentions;
+  whether those are real M24 nuts or smaller decoys read large is unknown. Agreement with the task, not a
+  labelled score.
+- `runs/head-1268acd-hidden`, 96 start frames (12 tasks x 8 seeds), nominal camera: the instructed bolt
+  is found with the instructed size in 96 of 96. The M33 washer in 28 of 32 (ring and stack tasks). The
+  instructed nut in 32 of 40 (M24 14/16, M30 6/8, M36 12/16 counting each pair task). The misses I looked at
+  are parts cut by the bottom image border, read one size small or as the other round part.
+
+## Does a "look failed" frame now get a target?
+
+`scratchpad/fallback/check_integration.py` loads the patched copy with the real weights
+(`weights-85c3dbc`, the ones `tune/measure.py` used) and calls `NataliePolicyV1._choose` for every supported
+goal of the 96 hidden episodes, right frame only, flags off and then on:
+
+- 152 goals. No target with the flags off: 113. Of those, a target with the flags on: 101.
+- Goals that logged "look failed" in the real run: 95. With a target after the patch: 88.
+- Every target named by size in the instruction has that size (126 of 126).
+- The veto changed 0 choices on these frames (it is unexercised here, see doubts).
+- Still no target: 12 (4 washers, 8 nuts). Ten are cut by the bottom image border and read as another
+  size or as the other round part. Two (the M36 nut of seed 5, standing on edge) are sized M36 with the
+  nominal camera but not through the policy path; I did not find out why.
+- 36 of the new targets are flagged `truncated`: right kind and size, position less sure.
+
+Limits of this check: right frame only (the judged look also has wrist and left, not stored with poses), the
+fixture pose came from the right frame alone (found in 114 of 152 goal rows; without it the camera stays
+nominal), and nothing moved.
+
+## Known failure modes
+
+- A part cut by the image border: size from the visible arc only. Washers and nuts near the camera sit at
+  the bottom edge in about half the hidden seeds. Confidence is multiplied by 0.7 and `truncated` is set.
+- A bolt overlapping the cyan block in the image (the leaning M16 case): JPEG chroma bleeds cyan into the
+  shank. It cost 3 bolts in an earlier version; the current one reads them right.
+- Parts already on the block (tray, bores) are ignored on purpose (blobs mostly inside the fixture outline),
+  so this cannot verify a placement.
+- Two parts touching make one blob and are read as one wrong part or rejected.
+- A table that is grey rather than warm brown, or lit so that it is brighter than about V 100 with low
+  saturation, would break the segmentation. Seen once in the data (seed 3), handled; not guaranteed.
+- Leaning bolts are only modelled head-down, 40 to 70 degrees, near the block (all 51 in the data are).
+- Nuts standing on an edge are detected and sized (`pose="on_edge"`), but the policy's nut grasp assumes a
+  flat nut; the patch passes them through like the network path does.
+- Workspace rectangle (x 0.30 to 1.02, y -0.82 to 0.68 m) is my estimate from the frames, not from the cell
+  drawing. Parts outside it are ignored.
+
+## Files
+
+- `fallback_detect.py` detector
+- `evaluate.py` the tables above (`--camera nominal`, `--overlays <dir>`)
+- `test_fallback_detect.py` 44 tests: 6 recorded frames in `tests/data/` and synthetic scenes
+- `perception_fallback.diff` the patch
