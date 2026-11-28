@@ -373,7 +373,12 @@ class NataliePolicyV1(Policy):
                 st.phase = "nut_relook"
                 return self._act(st, obs)
             if goal["seat"] == "pocket" and st.target.part_id in LARGE_NUTS:
-                st.mover.load(nut_approach_stages(self.kin, q, st.target))
+                try:
+                    st.mover.load(nut_approach_stages(self.kin, q, st.target))
+                except ValueError as exc:   # no checked joint path: skip this goal, keep the others
+                    st.notes.append(f"goal {st.gi}: nut approach declined ({exc}), skipping")
+                    self._next_goal(st)
+                    return self._hold()
             else:
                 st.mover.load(pick_stages(self.kin, q, *self._pinch(goal, st.target))[:1])
             st.phase = "approach"
