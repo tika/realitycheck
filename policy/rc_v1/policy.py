@@ -70,6 +70,9 @@ SILHOUETTE_POSE = os.environ.get("RC_SILHOUETTE_POSE", "1") == "1"
 # Measured on 9da4361's tree: fixture 25 starts P1+tie-break 52.65, pixel rule 63.43, mode 3 69.04 (905/918/923/930:
 # P1's labels were right, the wrist fit's head/tip geometry missed); 109/109 first-look labels right for P1 and 2.
 POSE_SHIM = int(os.environ.get("RC_POSE_SHIM", "3") or 0)
+# The rule for bolt-through-washer (stack) goals, which lean_stack plays through this look: P1 (0) unless
+# RC_POSE_SHIM_STACK names a mode (Keanu's 136: stack_30 7/8 64.4 -> 6/8 57.1 with mode 3 there).
+POSE_SHIM_STACK = int(os.environ.get("RC_POSE_SHIM_STACK", "0") or 0)
 # P3 (a separate change from the pose fix): a part already seated on the fixture (a bolt head in a bore, a nut
 # in a pocket) is not offered as a candidate for a new pick. RC_SEATED_EXCLUDE=0 turns it off.
 SEATED_EXCLUDE = os.environ.get("RC_SEATED_EXCLUDE", "1") == "1"
@@ -979,10 +982,12 @@ class NataliePolicyV1(Policy):
             return part
         try:
             fits, notes = self.perc.silhouette_fits(views, cams, st.fixture)
-            if POSE_SHIM in (2, 3):
+            goal = st.goals[st.gi] if st.goals and st.gi < len(st.goals) else {}
+            mode = POSE_SHIM_STACK if goal.get("on") == "washer" else POSE_SHIM
+            if mode in (2, 3):
                 fits = self._look_tie_break(st, part, fits)
             posed, note = self.perc.silhouette_pose(part, fits, st.fixture)
-            if POSE_SHIM == 3 and getattr(posed, "pose_source", "mask") == "silhouette":
+            if mode == 3 and getattr(posed, "pose_source", "mask") == "silhouette":
                 pixel = self._side_pose(st) if part.head_px is not None else None
                 if posed.pose == pixel or (pixel == bs.LEANING and posed.pose == bs.LYING):
                     st.notes.append(f"goal {st.gi}: fit {posed.pose}, pixel rule {pixel}: network estimate kept")
