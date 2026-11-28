@@ -24,12 +24,18 @@ import copy
 import math
 import os
 import time
+import types
 from dataclasses import dataclass, field
 
 import numpy as np
 
 from .geometry import ASSETS, BASE_Z, CELL, seat_local
 from .strategy import Mover
+from .kinematics import Kinematics as _Kinematics
+
+# A plan's lazy stage targets keep the arm kinematics in their closures (directly or in a _Path): copying a
+# plan for simulation shares it instead of duplicating its MuJoCo model.
+_Kinematics.__deepcopy__ = lambda self, memo: self
 
 SIM_CHOOSE = os.environ.get("RC_SIM_CHOOSE", "0") == "1"
 PHYSICS_DT = 0.005
@@ -114,18 +120,73 @@ def _hex_verts(across_flats: float, half: float, axis: str) -> list[float]:
     return out
 
 
+def _clone_value(v, memo):
+    if isinstance(v, types.FunctionType):
+        return _clone_fn(v, memo)
+    return copy.deepcopy(v, memo)
+
+
+def _clone_fn(f, memo):
+    """A copy of `f` with its own closure: plans keep per-plan state (a dict, a _Path) in the closures of
+    their lazy stage targets, and a simulated run must not write into the real plan's state."""
+    if id(f) in memo:
+        return memo[id(f)]
+    cells = None
+    if f.__closure__:
+        cells = []
+        for c in f.__closure__:
+            try:
+                cells.append(types.CellType(_clone_value(c.cell_contents, memo)))
+            except ValueError:          # an empty cell (a name assigned later in the enclosing function)
+                cells.append(types.CellType())
+        cells = tuple(cells)
+    g = types.FunctionType(f.__code__, f.__globals__, f.__name__, f.__defaults__, cells)
+    g.__kwdefaults__ = f.__kwdefaults__
+    memo[id(f)] = g
+    return g
+
+
+def clone_stages(stages) -> list:
+    """Deep copy of a plan, its lazy targets' closures included (shared once per plan, as in the original)."""
+    memo: dict = {}
+    out = []
+    for st in stages:
+        c = copy.copy(st)
+        c.target = _clone_value(st.target, memo)
+        c.rotation = _clone_value(st.rotation, memo)
+        out.append(c)
+    return out
+
+
 def fast_kinematics():
     """The policy's Kinematics with set_joints doing positions and Jacobian terms only (mj_kinematics +
     mj_comPos): the Mover reads joint origins, the grip point and Jacobians, never contacts, so its
     numbers are unchanged, but a full mj_forward (collisions and the constraint solve) cost up to 0.7 ms
     a call in folded poses."""
-    from .kinematics import Kinematics
+    from . import kinematics as K
 
-    class FastKinematics(Kinematics):
+    class FastKinematics(K.Kinematics):
         def set_joints(self, q) -> None:
             self.data.qpos[:6] = q
             self.mj.mj_kinematics(self.model, self.data)
             self.mj.mj_comPos(self.model, self.data)
+
+        def step_towards(self, q, opening: float, target, rot_target):
+            """Kinematics.step_towards with the rotation error as one row-wise cross product (same numbers)."""
+            mj, m = self.mj, self.model
+            self.set_joints(q)
+            jp, jr = np.zeros((3, m.nv)), np.zeros((3, m.nv))
+            point = self.grip_point(opening)
+            mj.mj_jac(m, self.data, jp, jr, point - K.OFFSET, self.body)
+            err = np.asarray(target, float) - point
+            dist = float(np.linalg.norm(err))
+            if dist > K.MAX_POS_ERROR:
+                err *= K.MAX_POS_ERROR / dist
+            cur = self.data.site_xmat[self.site].reshape(3, 3)
+            rerr = 0.5 * np.cross(cur.T, np.asarray(rot_target, float).T).sum(0)
+            J = np.vstack((jp[:, :6], jr[:, :6]))
+            upd = np.linalg.solve(J.T @ J + K.IK_DAMPING * np.eye(6), J.T @ np.concatenate((err, rerr)))
+            return np.clip(K.IK_GAIN * upd, -K.MAX_JOINT_STEP, K.MAX_JOINT_STEP), dist, float(np.linalg.norm(rerr))
 
     return FastKinematics()
 
@@ -361,9 +422,9 @@ class SimCheck:
         target = q.copy() if q_cmd is None else np.asarray(q_cmd, float).copy()
         servo = d.qpos[:6].copy()
         mover = Mover(self.kin)
-        mover.load(copy.deepcopy(list(stages)))
+        mover.load(clone_stages(stages))
         mover.after_lift = after_lift
-        stage_log, steps, timed_out, last_stage = [], 0, False, None
+        stage_log, steps, timed_out, last_stage, error = [], 0, False, None, None
 
         def opening_now():
             return float(np.clip((d.qpos[g["qadr"]] - g["grip_closed_q"]) / (g["grip_open_q"] - g["grip_closed_q"]), 0, 1))
@@ -389,7 +450,11 @@ class SimCheck:
                 timed_out = True
                 break
             n_log = len(mover.log)
-            a = mover.action(d.qpos[:6].copy(), opening_now(), target)
+            try:
+                a = mover.action(d.qpos[:6].copy(), opening_now(), target)
+            except (ValueError, KeyError, TypeError, IndexError, ZeroDivisionError, np.linalg.LinAlgError) as exc:
+                error = f"{type(exc).__name__}: {exc}"     # a stage's lazy target refused (the real one would too)
+                break
             if len(mover.log) > n_log:
                 for e in mover.log[n_log:]:
                     stage_log.append({**snapshot(e["stage"]), "end": e.get("end")})
@@ -420,7 +485,7 @@ class SimCheck:
             "held_after_lift": None if lift is None else bool(lift["pads"] >= 1 and 0.03 < lift["opening"] < 0.95),
             "stages": stage_log, "steps": steps, "sim_s": round(steps * CONTROL_DT, 2),
             "wall_s": round(time.perf_counter() - t0, 3), "build_s": round(self.build_s, 3),
-            "timed_out": timed_out, "finished": mover.done,
+            "timed_out": timed_out, "finished": mover.done, "error": error,
         }
         if keep_data:
             out["d"], out["m"] = d, m
@@ -547,7 +612,7 @@ def robust_choose(sim: SimCheck, scene: Scene, candidates: dict, q, opening: flo
 REGISTRY: dict[str, list] = {}
 SIM_K = int(os.environ.get("RC_SIM_K", "4"))                         # scenes per candidate: estimate + K-1 samples
 SIM_FAMILIES = set(filter(None, os.environ.get("RC_SIM_FAMILIES", "insert,standing_tray,leaning_tray,stand_tray").split(",")))
-CALL_BUDGET_S = float(os.environ.get("RC_SIM_CALL_S", "0.8"))       # simulation time per /act call
+CALL_BUDGET_S = float(os.environ.get("RC_SIM_CALL_S", "0.7"))       # simulation time per /act call
 MAX_CALLS = 8                                                        # then decide with what has run
 
 
@@ -614,6 +679,9 @@ class Pending:
     note: str
     tally: dict = field(default_factory=dict)
     jobs: list = field(default_factory=list)
+    real: dict = field(default_factory=dict)
+    makers: dict = field(default_factory=dict)
+    kin: object = None
     calls: int = 0
     wall_s: float = 0.0
 
@@ -628,31 +696,38 @@ def _sim() -> SimCheck:
     return _SIM
 
 
+def _with(make, fn):
+    with make():
+        return fn()
+
+
 def begin(policy, st, q, opening, family: str, goal: str, seat_name, build, rc_stages, note: str) -> bool:
     """Called where rc_v1 is about to load a whole plan (`rc_stages`, or None when it declined). Builds the
     candidates and puts the episode in the "sim_choose" phase; False (nothing to choose) leaves rc_v1 alone."""
     if not SIM_CHOOSE or family not in SIM_FAMILIES or st.target is None or st.fixture is None:
         return False
     t0 = time.perf_counter()
-    kin = policy.kin
-    cands = {}
+    sim = _sim()
+    # every candidate as a thunk kin -> stages: simulated copies are built on the sim's own (faster, same numbers)
+    # kinematics, and the winner is rebuilt on the policy's for the real run (rc_v1's own plan is used as built)
+    makers = {}
     if rc_stages is not None:
-        cands["rc_v1"] = rc_stages
+        makers["rc_v1"] = lambda kin: build(kin, q, st.target)
     for name, make in _variants(family, st.target.part_id):
-        try:
-            with make():
-                cands[name] = build(kin, q, st.target)
-        except (ValueError, KeyError, TypeError, IndexError):
-            continue
+        makers[name] = lambda kin, make=make: _with(make, lambda: build(kin, q, st.target))
     for name, builder in REGISTRY.get(family, []):
+        makers[name] = lambda kin, builder=builder: builder(kin, q, st.target)
+    cands = {}
+    for name, mk in makers.items():
         try:
-            cands[name] = builder(kin, q, st.target)
+            cands[name] = mk(sim.kin)
         except (ValueError, KeyError, TypeError, IndexError):
+            if name == "rc_v1":
+                cands[name] = rc_stages
             continue
-    kin.set_joints(q)
+    policy.kin.set_joints(q)
     if not cands or (list(cands) == ["rc_v1"]):
         return False
-    sim = _sim()
     scene = sim.scene(st.target, st.fixture)
     sigma = SPECIALIST_SIGMA if getattr(st.target, "pose_source", "") == "specialist" else POSE_SIGMA
     rng = np.random.default_rng(int(1000 * abs(float(scene.pos[0]) + float(scene.pos[1]))) % (2 ** 31))
@@ -661,6 +736,9 @@ def begin(policy, st, q, opening, family: str, goal: str, seat_name, build, rc_s
                 None if getattr(st, "q_cmd", None) is None else np.asarray(st.q_cmd, float).copy(),
                 getattr(st.mover, "after_lift", None), st.target, note)
     p.tally = {n: {"ok": 0, "n": 0} for n in cands}
+    p.real = {"rc_v1": rc_stages} if rc_stages is not None else {}
+    p.makers = makers
+    p.kin = policy.kin
     # rc_v1's own plan on every sample first (if it passes them all there is nothing to choose), then the
     # others round robin over the samples
     first = [(i, "rc_v1") for i in range(len(scenes))] if "rc_v1" in cands else []
@@ -714,6 +792,13 @@ def step(policy, st):
     st.sim_pending = None
     if pick is None:
         return None
-    st.mover.load(p.candidates[pick])
+    stages = p.real.get(pick)
+    if stages is None:
+        try:
+            stages = p.makers[pick](p.kin)
+        except (ValueError, KeyError, TypeError, IndexError):
+            stages = p.candidates[pick]
+        p.kin.set_joints(p.q)
+    st.mover.load(stages)
     st.notes.append(p.note + ("" if pick == "rc_v1" else f" (sim variant {pick})"))
     return True
