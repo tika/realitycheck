@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pixel_pick"))
-from pixel_pick import Arm, fx, mujoco, post, tb, tool_rotation  # noqa: E402
+from pixel_pick import Arm, StageFailed, fx, mujoco, post, tb, tool_rotation  # noqa: E402
 from rc_engine.arm_limits import JOINT_RANGES, SafetyBox, box_margin  # noqa: E402
 
 TASK = "bolt_and_nut_to_fixture"
@@ -96,7 +96,10 @@ class InsertionArm(Arm):
     def solve(self, seed, opening, point, rotation):
         joints = seed.copy()
         for _ in range(160):
-            delta, distance, turn = self.step_towards(joints, opening, point, rotation)
+            try:
+                delta, distance, turn = self.step_towards(joints, opening, point, rotation)
+            except StageFailed:
+                return None
             if distance < .00015 and turn < .002:
                 if self.safe(joints):
                     return joints
@@ -105,30 +108,21 @@ class InsertionArm(Arm):
         return None
 
 
-class Episode:
-    def __init__(self, port, seed, arm, evaluator, verbose):
-        self.port, self.arm, self.evaluator, self.verbose = port, arm, evaluator, verbose
+class MotionEpisode:
+    """HTTP motion and proprioceptive IK shared by the two insertion experiments."""
+
+    def __init__(self, port, seed, verbose, arm, *, render_pose=False):
+        self.port, self.arm, self.verbose = port, arm, verbose
         self.stage = "reset"
+        self.step_options = {"render_pose": True} if render_pose else {}
         self.response = post(port, "/reset", {
-            "task_id": TASK, "seed": seed, "max_steps": MAX_STEPS,
-            "render_pose": True,  # privileged: replace with perception
+            "task_id": TASK, "seed": seed, "max_steps": MAX_STEPS, **self.step_options,
         })
         self.id = self.response["episode_id"]
         self.q_cmd = np.array(tb.HOME_Q)
         self.peak_command = 0.
         self.peak_measured = 0.
-        self.struck_decoy = False
         self.used_high_transfer = False
-        self.release_depth = None
-        self.release_offset = None
-        self.release_tilt = None
-        fixture = self.body("fixture")  # privileged: replace with perception
-        r = orientation(fixture[3:])
-        pose = fx.FixturePose(*fixture[:2], math.atan2(r[1, 0], r[0, 0]))
-        self.seat = fx.seats_for(fx.FIXTURE_SPEC, pose)[SEAT]  # privileged: replace with perception
-        self.hole = np.r_[self.seat.xy, self.seat.top_z]
-        self.evaluator.seats = fx.seats_for(fx.FIXTURE_SPEC, pose)  # privileged: replace with perception
-        self.part = self.evaluator.task.part(BOLT).part
 
     @property
     def step(self):
@@ -149,28 +143,6 @@ class Episode:
     @property
     def stop(self):
         return self.response.get("info", {}).get("protective_stop")
-
-    def body(self, name):
-        return np.array(self.response["render_pose"]["bodies"][name])  # privileged: replace with perception
-
-    def bolt(self):
-        body = self.body("part_small_bolt")  # privileged: replace with perception
-        axis = orientation(body[3:])[:, 0]
-        return body[:3] + self.part.tip_x * axis, body[:3] + self.part.under_head_x * axis, axis
-
-    def check_scene(self):
-        # Reconstruct the public replay in the matching model for the engine's contact and goal tests.
-        env = self.evaluator
-        state = np.array(self.response["simulator_state"]["state"])  # privileged: replace with perception
-        mujoco.mj_setState(env.model, env.data, state, mujoco.mjtState.mjSTATE_INTEGRATION)
-        mujoco.mj_forward(env.model, env.data)
-        self.struck_decoy |= "large_bolt" in env._contact_parts()  # privileged: replace with perception
-
-    def evaluate(self):
-        self.check_scene()
-        state = self.evaluator.evaluate().goals[0]  # privileged: replace with perception
-        measures = self.evaluator.goal_measures(state.goal)  # privileged: replace with perception
-        return state.met, {m.label: [round(m.err, 5), round(m.tol, 5)] for m in measures}
 
     def command(self, desired, grip, speed=CAP):
         arm = self.arm
@@ -194,12 +166,11 @@ class Episode:
             raise MotionFailure(f"unsafe proposed command, estimated flange speed {predicted:.3f} m/s")
         self.response = post(self.port, "/step", {
             "episode_id": self.id, "step": self.step,
-            "render_pose": True,  # privileged: replace with perception
+            **self.step_options,
             "action": {"type": "joint_delta", "values": delta.tolist(), "gripper": grip},
         })
         self.q_cmd = proposed
         self.peak_command = max(self.peak_command, predicted)
-        self.check_scene()
         arm.set_joints(self.q)
         mujoco.mj_jacBody(arm.model, arm.data, arm.jacobian, None, arm.flange)
         velocity = np.asarray(self.proprio["joint_vel"])
@@ -208,14 +179,14 @@ class Episode:
             raise MotionFailure(f"engine ended episode (success={self.response['success']})")
         if any(self.response["info"]["speed_scaled"].values()):
             raise MotionFailure("engine scaled the joint delta")
-        if self.struck_decoy:
-            raise MotionFailure("robot contacted the M24 decoy")
+        self.inspect_step()
+
+    def inspect_step(self):
+        """Optional step telemetry."""
 
     def report(self, **extra):
         if self.verbose:
-            tip, under, axis = self.bolt()
-            print(self.stage, self.step, f"grip={self.opening:.3f}",
-                  "tip=", np.round(tip - self.hole, 4), "axis=", np.round(axis, 3), extra, flush=True)
+            print(self.stage, self.step, f"grip={self.opening:.3f}", extra, flush=True)
 
     def move(self, name, point, rotation, grip, *, speed=CAP, tol=.002, limit=100):
         self.stage = name
@@ -297,6 +268,69 @@ class Episode:
         self.report(joints=self.q.round(3), target=target.round(3))
         raise MotionFailure("joint transfer did not settle")
 
+    def transfer(self, rotation):
+        self.stage = "plan turn"
+        try:
+            transfer, rot1 = self.turn_plan()
+        except MotionFailure:
+            waypoint = self.hole + np.array([.04, -.12, LIFT_Z - self.hole[2]])
+            self.used_high_transfer = True
+            self.move("high transfer", waypoint, rotation, 0., speed=.27)
+            self.stage = "plan turn"
+            transfer, rot1 = self.turn_plan()
+        self.move_joints("turn", transfer, 0.)
+        return rot1
+
+
+class Episode(MotionEpisode):
+    def __init__(self, port, seed, arm, evaluator, verbose):
+        self.evaluator = evaluator
+        super().__init__(port, seed, verbose, arm, render_pose=True)  # privileged: baseline
+        self.struck_decoy = False
+        self.release_depth = None
+        self.release_offset = None
+        self.release_tilt = None
+        fixture = self.body("fixture")  # privileged: baseline
+        r = orientation(fixture[3:])
+        pose = fx.FixturePose(*fixture[:2], math.atan2(r[1, 0], r[0, 0]))
+        self.seat = fx.seats_for(fx.FIXTURE_SPEC, pose)[SEAT]  # privileged: baseline
+        self.hole = np.r_[self.seat.xy, self.seat.top_z]
+        self.evaluator.seats = fx.seats_for(fx.FIXTURE_SPEC, pose)  # privileged: baseline
+        self.part = self.evaluator.task.part(BOLT).part
+
+    def body(self, name):
+        return np.array(self.response["render_pose"]["bodies"][name])  # privileged: baseline
+
+    def bolt(self):
+        body = self.body("part_small_bolt")  # privileged: baseline
+        axis = orientation(body[3:])[:, 0]
+        return body[:3] + self.part.tip_x * axis, body[:3] + self.part.under_head_x * axis, axis
+
+    def check_scene(self):
+        # Reconstruct the public replay in the matching model for the engine's contact and goal tests.
+        env = self.evaluator
+        state = np.array(self.response["simulator_state"]["state"])  # privileged: baseline contact gate
+        mujoco.mj_setState(env.model, env.data, state, mujoco.mjtState.mjSTATE_INTEGRATION)
+        mujoco.mj_forward(env.model, env.data)
+        self.struck_decoy |= "large_bolt" in env._contact_parts()  # privileged: baseline abort
+
+    def evaluate(self):
+        self.check_scene()
+        state = self.evaluator.evaluate().goals[0]  # measurement only
+        measures = self.evaluator.goal_measures(state.goal)  # measurement only
+        return state.met, {m.label: [round(m.err, 5), round(m.tol, 5)] for m in measures}
+
+    def inspect_step(self):
+        self.check_scene()
+        if self.struck_decoy:
+            raise MotionFailure("robot contacted the M24 decoy")
+
+    def report(self, **extra):
+        if self.verbose:
+            tip, under, axis = self.bolt()
+            print(self.stage, self.step, f"grip={self.opening:.3f}",
+                  "tip=", np.round(tip - self.hole, 4), "axis=", np.round(axis, 3), extra, flush=True)
+
     def run(self):
         arm = self.arm
         tip, under, axis = self.bolt()
@@ -315,16 +349,7 @@ class Episode:
         self.move("lift", lift, rot, 0.)
         if self.bolt()[0][2] < .10:
             raise MotionFailure("bolt did not lift")
-        self.stage = "plan turn"
-        try:
-            transfer, rot1 = self.turn_plan()
-        except MotionFailure:
-            waypoint = self.hole + np.array([.04, -.12, LIFT_Z - self.hole[2]])
-            self.used_high_transfer = True
-            self.move("high transfer", waypoint, rot, 0., speed=.27)
-            self.stage = "plan turn"
-            transfer, rot1 = self.turn_plan()
-        self.move_joints("turn", transfer, 0.)
+        rot1 = self.transfer(rot)
 
         # Re-estimate the bolt's actual position in the fingers after the turn.
         for name, height, speed, tolerance in (
