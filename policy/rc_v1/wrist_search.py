@@ -41,6 +41,9 @@ MAX_POSES = 3
 MIN_STEPS_LEFT = 450        # a search only when this many of the 1200 steps remain (a plan needs ~300-450 after it)
 POSE_LIMIT = 90             # most steps per survey move (the Mover's own stop; the look happens from wherever it got)
 HOME_TOL = 0.06             # rad: the arm counts as at the home look pose within this on every joint
+REACH_X = 0.92              # metres: a part this far out cannot be picked (the vertical tool's flange would leave
+                            # the safety box at x 0.93: far_front approaches timed out at x 0.932), so no search
+                            # goes for it
 FOUND_CONF = 0.5            # a network detection at least this confident ends the search (classical: seen whole)
 SAME_PART = 0.03            # metres: estimates this close are one physical part (as in the policy's _choose)
 COVER_MARGIN_PX = 40        # a point counts as seen by a view this far inside its border ...
@@ -140,6 +143,10 @@ def merge(pool: list, new: list, same: float = SAME_PART) -> list:
         else:
             out.append(e)
     return out
+
+
+def reachable(est) -> bool:
+    return float(np.asarray(est.xy, float)[0]) < REACH_X
 
 
 def confident(est) -> bool:

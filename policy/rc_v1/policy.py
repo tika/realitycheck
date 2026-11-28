@@ -852,8 +852,12 @@ class NataliePolicyV1(Policy):
         step = int(obs.get("step", 0))
         if getattr(st, "searched_goal", None) == st.gi or not ws.at_home(q) or 1200 - step < ws.MIN_STEPS_LEFT:
             return False
+        prior = goal.get("now_xy") if GOAL_IMAGES else None
+        if prior is not None and float(prior[0]) >= ws.REACH_X:
+            st.notes.append(f"goal {st.gi}: the goal pictures put the part at x {float(prior[0]):.2f}, beyond reach: no search")
+            return False
         try:
-            poses = ws.plan(self.kin, q, goal.get("now_xy") if GOAL_IMAGES else None)
+            poses = ws.plan(self.kin, q, prior)
         except Exception as exc:   # the search is a bonus: never let it cost the episode
             st.notes.append(f"goal {st.gi}: wrist search not planned ({type(exc).__name__}: {exc})")
             return False
@@ -884,7 +888,11 @@ class NataliePolicyV1(Policy):
         try:
             s["pool"] = self._gather(goal, views, cams, st.fixture, classical_order=("wrist",), pool=s["pool"])
             st.notes.extend(f"goal {st.gi}: search {name}: {msg}" for msg in self.classical_notes)
-            pick = self._select(goal, s["pool"], st.fixture)
+            far = [e for e in s["pool"] if not ws.reachable(e)]
+            pick = self._select(goal, [e for e in s["pool"] if ws.reachable(e)], st.fixture)
+            if pick is None and far:   # it is there, but no plan can pick it: stop looking
+                st.notes.append(f"goal {st.gi}: search {name}: {sorted(e.part_id for e in far)} beyond reach (x >= {ws.REACH_X})")
+                s["i"] = len(s["poses"])
             if pick is not None and id(pick) not in before and pick.part_id.startswith("bolt") and SILHOUETTE_POSE:
                 pick = self._silhouette_posed(st, pick, views, cams)   # its pose from this close view
                 pick.searched = True
