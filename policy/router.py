@@ -1,0 +1,261 @@
+"""Router: one submission, two camera-only policies. Each episode goes, whole, to the policy that is better
+at its task family, decided from the instruction text only (rc_v1's parse_goals; never the task id).
+
+  family  instruction (parse_goals)                                  default owner
+  ring    one goal: a washer onto / around a bolt (on == "bolt")     tika_v3 (VisionIKPolicyV3)
+  stand   one goal: a bolt standing on its head in the tray          tika_v3
+  stack   a washer over a bore, then a bolt through it               rc_v1
+  tray    every goal is a part into the tray (no pose, no stack)     rc_v1
+  other   fixture, pair, bore, pocket, anything ambiguous or empty   rc_v1
+
+ROUTES is the table; a family's owner is any name in DELEGATES (a ring specialist can be added there and the
+ring row pointed at it). RC_ROUTER_TABLE="stack=tika_v3,tray=tika_v3" overrides rows (testing only).
+
+Every delegate except rc_v1 (which already does this itself through Mover) runs behind SafetyFilter: it may
+return a joint_delta or an action_chunk; the router sends one element per control step, tracking the engine's
+command q_cmd = HOME + every delta actually sent, and passes each step through rc_v1's Mover._safe (the
+command's lead over the measured joints is capped so the flange speed through the Jacobian stays under
+0.45 m/s, J1/J3 keep their margins, every joint origin stays inside the safety box). A stalled arm therefore
+cannot build up a command that then snaps it past the 0.6 m/s protective stop.
+
+Weights (RC_WEIGHTS_DIR, /weights when judged): rc_v1/part_seg.pt, rc_v1/fixture_pose.pt,
+rc_v1/bolt_size_model.json. VisionIKPolicyV3 uses the same 14-class YOLO11s-seg as rc_v1/part_seg.pt
+(sha256 891b8b1b), so it shares rc_v1's loaded model instead of a second copy.
+"""
+from __future__ import annotations
+
+import os
+import time
+from typing import Any, Callable
+
+import numpy as np
+
+try:
+    from rc_sdk.policy import Policy
+except ImportError:  # pragma: no cover
+    Policy = object
+
+from .rc_v1.geometry import CELL
+from .rc_v1.instructions import parse_goals
+from .rc_v1.policy import EpisodeState, NataliePolicyV1
+from .rc_v1.strategy import J1_RANGE, J3_RANGE, Mover
+
+HOME_Q = np.asarray(CELL["home_q"], float)
+MAX_DELTA = 0.05
+
+ROUTES = {"ring": "tika_v3", "stand": "tika_v3", "stack": "rc_v1", "tray": "rc_v1", "other": "rc_v1"}
+
+
+def family(instruction: str) -> str:
+    """The task family an instruction names, from the parsed goals alone."""
+    try:
+        goals = parse_goals(instruction or "")
+    except Exception:
+        return "other"
+    if not goals:
+        return "other"
+    if len(goals) == 1:
+        g = goals[0]
+        if g["shape"] == "washer" and g.get("on") == "bolt":
+            return "ring"
+        if g["shape"] == "bolt" and g.get("pose") == "standing" and g.get("seat") == "tray" and not g.get("on"):
+            return "stand"
+    if (len(goals) == 2 and goals[0]["shape"] == "washer" and goals[0].get("seat") == "hole"
+            and goals[1]["shape"] == "bolt" and goals[1].get("on") == "washer"):
+        return "stack"
+    if all(g.get("seat") == "tray" and not g.get("pose") and not g.get("on") for g in goals):
+        return "tray"
+    return "other"
+
+
+def routes() -> dict[str, str]:
+    table = dict(ROUTES)
+    for item in os.environ.get("RC_ROUTER_TABLE", "").split(","):
+        if "=" in item:
+            fam, owner = (s.strip() for s in item.split("=", 1))
+            if fam in table and owner:
+                table[fam] = owner
+    return table
+
+
+class _SharedYOLO:
+    """VisionIKPolicyV3's handle on rc_v1's YOLO model. Ultralytics keeps predictor arguments between calls,
+    and rc_v1 sets retina_masks=True on every call, so V3's calls pin the default (False) it was built with."""
+
+    def __init__(self, model):
+        self._model = model
+
+    def predict(self, *args, **kwargs):
+        kwargs.setdefault("retina_masks", False)
+        return self._model.predict(*args, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self._model, name)
+
+
+def load_tika_v3(shared_yolo, weights_path: str):
+    """VisionIKPolicyV3.load() with the YOLO model shared (same file, same classes) instead of a second copy
+    read from RC_WEIGHTS_DIR/best.pt; everything else exactly as its load() does."""
+    import ultralytics
+
+    from .tika_v3 import vision_ik_policy as vip
+    from .tika_v3.vision_ik_v3 import VisionIKPolicyV3
+    pol = VisionIKPolicyV3()
+    pol.kin = vip.ArmKinematics()
+    pol._jt0 = np.zeros((3, pol.kin.model.nv), dtype=np.float64)
+    original = ultralytics.YOLO
+    ultralytics.YOLO = (lambda *_a, **_k: _SharedYOLO(shared_yolo)) if shared_yolo is not None else original
+    try:
+        pol.vision = vip.VisionPerception(weights_path, pol.kin)
+    finally:
+        ultralytics.YOLO = original
+    pol.scan_q, _, _ = pol._solve_ik_bounded(pol.SCAN_POS, vip.top_down_rot(pol.SCAN_YAW), vip.HOME_Q,
+                                             q_pref=vip.HOME_Q)
+    return pol
+
+
+class FilteredEpisode:
+    """One episode handed to a filtered delegate. `phase` and `notes` follow rc_v1's EpisodeState so the
+    evaluation tools read both kinds alike."""
+
+    def __init__(self, owner: str, fam: str, mover: Mover):
+        self.owner, self.family, self.mover = owner, fam, mover
+        self.q_cmd = HOME_Q.copy()      # the engine's target at step 0
+        self.queue: list[tuple[np.ndarray, float]] = []
+        self.cache: dict[int, dict] = {}
+        self.phase = owner
+        self.calls = 0
+        self.steps = 0
+        self.scaled = 0                 # steps the filter shortened
+        self.j_clip = 0                 # steps where J1/J3 margins clipped the wanted command
+        self.max_lead_speed = 0.0       # m/s, flange speed implied by the wanted lead, before the cap
+        self.errors: list[str] = []
+
+    @property
+    def notes(self) -> list[str]:
+        return [f"route: {self.family} -> {self.owner}",
+                f"filter: {self.steps} steps, {self.calls} delegate calls, {self.scaled} shortened, "
+                f"{self.j_clip} J1/J3-clipped, {self.mover.box_holds} box holds, "
+                f"max wanted lead speed {self.max_lead_speed:.2f} m/s"] + self.errors
+
+
+class SafetyFilter:
+    """Wraps a delegate policy whose own speed limiting assumes the arm follows its command."""
+
+    def __init__(self, delegate, kin, sync: Callable[[Any, np.ndarray], None] | None = None,
+                 state_of: Callable[[Any], str] | None = None):
+        self.delegate, self.kin = delegate, kin
+        self.sync = sync            # tell the delegate where the command really is before it plans
+        self.state_of = state_of    # the delegate's own phase name, "hold" when it has finished
+
+    def _lead_speed(self, q: np.ndarray, lead: np.ndarray, mover: Mover) -> float:
+        self.kin.set_joints(q)
+        jp = np.zeros((3, self.kin.model.nv))
+        self.kin.mj.mj_jacBody(self.kin.model, self.kin.data, jp, None, mover.flange)
+        return float(np.linalg.norm(jp[:, :6] @ lead)) / 0.05
+
+    def act(self, st: FilteredEpisode, obs: dict) -> dict:
+        q = np.asarray(obs["proprio"]["joint_pos"], float)
+        if not st.queue:
+            if self.sync is not None and st.calls:
+                self.sync(self.delegate, st.q_cmd.copy())
+            out = self.delegate.act(obs)
+            st.calls += 1
+            acts = out.get("actions", []) if out.get("type") == "action_chunk" else [out]
+            target = st.q_cmd.copy()
+            for a in acts[:16]:
+                target = target + np.clip(np.asarray(a.get("values", [0.0] * 6), float), -MAX_DELTA, MAX_DELTA)
+                st.queue.append((target.copy(), float(np.clip(a.get("gripper", 1.0), 0.0, 1.0))))
+            if not st.queue:
+                st.queue.append((st.q_cmd.copy(), 1.0))
+            if self.state_of is not None:
+                st.phase = self.state_of(self.delegate)
+        target, grip = st.queue.pop(0)
+        want = np.clip(target - st.q_cmd, -MAX_DELTA, MAX_DELTA)
+        nxt = st.q_cmd + want
+        if not (J1_RANGE[0] <= nxt[0] <= J1_RANGE[1] and J3_RANGE[0] <= nxt[2] <= J3_RANGE[1]):
+            st.j_clip += 1
+        st.max_lead_speed = max(st.max_lead_speed, self._lead_speed(q, nxt - q, st.mover))
+        dq = st.mover._safe(q, want.copy(), st.q_cmd)
+        if np.max(np.abs(dq - want)) > 1e-6:
+            st.scaled += 1
+        values = [round(float(v), 6) for v in dq]
+        st.q_cmd = st.q_cmd + np.asarray(values)
+        st.steps += 1
+        return {"type": "joint_delta", "values": values, "gripper": grip}
+
+
+class RouterPolicy(Policy):
+    """Manifest entry_point: "policy.router:RouterPolicy"."""
+
+    def load(self) -> None:
+        t0 = time.time()
+        self.rc = NataliePolicyV1()
+        self.rc.load()
+        self.episodes: dict[str, Any] = {}
+        self.routes = routes()
+        self.delegates: dict[str, SafetyFilter] = {}
+        self.load_errors: dict[str, str] = {}
+        w = os.path.join(os.environ.get("RC_WEIGHTS_DIR") or "/weights", "rc_v1", "part_seg.pt")
+        if "tika_v3" in self.routes.values():
+            try:
+                v3 = load_tika_v3(self.rc.perc.parts, w)
+
+                def sync(pol, q_cmd):
+                    pol.q_target = q_cmd
+
+                def state_of(pol):
+                    return "hold" if pol.state == "HOLD" else f"tika_v3:{pol.state}"
+
+                self.delegates["tika_v3"] = SafetyFilter(v3, self.rc.kin, sync=sync, state_of=state_of)
+            except Exception as exc:  # a delegate that cannot load hands its families back to rc_v1
+                self.load_errors["tika_v3"] = f"{type(exc).__name__}: {exc}"
+                print(f"[router] tika_v3 failed to load, its families go to rc_v1: {exc}", flush=True)
+        gpu = ""
+        try:
+            import torch
+            if torch.cuda.is_available():
+                gpu = f", GPU peak {torch.cuda.max_memory_allocated() / 2**30:.2f} GiB"
+        except Exception:
+            pass
+        self.load_s = time.time() - t0
+        print(f"[router] loaded in {self.load_s:.1f}s{gpu}; routes {self.routes}; delegates "
+              f"{['rc_v1'] + list(self.delegates)}", flush=True)
+
+    def act(self, obs: dict[str, Any]) -> dict[str, Any]:
+        ep_id, step = str(obs.get("episode_id")), int(obs.get("step", 0))
+        st = self.episodes.get(ep_id)
+        if st is None:
+            fam = family(str(obs.get("instruction", "")))
+            owner = self.routes.get(fam, "rc_v1")
+            if owner != "rc_v1" and owner in self.delegates:
+                st = FilteredEpisode(owner, fam, Mover(self.rc.kin))
+            else:
+                st = "rc_v1"
+            self.episodes[ep_id] = st
+            if len(self.episodes) > 8:
+                self.episodes.pop(next(iter(self.episodes)))
+        if isinstance(st, FilteredEpisode):
+            if step in st.cache:
+                return st.cache[step]
+            try:
+                action = self.delegates[st.owner].act(st, obs)
+            except Exception as exc:  # the delegate failed: rc_v1 takes over from the command as it stands
+                st.errors.append(f"step {step}: {st.owner} {type(exc).__name__}: {exc}; rc_v1 takes over")
+                print(f"[router] {st.errors[-1]}", flush=True)
+                rc_st = EpisodeState()
+                rc_st.q_cmd = st.q_cmd.copy()
+                rc_st.notes.extend(st.notes)
+                self.rc.episodes[ep_id] = rc_st
+                self.episodes[ep_id] = "rc_v1"
+                return self.rc.act(obs)
+            st.cache[step] = action
+            if len(st.cache) > 64:
+                st.cache.pop(min(st.cache))
+            return action
+        action = self.rc.act(obs)
+        rc_st = self.rc.episodes.get(ep_id)
+        if rc_st is not None and self.episodes.get(ep_id) == "rc_v1":
+            self.episodes[ep_id] = rc_st   # the evaluation tools read phase/notes/mover from here
+            rc_st.notes.insert(0, f"route: {family(str(obs.get('instruction', '')))} -> rc_v1")
+        return action
