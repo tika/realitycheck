@@ -152,6 +152,16 @@
     window.addEventListener("keyup", (e) => {
       state.heldKeys.delete(e.key.toLowerCase());
     });
+
+    const clearHeldControls = () => {
+      state.heldKeys.clear();
+      state.heldButtonDelta = null;
+      state.queuedStep = null;
+    };
+    window.addEventListener("blur", clearHeldControls);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) clearHeldControls();
+    });
   }
 
   async function startSession() {
@@ -267,8 +277,8 @@
     }
     const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
     const task = state.config.tasks[state.activeTaskIndex];
-    // Authenticate via the HttpOnly rc_session_token cookie (avoid logging tokens in WS query strings)
-    const url = `${proto}//${window.location.host}/ws/teleop?task_id=${encodeURIComponent(task.id)}`;
+    // Authenticate via the HttpOnly rc_session_token cookie; pass non-secret pid to prevent cross-tab identity switches
+    const url = `${proto}//${window.location.host}/ws/teleop?task_id=${encodeURIComponent(task.id)}&pid=${encodeURIComponent(state.prolificPid)}`;
     const ws = new WebSocket(url);
     state.ws = ws;
 
@@ -282,6 +292,11 @@
 
     ws.onmessage = (evt) => {
       const msg = JSON.parse(evt.data);
+      if (msg.type === "saved") {
+        state.waitingReply = false;
+        handleEpisodeSaved(msg);
+        return;
+      }
       if (state.awaitingReset) {
         if (msg.type === "state" && msg.status && msg.status.step === 0) {
           state.awaitingReset = false;

@@ -407,7 +407,12 @@ def create_app(data_dir: Path | None = None) -> Starlette:
         requested_task = (websocket.query_params.get("task_id") or default_task).strip()
         task_id = requested_task if requested_task in allowed_task_ids else default_task
         session_rec = db.get_session_by_token(token)
-        if not session_rec or not session_rec["consent_given"]:
+        expected_pid = (websocket.query_params.get("pid") or "").strip()
+        if (
+            not session_rec
+            or not session_rec["consent_given"]
+            or (expected_pid and session_rec["prolific_pid"] != expected_pid)
+        ):
             await websocket.close(code=4401, reason="Valid participant session token required")
             return
 
@@ -429,6 +434,7 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                 ep_start_ts = resumed["ep_start_ts"]
                 last_activity_ts = time.monotonic()
                 task_id = resumed["task_id"]
+                engine_state_uncertain = bool(resumed.get("engine_state_uncertain", False))
                 snapshot = trajectory[-1]
                 resumed_snap = {
                     "observation": {**snapshot["observation"], "goal": trajectory[0]["observation"].get("goal")},
@@ -625,14 +631,20 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                                 )
                                 continue
 
-                            total_bytes = await anyio.to_thread.run_sync(
-                                lambda: _persist_episode_files(
-                                    episodes_dir,
-                                    episode_id=ep_id,
-                                    goal_images=obs0["goal"],
-                                    trajectory=trajectory,
+                            try:
+                                total_bytes = await anyio.to_thread.run_sync(
+                                    lambda: _persist_episode_files(
+                                        episodes_dir,
+                                        episode_id=ep_id,
+                                        goal_images=obs0["goal"],
+                                        trajectory=trajectory,
+                                    )
                                 )
-                            )
+                            except Exception as exc:
+                                await websocket.send_json(
+                                    {"type": "error", "error": f"Failed to write episode files ({exc}); please retry Save."}
+                                )
+                                continue
 
                             wrong_part_val = last_status.get("wrong_part_penalty")
                             wrong_part_db = None if wrong_part_val is None else (1 if wrong_part_val else 0)
@@ -643,7 +655,8 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                                         "prolific_pid": session_rec["prolific_pid"],
                                         "study_id": session_rec["study_id"],
                                         "session_id": session_rec["session_id"],
-                                        "task_id": obs0["task_id"],
+                                        # Use the catalog task_id for study progress (steps.jsonl keeps obs0["task_id"] wire_id)
+                                        "task_id": task_id,
                                         "instruction": obs0["instruction"],
                                         "sim_backend": last_status["backend"],
                                         "seed": getattr(sim, "seed", 0),
@@ -659,9 +672,12 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                                         "recorded_at": utc_now_iso(),
                                     }
                                 )
-                            except Exception:
+                            except Exception as exc:
                                 shutil.rmtree(episodes_dir / ep_id, ignore_errors=True)
-                                raise
+                                await websocket.send_json(
+                                    {"type": "error", "error": f"Failed to save episode ({exc}); please retry Save."}
+                                )
+                                continue
                     episode_committed = True
 
                     backend_name, backend_label = get_backend_info()
@@ -725,6 +741,7 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                     "trajectory": trajectory,
                     "ep_start_ts": ep_start_ts,
                     "task_id": task_id,
+                    "engine_state_uncertain": engine_state_uncertain,
                     "disconnected_at": time.monotonic(),
                 }
                 keep_resumable = True
