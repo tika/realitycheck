@@ -1,0 +1,182 @@
+{
+  "engine": "b19c5a62",
+  "baseline": "e7b1fec",
+  "panels": {
+    "development_stacks": {
+      "previous": {
+        "mean": 5.1371,
+        "complete": 0,
+        "count": 8,
+        "stops": 1,
+        "tasks": {
+          "stack_24": {
+            "mean": 5.1522,
+            "complete": 0,
+            "count": 4,
+            "stops": 1
+          },
+          "stack_30": {
+            "mean": 5.122,
+            "complete": 0,
+            "count": 4,
+            "stops": 0
+          }
+        }
+      },
+      "candidate": {
+        "mean": 24.4591,
+        "complete": 2,
+        "count": 8,
+        "stops": 0,
+        "tasks": {
+          "stack_24": {
+            "mean": 25.0477,
+            "complete": 1,
+            "count": 4,
+            "stops": 0
+          },
+          "stack_30": {
+            "mean": 23.8705,
+            "complete": 1,
+            "count": 4,
+            "stops": 0
+          }
+        }
+      }
+    },
+    "fresh_stacks": {
+      "previous": {
+        "mean": 4.4934,
+        "complete": 0,
+        "count": 12,
+        "stops": 1,
+        "tasks": {
+          "stack_24": {
+            "mean": 5.3244,
+            "complete": 0,
+            "count": 6,
+            "stops": 0
+          },
+          "stack_30": {
+            "mean": 3.6624,
+            "complete": 0,
+            "count": 6,
+            "stops": 1
+          }
+        }
+      },
+      "candidate": {
+        "mean": 36.3012,
+        "complete": 5,
+        "count": 12,
+        "stops": 0,
+        "tasks": {
+          "stack_24": {
+            "mean": 42.1667,
+            "complete": 3,
+            "count": 6,
+            "stops": 0
+          },
+          "stack_30": {
+            "mean": 30.4357,
+            "complete": 2,
+            "count": 6,
+            "stops": 0
+          }
+        }
+      }
+    },
+    "mixed_regression": {
+      "previous": {
+        "mean": 67.685,
+        "complete": 18,
+        "count": 24,
+        "stops": 0,
+        "tasks": {
+          "bolt_and_nut_to_fixture": {
+            "mean": 76.2049,
+            "complete": 4,
+            "count": 4,
+            "stops": 0
+          },
+          "bolt_to_tray": {
+            "mean": 102.1831,
+            "complete": 4,
+            "count": 4,
+            "stops": 0
+          },
+          "pair_30_36_any": {
+            "mean": 57.5376,
+            "complete": 3,
+            "count": 4,
+            "stops": 0
+          },
+          "ring_30": {
+            "mean": 99.9011,
+            "complete": 4,
+            "count": 4,
+            "stops": 0
+          },
+          "stack_30": {
+            "mean": 23.162,
+            "complete": 1,
+            "count": 4,
+            "stops": 0
+          },
+          "stand_16": {
+            "mean": 47.1214,
+            "complete": 2,
+            "count": 4,
+            "stops": 0
+          }
+        },
+        "weighted": 64.9964
+      },
+      "candidate": {
+        "mean": 70.6051,
+        "complete": 19,
+        "count": 24,
+        "stops": 0,
+        "tasks": {
+          "bolt_and_nut_to_fixture": {
+            "mean": 76.2049,
+            "complete": 4,
+            "count": 4,
+            "stops": 0
+          },
+          "bolt_to_tray": {
+            "mean": 102.1831,
+            "complete": 4,
+            "count": 4,
+            "stops": 0
+          },
+          "pair_30_36_any": {
+            "mean": 57.5376,
+            "complete": 3,
+            "count": 4,
+            "stops": 0
+          },
+          "ring_30": {
+            "mean": 99.9011,
+            "complete": 4,
+            "count": 4,
+            "stops": 0
+          },
+          "stack_30": {
+            "mean": 40.6827,
+            "complete": 2,
+            "count": 4,
+            "stops": 0
+          },
+          "stand_16": {
+            "mean": 47.1214,
+            "complete": 2,
+            "count": 4,
+            "stops": 0
+          }
+        },
+        "weighted": 68.2815
+      }
+    }
+  }
+}

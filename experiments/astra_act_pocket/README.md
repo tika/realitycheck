@@ -75,3 +75,19 @@ Both policies ran from the same starts, with force stops enforced on organizer p
 The diagnostic panel (seeds 20800–20803) informed the washer release height. Confirmation used seeds 21020–21023, an M30 bolt for the washer and pair tasks, an M16 standing task and M30 stacking task. The packaged entry point passed ten local SDK checks. This evaluation exercised the actual camera-to-action policy and engine scoring in process. Organizer-only tasks and the official HTTP timing budget remain unmeasured.
 
 [Scores by family](combined-results.json) · [Per-episode measurements](combined-rollouts.jsonl)
+
+## Two-stage washer and bolt stacking
+
+The packaged entry point is `experiments.astra_act_pocket.stackmotion:StackPolicy`. For explicit M24 and M30 assembly instructions, a wrist survey locates the washer and bore, a bounded motion seats the washer, and the large-bolt planner inserts the bolt through it. Other tasks pass to CombinedPolicy. The package includes the frozen team base and the planner change in `stack-insertion.patch`. The inference inputs are contestant-camera observations, instruction and joint positions. Training used simulator pose labels on 320 separate images. On 48 held-out wrist images, median localization error was 0.32 mm for the washer and 1.67 mm for the bore.
+
+| Local evaluation | Previous combined | Updated policy | Full completions | Protective stops |
+| --- | ---: | ---: | ---: | ---: |
+| Development stacks, 8 episodes | 5.14 | 24.46 | 0 → 2 | 1 → 0 |
+| Fresh stacks, 12 episodes | 4.49 | 36.30 | 0 → 5 | 1 → 0 |
+| Six-family regression, 24 episodes, weighted | 65.00 | 68.28 | 18 → 19 | 0 → 0 |
+
+Each comparison uses matched starts and enforced protective stops. Fresh stack seeds were 23800–23805 per size. The new policy completed three of six M24 assemblies and two of six M30 assemblies. Two of the previous misses and one previous success changed outcome on the four M30 mixed-panel starts. The five other task families reproduced their previous scores. The mixed panel uses the earlier regression scenes at 21020–21023. The official hidden-task score and service response timing remain unmeasured.
+
+The private release includes code and weights. Set `RC_WEIGHTS_DIR` to the extracted weights directory. For local evaluation, make the extracted policy source, the contestant SDK, the organizer engine and this evaluation module available on the Python path. Run `python -m experiments.astra_act_pocket.panel stack 23800 6 --tasks stack_24 stack_30` with `RC_SAFETY_STOP=enforce`. To reproduce the vision fit, run `stack_data` for each size on 160 training seeds starting at 22300 and 24 validation seeds starting at 23200. Run `python -m experiments.astra_act_pocket.stack_train TRAIN_DIR VAL_DIR stack_pose.npz` with both sizes present in each directory. The rebuilt weight file matched the packaged weights byte for byte.
+
+[Summary](stack-results.json) · [Paired episode results](stack-rollouts.jsonl) · [Private package](https://github.com/tika/realitycheck/releases/tag/jooncodex-stack-83e402b)

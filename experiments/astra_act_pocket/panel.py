@@ -9,6 +9,7 @@ from rc_engine.schema import _jpeg_b64, encode_proprio, parse_action
 from rc_engine.tasks.tabletop import TabletopEnv, load_task_file
 
 from experiments.astra_act_pocket.combined import CombinedPolicy
+from experiments.astra_act_pocket.stackmotion import StackPolicy
 from experiments.astra_act_pocket.entry import (
     GentlePublicFixturePolicy,
     PocketPolicy,
@@ -18,6 +19,7 @@ from experiments.astra_act_pocket.entry import (
 POLICIES = {
     "team": NataliePolicyV1,
     "combined": CombinedPolicy,
+    "stack": StackPolicy,
     "specialist": PocketPolicy,
     "public-m30": PublicFixturePolicy,
     "public-m30-gentle": GentlePublicFixturePolicy,
@@ -108,7 +110,7 @@ def run(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("policy", choices=["team", "combined"])
+    p.add_argument("policy", choices=["team", "combined", "stack"])
     p.add_argument("first", type=int)
     p.add_argument("count", type=int)
     p.add_argument("--tasks", nargs="+", default=TASKS)
