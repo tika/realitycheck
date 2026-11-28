@@ -1,0 +1,262 @@
+"""Geometry tests for bolt_strategies: no simulator, no rc_v1 package. Numpy and pytest only.
+
+    uv run --quiet --no-project --python 3.12 --with numpy --with pytest pytest -q experiments/strategies/test_bolt_strategies.py
+
+`FakeKin` stands in for policy/rc_v1/kinematics.Kinematics (the planners only ask it for the tool
+frame and the pads' half height) and `PlaneCamera` for geometry.Camera (they only call `to_plane`).
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import bolt_strategies as bs  # noqa: E402
+
+M30 = bs.DRAWINGS["bolt_m30x100"]
+FIXTURE = (0.594, 0.009, -math.pi / 2)            # the pack's nominal fixture pose: block face at y = -0.116
+TRAY = np.array([0.594, 0.0825, 0.004])
+EYE = np.array([1.1212, -0.1976, 0.5601])
+ROT = np.array([[0.432788910628404, -0.5961487790664806, 0.676239892386292],
+                [0.9007377327559063, 0.3167038762562185, -0.29727124239326486],
+                [-0.03694990699350614, 0.7377704846236601, 0.6740396252382652]])
+FOCAL = 346.5147506987566
+
+
+class PlaneCamera:
+    """The nominal right camera with geometry.Camera's interface: project() and to_plane()."""
+
+    def project(self, point) -> np.ndarray:
+        rel = ROT.T @ (np.asarray(point, float) - EYE)
+        return np.array([319.5 + FOCAL * rel[0] / -rel[2], 179.5 - FOCAL * rel[1] / -rel[2]])
+
+    def to_plane(self, uv, z: float):
+        ray = ROT @ np.array([(uv[0] - 319.5) / FOCAL, (179.5 - uv[1]) / FOCAL, -1.0])
+        return None if ray[2] > -1e-6 else EYE + ray * ((z - EYE[2]) / ray[2])
+
+
+class FakeKin:
+    """Tool pointing straight down with the fingers closing along world y, pads 65 mm tall."""
+
+    def set_joints(self, q) -> None:
+        self.q = q
+
+    def rotation(self) -> np.ndarray:
+        return np.array([[-1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, -1.0]])
+
+    def pad_half_height(self) -> float:
+        return 0.0325
+
+
+@dataclass
+class Part:
+    part_id: str
+    xy: np.ndarray
+    pose: str | None = None
+    head_xyz: np.ndarray | None = None
+    tip_xyz: np.ndarray | None = None
+
+
+def standing_points(xy) -> tuple[np.ndarray, np.ndarray]:
+    return np.array([*xy, M30.head_z(0.0)]), np.array([*xy, M30.tip_z(0.0)])
+
+
+def leaning_points(x: float, tilt: float) -> tuple[np.ndarray, np.ndarray]:
+    face_y = FIXTURE[1] - bs.FIXTURE_LEAN_FACE_X
+    tip_y = face_y - 0.5 * M30.diameter * math.cos(tilt)
+    return (np.array([x, tip_y - M30.head_to_tip * math.sin(tilt), M30.head_z(tilt)]), np.array([x, tip_y, M30.tip_z(tilt)]))
+
+
+def resolved(stage, log=()):
+    """A stage's target and rotation, calling them like the rc_v1 runner does when they are lazy."""
+    target = stage.target(None, None, list(log)) if callable(stage.target) else stage.target
+    rotation = stage.rotation(None, None, list(log)) if callable(stage.rotation) else stage.rotation
+    return np.asarray(target, float), np.asarray(rotation, float)
+
+
+def test_lean_face_follows_the_fixture_pose() -> None:
+    face = bs.lean_face_of(FIXTURE)
+    assert np.allclose(face.point, (0.594, -0.116), atol=1e-9)
+    assert np.allclose(face.inward, (0.0, 1.0), atol=1e-9)
+    turned = bs.lean_face_of((0.6, 0.0, 0.0))
+    assert np.allclose(turned.point, (0.725, 0.0)) and np.allclose(turned.inward, (-1.0, 0.0))
+
+
+@pytest.mark.parametrize("xy", [(0.60, -0.31), (0.66, -0.36), (0.71, -0.42)])
+def test_classify_standing_from_a_geometry_camera(xy) -> None:
+    camera = PlaneCamera()
+    head, tip = standing_points(xy)
+    pose = bs.classify_bolt_pose(camera, camera.project(head), camera.project(tip), "bolt_m30x100", FIXTURE)
+    assert pose.pose == bs.STANDING
+    assert np.allclose(pose.head, head, atol=1e-6) and np.allclose(pose.tip, tip, atol=1e-6)
+
+
+@pytest.mark.parametrize("tilt_deg", [29.5, 32.0, 34.5])
+def test_classify_leaning_recovers_head_tip_and_tilt(tilt_deg: float) -> None:
+    camera = PlaneCamera()
+    head, tip = leaning_points(0.62, math.radians(tilt_deg))
+    pose = bs.classify_bolt_pose(camera, camera.project(head), camera.project(tip), "bolt_m30x100", FIXTURE)
+    assert pose.pose == bs.LEANING
+    assert math.degrees(pose.tilt) == pytest.approx(tilt_deg, abs=0.01)
+    assert np.allclose(pose.head, head, atol=1e-5) and np.allclose(pose.tip, tip, atol=1e-5)
+
+
+def test_classify_lying_and_refuse_unknown_parts() -> None:
+    camera = PlaneCamera()
+    head_z, tip_z = M30.lying_heights
+    run = math.sqrt(M30.head_to_tip ** 2 - (head_z - tip_z) ** 2)
+    head, tip = np.array([0.62, -0.30, head_z]), np.array([0.62 + run, -0.30, tip_z])
+    assert bs.classify_bolt_pose(camera, camera.project(head), camera.project(tip), "bolt_m30x100", FIXTURE).pose == bs.LYING
+    with pytest.raises(ValueError, match="no bolt drawing"):
+        bs.classify_bolt_pose(camera, (10, 10), (50, 50), "washer_m33", FIXTURE)
+
+
+def test_with_pose_copies_the_estimate_and_fills_the_fields() -> None:
+    camera = PlaneCamera()
+    head, tip = standing_points((0.63, -0.34))
+    pose = bs.classify_bolt_pose(camera, camera.project(head), camera.project(tip), "bolt_m30x100", FIXTURE)
+    part = Part("bolt_m30x100", np.array([0.0, 0.0]))
+    filled = bs.with_pose(part, pose)
+    assert part.pose is None and filled.pose == bs.STANDING
+    assert np.allclose(filled.head_xyz, head, atol=1e-6) and np.allclose(filled.tip_xyz, tip, atol=1e-6)
+
+
+def test_holding_reads_the_closed_gripper() -> None:
+    assert bs.holding(0.26) and bs.holding(0.40)
+    assert not bs.holding(0.07) and not bs.holding(0.99)
+
+
+def test_standing_grasp_is_tipped_and_closes_along_the_line_of_sight() -> None:
+    grasp = bs.standing_grasp(FakeKin(), np.zeros(6), Part("bolt_m30x100", np.array([0.65, -0.36])))
+    rotation = grasp["rotation"]
+    assert np.allclose(rotation.T @ rotation, np.eye(3), atol=1e-9) and np.linalg.det(rotation) == pytest.approx(1.0)
+    assert np.allclose(grasp["point"], [0.65, -0.36, bs.STANDING_GRASP_Z])
+    line_of_sight = np.array([0.65, -0.36]) - np.asarray(bs.RIGHT_CAMERA_XY)
+    line_of_sight /= np.linalg.norm(line_of_sight)
+    assert abs(float(rotation[:2, 1] @ line_of_sight)) == pytest.approx(1.0, abs=1e-9)   # closing axis, horizontal
+    assert rotation[2, 1] == pytest.approx(0.0, abs=1e-12)
+    assert math.degrees(math.acos(-rotation[2, 2])) == pytest.approx(55.0, abs=1e-6)       # approach axis 55 deg off straight down
+    wrist = grasp["point"] - 0.2 * rotation[:, 2]
+    assert np.linalg.norm(wrist[:2]) < np.linalg.norm(grasp["point"][:2])                 # the wrist is on the base's side
+    assert np.allclose(rotation @ grasp["axis_tool"], [0.0, 0.0, 1.0], atol=1e-9)          # the bolt is upright in the hand
+    assert np.allclose(grasp["point"] + rotation @ grasp["head_tool"], [0.65, -0.36, M30.head_z(0.0)], atol=1e-9)
+
+
+def test_standing_pick_tips_in_place_then_descends_and_lifts_clear_of_the_block() -> None:
+    grasp = bs.standing_grasp(FakeKin(), np.zeros(6), Part("bolt_m30x100", np.array([0.65, -0.36])))
+    stages = bs.pick_stages(grasp)
+    names = [stage.name for stage in stages]
+    assert names == ["approach", "tip-1", "tip-2", "tip-3", "descend", "close", "lift"]
+    assert all(stage.ends_on in ("reached", "still", "count") for stage in stages)
+    above = stages[0].target
+    assert above[2] >= M30.tip_z(0.0) + bs.OVER_PART                                       # pads clear the top of the bolt
+    assert np.allclose(stages[0].rotation[:, 2], [0.0, 0.0, -1.0])                         # approach pointing straight down
+    for stage in stages[1:4]:
+        assert np.allclose(stage.target, above)                                            # tipping happens in place
+    turns = [math.degrees(math.acos(-stage.rotation[2, 2])) for stage in stages[1:4]]
+    assert turns == pytest.approx([55.0 / 3, 110.0 / 3, 55.0], abs=1e-6)
+    assert np.allclose(stages[3].rotation, grasp["rotation"], atol=1e-9)
+    assert stages[5].gripper == 0.0 and stages[5].ends_on == "still"
+    assert stages[6].name == bs.GRASP_CHECK_AFTER
+    assert stages[6].target[2] - bs.STANDING_GRASP_Z >= bs.BLOCK_TOP_Z + bs.CARRY_CLEARANCE - 1e-9   # the hanging head clears the block
+
+
+def test_leaning_grasp_closes_along_the_block_and_pinches_mid_shank() -> None:
+    head, tip = leaning_points(0.60, math.radians(32.0))
+    grasp = bs.leaning_grasp(FakeKin(), np.zeros(6), Part("bolt_m30x100", head[:2], bs.LEANING, head, tip))
+    rotation = grasp["rotation"]
+    assert np.allclose(rotation[:, 2], [0.0, 0.0, -1.0])                                   # straight down
+    assert abs(rotation[0, 1]) == pytest.approx(1.0, abs=1e-9)                             # closing along the face (world x)
+    middle = head + 0.5 * (tip - head)
+    assert np.allclose(grasp["point"], middle - [0.0, bs.LEAN_BACK_OFF, 0.0], atol=1e-9)
+    assert np.allclose(bs.pick_stages(grasp)[0].rotation, rotation)
+    assert [stage.name for stage in bs.pick_stages(grasp)] == ["approach", "descend", "close", "lift"]
+    axis = rotation @ grasp["axis_tool"]
+    assert math.degrees(math.acos(axis[2])) == pytest.approx(32.0, abs=1e-6)               # the bolt hangs as it leaned
+
+
+def test_a_leaning_plan_without_3d_points_is_refused() -> None:
+    with pytest.raises(ValueError, match="head_xyz and tip_xyz"):
+        bs.plan_leaning_bolt(FakeKin(), np.zeros(6), Part("bolt_m30x100", np.array([0.6, -0.2])), TRAY, FIXTURE)
+
+
+@pytest.mark.parametrize("kind", [bs.STANDING, bs.LEANING])
+def test_release_tilts_the_bolt_along_the_tray_and_centres_where_it_will_fall(kind: str) -> None:
+    if kind == bs.STANDING:
+        grasp = bs.standing_grasp(FakeKin(), np.zeros(6), Part("bolt_m30x100", np.array([0.65, -0.36])))
+    else:
+        head, tip = leaning_points(0.60, math.radians(32.0))
+        grasp = bs.leaning_grasp(FakeKin(), np.zeros(6), Part("bolt_m30x100", head[:2], bs.LEANING, head, tip))
+    tray_axis = bs.tray_axis_of(FIXTURE)
+    assert np.allclose(tray_axis, [1.0, 0.0], atol=1e-9)                                   # nominal: the tray runs along world x
+    top, rotation, release = bs.tilted_release(grasp, TRAY, tray_axis)
+    assert np.allclose(top[:, 2], [0.0, 0.0, -1.0]) and abs(top[1, 1]) == pytest.approx(1.0)   # closing across the tray
+    axis = rotation @ grasp["axis_tool"]
+    assert math.degrees(math.acos(axis[2])) == pytest.approx(55.0, abs=1e-6)               # past the 26 degree tip-over angle
+    assert abs(axis[1]) < 1e-9                                                             # leaning along the tray, not across it
+    head_at_release = release + rotation @ grasp["head_tool"]
+    fall = axis[:2] / np.linalg.norm(axis[:2])
+    middle_when_flat = head_at_release[:2] + (0.5 * M30.head_to_tip + bs.FALL_SLIDE) * fall   # it slides on as it lands
+    assert np.allclose(middle_when_flat, TRAY[:2], atol=1e-9)
+    assert head_at_release[2] == pytest.approx(bs.TRAY_FLOOR_Z + bs.RELEASE_GAP + M30.head_z(math.radians(55.0)), abs=1e-9)
+
+
+def test_place_without_feeling_goes_straight_to_the_release() -> None:
+    grasp = bs.standing_grasp(FakeKin(), np.zeros(6), Part("bolt_m30x100", np.array([0.65, -0.36])))
+    stages = bs.place_stages(grasp, TRAY, bs.tray_axis_of(FIXTURE), feel=False)
+    assert [stage.name for stage in stages] == ["turn-1", "turn-2", "turn-3", "carry", "lower", "release", "retreat", "wait"]
+    _top, rotation, release = bs.tilted_release(grasp, TRAY, bs.tray_axis_of(FIXTURE))
+    lower_target, lower_rotation = resolved(stages[4])
+    assert np.allclose(lower_target, release) and np.allclose(lower_rotation, rotation)
+    assert stages[5].gripper == bs.RELEASE_OPENING and stages[5].ends_on == "count"
+    for stage in stages[:3]:
+        assert np.allclose(stage.target, [0.65, -0.36, grasp["carry_z"]])                  # the tool turns in place, over the pick
+
+
+def test_feeling_for_the_block_recentres_the_release_across_the_tray() -> None:
+    grasp = bs.standing_grasp(FakeKin(), np.zeros(6), Part("bolt_m30x100", np.array([0.65, -0.36])))
+    tray_axis = bs.tray_axis_of(FIXTURE)
+    stages = bs.place_stages(grasp, TRAY, tray_axis, feel=True)
+    names = [stage.name for stage in stages]
+    assert names[3:5] == ["carry", "drop"] and names[5] == "probe-1" and names[-5:] == ["centre", "lower", "release", "retreat", "wait"]
+    probes = [stage for stage in stages if stage.name.startswith("probe-")]
+    assert len(probes) == bs.PROBE_STAGES and all(stage.limit == 2 and stage.ends_on == "count" for stage in probes)
+    _top, _rotation, release = bs.tilted_release(grasp, TRAY, tray_axis)
+    drop, _ = resolved(stages[4])
+    assert np.allclose(drop, [release[0], release[1] + bs.PROBE_STANDOFF, bs.PROBE_Z])     # beside the middle, away from the block
+    # each probing stage aims PROBE_STEP nearer the block (world -y here) than where the last one ended
+    target, _ = resolved(probes[0], [{"stage": "drop", "grip_point": drop.tolist()}])
+    assert np.allclose(target, drop - [0.0, bs.PROBE_STEP, 0.0])
+    # the real block face is 20 mm further from the camera's estimate: the pad stops there
+    true_face_y = (TRAY[1] - bs.TRAY_HALF_WIDTH) + 0.020
+    stop_y = true_face_y + 0.5 * M30.diameter + bs.PAD_PAST_SHANK
+    log = [{"stage": "probe-1", "grip_point": [release[0], stop_y + 0.004, bs.PROBE_Z]},
+           {"stage": "probe-2", "grip_point": [release[0], stop_y + 0.0005, bs.PROBE_Z]},
+           {"stage": "probe-3", "grip_point": [release[0], stop_y, bs.PROBE_Z]}]
+    lower, _ = resolved(stages[-4], log)
+    assert lower[1] == pytest.approx(true_face_y + bs.TRAY_HALF_WIDTH, abs=1e-9)           # the tray's true middle line
+    assert lower[0] == pytest.approx(release[0]) and lower[2] == pytest.approx(release[2])
+    # a probe that never stopped (still gaining at the end) leaves the estimate alone
+    moving = [{"stage": f"probe-{i}", "grip_point": [release[0], 0.2 - 0.006 * i, bs.PROBE_Z]} for i in range(1, 4)]
+    assert np.allclose(resolved(stages[-4], moving)[0], release)
+    # and so does a touch implausibly far from where the block was expected
+    far = [{"stage": f"probe-{i}", "grip_point": [release[0], stop_y + 0.2, bs.PROBE_Z]} for i in range(1, 4)]
+    assert np.allclose(resolved(stages[-4], far)[0], release)
+
+
+def test_plans_have_the_interface_signature_and_only_runner_stage_kinds() -> None:
+    head, tip = leaning_points(0.60, math.radians(32.0))
+    plans = [bs.plan_standing_bolt(FakeKin(), np.zeros(6), Part("bolt_m30x100", np.array([0.65, -0.36])), TRAY, FIXTURE),
+             bs.plan_leaning_bolt(FakeKin(), np.zeros(6), Part("bolt_m30x100", head[:2], bs.LEANING, head, tip), TRAY, FIXTURE)]
+    for stages in plans:
+        assert stages[-1].name == "wait" and stages[-1].gripper == 1.0
+        assert sum(stage.name == bs.GRASP_CHECK_AFTER for stage in stages) == 1
+        for stage in stages:
+            assert stage.ends_on in ("reached", "still", "count") and 0.0 <= stage.gripper <= 1.0 and stage.limit > 0
