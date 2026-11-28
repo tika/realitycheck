@@ -41,6 +41,8 @@ KIT_TARGETS = {"bolt": ("bolt_m16x50", "bolt_m24x70", "bolt_m30x100"),
                "washer": ("washer_m33",)}
 SIZE = {pid: (CELL["parts"][pid]["diameter"] or CELL["parts"][pid]["across_flats"] or 0.0) for pid in CELL["parts"]}
 REFINE_MAX_SHIFT = 0.04   # metres: a wrist re-look that moves the pinch further than this is distrusted
+CLASSICAL_FALLBACK = True   # no network detection of the wanted part: use the classical detector's
+CLASSICAL_VETO = True       # the classical detector may overrule the network's size label (side cameras)
 
 
 def weights_dir() -> Path:
@@ -141,6 +143,15 @@ class NataliePolicyV1(Policy):
                         ests.append(e)
                     elif cam_name == same[0].source and e.conf > same[0].conf:
                         ests[ests.index(same[0])] = e
+        classical = None
+        if CLASSICAL_VETO and ests:
+            classical = self.perc.classical_parts(views, cams, fixture)
+            ests = self.perc.classical_veto(ests, classical)
+        if CLASSICAL_FALLBACK and not ests:
+            # The network saw no such part (or only ones whose size the geometry contradicts): take the
+            # classical detector's parts of the wanted ids. Bright metal on a dark table, sized in millimetres.
+            classical = classical if classical is not None else self.perc.classical_parts(views, cams, fixture)
+            ests = [c for c in classical if c.part_id in pids]
         if not ests:
             return None
         if goal["size"] in ("small", "large") and (len(ests) < 2 or len({e.part_id for e in ests}) < 2):

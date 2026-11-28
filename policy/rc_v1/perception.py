@@ -23,6 +23,9 @@ from .geometry import (CELL, KEYPOINTS, Camera, calibrate_camera, fit_fixture_po
 
 PART_IDS = tuple(CELL["parts"])
 SIDE_WEIGHT = 0.15  # side-camera evidence counts this much against one wrist measurement
+CLASSICAL_MIN_CONF = 0.30    # classical fallback: silhouette-fit confidence a part needs to be offered
+CLASSICAL_VETO_CONF = 0.60   # ... and to overrule the network's size label for the same physical part
+CLASSICAL_SAME_PART = 0.03   # metres: a network and a classical estimate this close are one part
 
 
 def decode_jpeg(b64: str) -> np.ndarray:
@@ -59,6 +62,8 @@ class PartEstimate:
     tip_px: np.ndarray | None = None    # bolts: shank end pixel in `camera`
     camera: object = None               # the geometry.Camera the pixels belong to (exact wrist or calibrated side)
     seen_from: np.ndarray | None = None  # that camera's world xy
+    detector: str = "network"           # "classical" when fallback_detect found it (no network involved)
+    truncated: bool = False             # classical only: the part is cut by the image border (size less sure)
 
 
 def part_rest_height(part_id: str) -> float:
@@ -325,6 +330,67 @@ class Perception:
                 break
         return best
 
+
+    # ------------------------------------------------------------------ classical fallback (no network)
+    def classical_parts(self, views, cams, fixture=None, order=("right",)) -> list:
+        """Every kit part the classical detector sees (fallback_detect: bright metal blobs, size class from a
+        metric silhouette fit with the calibrated camera), as PartEstimates like find_all's. Right camera
+        only by default: that is the view it was measured on (290 of 290 labelled bolts, right size)."""
+        from . import fallback_detect as fd
+        out = []
+        for cam_name in order:
+            if cam_name not in views or cam_name not in cams:
+                continue
+            cam = cams[cam_name]
+            bgr = np.ascontiguousarray(views[cam_name][..., ::-1])   # the policy holds RGB frames
+            for p in fd.find_parts(bgr, cam, fixture, kit_only=True):
+                est = self._classical_estimate(p, cam_name, cam)
+                if est is not None:
+                    out.append(est)
+        return out
+
+    def _classical_estimate(self, p, cam_name: str, cam: Camera):
+        ys, xs = np.nonzero(p.mask)
+        if p.conf < CLASSICAL_MIN_CONF or len(xs) < 8:
+            return None
+        pts = np.stack([xs, ys], 1).astype(float)
+        _, _, vt = np.linalg.svd(pts - pts.mean(0), full_matrices=False)
+        centre = np.asarray(p.centre_px, float)
+        if p.head_px is not None:   # bolts: xy is used as the centre of mass (fixture.bolt_pinch): cast that pixel
+            d = CELL["parts"][p.part_id]
+            along = (d["com"][0] - d["tip_x"]) / (d["head_local_x"] - d["tip_x"])
+            centre = np.asarray(p.tip_px, float) + along * (np.asarray(p.head_px, float) - np.asarray(p.tip_px, float))
+        inst = Instance(cam_name, p.part_id, float(p.conf), p.mask, centre, vt[0],
+                        float(np.ptp(pts @ vt[0])), int(len(xs)))
+        loc = self.locate(inst, cam)
+        if loc is None:
+            return None
+        est = self.orient(inst, cam, PartEstimate(p.part_id, loc[0], loc[1], cam_name, float(p.conf)))
+        est.detector = "classical"
+        est.truncated = bool(p.truncated)
+        if p.head_px is not None:   # bolts: the fitted model's head centre and shank end, not mask percentiles
+            z = part_rest_height(p.part_id)
+            a, b = cam.to_plane(p.tip_px, z), cam.to_plane(p.head_px, z)
+            est.head_px, est.tip_px = np.asarray(p.head_px, float), np.asarray(p.tip_px, float)
+            est.camera, est.seen_from = cam, np.asarray(cam.pos[:2], float)
+            if a is not None and b is not None and np.linalg.norm((b - a)[:2]) > 1e-6:
+                est.axis_xy = (b - a)[:2] / np.linalg.norm((b - a)[:2])
+                est.head_known = True
+        return est
+
+    def classical_veto(self, ests: list, classical: list) -> list:
+        """Drop network estimates whose size label the classical detector contradicts: same place, same
+        shape, another size, seen whole and with confidence (the network reads many M24 bolts as M30)."""
+        keep = []
+        for e in ests:
+            shape = e.part_id.split("_")[0]
+            rivals = [c for c in classical if c.part_id.split("_")[0] == shape
+                      and np.linalg.norm(c.xy - e.xy) <= CLASSICAL_SAME_PART]
+            wrong = [c for c in rivals if c.part_id != e.part_id and c.conf >= CLASSICAL_VETO_CONF
+                     and not getattr(c, "truncated", False)]
+            if not wrong or any(c.part_id == e.part_id for c in rivals):
+                keep.append(e)
+        return keep
 
     def calibrate_sides(self, keypoints: dict, fixture, cams: dict[str, Camera], min_conf: float = 0.5,
                         max_reproj_px: float = 6.0) -> dict[str, Camera]:
