@@ -86,12 +86,21 @@ def rot_err_deg(Ra, Rb) -> float:
 
 FIELDS = ["task", "seed", "camera", "variant", "calibrated", "n_kp", "rms_px", "cam_pos_err_mm", "cam_rot_err_deg",
           "part", "part_id", "ground_err_mm"]
+SEAT_FIELDS = ["task", "seed", "seat", "err_mm", "err_refined_mm", "pose_refined", "right_refined", "right_refined_prior"]
+SEATS = ("bore_m16", "bore_m24", "bore_m30", "hex_m24", "hex_m30", "hex_m36")
 
 
 def run(a) -> None:
     A = audit.Auditor(types.SimpleNamespace(engine=a.engine, policy=a.policy, weights=a.weights, out=a.out,
                                             device="cpu", classical="", classical_flags="keep"))
-    from policy.rc_v1.geometry import Camera, keypoints_world
+    from policy.rc_v1.geometry import CELL, Camera, fixture_to_world, keypoint_local3, keypoints_world
+    refiner = None
+    if a.refine:  # keanucodex's fixture_refine.FixtureRefiner (keanu/perception f9e8c61), as its policy diff calls it
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("fixture_refine", a.refine)
+        mod = sys.modules["fixture_refine"] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        refiner = mod.FixtureRefiner(CELL)
     from policy.rc_v1.perception import nominal_cameras
     perc = A.perc
     matrix_tasks = audit.load_matrix(a.matrix)
@@ -100,9 +109,11 @@ def run(a) -> None:
     first, last = map(int, a.seeds.split(":"))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    with open(out / f"calib-{k}of{n}.csv", "w", newline="") as fh:
+    with open(out / f"calib-{k}of{n}.csv", "w", newline="") as fh, open(out / f"seats-{k}of{n}.csv", "w", newline="") as sh:
         w = csv.DictWriter(fh, FIELDS)
         w.writeheader()
+        sw = csv.DictWriter(sh, SEAT_FIELDS)
+        sw.writeheader()
         for task in order[k::n]:
             env = (A.tabletop.TabletopEnv(task) if task in audit.PUBLIC else
                    A.tabletop.TabletopEnv(A.tabletop.TableTask.from_json(matrix_tasks[task], default_visibility="public")))
@@ -119,6 +130,34 @@ def run(a) -> None:
                     pnp_true = perc.calibrate_sides(kps, (fx.x, fx.y, fx.yaw), nominal)
                     coms = [(tp.name, tp.part.part_id, env.data.xipos[env.part_body[tp.name]].copy())
                             for tp in env.task.parts]
+                    extra = {}
+                    if refiner is not None and fixture is not None:
+                        fx_ref = refiner.fit_pose(views["wrist"], nominal["wrist"], fixture)
+                        pnp_ref = perc.calibrate_sides(kps, fx_ref, nominal)
+                        right_ref = refiner.calibrate_right(views["right"], nominal["right"], fx_ref, pnp_ref["right"])
+                        prior_ref = {}
+                        for cn in ("right", "left"):
+                            kp = kps.get(cn)
+                            res = None
+                            if kp is not None:
+                                ok = kp[:, 2] >= MIN_CONF
+                                res = calibrate_camera_prior(Camera, keypoints_world(*fx_ref)[ok], kp[ok, :2], nominal[cn],
+                                                             sigma_px=4.0)
+                            prior_ref[cn] = res[0] if res else nominal[cn]
+                        right_ref_prior = refiner.calibrate_right(views["right"], nominal["right"], fx_ref, prior_ref["right"])
+                        extra = {"refine": {"right": right_ref, "left": pnp_ref["left"]},
+                                 "prior_refined_fixture": prior_ref,
+                                 "refine_prior": {"right": right_ref_prior, "left": prior_ref["left"]}}
+                        true = (fx.x, fx.y, fx.yaw)
+                        for seat in SEATS:
+                            l3 = keypoint_local3(seat)
+                            t_xy = fixture_to_world(l3, *true)[:2]
+                            sw.writerow({"task": task, "seed": seed, "seat": seat,
+                                         "err_mm": round(1000 * float(np.linalg.norm(fixture_to_world(l3, *fixture)[:2] - t_xy)), 3),
+                                         "err_refined_mm": round(1000 * float(np.linalg.norm(fixture_to_world(l3, *fx_ref)[:2] - t_xy)), 3),
+                                         "pose_refined": tuple(fx_ref) != tuple(fixture),
+                                         "right_refined": right_ref is not pnp_ref["right"],
+                                         "right_refined_prior": right_ref_prior is not prior_ref["right"]})
                     for cam_name in ("right", "left"):
                         cid = env.model.camera(cam_name).id
                         true_pos, true_rot = env.data.cam_xpos[cid].copy(), env.data.cam_xmat[cid].reshape(3, 3).copy()
@@ -135,6 +174,8 @@ def run(a) -> None:
                                          ("rot_only", {"sigma_pos": 1e-6, "sigma_rot": math.radians(5)})):
                             res = calibrate_camera_prior(Camera, P, uv, nominal[cam_name], **kw) if P is not None else None
                             variants[name] = (res[0], res[1]) if res else (nominal[cam_name], None)
+                        for name, cams_v in extra.items():
+                            variants[name] = (cams_v[cam_name], None)
                         for name, (cam, rms) in variants.items():
                             base = dict(task=task, seed=seed, camera=cam_name, variant=name,
                                         calibrated=not np.allclose(cam.pos, nominal[cam_name].pos),
@@ -166,7 +207,8 @@ def report(out: Path) -> str:
     by = defaultdict(list)
     for r in rows:
         by[(r["camera"], r["variant"])].append(r)
-    order = ("nominal", "pnp", "prior", "prior_px3", "prior_px4", "prior_px6", "prior_px8", "rot_only", "pnp_true_fixture")
+    order = ("nominal", "pnp", "prior", "prior_px3", "prior_px4", "prior_px6", "prior_px8", "rot_only", "pnp_true_fixture",
+             "refine", "prior_refined_fixture", "refine_prior")
     for cam in ("right", "left"):
         for var in order:
             g = by.get((cam, var), [])
@@ -178,6 +220,19 @@ def report(out: Path) -> str:
                          f"{sum(r['calibrated'] == 'True' for r in sc)}/{len(sc)} | "
                          f"{np.median([float(r['cam_pos_err_mm']) for r in sc]):.1f} | "
                          f"{np.median([float(r['cam_rot_err_deg']) for r in sc]):.2f} |")
+    seats = [r for f in sorted(out.glob("seats-*.csv")) for r in csv.DictReader(open(f))]
+    if seats:
+        lines += ["", "Fixture seats (bore mouths and pocket centres) vs the true fixture pose, mm:", ""]
+        for kind in ("bore", "hex"):
+            g = [r for r in seats if r["seat"].startswith(kind)]
+            for col in ("err_mm", "err_refined_mm"):
+                v = np.array([float(r[col]) for r in g])
+                lines.append(f"- {kind} {'refined' if 'refined' in col else 'policy'}: median {np.median(v):.2f}, "
+                             f"p90 {np.percentile(v, 90):.2f}, max {v.max():.2f} (n={len(v)})")
+        sc = {(r["task"], r["seed"]): r for r in seats}.values()
+        lines.append(f"- fixture pose changed by fit_pose in {sum(r['pose_refined'] == 'True' for r in sc)}/{len(sc)} scenes; "
+                     f"right camera refined (not the fallback) in {sum(r['right_refined'] == 'True' for r in sc)}/{len(sc)}"
+                     f" (with the prior as fallback: {sum(r['right_refined_prior'] == 'True' for r in sc)}/{len(sc)})")
     return "\n".join(lines) + "\n"
 
 
@@ -188,6 +243,7 @@ def main() -> None:
     ap.add_argument("--seeds", default="0:10")
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--report", default="")
+    ap.add_argument("--refine", default="", help="fixture_refine.py (keanu/perception f9e8c61) to add its variants")
     a = ap.parse_args()
     if a.report:
         text = report(Path(a.report))

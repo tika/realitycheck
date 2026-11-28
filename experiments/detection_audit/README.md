@@ -282,6 +282,30 @@ through the camera onto the part's true height, so detector error is left out. T
   from the truth (median), against 14 mm through the right camera even after this patch. The wrist
   camera sees 780 of the 920 task parts at the start pose.
 
+### keanucodex's fixture_refine
+
+`FixtureRefiner` comes from keanu/perception `f9e8c61`. The audit calls it as its diff does: `fit_pose`
+on the wrist frame, then `calibrate_right`, with `calibrate_sides`' camera as the fallback. Run
+`calibration_variants.py --refine fixture_refine.py` to reproduce it on the same 400 scenes. The tables
+are in `calibration-60b22aca/variants-with-fixture-refine.md` and `seats-fixture-refine.csv`.
+
+| Camera | PnP | Prior | fixture_refine | Prior with the refined fixture | Both |
+|---|---|---|---|---|---|
+| right | 26.6 (45.2) | 14.1 (30.3) | 5.0 (8.8) | 12.2 (29.3) | 5.0 (8.8) |
+| left | 20.4 (40.4) | 17.7 (34.9) | 18.1 (41.1) | 15.9 (31.0) | 15.9 (31.0) |
+
+The values are the median ground error at the parts in mm, with p90 in brackets. fixture_refine only
+recalibrates the right camera. On the left, only its refined fixture pose takes part. Over 1,200 cases,
+the fixture seats compare with the true pose like this:
+
+- **Bore mouths:** 2.32 mm median, 4.74 p90 and 16.3 max today, against 1.72, 2.29 and 2.67 mm refined.
+- **Pockets:** 2.21 mm median, 4.96 p90 and 15.6 max, against 1.83, 2.51 and 2.80 mm refined.
+
+The 0.27 mm median that the tool's author reported does not hold on held-out scenes, but the tail is
+gone. The refiner never declined in 400 start frames: `fit_pose` moved the pose in 400 of 400 and
+`calibrate_right` refined the camera in 400 of 400. These are start frames, so the fixture is in view
+and the arm is at home.
+
 ## Method
 
 `audit.py run` resets the engine in-process and loads one task at a time. For each scene, it:
