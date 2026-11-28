@@ -45,7 +45,8 @@ image = (
           "RC_NUT_EDGE_LOOK": os.environ.get("RC_NUT_EDGE_LOOK", "1"),
           "RC_BOLT_RELOOK": os.environ.get("RC_BOLT_RELOOK", "1"),
           "RC_ROUTER_TABLE": os.environ.get("RC_ROUTER_TABLE", ""),
-          "RC_ROUTER_RAW": os.environ.get("RC_ROUTER_RAW", "")})
+          "RC_ROUTER_RAW": os.environ.get("RC_ROUTER_RAW", ""),
+          "RC_BOLT_SPECIALIST": os.environ.get("RC_BOLT_SPECIALIST", "0")})
     .add_local_dir(str(ENGINE / "rc_engine"), "/engine/rc_engine", ignore=["__pycache__"])
     .add_local_dir(str(REPO / "policy"), "/repo/policy", ignore=["__pycache__"])
     .add_local_dir(str(REPO / "rc_sdk" / "rc_sdk"), "/repo/rc_sdk", ignore=["__pycache__"])
@@ -54,7 +55,7 @@ image = (
     .add_local_dir(str(PROFILE), "/profile")
     .add_local_dir(str(PRACTICE), "/practice")
 )
-for _sub in ("ring_act", "pocket_act", "stack_act", "stack_goal", "lean_stack"):  # the router's optional specialists (policy/ring_act, policy/pocket_act)
+for _sub in ("ring_act", "pocket_act", "stack_act", "stack_goal", "lean_stack", "bolt_spec"):  # the router's optional specialists (policy/ring_act, policy/pocket_act)
     if (WEIGHTS / _sub).is_dir():
         image = image.add_local_dir(str(WEIGHTS / _sub), f"/weights/{_sub}")
 app = modal.App("rc-policy-eval", image=image)

@@ -83,6 +83,14 @@ BOLT_RELOOK_MAX = 0.08     # metres: a wrist estimate further than this from the
 # Only the M16 lying on the table: on hidden bore_24/stack_24 the re-look turned two seated M24 starts into misses
 # (the large-bolt and standing plans then found no path from the look pose).
 BOLT_RELOOK_IDS = ("bolt_m16x50",)
+# Bolt specialist (RC_BOLT_SPECIALIST=1, weights RC_WEIGHTS_DIR/bolt_spec/bolt_spec.pt): before planning any bolt
+# goal the exact wrist camera looks at the target from the survey layer's close oblique pose (survey.survey_pose,
+# ~0.42 m, ~35 deg off vertical) and bolt_specialist.BoltSpecialist (a small network trained on such views)
+# replaces its position, rest pose and 3D head / tip within the survey gate; then back to the look pose and the
+# usual plans. It abstains (the old estimate stays) when no whole bolt is near the aim point or it is unsure.
+BOLT_SPECIALIST = os.environ.get("RC_BOLT_SPECIALIST", "0") == "1"
+BOLT_SURVEY_MIN_STEPS_LEFT = 450   # a survey costs ~100-150 steps there and back
+EPISODE_STEPS = 1200
 
 
 # Every request also carries pictures of the finished scene (obs["goal"]). goal_reader compares them with
@@ -225,6 +233,12 @@ class NataliePolicyV1(Policy):
         self.kin = Kinematics()
         self.perc = Perception(str(w / "part_seg.pt"), str(w / "fixture_pose.pt") if (w / "fixture_pose.pt").exists() else None)
         self.fixture_refiner = FixtureRefiner(CELL) if FIXTURE_REFINE else None
+        self.bolt_spec = None
+        if BOLT_SPECIALIST and (weights_dir() / "bolt_spec" / "bolt_spec.pt").exists():
+            from .bolt_specialist import BoltSpecialist
+            self.bolt_spec = BoltSpecialist(weights_dir() / "bolt_spec" / "bolt_spec.pt")
+            self.bolt_spec.predict(np.zeros((360, 640, 3), np.uint8), self.kin.wrist_camera(np.asarray(CELL["home_q"])),
+                                   np.array([0.65, -0.2, 0.01]))   # warm up
         self.episodes: dict[str, EpisodeState] = {}
         self.kin.set_joints(np.asarray(CELL["home_q"]))
         self.home_point, self.home_rot = self.kin.grip_point(1.0), self.kin.rotation()
@@ -479,6 +493,11 @@ class NataliePolicyV1(Policy):
                 self._next_goal(st)
                 return self._hold()
             st.mover.after_lift = bs.holding
+            if (self.bolt_spec is not None and goal["shape"] == "bolt" and st.target.part_id.startswith("bolt")
+                    and getattr(st, "bolt_survey_goal", None) != st.gi):
+                st.bolt_survey_goal = st.gi
+                if self._start_bolt_survey(st, obs, q):
+                    return self._act(st, obs)
             if (BOLT_RELOOK and goal["shape"] == "bolt" and goal["seat"] == "hole" and st.target.source != "wrist"
                     and st.target.part_id in BOLT_RELOOK_IDS and getattr(st, "bolt_relook_goal", None) != st.gi
                     and self._side_pose(st) in (bs.LYING, None)):
@@ -612,6 +631,22 @@ class NataliePolicyV1(Policy):
             st.phase = "look"
             return self._act(st, obs)
 
+        if st.phase == "bolt_survey":
+            a = st.mover.action(q, opening, st.q_cmd)
+            if a is not None:
+                return self._out(a)
+            self._finish_bolt_survey(st, obs, q)
+            st.mover.load([Stage("home", self.home_point, self.home_rot, 1.0, 220, "reached")])
+            st.phase = "bolt_survey_home"
+
+        if st.phase == "bolt_survey_home":
+            a = st.mover.action(q, opening, st.q_cmd)
+            if a is not None:
+                return self._out(a)
+            st.keep_target = True
+            st.phase = "look"
+            return self._act(st, obs)
+
         if st.phase == "bolt_relook":
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
@@ -732,6 +767,58 @@ class NataliePolicyV1(Policy):
             if st.phase == "go_look":
                 return self._act(st, obs)
         return self._hold()
+
+    def _start_bolt_survey(self, st: EpisodeState, obs, q) -> bool:
+        """Load the move to the survey layer's oblique pose over the target bolt; False: no survey here."""
+        from . import survey as sv
+        from .perception import part_rest_height
+        left = EPISODE_STEPS - int(obs.get("step", 0) or 0)
+        self.kin.set_joints(q)
+        if left < BOLT_SURVEY_MIN_STEPS_LEFT:
+            st.notes.append(f"goal {st.gi}: no bolt survey ({left} steps left)")
+            return False
+        if np.linalg.norm(self.kin.grip_point(1.0) - self.home_point) > 0.03:
+            st.notes.append(f"goal {st.gi}: no bolt survey (arm away from the look pose)")
+            return False
+        point = np.r_[np.asarray(st.target.xy, float), part_rest_height(st.target.part_id)]
+        try:
+            pose = sv.survey_pose(self.kin, q, point, 1.0)
+        except Exception as exc:
+            st.notes.append(f"goal {st.gi}: bolt survey pose failed ({type(exc).__name__}: {exc})")
+            pose = None
+        self.kin.set_joints(q)
+        if pose is None:
+            st.notes.append(f"goal {st.gi}: bolt survey pose unreachable, acting on the look estimate")
+            return False
+        grip, rot, n = pose
+        st.mover.load([Stage("bolt-survey", grip, rot, 1.0, 160, "reached"),
+                       Stage("bolt-survey-still", grip, rot, 1.0, 2, "count")])
+        st.phase = "bolt_survey"
+        st.notes.append(f"goal {st.gi}: bolt survey over {st.target.part_id} from z {grip[2]:.2f} (~{n} steps)")
+        return True
+
+    def _finish_bolt_survey(self, st: EpisodeState, obs, q) -> None:
+        """Run the bolt specialist on the survey view; replace the target when it answers within the gate."""
+        from . import survey as sv
+        try:
+            img = decode_jpeg(obs["images"]["wrist"])
+            cam = self.kin.wrist_camera(q)
+            est = self.bolt_spec(st.target.part_id, img, cam, q, st.target, st.fixture)
+        except Exception as exc:   # a plug-in must never cost the goal
+            st.notes.append(f"goal {st.gi}: bolt specialist failed ({type(exc).__name__}: {exc})")
+            return
+        last = self.bolt_spec.last or {}
+        if est is None:
+            st.notes.append(f"goal {st.gi}: bolt specialist abstained (valid {last.get('valid', 0):.2f}), keeping the estimate")
+            return
+        moved = float(np.linalg.norm(np.asarray(est.xy, float) - np.asarray(st.target.xy, float)))
+        if moved > sv.SURVEY_GATE:
+            st.notes.append(f"goal {st.gi}: bolt specialist answer {moved * 1000:.0f} mm away, beyond the gate: kept")
+            return
+        old_pose = getattr(st.target, "pose", None)
+        st.target = est.part
+        st.notes.append(f"goal {st.gi}: bolt specialist {est.rest_pose} (was {old_pose}), size read {est.extra.get('size')}, "
+                        f"moved {moved * 1000:.0f} mm, conf {est.confidence:.2f}, {est.extra.get('ms', 0):.0f} ms")
 
     def _silhouette_posed(self, st: EpisodeState, part, views, cams):
         """Pose fix (P1): the bolt with pose, head and tip from the classical silhouette fit of the same bolt,
