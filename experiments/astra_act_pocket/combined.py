@@ -24,12 +24,7 @@ class CombinedPolicy(PocketPolicy):
         if is_ring(obs["instruction"]):
             return self.ring.act(obs)
         with self.action_lock:
-            action = NataliePolicyV1.act(self, obs)
-            st = self.episodes[str(obs["episode_id"])]
-            first_hold = getattr(st, "first_terminal_hold", None)
-            if first_hold is not None and obs["step"] >= first_hold:
-                return {"type": "action_chunk", "actions": [action] * 16}
-            return action
+            return NataliePolicyV1.act(self, obs)
 
     def _act(self, st, obs):
         if (
@@ -45,8 +40,6 @@ class CombinedPolicy(PocketPolicy):
                     stage.gripper = 1.0
             st.tray_release_set = True
         if st.phase == "hold":
-            if not hasattr(st, "first_terminal_hold"):
-                st.first_terminal_hold = obs["step"]
             return self._hold()
         if obs["task_id"] == "bolt_and_nut_to_fixture":
             return self._pocket_step(

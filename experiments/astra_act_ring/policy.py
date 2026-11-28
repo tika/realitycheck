@@ -74,7 +74,8 @@ class RoutedACT:
         actions = []
         # Read new measured joints every four ticks. The motion generator maintains
         # the actual previous commanded target across chunk boundaries.
-        for _ in range(4):
+        finished = self.moving and self.motion.i == len(self.motion.plan)
+        for _ in range(16 if finished else 4):
             if self.moving:
                 dq, grip = self.motion.act(q)
             else:

@@ -8,7 +8,7 @@ from threading import Lock
 
 import cv2
 import numpy as np
-from policy.rc_v1.policy import NataliePolicyV1, parse_goals, supported
+from policy.rc_v1.policy import NataliePolicyV1
 from policy.rc_v1.strategy import Mover
 
 from .controller import PocketController
@@ -82,7 +82,7 @@ class PocketPolicy(NataliePolicyV1):
 
     def _run_goal(self, st, obs, matches_goal, prototype):
         if st.phase == "plan":
-            goals = [g for g in parse_goals(obs.get("instruction", "")) if supported(g)]
+            goals = self._plan_goals(st, obs)
             if any(matches_goal(g) for g in goals):
                 if not any(g.get("ordered") for g in goals):
                     goals.sort(key=lambda g: not matches_goal(g))

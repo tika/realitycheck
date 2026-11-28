@@ -6,7 +6,6 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from policy.rc_v1.policy import parse_goals, supported
 from policy.rc_v1.strategy import Mover
 
 from experiments.astra_act_ring.motion import RingMotion
@@ -32,7 +31,7 @@ class StackPolicy(CombinedPolicy):
 
     def _act(self, st, obs):
         if st.phase == "plan":
-            goals = [g for g in parse_goals(obs["instruction"]) if supported(g)]
+            goals = self._plan_goals(st, obs)
             if (
                 len(goals) == 2
                 and goals[0]["shape"] == "washer"

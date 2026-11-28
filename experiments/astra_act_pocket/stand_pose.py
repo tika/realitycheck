@@ -18,7 +18,8 @@ class StandPosePolicy(LeanStackPolicy):
         ):
             return target
 
-        estimates = self.perc.classical_parts(views, cams, fixture, order=("wrist",))
+        estimates = self.perc.classical_parts(views, cams, fixture, order=("wrist",),
+                                              deadline=getattr(self, "_deadline", None))
         upright = [
             est
             for est in estimates

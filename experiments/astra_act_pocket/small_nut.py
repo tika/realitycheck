@@ -2,8 +2,6 @@
 import os
 from pathlib import Path
 
-from policy.rc_v1.policy import parse_goals
-
 from .controller import PocketController
 from .entry import GentlePublicFixturePolicy
 from .stand_pose import StandPosePolicy
@@ -28,8 +26,15 @@ class SmallNutPolicy(StandPosePolicy):
 
     def _act(self, st, obs):
         if st.phase == "plan":
-            goals = parse_goals(obs["instruction"])
+            goals = self._plan_goals(st, obs)
             st.wrist_m24 = any(SmallNutSettings.matches_goal(g) for g in goals)
+            if len(goals) == 1 and goals[0].get("shape") == "washer" and goals[0].get("on") == "bolt":
+                size = goals[0].get("on_mm")
+                bolt = f"M{size} bolt" if size in (24, 30) else "bolt"
+                st.ring_instruction = f"Slide the washer onto the standing {bolt}."
+                st.phase = "washer_on_bolt"
+        if st.phase == "washer_on_bolt":
+            return self.ring.act({**obs, "instruction": st.ring_instruction})
         if st.phase != "hold" and getattr(st, "wrist_m24", False):
             return self._pocket_step(st, obs, SmallNutSettings, self.m24)
         return super()._act(st, obs)
