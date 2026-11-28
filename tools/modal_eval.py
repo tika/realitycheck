@@ -44,6 +44,7 @@ image = (
           "RC_FIXTURE_REFINE": os.environ.get("RC_FIXTURE_REFINE", "1"),
           "RC_NUT_EDGE_LOOK": os.environ.get("RC_NUT_EDGE_LOOK", "1"),
           "RC_BOLT_RELOOK": os.environ.get("RC_BOLT_RELOOK", "1"),
+          "RC_WRIST_SEARCH": os.environ.get("RC_WRIST_SEARCH", "0"),
           "RC_ROUTER_TABLE": os.environ.get("RC_ROUTER_TABLE", ""),
           "RC_ROUTER_RAW": os.environ.get("RC_ROUTER_RAW", "")})
     .add_local_dir(str(ENGINE / "rc_engine"), "/engine/rc_engine", ignore=["__pycache__"])
