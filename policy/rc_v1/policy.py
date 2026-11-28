@@ -8,7 +8,6 @@ home look pose. Goals it cannot do yet are skipped; anything unexpected holds st
 Weights (the Hugging Face snapshot mounted at /weights, RC_WEIGHTS_DIR):
   rc_v1/part_seg.pt      YOLO11s-seg, 14 classes (fixture + every kit part)
   rc_v1/fixture_pose.pt  YOLO11s-pose, fixture with 11 keypoints
-  rc_v1/size_cls.pt      optional: part-size classifier on fixed-metric-scale crops (size_cls.py; RC_SIZE_CLS=0 off)
 """
 from __future__ import annotations
 

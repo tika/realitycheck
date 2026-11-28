@@ -146,61 +146,6 @@ def checked_size(inst: "Instance", cam: Camera, size_model: dict | None = None) 
     return best
 
 
-# Size classifier (size_cls.py): a CNN on a crop of fixed metric side around each kit-part detection, RGB plus
-# the detector's mask, over all 13 kit part ids. It relabels a detection (after the bolt geometry check) when
-# its top class differs and has probability >= SIZE_CLS_MIN_P, across shapes too (the detector calls some
-# nuts bolts or washers). Held out (v3_practice odd seeds + newpack_test, the detector's own masks, 4418
-# bolt/nut detections; perception/size_cls_eval.py): right labels 64.0 % detector, 72.7 % + geometry,
-# 97.0 % + classifier; wrist-camera nuts 94 -> 395 of 423; no class got worse.
-SIZE_CLS_MIN_P = float(os.environ.get("RC_SIZE_CLS_P", "0.7"))
-SIZE_CLS_SHAPES = ("bolt", "nut", "washer")
-
-
-def load_size_classifier(part_weights: str, device: str | None = None):
-    """size_cls.pt next to the part detector's weights, or None (missing, or RC_SIZE_CLS=0)."""
-    p = Path(part_weights).parent / "size_cls.pt"
-    if os.environ.get("RC_SIZE_CLS", "1") == "0" or not p.exists():
-        return None
-    from .size_cls import SizeClassifier
-    return SizeClassifier(str(p), device)
-
-
-def classified_sizes(cls, insts: list, img: np.ndarray, cam: Camera) -> list:
-    """Relabel kit-part instances the classifier confidently puts in another class (one batch per frame).
-    One look asks for several part ids in the same frame: probabilities are memoised per frame object."""
-    cache = cls.__dict__.setdefault("_frames", [])
-    memo = next((m for f, m in cache if f is img), None)
-    if memo is None:
-        memo = {}
-        cache.append((img, memo))
-        del cache[:-4]
-    todo, crops = [], []
-    for inst in insts:
-        if inst.part_id.split("_")[0] not in SIZE_CLS_SHAPES:
-            continue
-        key = (inst.camera, inst.px, round(float(inst.centroid[0]), 2), round(float(inst.centroid[1]), 2))
-        if key not in memo:
-            c = cls.crop(img, inst.mask, cam)
-            memo[key] = None
-            if c is not None:
-                todo.append(key)
-                crops.append(c)
-    for key, p in zip(todo, cls.probs(crops)):
-        memo[key] = p
-    for inst in insts:
-        key = (inst.camera, inst.px, round(float(inst.centroid[0]), 2), round(float(inst.centroid[1]), 2))
-        p = memo.get(key)
-        if p is None or inst.part_id.split("_")[0] not in SIZE_CLS_SHAPES:
-            continue
-        k = int(np.argmax(p))
-        inst.size_p = float(p[k])
-        if cls.classes[k] != inst.part_id and p[k] >= SIZE_CLS_MIN_P:
-            if not hasattr(inst, "relabelled_from"):
-                inst.relabelled_from = inst.part_id
-            inst.part_id = cls.classes[k]
-    return insts
-
-
 class Perception:
     def __init__(self, part_weights: str, seat_weights: str | None, device: str | None = None):
         from ultralytics import YOLO
@@ -209,7 +154,6 @@ class Perception:
         self.device = device
         self.size_check = os.environ.get("RC_SIZE_CHECK", "1") != "0"
         self.size_model = load_size_model(part_weights)
-        self.size_cls = load_size_classifier(part_weights, device)
 
     # ------------------------------------------------------------------ raw detections
     def detect_parts(self, img: np.ndarray, camera: str, conf: float = 0.25) -> list[Instance]:
@@ -234,17 +178,14 @@ class Perception:
 
     size_check = True   # RC_SIZE_CHECK=0 turns the metric relabel off (set in __init__)
 
-    def checked(self, insts: list[Instance], cam: Camera, img: np.ndarray | None = None) -> list[Instance]:
-        """Size labels checked: bolts by their metric widths (checked_size), then bolts and nuts by the size
-        classifier on a fixed-metric-scale crop where it is confident (classified_sizes)."""
-        if self.size_check:
-            for inst in insts:
-                new = checked_size(inst, cam, self.size_model)
-                if new != inst.part_id:
-                    inst.relabelled_from = inst.part_id
-                    inst.part_id = new
-        if self.size_cls is not None and img is not None:
-            classified_sizes(self.size_cls, insts, img, cam)
+    def checked(self, insts: list[Instance], cam: Camera) -> list[Instance]:
+        if not self.size_check:
+            return insts
+        for inst in insts:
+            new = checked_size(inst, cam, self.size_model)
+            if new != inst.part_id:
+                inst.relabelled_from = inst.part_id
+                inst.part_id = new
         return insts
 
     def detect_seats(self, img: np.ndarray, conf: float = 0.25) -> np.ndarray | None:
@@ -359,7 +300,7 @@ class Perception:
             if cam_name not in views:
                 continue
             out = []
-            for inst in sorted((i for i in self.checked(self.detect_parts(views[cam_name], cam_name), cams[cam_name], views[cam_name])
+            for inst in sorted((i for i in self.checked(self.detect_parts(views[cam_name], cam_name), cams[cam_name])
                                 if i.part_id == part_id), key=lambda i: -i.conf):
                 loc = self.locate(inst, cams[cam_name])
                 if loc is not None:
@@ -375,7 +316,7 @@ class Perception:
         for cam_name in order:
             if cam_name not in views:
                 continue
-            insts = [i for i in self.checked(self.detect_parts(views[cam_name], cam_name), cams[cam_name], views[cam_name])
+            insts = [i for i in self.checked(self.detect_parts(views[cam_name], cam_name), cams[cam_name])
                      if i.part_id == part_id]
             insts.sort(key=lambda i: -i.conf)
             for inst in insts[:1]:
