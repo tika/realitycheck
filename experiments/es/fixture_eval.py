@@ -1,17 +1,37 @@
-import sys, rollout, numpy as np
+"""Run FixtureExpert on bolt_and_nut_to_fixture seeds: PYTHONPATH=. python fixture_eval.py 100 101 ..."""
+import sys
 from multiprocessing import Pool
+
+import rollout
 from fixture_expert import INIT, FixtureExpert
 from rc_engine.schema import JointDelta
-def run(seed):
-    env=rollout.get_env("bolt_and_nut_to_fixture"); env.reset(seed); x=FixtureExpert(env, INIT); st={}
-    pos,rot=env.part_pose("small_bolt"); npos,nrot=env.part_pose("nut")
+
+TASK = "bolt_and_nut_to_fixture"
+
+
+def run(seed, theta=INIT):
+    env = rollout.get_env(TASK)
+    env.reset(seed)
+    _, rot = env.part_pose("small_bolt")
+    _, nrot = env.part_pose("nut")
+    x = FixtureExpert(env, theta)
+    stages, r = {}, None
     for t in range(1200):
-        st.setdefault(x.stage,t); dq,g=x.act(); r=env.step(JointDelta(values=tuple(float(v) for v in dq),gripper=float(g)))
-        if r.done: break
-    ev=env.evaluate(); b=env.bolt_points("small_bolt")
-    gm=[env.goal_measures(gg) for gg in env.task.goals]
-    fmt=lambda ms: None if ms is None else [(m.what if hasattr(m,'what') else '', round(m.err,4), round(m.tol,4)) for m in ms]
-    return f"s{seed} score {r.score:.1f} succ {r.success} t{t} boltpose {'lean' if abs(rot[2,0])>0.3 else 'lie'} nutpose {'edge' if abs(nrot[2,2])<0.5 else 'flat'} stages {st} bolt_c {b['centre'].round(3)} ax_z {b['axis'][2]:.2f} nut {env.part_pose('nut')[0].round(3)} | bolt {fmt(gm[0])} | nut {fmt(gm[1])}"
-seeds=[int(s) for s in sys.argv[1:]] or range(8)
-with Pool(4) as p:
-    for line in p.map(run, seeds): print(line)
+        stages.setdefault(x.stage, t)
+        dq, g = x.act()
+        r = env.step(JointDelta(values=tuple(float(v) for v in dq), gripper=float(g)))
+        if r.done:
+            break
+    met = [gs.met for gs in env.evaluate().goals]
+    return {"seed": seed, "score": round(float(r.score), 1), "success": bool(r.success), "steps": t + 1,
+            "bolt": "lean" if abs(rot[2, 0]) > 0.3 else "lie", "nut": "edge" if abs(nrot[2, 2]) < 0.5 else "flat",
+            "goals_met": met, "final_stage": x.stage, "timeouts": x.failures, "stages": stages}
+
+
+if __name__ == "__main__":
+    seeds = [int(s) for s in sys.argv[1:]] or list(range(8))
+    with Pool(6) as pool:
+        rows = pool.map(run, seeds)
+    for row in rows:
+        print(row)
+    print(f"success {sum(r['success'] for r in rows)}/{len(rows)}  mean {sum(r['score'] for r in rows) / len(rows):.1f}")

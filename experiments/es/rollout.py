@@ -5,7 +5,8 @@ import os
 import sys
 
 os.environ.setdefault("MUJOCO_GL", "osmesa")
-sys.path.insert(0, os.environ.get("RC_ENGINE_SRC", os.path.expanduser("~/repos/reality-check-practice/engine")))
+ENGINE = os.environ.get("RC_ENGINE_DIR") or os.environ.get("RC_ENGINE_SRC") or os.path.expanduser("~/repos/reality-check-practice/engine")
+sys.path.insert(0, ENGINE)
 
 import numpy as np  # noqa: E402
 from rc_engine.schema import JointDelta  # noqa: E402
@@ -25,6 +26,8 @@ def get_env(task: str) -> TabletopEnv:
 
 
 def episode(theta, seed: int, task: str = "bolt_to_tray", max_steps: int = 1200) -> dict:
+    if task != "bolt_to_tray":
+        raise ValueError(f"ScriptedController only solves bolt_to_tray, not {task}; use fixture_expert for the fixture task")
     env = get_env(task)
     env.reset(seed)
     ctl = ScriptedController(env, theta)

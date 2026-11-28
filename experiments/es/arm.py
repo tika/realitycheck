@@ -82,7 +82,8 @@ class Arm:
             target = target_fn() if callable(target_fn) else target_fn
             yield self.step_to(np.asarray(target, dtype=float), Rd, speed), grip
             if np.linalg.norm(self.pos - target) < tol and t > 2:
-                return
+                return True
+        return False
 
     def hold(self, target, Rd, grip: float, steps: int):
         for _ in range(max(1, int(round(steps)))):

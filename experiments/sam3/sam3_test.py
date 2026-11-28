@@ -1,13 +1,20 @@
-import time, glob, json, numpy as np, torch
+"""Text-prompted SAM 3 on rendered frames, run inside the judged image:
+  docker run --rm -e HOME=/tmp --entrypoint python3 -v $WEIGHTS:/w:ro -v $FRAMES_DIR:/f <rc-policy image> /f/sam3_test.py
+Weights: jetjodh/sam3 @ 1aa50ce07302cb375f85d8084b68a0fb378b8d85 (ungated mirror of gated facebook/sam3).
+"""
+import os, sys, time, glob, json, numpy as np, torch
 from PIL import Image, ImageDraw
 from transformers import Sam3Processor, Sam3Model
 t0=time.time()
-proc=Sam3Processor.from_pretrained("/w/sam3"); model=Sam3Model.from_pretrained("/w/sam3").eval()
+W=os.environ.get("SAM3_DIR","/w/sam3"); F=os.environ.get("FRAMES_DIR","/f")
+files=sorted(glob.glob(os.path.join(F,"s*_*.png")))
+if not files: sys.exit(f"no frames matching {F}/s*_*.png; run render.py with FRAMES_DIR pointing at the mounted dir")
+proc=Sam3Processor.from_pretrained(W); model=Sam3Model.from_pretrained(W).eval()
 print(f"load {time.time()-t0:.1f}s", flush=True)
 PROMPTS=["bolt","hex nut","washer"]
 COL={"bolt":(255,0,0),"hex nut":(0,255,0),"washer":(255,255,0)}
 res={}
-for f in sorted(glob.glob("/f/s*_*.png")):
+for f in files:
     img=Image.open(f).convert("RGB"); out_img=img.copy(); dr=ImageDraw.Draw(out_img); res[f]={}
     for p in PROMPTS:
         t=time.time()
@@ -22,5 +29,5 @@ for f in sorted(glob.glob("/f/s*_*.png")):
             over[mm]=(0.5*over[mm]+0.5*np.array(COL[p])).astype(np.uint8); out_img=Image.fromarray(over); dr=ImageDraw.Draw(out_img)
         for s,b in zip(scores,boxes): dr.rectangle(b,outline=COL[p]); dr.text((b[0],b[1]-10),f"{p} {s:.2f}",fill=COL[p])
         print(f.split('/')[-1], p, f"{time.time()-t:.1f}s", res[f][p], flush=True)
-    out_img.save(f.replace(".png","_sam3.jpg").replace("/f/","/f/out_"))
-json.dump(res,open("/f/sam3_results.json","w"))
+    out_img.save(os.path.join(F,"out_"+os.path.basename(f).replace(".png","_sam3.jpg")))
+json.dump(res,open(os.path.join(F,"sam3_results.json"),"w"))
