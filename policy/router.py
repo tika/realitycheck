@@ -58,10 +58,11 @@ CATCHUP_MAX_STEPS = 60     # at most this many catch-up steps in a row (contact 
 
 # family -> owners in order of preference: the first one that loaded and accepts the instruction gets the
 # episode; rc_v1 always accepts (and takes anything no listed owner could). Chosen from measured mean points
-# with 0 protective stops (Modal L40S, judged safety, natalie/router 20:00 report):
-#   ring  ring_act 8/8 = 86.9 (ring_24/30 0:4), local 7/7 = 91.5; tika_v3 stand 0/7 = 1.1 and pair 0/16 = 1.9,
-#   so V3 owns nothing here; m36 pocket_act 8/16 = 40.6 vs rc_v1 1/16 = 5.2; tray V3 92.2 vs rc_v1 84.1 at
-#   3c5d42f but level with the newer rc_v1 (92.9), so rc_v1.
+# with 0 protective stops (Modal L40S, judged safety; natalie/router report 2026-11-28 ~20:00):
+#   ring   ring_act 8/8 = 86.9 on ring_24/30 0:4 (local 7/7 = 91.5) vs rc_v1 cand-2048 82.2
+#   m36    pocket_act 8/16 = 40.6 on pocket_36 + pair_{16,24,30}_36_any 0:4 vs rc_v1 3c5d42f 1/16 = 5.2
+#   stand  tika_v3 cc68846 4/24 = 16.3, stack 0/8 = 1.7, pair 0/16 = 1.9: below rc_v1, so V3 owns nothing
+#   tray   tika_v3 92.2 vs rc_v1 3c5d42f 84.1 (900:920), level with rc_v1 cand-2048 (90.2): rc_v1
 ROUTES = {"ring": ("ring_act",), "stand": ("rc_v1",), "stack": ("rc_v1",), "tray": ("rc_v1",),
           "m36": ("pocket_act",), "pair": ("rc_v1",), "other": ("rc_v1",)}
 
