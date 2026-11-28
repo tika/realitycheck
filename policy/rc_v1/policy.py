@@ -745,36 +745,50 @@ class NataliePolicyV1(Policy):
         return self._hold()
 
     def _classical_pose(self, st: EpisodeState, views, cams, tgt):
-        """RC_POSE_SHIM: check a network bolt's rest pose against the side camera's classical silhouette fit of the
-        same bolt (right view, same size, within 4 cm). They agree: keep the network estimate (the wrist gives the
-        better position). They disagree and the side fit says standing or leaning: take the side fit (pose, 3D
-        head and tip; an overhead view foreshortens those into a lying bolt). The side fit says lying: keep the
-        network estimate, with the side fit's head direction if it had none."""
+        """RC_POSE_SHIM: verify a network bolt's rest pose with a side camera's classical silhouette fit of the same
+        bolt (same size; right camera within 4 cm, refined by fixture_refine to ~5 mm; left within 6 cm, ~16 mm).
+        The side view used: the one that sees the bolt whole; both whole: the right one (logged when they
+        disagree). The rest pose comes from that side view, the position from the network (wrist) estimate:
+          side fit = pixel rule: keep the network estimate;
+          either says standing/leaning and they differ: take the side fit (pose, 3D head and tip; an overhead view
+            foreshortens a standing/leaning bolt into a lying one; tray 912: a lying bolt read as standing);
+          side fit lying, pixel rule unclear: keep the network estimate as lying, with the side fit's head direction."""
         if getattr(tgt, "detector", "network") == "classical":
+            st.notes.append(f"goal {st.gi}: orientation from {tgt.source} (classical): {tgt.pose}")
             return tgt
+        reach = {"right": 0.04, "left": 0.06}
         try:
-            near = [c for c in self.perc.classical_parts(views, cams, st.fixture)
+            near = [c for c in self.perc.classical_parts(views, cams, st.fixture, order=("right", "left"))
                     if c.part_id == tgt.part_id and c.pose is not None and c.head_xyz is not None
-                    and c.tip_xyz is not None and np.linalg.norm(np.asarray(c.xy) - np.asarray(tgt.xy)) < 0.04]
-        except Exception:
+                    and c.tip_xyz is not None
+                    and np.linalg.norm(np.asarray(c.xy) - np.asarray(tgt.xy)) < reach.get(c.source, 0.04)]
+        except Exception as exc:
+            st.notes.append(f"goal {st.gi}: orientation check failed ({type(exc).__name__}), keeping the pixel rule")
             return tgt
-        if not near:
-            st.notes.append(f"goal {st.gi}: pose check: side fit does not see the bolt, keeping the pixel rule")
-            return tgt
-        side = min(near, key=lambda c: np.linalg.norm(np.asarray(c.xy) - np.asarray(tgt.xy)))
         pixel = self._side_pose(st) if tgt.head_px is not None else None
-        if side.pose == pixel:
-            st.notes.append(f"goal {st.gi}: pose check: side fit and pixel rule agree ({pixel})")
+        if not near:
+            st.notes.append(f"goal {st.gi}: orientation: no side camera sees the bolt, pixel rule {pixel}")
             return tgt
-        if side.pose in (bs.STANDING, bs.LEANING):
-            st.notes.append(f"goal {st.gi}: pose check: side fit {side.pose}, pixel rule {pixel}: taking the side fit")
+        best = {}
+        for c in near:   # per camera, the nearest fit
+            gap = float(np.linalg.norm(np.asarray(c.xy) - np.asarray(tgt.xy)))
+            if c.source not in best or gap < best[c.source][0]:
+                best[c.source] = (gap, c)
+        fits = {k: v[1] for k, v in best.items()}
+        whole = [fits[k] for k in ("right", "left") if k in fits and not fits[k].truncated]
+        side = whole[0] if whole else fits.get("right", fits.get("left"))
+        if len(fits) == 2 and fits["right"].pose != fits["left"].pose:
+            st.notes.append(f"goal {st.gi}: side cameras disagree (right {fits['right'].pose}, left {fits['left'].pose})")
+        st.notes.append(f"goal {st.gi}: orientation from {side.source}: {side.pose} (pixel rule {pixel})")
+        if side.pose == pixel:
+            return tgt
+        if side.pose in (bs.STANDING, bs.LEANING) or pixel in (bs.STANDING, bs.LEANING):
             return side
         if not tgt.head_known and side.head_known:
             ax = np.asarray(tgt.axis_xy, float)
             tgt.axis_xy = ax if ax @ np.asarray(side.axis_xy, float) >= 0 else -ax
             tgt.head_known = True
         tgt.pose = bs.LYING
-        st.notes.append(f"goal {st.gi}: pose check: side fit lying, pixel rule {pixel}: lying, network position")
         return tgt
 
     @staticmethod
