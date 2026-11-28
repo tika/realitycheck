@@ -5,7 +5,7 @@ at its task family, decided from the instruction text only (rc_v1's parse_goals;
   ring    one goal: a washer onto / around a bolt (on == "bolt")            ring_act
   stand   one goal: a bolt standing on its head in the tray                 rc_v1
   stack   a washer over a bore, then a bolt through it                      rc_v1
-  m36     any goal puts an M36 nut in its pocket (pocket_36, pair_*_36)     pocket_act
+  m36     any goal puts an M36 nut in its pocket (pocket_36, pair_*_36)     rc_v1 (pocket_act ready)
   pair    a bolt into its bore and a nut into its pocket, both named by size  rc_v1
   tray    every goal is a part into the tray (no pose, no stack)            rc_v1
   other   the public fixture task (size rules), bore, pocket, ambiguous or empty  rc_v1
@@ -60,11 +60,12 @@ CATCHUP_MAX_STEPS = 60     # at most this many catch-up steps in a row (contact 
 # episode; rc_v1 always accepts (and takes anything no listed owner could). Chosen from measured mean points
 # with 0 protective stops (Modal L40S, judged safety; natalie/router report 2026-11-28 ~20:00):
 #   ring   ring_act 8/8 = 86.9 on ring_24/30 0:4 (local 7/7 = 91.5) vs rc_v1 cand-2048 82.2
-#   m36    pocket_act 8/16 = 40.6 on pocket_36 + pair_{16,24,30}_36_any 0:4 vs rc_v1 3c5d42f 1/16 = 5.2
+#   m36    pocket_act on pocket_36 / pair_24_36 / pair_30_36 0:4: 87.0 / 42.3 / 41.0, vs rc_v1 cand-2048 87.0 /
+#          24.9 / 59.0 (and 5.2 overall for rc_v1 3c5d42f): rc_v1 now, pocket_act kept as a ready delegate
 #   stand  tika_v3 cc68846 4/24 = 16.3, stack 0/8 = 1.7, pair 0/16 = 1.9: below rc_v1, so V3 owns nothing
 #   tray   tika_v3 92.2 vs rc_v1 3c5d42f 84.1 (900:920), level with rc_v1 cand-2048 (90.2): rc_v1
 ROUTES = {"ring": ("ring_act",), "stand": ("rc_v1",), "stack": ("rc_v1",), "tray": ("rc_v1",),
-          "m36": ("pocket_act",), "pair": ("rc_v1",), "other": ("rc_v1",)}
+          "m36": ("rc_v1",), "pair": ("rc_v1",), "other": ("rc_v1",)}
 
 
 def family(instruction: str) -> str:
