@@ -41,9 +41,9 @@ CAT_TEXT = {
 # to the fixture face (edge), or a table edge / corner / beside the fixture the published tasks never use (ood).
 ZONE_CLASS = {"nominal": "in_dist", "right_edge": "in_dist", "lean_face": "in_dist", "near_fixture": "edge",
               "near_robot": "ood", "far_front": "ood", "corner_near": "ood", "corner_far": "ood", "fixture_front": "ood"}
-FACTORS = ["family", "zone_class", "size", "pose", "pose2", "zone_eff", "fix_xy", "fix_yaw", "clutter", "touching", "camera", "light",
+FACTORS = ["family", "zone_class", "goal_view", "size", "pose", "pose2", "zone_eff", "fix_xy", "fix_yaw", "clutter", "touching", "camera", "light",
            "phrasing_used", "room", "cam_real", "fix_shrunk"]
-PAIRS = [("pose", "family"), ("zone_class", "family"), ("zone_eff", "family"), ("zone_eff", "camera"), ("fix_xy", "fix_yaw"),
+PAIRS = [("pose", "family"), ("zone_class", "family"), ("goal_view", "family"), ("zone_eff", "family"), ("zone_eff", "camera"), ("fix_xy", "fix_yaw"),
          ("clutter", "family"), ("camera", "light"), ("phrasing_used", "family"), ("zone_eff", "pose"),
          ("fix_yaw", "family"), ("camera", "family")]
 
@@ -142,6 +142,13 @@ def derive(rows, design_eps):
         x["pose2"] = x["pose2"] or "-"
         x["zone_eff"] = "lean_face" if d.get("pose") == "leaning" and d["family"] not in ("ring",) else d.get("zone")
         x["zone_class"] = ZONE_CLASS.get(x["zone_eff"], "ood")
+        # Any goal part (primary or secondary) starting where the side cameras barely see it (the far / far-right
+        # table: world x > 0.85, or x > 0.78 with y < -0.45; measured: nuts there were never found)
+        gp = {g["part"] for g in ep["task"]["goals"]} | {g["on"] for g in ep["task"]["goals"] if g.get("on")}
+        xy = [v["xy"] for n_, v in (real.get("parts") or {}).items() if n_ in gp and v.get("pose") != "leaning"]
+        x["goal_view"] = ("edge_of_view" if any(p[0] > 0.85 or (p[0] > 0.78 and p[1] < -0.45) for p in xy)
+                          else "in_view")
+        x["plausible"] = x["zone_class"] != "ood" and x["goal_view"] == "in_view"
         x["room"] = real.get("room", "?")
         cams = real.get("camera") or {}
         pos = max((v[0] for v in cams.values()), default=0.0)
@@ -254,7 +261,7 @@ def interaction(xs, a, b):
                          for (i, j), s in st.items()}
 
 
-def lifts(members, pool, factors=("zone_eff", "zone_class", "pose", "pose2", "fix_xy", "fix_yaw", "clutter", "camera", "light",
+def lifts(members, pool, factors=("zone_eff", "zone_class", "goal_view", "pose", "pose2", "fix_xy", "fix_yaw", "clutter", "camera", "light",
                                      "phrasing_used", "size", "cam_real", "touching")):
     out = []
     for f in factors:
@@ -298,7 +305,9 @@ def clusters(xs):
         cats[x["category"]].append(x)
     cross = [{"category": c, "n": len(ms), "points_lost": round(sum(m["loss"] for m in ms), 3),
               "families": dict(Counter(m["family"] for m in ms).most_common()),
-              "lifts": [{"lift": l, "factor": fa, "level": lv, "count": k} for l, fa, lv, k in lifts(ms, xs)]}
+              "lifts": [{"lift": l, "factor": fa, "level": lv, "count": k} for l, fa, lv, k in
+                        lifts(ms, xs, ("zone_eff", "goal_view", "pose", "fix_xy", "fix_yaw", "clutter", "camera", "light",
+                                       "phrasing_used", "cam_real", "touching"))]}
              for c, ms in cats.items()]
     cross.sort(key=lambda c: -c["points_lost"])
     return out, cross
@@ -342,6 +351,7 @@ def main():
     ap.add_argument("--ring-extra", default="router2148_ring")
     ap.add_argument("--baseline", default="baseline_58fc")
     ap.add_argument("--gifs", default="gifs_router2148")
+    ap.add_argument("--findings", default="", help="an HTML fragment (hand-written key findings) shown at the top")
     ap.add_argument("--out", default="reports/domain_sweep")
     a = ap.parse_args()
     design = json.loads(Path(a.design).read_text())
@@ -363,7 +373,7 @@ def main():
         inter[f"{a_} x {b_}"] = st
         inter_html.append(f"<div><h3>{html.escape(a_)} × {html.escape(b_)}</h3><div class=wrap>{h}</div></div>")
     cl, cross = clusters(xs)
-    plaus = [x for x in xs if x["zone_class"] != "ood"]
+    plaus = [x for x in xs if x["plausible"]]
     if plaus:   # same loss formula, families re-normalised over the judge-plausible subset
         fam_n = Counter(x["family"] for x in plaus)
         saved = [(x, x["loss"]) for x in plaus]
@@ -410,6 +420,27 @@ def main():
                               "ring_act": ra[s]["score"], "rc_v1": rv[s]["score"], "rc_v1_notes": digest(rv[s])}
                              for s in both if ra[s]["success"] != rv[s]["success"]][:20]}
 
+    # ring on the PR #20 matrix layout (practice ring_24/30 pads) with eval-scale scene overrides + a public-profile control
+    rm = None
+    rmd = Path(os.path.expanduser("~/Desktop/hackathons/rc-data/domain_sweep/design_ring_matrix/design.json"))
+    if rmd.exists():
+        rm_eps = json.loads(rmd.read_text())["episodes"]
+        A = {r["seed"]: r for r in load("ringmatrix_ring_act")[0]}
+        B = {r["seed"]: r for r in load("ringmatrix_rcv1")[0]}
+        rm_rows = []
+        for e in rm_eps:
+            ra_, rb_ = A.get(e["seed"]), B.get(e["seed"])
+            rm_rows.append({"seed": e["seed"], "task": e["task_id"], "profile": e.get("profile"), "camera": e["camera"],
+                            "fix_xy": e["fix_xy"], "fix_yaw": e["fix_yaw"], "clutter": e["clutter"],
+                            "ring_act": None if ra_ is None else (bool(ra_.get("success")), ra_.get("score"), ra_.get("steps")),
+                            "rc_v1": None if rb_ is None else (bool(rb_.get("success")), rb_.get("score"), rb_.get("steps"),
+                                                                " | ".join(n for n in (rb_.get("notes") or []) if n.startswith("goal"))[:160])})
+        def agg(key, prof):
+            ys = [r[key] for r in rm_rows if r[key] is not None and (r["profile"] == prof)]
+            return {"n": len(ys), "success": sum(1 for y in ys if y[0]), "mean_score": round(sum(y[1] or 0 for y in ys) / max(1, len(ys)), 1)}
+        rm = {"rows": rm_rows, "eval_scale": {"ring_act": agg("ring_act", "eval"), "rc_v1": agg("rc_v1", "eval")},
+              "public_profile": {"ring_act": agg("ring_act", "public"), "rc_v1": agg("rc_v1", "public")}}
+
     base_rows, _ = load(a.baseline)
     base = {x["seed"]: x for x in derive(base_rows, eps)}
     cur = {x["seed"]: x for x in xs}
@@ -454,7 +485,7 @@ def main():
                "clusters_judge_plausible_zones": cl_p[:25], "categories_judge_plausible_zones": cross_p,
                "calibration": calib,
                "category_by_family": {f: dict(c) for f, c in cat_fam.items()},
-               "ring_act_vs_rc_v1": ring, "baseline": baseline,
+               "ring_act_vs_rc_v1": ring, "ring_matrix_layout": rm, "baseline": baseline,
                "act_time_top": [{"task_id": x["task_id"], "seed": x["seed"], "family": x["family"], "act_s": x["act_s"],
                                  "steps": x["steps"]} for x in act[:10]]}
     (out / "summary.json").write_text(json.dumps(summary, indent=1, default=str))
@@ -472,6 +503,8 @@ def main():
              f"<span class=kpi><b>{summary['act_s_max']} s</b>max act time</span>"
              f"<span class=kpi><b>{summary['total_points_lost_all_families']:.1f}</b>pts lost (sum over families)</span></div>")
 
+    if a.findings and Path(a.findings).exists():
+        H.append("<h2>Key findings</h2><div class=card>" + Path(a.findings).read_text() + "</div>")
     H.append("<h2>Ranked failure clusters (family × failure category)</h2><p class=mut>points lost = Σ w_f/8 × (R_f − score)/n_f "
              "(w = 1 public, 1.5 hidden; R_f = family mean successful score). Over-represented factor levels: lift = share in "
              "cluster / share in the family's episodes.</p>")
@@ -506,8 +539,8 @@ def main():
         H.append(f"<tr><th class=l>{f}</th>" + "".join(f"<td>{cat_fam[f][c] or ''}</td>" for c in cats_used) + "</tr>")
     H.append("</table></div>")
 
-    H.append("<h2>Judge-plausible zones only (primary part on a public/matrix pad, leaning on the fixture, or next to "
-             "the fixture face)</h2><p class=mut>Same formula with each family re-normalised over these episodes: the "
+    H.append("<h2>Judge-plausible starts only (primary part on a public/matrix pad, leaning on the fixture, or next to "
+             "the fixture face, and no goal part on the far / far-right table the side cameras barely see)</h2><p class=mut>Same formula with each family re-normalised over these episodes: the "
              "ranking to trust if the hidden tasks keep the published spawn pads and only the scene profile is harder.</p>")
     H.append("<table><tr><th>#</th><th class=l>family</th><th class=l>category</th><th>n / family</th><th>pts lost</th>"
              "<th class=l>over-represented levels</th><th class=l>examples</th></tr>")
@@ -544,6 +577,25 @@ def main():
                          f"<td style='background:{color(s['rc_v1'] / s['n'])};color:#1d1d1b'>{s['rc_v1']} <small>{s['rc_v1_pts']}</small></td></tr>")
             H.append("</table></div>")
         H.append("</div>")
+
+    if rm and (rm["eval_scale"]["ring_act"]["n"] or rm["eval_scale"]["rc_v1"]["n"]):
+        H.append("<h2>Ring on the PR #20 matrix layout (practice ring_24 / ring_30 pads), eval-scale scenes</h2>"
+                 "<p class=mut>The sweep's ring episodes move the washer and the standing bolt off the matrix pads; these "
+                 "keep the practice layout and vary only the scene (fixture, camera, light, clutter overrides as in the "
+                 "sweep), plus 4 public-profile controls.</p>")
+        es, pp = rm["eval_scale"], rm["public_profile"]
+        H.append(f"<div class=card>eval-scale: ring_act {es['ring_act']['success']}/{es['ring_act']['n']} ({es['ring_act']['mean_score']} pts) vs "
+                 f"rc_v1 {es['rc_v1']['success']}/{es['rc_v1']['n']} ({es['rc_v1']['mean_score']} pts) &nbsp;|&nbsp; public profile: "
+                 f"ring_act {pp['ring_act']['success']}/{pp['ring_act']['n']} vs rc_v1 {pp['rc_v1']['success']}/{pp['rc_v1']['n']}</div>")
+        H.append("<table><tr><th>seed</th><th>task</th><th>profile</th><th>camera</th><th>fixture xy / yaw</th><th>clutter</th>"
+                 "<th>ring_act (ok, pts, steps)</th><th>rc_v1 (ok, pts, steps)</th><th class=l>rc_v1 notes</th></tr>")
+        for r in rm["rows"]:
+            fa = r["ring_act"] or ("-",) * 3
+            fb = r["rc_v1"] or ("-",) * 4
+            H.append(f"<tr><td>{r['seed']}</td><td>{r['task']}</td><td>{r['profile']}</td><td>{r['camera']}</td><td>{r['fix_xy']} / {r['fix_yaw']}</td>"
+                     f"<td>{r['clutter']}</td><td>{fa[0]}, {fa[1]}, {fa[2]}</td><td>{fb[0]}, {fb[1]}, {fb[2]}</td>"
+                     f"<td class=l><small>{html.escape(str(fb[3]) if len(fb) > 3 else '')}</small></td></tr>")
+        H.append("</table>")
 
     if baseline:
         H.append(f"<h2>Sanity baseline: previous judged tree (58fc8df = natalie/router 4ccdfc4, rc-weights-final), same {baseline['n']} starts</h2>")

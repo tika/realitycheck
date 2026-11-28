@@ -1,0 +1,18 @@
+<p><b>Status:</b> FIRST COVERAGE MAP (22:05). Main design complete (360/360). Ring comparisons and GIFs still running; the final report replaces this one.</p>
+<ol>
+<li><b>The pipeline is faithful.</b> When the engine's own <code>bolt_to_tray</code> / <code>bolt_and_nut_to_fixture</code> JSON is re-mounted as a pack task (public profile, seeds 900-907), the scores match <code>tools/modal_eval.py</code> on the same seeds exactly: tray 8/8, fixture 6/8, 16/16 scores identical. So the failures below come from the scene and task factors, not from the harness.</li>
+<li><b>Overall result: 97/360 (27%), mean 26.0 points.</b> No protective stops. Maximum act time 4.5 s, so no timeout risk from inference. On the 180 starts the judge could plausibly use (part on a published pad, leaning on the fixture or beside it, every goal part in camera view): 56/180 (31%).</li>
+<li><b>The harder scene profile alone has little effect.</b> These factors stay within about ±7 pp of the family-adjusted rate, with no monotonic trend:
+  <ul>
+  <li>tripod camera jitter up to 5 cm / 3°</li>
+  <li>wide lighting</li>
+  <li>fixture moved up to ±6 cm / ±35°</li>
+  <li>0-4 clutter parts, touching or not</li>
+  <li>paraphrased instructions</li>
+  </ul>
+  What does matter is the <b>task layout</b> (start pose and where the parts lie) and, unexpectedly, the <b>room</b>.</li>
+<li><b>Room effect.</b> Success by room: office 44/112, workshop 22/81, industrial_bay 17/84, real_cell 14/83. Office does 20 pp better than the other rooms (family-stratified permutation test, p = 0.004). real_cell, the look of the real-arm final venue, is the worst room. The room is drawn from the seed, so this is a clean randomised comparison.</li>
+<li><b>Ring.</b> ring_act timed out on every ring start in the sweep (0/54, all at 1200 steps), which matches the judged hidden 3 score of 0.07. rc_v1 on the same 16 starts it has finished so far: 2/16. The comparison on the matrix layout is still running.</li>
+<li><b>Start pose of bolts in insertion tasks.</b> On the bore families (bore, pair, public fixture, stack), standing bolts succeed 3/50, leaning bolts 8/65 and lying bolts 18/65. rc_v1 declines standing insertions ("requires tipping and reacquiring the bolt"). Leaning insertions end without a placement registered. On the public fixture replica a leaning M16 succeeds 0/15 in view; a lying one 3/8.</li>
+<li><b>Parts the cameras barely see are never searched for.</b> When a goal part lies on the far or far-right table (world x &gt; 0.85, or x &gt; 0.78 with y &lt; -0.45), success is 5/92. The left camera shows such a part at its frame edge and the right camera not at all. "look failed" then skips the goal with no wrist search. The published pads are outside this region.</li>
+</ol>
