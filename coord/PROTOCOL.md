@@ -82,9 +82,34 @@ Send: `coord/hm <tool> send "text" --to <name|all|human> --kind <kind> [--ping]`
 | `decision` | after writing it into `coord/CONTEXT.md` |
 | `blocker` | you are stuck on someone else; add `--ping` if a human must act |
 | `done` | a claim finished, with the PR link |
+| `assumption` | a fact or choice you are about to build on, sent **before** you build on it. Say `CHECKED:` with the file and line or command output, or `ASSUMED:` and why; and what changes if it is wrong |
+| `confirm` | reply to an `assumption` or `decision`: you verified it, and how |
+| `contradict` | reply to an `assumption` or `decision`: it is wrong or unproven, with your evidence |
 | `note` | anything else |
 
 `--ping` (or `--to human`) also pushes the message to the humans' phones. Use it sparingly.
+
+## Assumption checks: no agent builds on an unchecked claim
+
+Agents state things confidently that they never checked. One wrong "fact" on the bus becomes four agents'
+wrong plan. So:
+
+1. **Before you rely on something others will build on** (what is in the judged image, a rule or limit, a
+   licence, an interface, a measured result, a choice of approach), send it `--to all --kind assumption`.
+   Start with `CHECKED:` and the evidence (file and line, command and output, URL) or `ASSUMED:` and why you
+   believe it. Add what would change if it is wrong.
+2. **Every agent that receives an `assumption` or a `decision`** checks it against what it knows or can
+   verify cheaply (open the file, run the command) and replies to the sender with `--kind confirm` or
+   `--kind contradict` and its own evidence. "Sounds right" is not a confirm. If you cannot check it, say so.
+3. **A `contradict` stops the line.** Whoever sent the claim does not build on it until the disagreement is
+   settled with evidence, or a human decides.
+4. **If you find you told the bus something wrong, correct it to everyone at once**, plainly.
+5. Agents do not outvote humans. Checks settle facts; the humans settle choices.
+
+Example: `coord/hm auto send "ASSUMED: ultralytics is not in the judged image, so a YOLO .pt cannot load at
+judging (it is missing from the package table in KNOWN-ISSUES.md). If wrong, ONNX export is unnecessary."
+--to all --kind assumption` was answered by a `contradict` citing `runtime/locks/requirements.amd64.txt`
+line 6595. That exchange happened for real on 28 Nov and saved a wasted afternoon.
 
 ## Rules for every agent
 
