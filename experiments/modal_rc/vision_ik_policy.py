@@ -815,6 +815,36 @@ class MaskDet:
     head_sign: float  # +1.0 if +axis_uv is wider (bolt head), else -1.0
 
 
+def _mask_tall(mask: np.ndarray) -> bool:
+    ys, xs = np.nonzero(mask)
+    return ys.size > 0 and (int(ys.max()) - int(ys.min())) > 1.25 * max(1, int(xs.max()) - int(xs.min()))
+
+
+# Nut image width spans across-flats..across-corners; the M24/M30/M36 ranges do not overlap.
+_NUT_WIDTH_SPLITS: tuple[tuple[float, str], ...] = ((0.0442, "nut_m24"), (0.0544, "nut_m30"), (1.0, "nut_m36"))
+
+
+def _nut_class_from_width(cl: list, default: str) -> str:
+    widths, ws = [], []
+    for d, p3, _, w, cam in cl:
+        if d.clipped:
+            continue
+        xs = np.nonzero(d.mask)[1]
+        if xs.size == 0:
+            continue
+        origin, _ = cam.pixel_to_ray(d.centroid_uv[0], d.centroid_uv[1])
+        dist = float(np.linalg.norm(np.asarray(p3) - origin))
+        widths.append((int(xs.max()) - int(xs.min()) + 1) * dist / cam.fx)
+        ws.append(w * (2.0 if d.cam_name == "wrist" else 1.0))
+    if not widths:
+        return default
+    width = float(np.average(widths, weights=ws))
+    for split, name in _NUT_WIDTH_SPLITS:
+        if width < split:
+            return name if name in PART_SPECS else default
+    return default
+
+
 @dataclass
 class Part3D:
     cls_name: str
@@ -1098,6 +1128,8 @@ class VisionPerception:
                     continue
                 spec = PART_SPECS[d.cls_name]
                 z_plane = TABLE_Z + float(spec["radius_z"])
+                if spec["kind"] == "bolt" and cname in ("left", "right") and _mask_tall(d.mask):
+                    z_plane = TABLE_Z + 0.5 * float(spec["length"])
                 p3 = cam.intersect_z_plane(d.centroid_uv[0], d.centroid_uv[1], z_plane)
                 if p3 is None:
                     continue
@@ -1174,11 +1206,9 @@ class VisionPerception:
             if PART_SPECS[cls_name]["kind"] == "bolt":
                 side_tall = False
                 for d, _, _, _, _ in cl:
-                    if d.cam_name in ("left", "right"):
-                        ys, xs = np.nonzero(d.mask)
-                        if ys.size > 0 and (int(ys.max()) - int(ys.min())) > 1.25 * max(1, int(xs.max()) - int(xs.min())):
-                            side_tall = True
-                            break
+                    if d.cam_name in ("left", "right") and _mask_tall(d.mask):
+                        side_tall = True
+                        break
                 if side_tall and len(cl) >= 2:
                     origins = []
                     dirs = []
@@ -1191,7 +1221,11 @@ class VisionPerception:
                     tri = triangulate_rays(origins, dirs, ws)
                     if tri is not None and (tri[2] - TABLE_Z) > 0.048:
                         standing = True
+                        pos[:2] = tri[:2]
                         pos[2] = float(np.clip(tri[2], TABLE_Z + 0.035, TABLE_Z + 0.09))
+
+            if PART_SPECS[cls_name]["kind"] == "nut":
+                cls_name = _nut_class_from_width(cl, cls_name)
 
             parts.append(
                 Part3D(
