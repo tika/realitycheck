@@ -1,0 +1,49 @@
+{
+  "description": "Local 136-start standalone Neon comparison with protective stops enforced. Six-family weighted average.",
+  "previous_neon_calibration": {
+    "episodes": 136,
+    "completed": 78,
+    "mean_points": 52.19371568538705,
+    "protective_stops": 3,
+    "over_150N": 3,
+    "over_25kg_m_s": 0,
+    "over_300W": 0,
+    "family_means": {
+      "tray": 91.60056580640294,
+      "fixture": 55.21685192322538,
+      "pair": 28.770420574521978,
+      "ring": 85.50446290989841,
+      "stack": 42.85331164828676,
+      "stand": 39.89399011284292
+    },
+    "weighted_points": 55.293836949744176,
+    "expected": 136,
+    "evidence_files": [
+      "standard-soft-*.log",
+      "standard-*.txt"
+    ]
+  },
+  "final_standalone": {
+    "episodes": 136,
+    "completed": 80,
+    "mean_points": 53.35997041246671,
+    "protective_stops": 0,
+    "over_150N": 0,
+    "over_25kg_m_s": 0,
+    "over_300W": 0,
+    "family_means": {
+      "stand": 39.89399011284292,
+      "fixture": 55.21685192322538,
+      "tray": 99.45802417073556,
+      "pair": 28.80695746442653,
+      "ring": 85.50446290989841,
+      "stack": 42.85331164828676
+    },
+    "weighted_points": 56.28286991214286,
+    "expected": 136,
+    "evidence_files": [
+      "final-matrix-*.log",
+      "final-matrix-*.txt"
+    ]
+  }
+}

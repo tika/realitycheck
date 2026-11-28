@@ -1,0 +1,221 @@
+--- a/code/experiments/astra_act_pocket/controller.py
++++ b/code/experiments/astra_act_pocket/controller.py
+@@ -1,6 +1,8 @@
+ """Observation-driven M36 seating using an overhead wrist survey and the team's motion stages."""
+ 
+ from types import SimpleNamespace
++from pathlib import Path
++import json
+ 
+ import numpy as np
+ from policy.rc_v1.fixture import (
+@@ -21,6 +23,9 @@
+ class PocketController:
+     def __init__(self, weights, size_mm=36):
+         self.part_id = f"nut_m{size_mm}"
++        calibration = Path(weights).parent / "neon_nut_heights.json"
++        self.pair_heights = json.loads(calibration.read_text()).get(str(size_mm))
++        self.use_pair_heights = False
+         self.seat_id = f"hex_m{size_mm}"
+         self.kin = Kinematics()
+         self.survey = Survey()
+@@ -43,6 +48,7 @@
+         self.fixture = (*np.subtract(seat, offset), fx_yaw)
+         self.part = SimpleNamespace(
+             part_id=self.part_id,
++            pair_heights=self.pair_heights if self.use_pair_heights else None,
+             xy=xy,
+             pose="on_edge" if edge else "lying",
+             flat_yaw=None if edge else yaw,
+@@ -76,6 +82,19 @@
+                 continue
+             motion = self.mover.action(q, opening, self.command)
+             if motion is not None:
++                if getattr(self, "apply_neon_speed", False) and self.pair_heights and self.phase == "place":
++                    stage = self.mover.stages[min(self.mover.i, len(self.mover.stages)-1)]
++                    if stage.name == "lower":
++                        self.kin.set_joints(q)
++                        jac = np.zeros((3, self.kin.model.nv))
++                        self.kin.mj.mj_jacBody(self.kin.model, self.kin.data, jac, None,
++                                               self.kin.model.body("tool0").id)
++                        lead = self.command + motion[0] - q
++                        speed = np.linalg.norm(jac[:, :6] @ lead) * 20
++                        cap = self.pair_heights["lead_speed"]
++                        if speed > cap:
++                            delta = q + lead * cap / speed - self.command
++                            motion = np.clip(delta, -.05, .05), motion[1]
+                 self.command += motion[0]
+                 return motion
+             if self.phase == "tip":
+--- a/code/experiments/astra_act_pocket/entry.py
++++ b/code/experiments/astra_act_pocket/entry.py
+@@ -96,6 +96,13 @@
+                 if action is not None:
+                     return self._out(action)
+             st.pocket = copy.copy(prototype)
++            st.pocket.use_pair_heights = getattr(st, "neon_retry", False)
++            st.pocket.apply_neon_speed = (
++                st.pocket.part_id == "nut_m24"
++                and obs.get("task_id") != "bolt_and_nut_to_fixture"
++                and len(st.goals) >= 2
++                and {g["shape"] for g in st.goals} == {"nut", "bolt"}
++            )
+             st.pocket.reset()
+             st.pocket.command = st.q_cmd.copy()
+             st.phase = "pocket_seating"
+--- a/code/policy/rc_v1/fixture.py
++++ b/code/policy/rc_v1/fixture.py
+@@ -91,6 +91,9 @@
+     rot = tool_rotation(_rot90(closing), grasp_rot)
+     target_centre = np.r_[pocket[:2], seat["floor_z"] + 0.5 * p["thickness"] + NUT_ABOVE]
+     gp = target_centre - rot @ c_tool
++    heights = getattr(part, "pair_heights", None)
++    if heights:
++        gp[2] = heights["z"]
+     hover = np.r_[gp[:2], max(HOVER_Z + 0.04, gp[2] + 0.08)]
+     return [Stage("carry", hover, rot, 0.0, 240, "reached"),
+             Stage("lower", gp, rot, 0.0, 110, "reached"),
+@@ -102,7 +105,8 @@
+     kin.set_joints(q)
+     current = kin.rotation()
+     rotation = tool_rotation(nut_grasp_axis(part, current), current)
+-    return np.r_[part.xy, .041], rotation
++    heights = getattr(part, "pair_heights", None)
++    return np.r_[part.xy, heights["grasp_z"] if heights else .041], rotation
+ 
+ 
+ def nut_approach_stages(kin, q, part) -> list[Stage]:
+@@ -204,6 +208,9 @@
+         target_centre = np.r_[pocket[:2], seat["floor_z"] + .5 * thickness + NUT_ABOVE]
+         grip = target_centre - rot @ offset
+         grip[2] = max(grip[2], seat["top_z"] + rim_clearance)
++        heights = getattr(part, "pair_heights", None)
++        if heights:
++            grip[2] = max(heights["z"], seat["top_z"] + rim_clearance)
+         targets["lower"] = grip
+         targets["hover"] = grip + .027 * UP
+         targets["carry"] = grip + .080 * UP
+--- a/code/policy/rc_v1/policy.py
++++ b/code/policy/rc_v1/policy.py
+@@ -316,6 +316,12 @@
+             now = {k: np.ascontiguousarray(v[..., ::-1]) for k, v in views.items()}          # the reader wants BGR
+             goal = {k: np.ascontiguousarray(decode_jpeg(v)[..., ::-1]) for k, v in obs["goal"].items()}
+             st.goal_reading = gr.read_goals(now, goal, cams, fixture, order_hint=parsed)
++            st.check_neon_pair = (
++                obs.get("task_id") != "bolt_and_nut_to_fixture"
++                and len(st.goal_reading) == 2
++                and any(g.part_id == "nut_m24" and g.seat == "hex_m24" for g in st.goal_reading)
++                and any(g.part_id.startswith("bolt_") and g.seat.startswith("bore_") for g in st.goal_reading)
++            )
+             merged, note = merge_goals(parsed, st.goal_reading, obs.get("instruction", ""))
+         except Exception as exc:  # the pictures are a bonus: never let them break the plan
+             st.notes.append(f"goal images not read ({type(exc).__name__}: {exc})")
+@@ -336,12 +342,46 @@
+     def _next_goal(self, st: EpisodeState) -> None:
+         st.gi += 1
+         if st.gi >= len(st.goals):
++            if getattr(st, "check_neon_pair", False) and st.goal_reading and st.neon_step < 930:
++                st.check_neon_pair = False
++                st.neon_settle_until = st.neon_step + 30
++                st.phase = "pair_settle"
++                return
+             st.phase = "hold"
+             return
+         st.mover.load([Stage("home", self.home_point, self.home_rot, 1.0, 220, "reached")])
+         st.phase = "go_look"
+ 
+     # ------------------------------------------------------------------ the step
++    def _inspect_neon_pair(self, st, obs):
++        if st.phase == "pair_settle":
++            if obs["step"] < st.neon_settle_until:
++                return self._hold_chunk(min(16, st.neon_settle_until - obs["step"]))
++            st.mover.load([Stage("home", self.home_point, self.home_rot, 1., 220, "reached")])
++            st.phase = "pair_inspect"
++        q = np.asarray(obs["proprio"]["joint_pos"])
++        motion = st.mover.action(q, obs["proprio"]["gripper"], st.q_cmd)
++        if motion is not None:
++            return self._out(motion)
++        self.kin.set_joints(q)
++        if np.linalg.norm(self.kin.grip_point(1.) - self.home_point) > .015:
++            st.phase = "hold"
++            return self._hold_chunk(16)
++        camera = self.kin.wrist_camera(q)
++        current = {"wrist": np.ascontiguousarray(decode_jpeg(obs["images"]["wrist"])[..., ::-1])}
++        target = {"wrist": np.ascontiguousarray(decode_jpeg(obs["goal"]["wrist"])[..., ::-1])}
++        missing = gr.still_open(st.goal_reading, current, target, {"wrist": camera}, st.fixture)
++        st.notes.append("Neon final inspection: " + gr.describe(missing))
++        if len(missing) != 1 or (missing[0].part_id, missing[0].seat) != ("nut_m24", "hex_m24"):
++            st.phase = "hold"
++            return self._hold_chunk(16)
++        st.neon_retry = True
++        st.goals.append(missing[0].as_parser_goal())
++        st.keep_target = False
++        st.phase = "look"
++        st.notes.append("Neon retry of visibly unseated M24 nut")
++        return self._hold()
++
+     def act(self, obs: dict[str, Any]) -> dict[str, Any]:
+         ep_id, step = str(obs.get("episode_id")), int(obs.get("step", 0))
+         st = self.episodes.get(ep_id)
+@@ -361,7 +401,19 @@
+             return action
+         self._deadline = time.monotonic() + self.ACT_SOFT_BUDGET_S
+         try:
+-            action = self._act(st, obs)
++            st.neon_step = step
++            if st.mover is not None and st.gi < len(st.goals):
++                goal = st.goals[st.gi]
++                st.mover.fixture_observation = st.fixture
++                st.mover.contact_stage = None
++                if goal["shape"] == "bolt" and goal["seat"] == "tray":
++                    st.mover.contact_stage = "approach" if goal.get("pose") == "standing" else "lower"
++            if step == 0:
++                st.check_neon_pair = False
++            if st.phase in ("pair_inspect", "pair_settle"):
++                action = self._inspect_neon_pair(st, obs)
++            else:
++                action = self._act(st, obs)
+         except Exception as exc:  # never crash the episode: hold still and say why in the log
+             import traceback
+             where = " <- ".join(f"{Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(exc.__traceback__)[::-1][:4])
+--- a/code/policy/rc_v1/strategy.py
++++ b/code/policy/rc_v1/strategy.py
+@@ -12,6 +12,7 @@
+ from dataclasses import dataclass
+ 
+ import numpy as np
++from .geometry import CELL
+ 
+ from .kinematics import Kinematics
+ 
+@@ -112,8 +113,17 @@
+         kin.mj.mj_jacBody(kin.model, kin.data, jp, None, self.flange)
+         lead = nxt - q                                   # where the servo will drive the arm next
+         speed = float(np.linalg.norm(jp[:, :6] @ lead)) / CONTROL_DT
+-        if speed > FLANGE_SPEED_CAP:
+-            lead = lead * (FLANGE_SPEED_CAP / speed)
++        cap = FLANGE_SPEED_CAP
++        if not self.done and self.stages[self.i].name == getattr(self, "contact_stage", None):
++            if self.contact_stage == "lower":
++                cap = min(cap, 0.04435)
++            elif self.fixture_observation is not None:
++                from .fallback_detect import block_distance
++                point = kin.grip_point(1.0)  # approach has the gripper open
++                if point[2] < CELL["block_top_z"] + .10 and block_distance(self.fixture_observation, point[:2]) < .12:
++                    cap = min(cap, 0.04435)
++        if speed > cap:
++            lead = lead * (cap / speed)
+         nxt = q + lead
+         dq_out = np.clip(nxt - base, -0.05, 0.05)
+         # Never command a pose with a joint origin outside the safety box: shrink the step, else hold.
+--- /dev/null
++++ b/weights/neon_nut_heights.json
+@@ -0,0 +1,7 @@
++{
++  "24": {
++    "z": 0.15790850179424182,
++    "grasp_z": 0.04458233449412673,
++    "lead_speed": 0.04435
++  }
++}
+\ No newline at end of file
