@@ -27,6 +27,8 @@ def render(folder):
     qpos=np.load(folder/"trajectory.npz")["qpos"]
     timeline=json.loads((folder/"timeline.json").read_text())
     title = "Bolt or washer to tray" if task=="bolt_to_tray" else "Bolt and nut to fixture"
+    if result["mode"] == "noise":
+        title = "Noise / Dust  ·  " + title
     picks=result["pixels"]
     shot=Image.open(ROOT/"starts"/f"{task}-{seed}-right.jpg").convert("RGB")
     if picks:

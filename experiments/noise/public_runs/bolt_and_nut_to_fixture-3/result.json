@@ -1,0 +1,37 @@
+{
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 3,
+  "mode": "noise",
+  "checkpoint_sha256": "f32c2e436ca13ece2142b9900b856ee7b18d3789224ea862a5ee084a1c2a7c4a",
+  "steps": 1200,
+  "seconds": 60.0,
+  "success": false,
+  "score": 0.0,
+  "quality": 0.0,
+  "goals": {
+    "small_bolt": {
+      "seat": "bore_m16",
+      "met": false,
+      "pose_ok": false,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    },
+    "nut": {
+      "seat": "hex_m30",
+      "met": false,
+      "pose_ok": false,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    }
+  },
+  "violations": [],
+  "pixels": {},
+  "targets_touching_robot_at_control_steps": [],
+  "goals_ever_met": [],
+  "max_joint_excursion_rad": 6.898994998016016,
+  "policy_time_seconds": 1.6614386698056478,
+  "policy_median_ms": 1.1306664964649826,
+  "policy_p95_ms": 2.4591080305981445
+}

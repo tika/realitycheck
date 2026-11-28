@@ -1,0 +1,29 @@
+{
+  "task": "bolt_to_tray",
+  "seed": 0,
+  "mode": "noise",
+  "checkpoint_sha256": "f32c2e436ca13ece2142b9900b856ee7b18d3789224ea862a5ee084a1c2a7c4a",
+  "steps": 1200,
+  "seconds": 60.0,
+  "success": false,
+  "score": 0.0,
+  "quality": 0.0,
+  "goals": {
+    "bolt": {
+      "seat": "tray",
+      "met": false,
+      "pose_ok": false,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    }
+  },
+  "violations": [],
+  "pixels": {},
+  "targets_touching_robot_at_control_steps": [],
+  "goals_ever_met": [],
+  "max_joint_excursion_rad": 6.8993979081379955,
+  "policy_time_seconds": 1.8758461182296742,
+  "policy_median_ms": 1.332312502199784,
+  "policy_p95_ms": 2.7563624942558804
+}

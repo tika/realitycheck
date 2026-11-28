@@ -1,0 +1,42 @@
+{
+  "source": "https://github.com/qlabs-eng/noise/blob/fbd6ed5deac1ce7e88b709c3bd74cfc656cdef0c/train/val/dust.py",
+  "method": "Dust direct output perturbation, linear reassembly and Adam",
+  "seed": 0,
+  "updates": 552,
+  "draws": 16,
+  "sigma": 0.08,
+  "epochs": 8,
+  "training_episodes": 72,
+  "heldout_episodes": [
+    1,
+    2,
+    4,
+    11,
+    18,
+    20,
+    21,
+    36,
+    39,
+    46,
+    49,
+    63,
+    71,
+    80,
+    82,
+    83,
+    86,
+    89
+  ],
+  "training_transitions": 17643,
+  "heldout_transitions": 4677,
+  "baseline": {
+    "joint_mae_rad": 0.004390844143927097,
+    "gripper_mae": 0.4781826436519623
+  },
+  "trained": {
+    "joint_mae_rad": 0.005255508236587048,
+    "gripper_mae": 0.05933309346437454
+  },
+  "sha256": "f32c2e436ca13ece2142b9900b856ee7b18d3789224ea862a5ee084a1c2a7c4a",
+  "seconds": 23.13897104197531
+}
