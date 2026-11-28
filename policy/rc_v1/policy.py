@@ -111,6 +111,8 @@ PICTURE_PICK_RADIUS = 0.06   # metres: among several candidates, the one this cl
 # direct standing/leaning plans get the bolt they are for. RC_POSE_SHIM=1 on (off by default: keanu's bolt-pose
 # fix, audit B, may replace it).
 POSE_SHIM = os.environ.get("RC_POSE_SHIM", "0") == "1"
+# After the wrist refine, an align stage over the refined pinch at hover height before the descent (RC_ALIGN_HOVER=0 off).
+ALIGN_HOVER = os.environ.get("RC_ALIGN_HOVER", "1") == "1"
 
 
 def weights_dir() -> Path:
@@ -680,12 +682,20 @@ class NataliePolicyV1(Policy):
                     again.flat_yaw = st.target.flat_yaw
                 st.notes.append(f"goal {st.gi}: refined by {np.linalg.norm(again.xy - st.target.xy) * 1000:.0f} mm")
                 st.target = again
+            align = []
             if goal["seat"] == "pocket" and st.target.part_id in LARGE_NUTS:
                 stages = nut_pick_stages(self.kin, q, st.target)
             else:
-                stages = pick_stages(self.kin, q, *self._pinch(goal, st.target))[1:]
+                full = pick_stages(self.kin, q, *self._pinch(goal, st.target))
+                stages = full[1:]
+                if ALIGN_HOVER:
+                    # The refine may have moved the pinch (20-53 mm) or turned the jaws: go over it at hover height
+                    # first, then straight down (descending from the old hover dove diagonally while twisting,
+                    # stack_30-2). Ends at once when the refine moved nothing.
+                    align = [Stage("align", full[0].target, full[0].rotation, 1.0, full[0].limit, "reached")]
             st.grasp_rot = np.asarray(stages[0].rotation, float)
             st.grasp_point = np.asarray(stages[0].target, float)
+            stages = align + stages
             st.mover.load(stages)
             st.phase = "pick"
 
