@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Reality Check · Evaluation lab</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#training"
+          ><span class="mark" aria-hidden="true">▥</span>Reality Check</a
+        ><span class="space">Joon’s workspace</span>
+        <nav aria-label="Dashboard">
+          <a href="#training">Training</a><a href="#runs">Modal runs</a
+          ><a href="#judged">Submissions</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="head">
+        <div>
+          <div class="kicker" id="section"></div>
+          <h1 id="title">Evaluation lab</h1>
+        </div>
+        <div class="sync">
+          <span id="stamp" aria-live="polite">Loading records…</span
+          ><button id="refresh" aria-label="Refresh run records">↻</button>
+        </div>
+      </div>
+      <div id="content" aria-live="polite"></div>
+    </main>
+  </body>
+</html>
