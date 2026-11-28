@@ -186,6 +186,51 @@ def load_pocket_act(weights_root: str):
     return pol
 
 
+def load_lean_stack(weights_root: str):
+    """jooncodex's lean stack specialist (policy/lean_stack, release lean-stack-da1ca2d): LeanStackPolicy, which
+    stacks on Joon's CombinedPolicy (itself a NataliePolicyV1). Its load() chain is replicated with the
+    checkpoints from RC_WEIGHTS_DIR/lean_stack/ (it reads them from the weights root) and rc_v1 from
+    RC_WEIGHTS_DIR/rc_v1; CombinedPolicy's ring ACT is not loaded (the router never sends it a ring
+    instruction). The bundle's patched rc_v1/hidden_stack.py (policy/stack_goal/hidden_stack.py, identical in
+    this bundle) stands in for rc_v1's while this policy plans, so policy/rc_v1 itself is unchanged."""
+    from threading import Lock
+
+    from .lean_stack.controller import PocketController
+    from .lean_stack.lean_scan import FaceScan
+    from .lean_stack.lean_stack import LeanStackPolicy
+    from .lean_stack.stack_goal import StackGoal
+    from .lean_stack.stackvision import StackVision
+    from .rc_v1 import policy as rc_policy
+    from .stack_goal import hidden_stack as stack_hk
+
+    class RouterLeanStack(LeanStackPolicy):
+        def _act(self, st, obs):
+            saved = rc_policy.hk
+            rc_policy.hk = stack_hk
+            try:
+                return super()._act(st, obs)
+            finally:
+                rc_policy.hk = saved
+
+    folder = os.path.join(weights_root, "lean_stack")
+    files = ("m36_pose.pt", "m30_pose.pt", "stack_pose.npz", "stack_goal.npz", "face_scan.npz")
+    for f in files:
+        if not os.path.isfile(os.path.join(folder, f)):
+            raise FileNotFoundError(f"no {folder}/{f}")
+    pol = RouterLeanStack()
+    NataliePolicyV1.load(pol)                                                   # NataliePolicyV1
+    pol.action_lock = Lock()                                                    # PocketPolicy
+    pol.prototype = PocketController(os.path.join(folder, "m36_pose.pt"), 36)
+    pol.public_nut = PocketController(os.path.join(folder, "m30_pose.pt"), 30)  # CombinedPolicy
+    pol.ring = None
+    pol.stack_vision = StackVision(os.path.join(folder, "stack_pose.npz"))      # StackPolicy
+    pol.goal_bore = StackGoal(os.path.join(folder, "stack_goal.npz"))           # GoalStackPolicy
+    pol.face_scan = FaceScan(pol.stack_vision.survey)                           # LeanStackPolicy
+    with np.load(os.path.join(folder, "face_scan.npz")) as data:
+        pol.face_coef = data["w"]
+    return pol
+
+
 def load_stack_goal(weights_root: str):
     """jooncodex's goal-view stack specialist (policy/stack_goal, f215cd0): the bore size from the goal views,
     wrist-survey washer seating, then rc_v1 for the bolt with the bundle's large-bolt hidden_stack plan.
@@ -355,8 +400,8 @@ class RouterPolicy(Policy):
         if name == "ring_act":
             from .ring_act.astra_act_ring.instruction import is_ring
             return SafetyFilter(load_ring_act(root), self.rc.kin, accepts=is_ring)
-        if name == "stack_goal":
-            pol = load_stack_goal(root)
+        if name in ("stack_goal", "lean_stack"):
+            pol = load_stack_goal(root) if name == "stack_goal" else load_lean_stack(root)
 
             def accepts(instruction):
                 g = parse_goals(instruction)
