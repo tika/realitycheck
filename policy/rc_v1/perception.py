@@ -25,6 +25,7 @@ PART_IDS = tuple(CELL["parts"])
 SIDE_WEIGHT = 0.15  # side-camera evidence counts this much against one wrist measurement
 CLASSICAL_MIN_CONF = 0.30    # classical fallback: silhouette-fit confidence a part needs to be offered
 CLASSICAL_VETO_CONF = 0.60   # ... and to overrule the network's size label for the same physical part
+CLASSICAL_SAME_VIEW_DEDUPE = 0.06   # metres: across cameras, one part (side cameras are up to ~4 cm off)
 CLASSICAL_SAME_PART = 0.03   # metres: a network and a classical estimate this close are one part
 
 
@@ -346,8 +347,14 @@ class Perception:
             bgr = np.ascontiguousarray(views[cam_name][..., ::-1])   # the policy holds RGB frames
             for p in fd.find_parts(bgr, cam, fixture, kit_only=True):
                 est = self._classical_estimate(p, cam_name, cam)
-                if est is not None:
-                    out.append(est)
+                if est is None:
+                    continue
+                # A part an earlier (more exact) camera already gave is the same part: keep the first. The wrist
+                # camera's pose is exact (1.4 mm median at the parts); the side cameras are ~2 cm off.
+                if any(o.part_id == est.part_id and np.linalg.norm(o.xy - est.xy) < CLASSICAL_SAME_VIEW_DEDUPE
+                       for o in out if o.source != cam_name):
+                    continue
+                out.append(est)
         return out
 
     def _classical_estimate(self, p, cam_name: str, cam: Camera):

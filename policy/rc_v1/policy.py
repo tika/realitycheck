@@ -191,7 +191,8 @@ class NataliePolicyV1(Policy):
         resize = CLASSICAL_VETO and bool(ests)
         if not add and not resize:
             return ests
-        classical = self.perc.classical_parts(views, cams, fixture)
+        # Wrist first: its classical estimates are mm-exact (keanudevin 18:54: 1.4 mm median vs 25 mm on the right).
+        classical = self.perc.classical_parts(views, cams, fixture, order=("wrist", "right"))
         ests, self.classical_notes = self.perc.classical_merge(ests, classical, pids, resize=resize, add=add,
                                                                     whole_only=rule)
         return ests
