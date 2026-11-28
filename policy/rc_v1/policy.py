@@ -90,6 +90,9 @@ BOLT_RELOOK_IDS = ("bolt_m16x50",)
 # usual plans. It abstains (the old estimate stays) when no whole bolt is near the aim point or it is unsure.
 BOLT_SPECIALIST = os.environ.get("RC_BOLT_SPECIALIST", "0") == "1"
 BOLT_SURVEY_MIN_STEPS_LEFT = 450   # a survey costs ~100-150 steps there and back
+# Estimators tried in order on the survey view: "spec" the bolt specialist, "p1" the classical silhouette fit +
+# network on the same view (survey.WristPartEstimator, keeps the size class); the first answer wins.
+BOLT_SURVEY_ORDER = tuple(os.environ.get("RC_BOLT_SPEC_ORDER", "spec,p1").split(","))
 EPISODE_STEPS = 1200
 
 
@@ -800,24 +803,49 @@ class NataliePolicyV1(Policy):
     def _finish_bolt_survey(self, st: EpisodeState, obs, q) -> None:
         """Run the bolt specialist on the survey view; replace the target when it answers within the gate."""
         from . import survey as sv
+        est = None
         try:
             img = decode_jpeg(obs["images"]["wrist"])
             cam = self.kin.wrist_camera(q)
-            est = self.bolt_spec(st.target.part_id, img, cam, q, st.target, st.fixture)
-        except Exception as exc:   # a plug-in must never cost the goal
-            st.notes.append(f"goal {st.gi}: bolt specialist failed ({type(exc).__name__}: {exc})")
+        except Exception as exc:
+            st.notes.append(f"goal {st.gi}: bolt survey image failed ({type(exc).__name__}: {exc})")
             return
-        last = self.bolt_spec.last or {}
+        for name in BOLT_SURVEY_ORDER:
+            try:   # a plug-in must never cost the goal
+                if name == "spec":
+                    est = self.bolt_spec(st.target.part_id, img, cam, q, st.target, st.fixture)
+                    if est is None:
+                        last = self.bolt_spec.last or {}
+                        st.notes.append(f"goal {st.gi}: bolt specialist abstained (valid {last.get('valid', 0):.2f})")
+                elif name == "p1":
+                    p1 = sv.WristPartEstimator(self.perc, lambda: time.monotonic() + 1.5, allow_resize=False)
+                    est = p1(st.target.part_id, img, cam, q, st.target, st.fixture)
+                    if est is not None:
+                        est.extra.setdefault("size", est.part_id)
+            except Exception as exc:
+                st.notes.append(f"goal {st.gi}: survey estimator {name} failed ({type(exc).__name__}: {exc})")
+                est = None
+            if est is not None:
+                break
         if est is None:
-            st.notes.append(f"goal {st.gi}: bolt specialist abstained (valid {last.get('valid', 0):.2f}), keeping the estimate")
+            st.notes.append(f"goal {st.gi}: bolt survey found nothing, keeping the estimate")
+            return
+        if est.part_id != st.target.part_id or est.part is None:
+            st.notes.append(f"goal {st.gi}: bolt survey ({est.source}) measured {est.part_id}, kept {st.target.part_id}")
             return
         moved = float(np.linalg.norm(np.asarray(est.xy, float) - np.asarray(st.target.xy, float)))
         if moved > sv.SURVEY_GATE:
             st.notes.append(f"goal {st.gi}: bolt specialist answer {moved * 1000:.0f} mm away, beyond the gate: kept")
             return
         old_pose = getattr(st.target, "pose", None)
-        st.target = est.part
-        st.notes.append(f"goal {st.gi}: bolt specialist {est.rest_pose} (was {old_pose}), size read {est.extra.get('size')}, "
+        part = est.part
+        if est.source != "bolt specialist":   # the classical fit's bolt: same treatment as the look phase's P1 fix
+            if part.pose is None or part.head_xyz is None or part.tip_xyz is None:
+                st.notes.append(f"goal {st.gi}: bolt survey ({est.source}) gave no pose, keeping the estimate")
+                return
+            part.pose_source, part.source = "silhouette", "wrist"
+        st.target = part
+        st.notes.append(f"goal {st.gi}: bolt survey ({est.source}) {est.rest_pose} (was {old_pose}), size read {est.extra.get('size')}, "
                         f"moved {moved * 1000:.0f} mm, conf {est.confidence:.2f}, {est.extra.get('ms', 0):.0f} ms")
 
     def _silhouette_posed(self, st: EpisodeState, part, views, cams):

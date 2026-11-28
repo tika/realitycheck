@@ -163,8 +163,14 @@ class BoltSpecialist:
                 "valid": float(torch.sigmoid(o["valid"][0])), "z": o["z"][0].cpu().numpy() / 10.0,
                 "peak": o["peak"][0].cpu().numpy()}
 
-    def estimate(self, image, camera, aim, part_id=None):
-        """dict {xy, yaw, rest_pose, size, head_xyz, tip_xyz, confidence, residual, ...} or None (abstain)."""
+    def estimate(self, image, camera, aim, part_id=None, fixture=None):
+        """dict or None (no 3D possible). Keys: xy, yaw (world angle of tip -> head on the table, None when
+        upright), rest_pose ("lying" | "standing" | "leaning"), pose_p (probabilities in POSES order), size,
+        size_p, head_xyz, tip_xyz (world, metres), axis (unit vector tip -> head, world), tilt_deg (shank angle
+        from vertical: 0 standing, ~90 lying), leans_on ("fixture" when the tip touches the fixture's lean face,
+        "other" when leaning elsewhere, None when not leaning or no fixture), valid (a whole bolt near the aim
+        point), confidence (valid x pose probability), residual (metres the head-tip distance is off the
+        drawing), head_px, tip_px, ms. The caller decides to abstain: see MIN_VALID / MIN_POSE_P."""
         t0 = time.perf_counter()
         r = self.predict(image, camera, aim)
         self.last = r
@@ -187,7 +193,17 @@ class BoltSpecialist:
             xy = 0.5 * (head + tip)[:2]
         yaw = float(math.atan2(level[1], level[0])) if np.linalg.norm(level) > 0.005 else None
         conf = float(r["valid"] * np.max(r["pose_p"]))
+        unit = axis / max(np.linalg.norm(axis), 1e-9)
+        tilt = float(np.degrees(np.arccos(min(1.0, abs(unit[2])))))
+        leans_on = None
+        if pose == "leaning" and fixture is not None:
+            from .bolt_strategies import lean_face_of
+            face = lean_face_of(fixture)
+            # signed distance of the tip from the face plane (positive: outside the block)
+            off = float(np.dot(np.asarray(face.point) - tip[:2], np.asarray(face.inward)))
+            leans_on = "fixture" if -0.015 <= off <= 0.05 else "other"
         return {"xy": xy, "yaw": yaw, "rest_pose": pose, "size": size, "head_xyz": head, "tip_xyz": tip,
+                "axis": unit, "tilt_deg": tilt, "leans_on": leans_on,
                 "confidence": conf, "residual": resid, "valid": r["valid"], "pose_p": r["pose_p"],
                 "size_p": r["size_p"], "head_px": r["head_px"], "tip_px": r["tip_px"],
                 "ms": 1000 * (time.perf_counter() - t0)}
@@ -199,7 +215,7 @@ class BoltSpecialist:
         from .perception import part_rest_height
         from .survey import SurveyEstimate
         aim = np.r_[np.asarray(rough.xy, float), part_rest_height(rough.part_id)]
-        e = self.estimate(image, camera, aim, part_id)
+        e = self.estimate(image, camera, aim, part_id, fixture)
         if e is None or e["valid"] < MIN_VALID or float(np.max(e["pose_p"])) < MIN_POSE_P:
             return None
         if e["residual"] > 0.02:
@@ -215,4 +231,4 @@ class BoltSpecialist:
             part.axis_xy, part.head_known = np.array([math.cos(e["yaw"]), math.sin(e["yaw"])]), True
         return SurveyEstimate(part.part_id, part.xy, e["yaw"], e["rest_pose"], confidence=e["confidence"],
                               residual=e["residual"], source="bolt specialist", part=part,
-                              extra={"size": e["size"], "ms": e["ms"]})
+                              extra={k: e[k] for k in ("size", "ms", "axis", "tilt_deg", "leans_on", "pose_p", "valid")})

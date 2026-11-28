@@ -41,7 +41,8 @@ def render(first: int, jobs: int, seeds: int, practice: str = "", split: str = "
     import sys
     sys.path[:0] = ["/repo", "/engine"]
     from experiments.bolt_spec.scenes import record
-    out = Path("/tmp/out")
+    import tempfile
+    out = Path(tempfile.mkdtemp())   # a fresh directory per call: Modal reuses containers across inputs
     record(out, first, jobs, seeds, "/profile", practice=practice or None, practice_dir="/practice")
     dest = Path("/vol") / split
     dest.mkdir(parents=True, exist_ok=True)

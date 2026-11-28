@@ -21,9 +21,7 @@ def load_rows(d: Path):
     rows = []
     for f in sorted(d.glob("labels-*.jsonl")):
         for line in f.read_text().splitlines():
-            r = json.loads(line)
-            if (d / f"{r['stem']}.jpg").exists():
-                rows.append(r)
+            rows.append(json.loads(line))
     return rows
 
 
@@ -42,24 +40,19 @@ def label(r, off):
 class DS:
     def __init__(self, d: Path, rows, train: bool):
         self.d, self.rows, self.train = d, rows, train
-        self.blobs = [(d / f"{r['stem']}.jpg").read_bytes() for r in rows]
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(64) as pool:   # a network volume: many small reads in parallel
+            self.blobs = list(pool.map(lambda r: (d / f"{r['stem']}.jpg").read_bytes(), rows))
 
     def __len__(self):
         return len(self.rows)
 
     def __getitem__(self, i):
-        from PIL import Image, ImageEnhance, ImageFilter
+        """uint8 crop (3, 224, 224) and labels; colour jitter and normalisation happen on the GPU (gpu_aug)."""
+        from PIL import Image
         r = self.rows[i]
         rng = np.random.default_rng() if self.train else np.random.default_rng(i)
-        img = Image.open(io.BytesIO(self.blobs[i])).convert("RGB")
-        if self.train:
-            if rng.random() < 0.8:
-                img = ImageEnhance.Brightness(img).enhance(rng.uniform(0.65, 1.35))
-                img = ImageEnhance.Contrast(img).enhance(rng.uniform(0.7, 1.3))
-                img = ImageEnhance.Color(img).enhance(rng.uniform(0.6, 1.4))
-            if rng.random() < 0.2:
-                img = img.filter(ImageFilter.GaussianBlur(rng.uniform(0.3, 1.0)))
-        a = np.asarray(img)
+        a = np.asarray(Image.open(io.BytesIO(self.blobs[i])).convert("RGB"))
         rot = np.array(r["cam_rot"])
         cam_pos = np.array(r["cam_pos"])
         from policy.rc_v1.geometry import Camera
@@ -68,12 +61,38 @@ class DS:
         if self.train:
             centre = centre + rng.normal(0, 10, 2)
         crop, off = B.crop_at(a, centre)
-        if self.train and rng.random() < 0.3:
-            crop = np.clip(crop.astype(np.int16) + rng.normal(0, 4, crop.shape), 0, 255).astype(np.uint8)
         valid, size, pose, kp, z = label(r, off)
-        x = ((crop.astype(np.float32) / 255.0 - B.MEAN) / B.STD).transpose(2, 0, 1)
         meta = B.view_meta(cam_pos, rot, r["aim"])
-        return (x.astype(np.float32), meta, np.float32(valid), size, pose, kp, z)
+        return (np.ascontiguousarray(crop.transpose(2, 0, 1)), meta, np.float32(valid), size, pose, kp, z)
+
+
+def gpu_aug(x, torch, train: bool):
+    """uint8 (B, 3, H, W) on the device -> normalised float; for training brightness, contrast, saturation,
+    a little blur and noise per sample."""
+    x = x.float() / 255.0
+    if train:
+        b = x.shape[0]
+        dev = x.device
+        on = (torch.rand(b, 1, 1, 1, device=dev) < 0.8).float()
+        bright = 1 + on * (torch.rand(b, 1, 1, 1, device=dev) * 0.7 - 0.35)
+        contrast = 1 + on * (torch.rand(b, 1, 1, 1, device=dev) * 0.6 - 0.3)
+        sat = 1 + on * (torch.rand(b, 1, 1, 1, device=dev) * 0.8 - 0.4)
+        x = x * bright
+        mean = x.mean((1, 2, 3), keepdim=True)
+        x = (x - mean) * contrast + mean
+        grey = x.mean(1, keepdim=True)
+        x = (x - grey) * sat + grey
+        blur = (torch.rand(b, 1, 1, 1, device=dev) < 0.2).float()
+        k = torch.tensor([1.0, 2.0, 1.0], device=dev)
+        k = (k[:, None] * k[None, :]) / 16
+        xb = torch.nn.functional.conv2d(x, k.expand(3, 1, 3, 3), padding=1, groups=3)
+        x = blur * xb + (1 - blur) * x
+        noise = (torch.rand(b, 1, 1, 1, device=dev) < 0.3).float()
+        x = x + noise * torch.randn_like(x) * (4 / 255)
+        x = x.clamp(0, 1)
+    m = torch.tensor(B.MEAN, device=x.device).view(1, 3, 1, 1)
+    s = torch.tensor(B.STD, device=x.device).view(1, 3, 1, 1)
+    return (x - m) / s
 
 
 def evaluate(net, rows, d: Path, device, torch):
@@ -85,7 +104,7 @@ def evaluate(net, rows, d: Path, device, torch):
     net.eval()
     with torch.no_grad():
         for x, meta, *_ in loader:
-            o = net(x.to(device), meta.to(device))
+            o = net(gpu_aug(x.to(device), torch, False), meta.to(device))
             outs.append({k: v.float().cpu().numpy() for k, v in o.items()})
     o = {k: np.concatenate([b[k] for b in outs]) for k in outs[0]}
     res = []
@@ -113,9 +132,18 @@ def evaluate(net, rows, d: Path, device, torch):
                        tip_mm=float(np.linalg.norm(t - gt_t) * 1000) if t is not None else None,
                        mid_xy_mm=float(np.linalg.norm(((h + t) / 2 - (gt_h + gt_t) / 2)[:2]) * 1000) if h is not None else None,
                        head_mm_predsize=float(np.linalg.norm(h2 - gt_h) * 1000) if h2 is not None else None,
-                       resid=resid)
+                       resid=resid, tilt_err_deg=tilt_err(h, t, gt_h, gt_t))
         res.append(row)
     return res
+
+
+def tilt_err(h, t, gh, gt):
+    if h is None or t is None:
+        return None
+    def tilt(a, b):
+        u = (a - b) / np.linalg.norm(a - b)
+        return math.degrees(math.acos(min(1.0, abs(u[2]))))
+    return abs(tilt(h, t) - tilt(gh, gt))
 
 
 def summarize(res):
@@ -129,8 +157,18 @@ def summarize(res):
         a = np.array([r[k] for r in v if r.get(k) is not None])
         s[k] = {"median": float(np.median(a)), "p90": float(np.percentile(a, 90))}
     s["per_size"] = {z: float(np.mean([r["pred_size"] == z for r in v if r["size"] == z])) for z in B.SIZES}
-    s["per_pose"] = {p: {"acc": float(np.mean([r["pred_pose"] == p for r in v if r["pose"] == p])),
-                         "n": sum(r["pose"] == p for r in v)} for p in B.POSES}
+    s["per_pose"] = {}
+    for p in B.POSES:
+        pv = [r for r in v if r["pose"] == p]
+        if not pv:
+            continue
+        e = {"n": len(pv), "acc": float(np.mean([r["pred_pose"] == p for r in pv])),
+             "predicted_as": {q: int(sum(r["pred_pose"] == q for r in pv)) for q in B.POSES}}
+        for k in ("head_mm", "tip_mm", "tilt_err_deg"):
+            a = np.array([r[k] for r in pv if r.get(k) is not None])
+            if len(a):
+                e[k] = {"median": float(np.median(a)), "p90": float(np.percentile(a, 90))}
+        s["per_pose"][p] = e
     s["per_room"] = {}
     for room in sorted({r["room"] for r in v}):
         rv = [r for r in v if r["room"] == room]
@@ -143,14 +181,16 @@ def summarize(res):
     return s
 
 
-def main(train_dir: Path, val_dir: Path, out: Path, epochs: int = 14, batch: int = 128, device: str = "cuda"):
+def main(train_dir: Path, val_dir: Path, out: Path, epochs: int = 14, batch: int = 128, device: str = "cuda",
+         workers: int = 8):
     import torch
     import torch.nn.functional as F
     t0 = time.time()
     tr_rows, va_rows = load_rows(train_dir), load_rows(val_dir)
     print(f"train {len(tr_rows)} val {len(va_rows)} rows ({time.time() - t0:.0f}s)", flush=True)
     ds = DS(train_dir, tr_rows, True)
-    loader = torch.utils.data.DataLoader(ds, batch_size=batch, shuffle=True, num_workers=8, drop_last=True,
+    print(f"read {len(ds.blobs)} images ({time.time() - t0:.0f}s)", flush=True)
+    loader = torch.utils.data.DataLoader(ds, batch_size=batch, shuffle=True, num_workers=workers, drop_last=True,
                                          persistent_workers=True)
     net = B.build_net(pretrained=True).to(device)
     opt = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=1e-4)
@@ -162,8 +202,12 @@ def main(train_dir: Path, val_dir: Path, out: Path, epochs: int = 14, batch: int
         tot = []
         for x, meta, valid, size, pose, kp, z in loader:
             x, meta, valid = x.to(device, non_blocking=True), meta.to(device), valid.to(device)
+            x = gpu_aug(x, torch, True)
             size, pose, kp, z = size.to(device), pose.to(device), kp.to(device), z.to(device)
-            with torch.autocast(device.split(":")[0], dtype=torch.bfloat16):
+            if device.startswith("cuda"):
+                with torch.autocast("cuda", dtype=torch.bfloat16):
+                    o = net(x, meta)
+            else:
                 o = net(x, meta)
             o = {k: v.float() for k, v in o.items()}
             lv = F.binary_cross_entropy_with_logits(o["valid"], valid)
@@ -183,7 +227,7 @@ def main(train_dir: Path, val_dir: Path, out: Path, epochs: int = 14, batch: int
             it += 1
             tot.append(float(loss))
         print(f"epoch {ep} loss {np.mean(tot):.4f} ({time.time() - t0:.0f}s)", flush=True)
-    torch.save({"model": net.state_dict(), "sizes": B.SIZES, "poses": B.POSES, "crop": B.CROP}, out)
+        torch.save({"model": net.state_dict(), "sizes": B.SIZES, "poses": B.POSES, "crop": B.CROP}, out)
     res = evaluate(net, va_rows, val_dir, device, torch)
     summ = summarize(res)
     print(json.dumps(summ, indent=1), flush=True)
