@@ -208,6 +208,19 @@ def load_lean_stack(weights_root: str):
     from .stack_goal import hidden_stack as stack_hk
 
     class RouterLeanStack(LeanStackPolicy):
+        def act(self, obs):
+            # CombinedPolicy.act without its is_ring() branch: the router sends lean_stack stack instructions only,
+            # and its ring policy is not loaded here (pol.ring is None), so a stack wording that is_ring() also
+            # matches ("...the washer over the M30 opening, then place the bolt through its centre") would crash
+            # into rc_v1 instead of running the stack plan.
+            with self.action_lock:
+                action = NataliePolicyV1.act(self, obs)
+                st = self.episodes[str(obs["episode_id"])]
+                first_hold = getattr(st, "first_terminal_hold", None)
+                if first_hold is not None and obs["step"] >= first_hold:
+                    return {"type": "action_chunk", "actions": [action] * 16}
+                return action
+
         def _act(self, st, obs):
             saved = rc_policy.hk
             rc_policy.hk = stack_hk

@@ -7,6 +7,7 @@ Behaviour is driven by the text and the cameras only, never by the hidden task i
 """
 from __future__ import annotations
 
+import os
 import re
 
 PART_RE = re.compile(r"\b(bolts?|nuts?|washers?)\b")
@@ -28,6 +29,128 @@ def _shape(word: str) -> str:
     return word.rstrip("s")
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Canonical fallback for the hidden families (stack, ring, stand) and their tray look-alike. The clause parser
+# below binds seats and stack bases by word order, so many unseen wordings of the same task ("...then push the
+# bolt through the middle of the washer", "Before sliding the bolt through it, lay the washer over the bore",
+# "Onto the standing bolt, slip the washer") come out as no family, or as two unrelated goals. When the words
+# carry clear positive evidence of one of these tasks and the clause parse does not already read that task, the
+# instruction is parsed as the pack's own wording of it, with the sizes the words name. Evidence is read after
+# the decoy side notes are cut ("..., leaving the M16 bolt alone", "Ignore the nut", "not the M16 bolt"), and a
+# clear conflict (a nut, a tray or a pocket named for a stack; a bore named for a ring) blocks it.
+# RC_PARSE_CANONICAL=0 turns this off (the clause parse only, as before).
+CANONICAL = os.environ.get("RC_PARSE_CANONICAL", "1") == "1"
+
+_SIDE_NOTE_RE = re.compile(
+    r"(?:(?:[,;]\s*|\s+(?:and|but|while)\s+|^|(?<=[.!?])\s*)(?:(?:please|kindly|and|but|while)\s+)?"
+    r"(?:leaving\b|leave\b|ignore\b|keep\b|keeping\b)"
+    r"|\b(?:without|ignoring|do not|don't|dont|never|avoid|not the|except|making sure not|taking care not|"
+    r"careful not)\b)"
+    r"(?!\s+(?:it|them)\b)[^.;!?,]*")
+_DECOY_SENTENCE_RE = re.compile(r"(?:^|(?<=[.;!?]))[^.;!?]*\b(?:is|are)\s+(?:a|an|the|just)?\s*(?:decoys?|distractors?)\b"
+                                r"[^.;!?]*")
+_HOLE = r"\b(?:bores?|holes?)\b"
+_STACK_THROUGH_RE = re.compile(r"\bthrough\b")
+_ONTO_RE = re.compile(r"\b(?:around|round|onto|over|on|atop|on top of|encircl\w*|down)\b")
+_STAND_STATE_RE = re.compile(
+    r"\b(?:standing|upright|vertical|leaning|lying)\s+(?=(?:m\d{2}(?:x\d+)?\s+)?(?:hex\s+)?bolts?\b)"
+    r"|\b(?:that|which)\s+(?:is|are|stands|lies|leans)\s+(?:standing|upright|leaning|lying|vertical)?[^,.;]*"
+    r"|\b(?:standing|lying|leaning)\s+(?:on|in|against|next to|by|near|beside)\s+the\s+"
+    r"(?:table|fixture|block|bench|floor|other)\b")
+_STAND_GOAL_RE = re.compile(
+    r"\bstand\b|\bstands\b|\bupright\b|\bon its head\b|\bhead[- ]?down\b|\bvertical(?:ly)?\b|\bhead first\b|"
+    r"\bupside[- ]down\b|\bshank\s+(?:points?\s+|pointing\s+)?(?:straight\s+)?up\b|\bshank up\b|"
+    r"\bhead\s+(?:at|on|resting on|against)\s+the\s+(?:bottom|floor)\b|\bon end\b|\bstanding\b")
+
+
+def _evidence_text(text: str) -> str:
+    """Lower-case, normalised words with the decoy side notes cut."""
+    t = " ".join(text.lower().split())
+    t = _DECOY_SENTENCE_RE.sub(" ", t)
+    t = _SIDE_NOTE_RE.sub(" ", t)
+    return " " + " ".join(t.split()) + " "
+
+
+def _sizes(t: str, before: str) -> list[int]:
+    return [int(m.group(1)) for m in re.finditer(r"\bm(\d{2})(?:x\d+)?\s+(?:\w+\s+)?" + before, t)]
+
+
+def _relative(t: str, noun: str) -> str:
+    m = re.search(r"\b(small|smaller|smallest|short|shorter|shortest|thinner|little|large|larger|largest|big|bigger|"
+                  r"biggest|long|longer|longest|thicker)\s+(?:\w+\s+)?" + noun, t)
+    if not m:
+        return ""
+    return "smaller" if SMALL_RE.search(m.group(1)) or m.group(1) == "short" else "larger"
+
+
+def _light_normalise(text: str) -> str:
+    """instruction_words' word-level rewrites only (typos, polite wrapper, sizes as M24, part and seat synonyms),
+    without its clause reordering, so a side note stays where it was written."""
+    try:
+        from . import instruction_words as iw
+    except ImportError:
+        return text
+    if iw.TYPO_FIX:
+        text = iw._fix_typos(text)
+    return iw._normalise_vocab(iw._normalise_metric_sizes(iw._strip_polite(text)))
+
+
+def canonical(text: str) -> tuple[str, str] | None:
+    """(family, the pack wording of that task) when the words clearly name a stack, ring or stand task, else None.
+    `text` is the instruction as given (word-level normalisation happens here)."""
+    t = _evidence_text(_light_normalise(text))
+    has = lambda p: re.search(p, t) is not None
+    washer, bolt, hole = has(r"\bwashers?\b"), has(r"\bbolts?\b"), has(_HOLE)
+    nut, tray, pocket = has(r"\bnuts?\b"), has(r"\btray\b"), has(r"\bpockets?\b")
+    if washer and bolt and hole and not (nut or tray or pocket):
+        together = has(r"\b(?:bolt and (?:the )?washer|washer and (?:the )?bolt)\b.*\b(?:together|stack\w*|assembl\w*)\b"
+                       r"|\b(?:together|stack\w*|assembl\w*)\b.*\b(?:bolt and (?:the )?washer|washer and (?:the )?bolt)\b")
+        if _STACK_THROUGH_RE.search(t) or together:
+            sizes = _sizes(t, r"(?:hex\s+)?(?:bores?|holes?)\b") or _sizes(t, r"(?:hex\s+)?bolts?\b")
+            sizes = [s for s in sizes if s != 33]
+            if sizes and len(set(sizes)) == 1:
+                s = sizes[0]
+                return "stack", f"Centre the washer over the M{s} bore, then insert the M{s} bolt through it."
+            return "stack", "Centre the washer over the bore, then insert the bolt through it."
+        return None
+    if washer and bolt and not (hole or nut or tray or pocket) and not _STACK_THROUGH_RE.search(t):
+        if len(re.findall(r"\bbolts?\b", t)) == 1 and _ONTO_RE.search(t):
+            sizes = [s for s in _sizes(t, r"(?:hex\s+)?bolts?\b") if s != 33]
+            rel = _relative(t, r"(?:\w+\s+)?bolts?\b")
+            if sizes and len(set(sizes)) == 1:
+                return "ring", f"Place the M33 washer around the standing M{sizes[0]} bolt."
+            return "ring", f"Place the M33 washer around the {rel + ' ' if rel else ''}standing bolt."
+        return None
+    if bolt and tray and not (washer or hole or nut or pocket):
+        if len(re.findall(r"\bbolts?\b", t)) != 1:
+            return None
+        goal = _STAND_GOAL_RE.search(_STAND_STATE_RE.sub(" ", t))
+        sizes = _sizes(t, r"(?:hex\s+)?bolts?\b") or [int(m.group(1)) for m in re.finditer(r"\bbolt\s+m(\d{2})", t)]
+        rel = _relative(t, r"bolts?\b")
+        name = f"M{sizes[0]} bolt" if sizes and len(set(sizes)) == 1 else (f"{rel} bolt" if rel else "bolt")
+        if goal:
+            return "stand", f"Stand the {name} on its head inside the tray."
+        return "tray", f"Place the {name} in the tray."
+    return None
+
+
+def _structure(goals: list[dict]) -> str:
+    """The family a goal list has, for the canonical fallback only (policy/router.py's family_of decides routes)."""
+    if len(goals) == 1:
+        g = goals[0]
+        if g["shape"] == "washer" and g.get("on") == "bolt" and not g.get("seat"):
+            return "ring"
+        if g["shape"] == "bolt" and g.get("pose") == "standing" and g.get("seat") == "tray" and not g.get("on"):
+            return "stand"
+        if g.get("seat") == "tray" and not g.get("pose") and not g.get("on"):
+            return "tray"
+    if (len(goals) == 2 and goals[0]["shape"] == "washer" and goals[0].get("seat") == "hole"
+            and goals[1]["shape"] == "bolt" and goals[1].get("on") == "washer" and goals[1].get("seat") == "hole"
+            and not any(g.get("pose") for g in goals)):
+        return "stack"
+    return "other"
+
+
 def parse_goals(text: str) -> list[dict]:
     """Ordered goals: {shape, size, near, seat, pose, on, ordered}. seat is tray|hole|pocket|None;
     `on` names a shape the part stacks on (washer over a hole, washer around a bolt), else None."""
@@ -35,11 +158,30 @@ def parse_goals(text: str) -> list[dict]:
         from .instruction_words import normalise
     except ImportError:  # run as a plain file (tools that load this module by path)
         normalise = None
+    raw = text
     if normalise is not None:
         try:
             text = normalise(text)
         except Exception:
             pass
+    goals = _parse_clauses(text)
+    if CANONICAL:
+        try:
+            found = canonical(raw)
+        except Exception:
+            found = None
+        if found is not None:
+            fam, wording = found
+            have = _structure(goals)
+            # a tray reading only replaces a stand reading whose pose word described the part, not the goal
+            if fam != have and (fam != "tray" or have == "stand"):
+                alt = _parse_clauses(wording)
+                if _structure(alt) == fam:
+                    return alt
+    return goals
+
+
+def _parse_clauses(text: str) -> list[dict]:
     t = " " + text.lower().replace(",", " ,") + " "
     ordered = bool(re.search(r"\bthen\b|\bfirst\b|\bbefore\b|\bafter\b", t))
     # Spatial conditions name the tray or the robot, which are not targets: pull them out first.
@@ -99,6 +241,10 @@ def parse_goals(text: str) -> list[dict]:
             prev = goals[i - 1]
             if prev["shape"] == "washer" and prev["seat"] == "hole":
                 g.update(seat="hole", on="washer", seat_mm=prev.get("seat_mm"))
+        if i and g["seat"] is None and g["on"] == "washer" and g["shape"] == "bolt":
+            prev = goals[i - 1]   # "...then thread the M24 bolt through the washer": the washer's bore
+            if prev["shape"] == "washer" and prev["seat"] == "hole":
+                g.update(seat="hole", seat_mm=g.get("seat_mm") or prev.get("seat_mm"))
     # A part named only as the base of a stack ("onto the bolt") is not a goal of its own.
     bases = {g["on"] for g in goals if g["on"]}
     goals = [g for g in goals if g["seat"] or g["on"] or g["shape"] not in bases]
