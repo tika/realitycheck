@@ -43,7 +43,7 @@ def worker(args):
         t0 = time.time()
         r = post(port, "/reset", body)
         ep, obs = r["episode_id"], r["observation"]
-        act_s, last, n = 0.0, {}, 0
+        act_s, last, n, held = 0.0, {}, 0, 0
         for _ in range(max_steps):
             env = {**obs, "episode_id": ep, "step": obs.get("step", n), "task_id": obs.get("task_id", task)}
             t = time.time()
@@ -55,6 +55,12 @@ def worker(args):
             if s.get("done"):
                 break
             obs = s["observation"]
+            # Evaluation shortcut (not the judged runner): a policy that has settled into holding still
+            # will not change the outcome, so stop rendering after 60 such steps.
+            st_now = getattr(policy, "episodes", {}).get(str(ep))
+            held = held + 1 if getattr(st_now, "phase", None) == "hold" else 0
+            if held >= 60:
+                break
         info = last.get("info") or {}
         st = getattr(policy, "episodes", {}).get(str(ep))
         row = {"task": task, "seed": seed, "success": bool(last.get("success")), "score": round(float(last.get("score") or 0), 1),
