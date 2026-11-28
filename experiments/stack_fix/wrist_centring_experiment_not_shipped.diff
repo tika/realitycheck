@@ -1,0 +1,246 @@
+diff -ruN -x COMMIT -x __pycache__ -x .git a/policy/rc_v1/hidden_stack.py b/policy/rc_v1/hidden_stack.py
+--- a/policy/rc_v1/hidden_stack.py	2026-11-28 21:00:14
++++ b/policy/rc_v1/hidden_stack.py	2026-11-28 21:09:25
+@@ -16,8 +16,72 @@
+ from .strategy import Stage
+ 
+ WASHER_ID = "washer_m33"
++JAW_AXIS = 1          # tool-frame axis the fingers close along (column 1 of strategy.tool_rotation)
++PINCH_SETTLE_STEPS = 10
++WRIST_LOOK_STEPS = 3
++WRIST_CENTRING = True            # read the held washer's offset from the wrist camera before lowering
++WRIST_CENTRE_MAX_SHIFT = 0.015   # a wrist reading further than this from the pick's estimate is not believed
+ 
+ 
++def with_pinch_settle(stages: list[Stage]) -> list[Stage]:
++    """The washer's pick stages with a short hold at pinch height before the fingers close, so the arm has
++    stopped moving sideways when the pads touch the washer (the place offset is taken from that close)."""
++    out = []
++    for stage in stages:
++        if stage.name == "close" and (not out or out[-1].name != "pinch-height"):
++            out.append(Stage("pinch-height", stage.target, stage.rotation, 1.0, PINCH_SETTLE_STEPS, "count"))
++        out.append(stage)
++    return out
++
++
++def held_washer_offset(rgb, camera, grip, rot, centre_z: float, radius: float, thick: float,
++                       expected: float) -> float | None:
++    """Tool-x position (metres from the grip point) of the centre of the washer held between the pads, read
++    from the wrist image; None when the view is not clear enough to trust.
++
++    Along the jaw axis the washer is centred by the pads; across it (tool x) it sits wherever the pick found
++    it. The wrist camera looks at the hand from one side along tool x, so the washer's rim on the side away
++    from the camera is its top edge seen against the background: sample the top face's plane along tool x in
++    a narrow strip between the pads, find where the bright, colourless metal starts on the far side, and the
++    centre is one radius in from there."""
++    rgb = np.asarray(rgb)
++    if rgb.ndim != 3:
++        return None
++    height, width = rgb.shape[:2]
++    cam_x = float((rot.T @ (camera.pos - grip))[0])
++    if abs(cam_x) < 0.01:
++        return None
++    away = -np.sign(cam_x)                                  # tool-x direction pointing away from the camera
++    xs = np.arange(0.012, 0.0521, 0.0005) * away           # from inside the ring's band outwards
++    ys = np.arange(-0.006, 0.0061, 0.002)
++    top = np.array([0.0, 0.0, centre_z + 0.5 * thick])
++    metal = np.zeros(len(xs))
++    for i, x in enumerate(xs):
++        hits, seen = 0, 0
++        for y in ys:
++            local = np.array([x, y, 0.0])
++            world = grip + rot @ local
++            world[2] = top[2]
++            u, v = camera.project(world)
++            if not (np.isfinite(u) and np.isfinite(v) and 1 <= u < width - 1 and 1 <= v < height - 1):
++                continue
++            pixel = rgb[int(round(v)), int(round(u))].astype(float)
++            high, low = pixel.max(), pixel.min()
++            seen += 1
++            hits += bool(high > 135 and (high - low) < 0.22 * high)
++        metal[i] = hits / seen if seen >= 4 else np.nan
++    if np.isnan(metal).any():
++        return None
++    on = metal >= 0.6
++    # The rim: the outermost sample that is metal with 4 mm of metal just inside it and 4 mm of background outside.
++    run = 8
++    for i in range(len(xs) - run - 1, run - 1, -1):
++        if on[i - run + 1:i + 1].all() and not on[i + 1:i + 1 + run].any():
++            centre = float(xs[i] + 0.00025 * away - away * radius)
++            return centre if abs(centre - expected) <= WRIST_CENTRE_MAX_SHIFT else None
++    return None
++
++
+ def washer_fits(bolt_id: str, washer_id: str = WASHER_ID) -> bool:
+     """The engine's own stack rule: the shank passes the washer's hole and the head does not."""
+     bolt, washer = CELL["parts"].get(bolt_id), CELL["parts"].get(washer_id)
+@@ -35,16 +99,21 @@
+         raise ValueError(f"{washer_id} does not stack on {bolt.part_id} (its head would pass the washer's hole)")
+     thickness = float(CELL["parts"][washer_id]["thickness"])
+     raised = np.asarray(seat, float) + np.array([0.0, 0.0, thickness])
+-    return plan_insert_bolt(kin, q, bolt, raised, fixture)
++    return plan_insert_bolt(kin, q, bolt, raised, fixture, washer_thickness=thickness)
+ 
+ 
+-def plan_washer_over_bore(kin, q, washer, grasp_rot, grasp_point, fixture, seat_name: str) -> list[Stage]:
++def plan_washer_over_bore(kin, q, washer, grasp_rot, grasp_point, fixture, seat_name: str,
++                          look=None, note=None) -> list[Stage]:
+     """Washer flat and centred on a bore's mouth (tighter than fixture.washer_over_hole_stages).
+ 
+     The washer's offset in the hand comes from where the pads REALLY were when they closed (the runner logs
+     each stage's final grip point; the planned grasp point can be up to 4 mm off, which put washers 4-7 mm off
+     the axis: the tolerance is 5 mm and an M30 shank has only 2 mm of clearance through the washer's hole).
+-    Load these stages right after the pick stages (they read the 'close' entry of the runner's log)."""
++    Load these stages right after the pick stages (they read the 'close' entry of the runner's log).
++
++    `look`, when given, is a callable returning (wrist image rgb, measured gripper opening) for the current
++    control step: after the carry the arm pauses over the bore and the washer's place across the jaws is
++    read from that image (held_washer_offset) before lowering. `note` receives one line of text about it."""
+     from .geometry import fixture_to_world, keypoint_local3
+     from .strategy import HOVER_Z
+     seat = CELL["seats_nominal_world"][seat_name]
+@@ -54,15 +123,48 @@
+     centre_at_grasp = np.r_[washer.xy, 0.5 * thick]
+     target_centre = np.r_[mouth[:2], seat["top_z"] + 0.5 * thick + 0.002]
+ 
++    seen = {}
++
+     def grip_target(kin, q, log, dz=0.0):
+         closed = next((e for e in reversed(log) if e.get("stage") == "close" and e.get("grip_point")), None)
+         realised = np.asarray(closed["grip_point"], float) if closed else np.asarray(grasp_point, float)
+         c_tool = grasp_rot.T @ (centre_at_grasp - realised)
++        # Parallel jaws centre the washer between the pads: along the closing axis (tool y, see
++        # strategy.tool_rotation) the washer's centre IS the grip point, whatever perception said.
++        c_tool[JAW_AXIS] = 0.0
++        if "x" in seen:
++            c_tool[0] = seen["x"]
+         return target_centre - grasp_rot @ c_tool + np.array([0.0, 0.0, dz])
+ 
++    def lower_target(kin, q, log):
++        """Read the held washer's offset from the wrist camera (the arm is still, over the bore), then lower."""
++        if look is not None and "x" not in seen:
++            try:
++                rgb, opening = look()
++                planned = grip_target(kin, q, log)
++                c_planned = grasp_rot.T @ (target_centre - planned)
++                kin.set_joints(q)
++                grip, rot = kin.grip_point(opening), kin.rotation()
++                camera = kin.wrist_camera(q)
++                x = held_washer_offset(rgb, camera, grip, rot, grip[2] + float(rot[2] @ c_planned),
++                                       0.5 * float(p["outer_diameter"]), thick, float(c_planned[0]))
++                if x is not None:
++                    seen["x"] = x
++                if note is not None:
++                    note("washer in hand: " + ("wrist view unclear, pick estimate kept" if x is None else
++                         f"wrist puts it {1000 * (x - c_planned[0]):+.1f} mm across the jaws from the pick estimate"))
++            except Exception as exc:   # a reading must never cost the placement
++                if note is not None:
++                    note(f"washer in hand: wrist reading failed ({type(exc).__name__})")
++        return grip_target(kin, q, log, 0.010)
++
+     hover_z = max(HOVER_Z + 0.04, target_centre[2] + 0.10)
+-    return [Stage("carry", lambda kin, q, log: np.r_[grip_target(kin, q, log)[:2], hover_z], grasp_rot, 0.0, 240, "reached"),
+-            Stage("lower", lambda kin, q, log: grip_target(kin, q, log, 0.010), grasp_rot, 0.0, 110, "reached"),
++    def hover_target(kin, q, log):
++        return np.r_[grip_target(kin, q, log)[:2], hover_z]
++
++    return [Stage("carry", hover_target, grasp_rot, 0.0, 240, "reached"),
++            Stage("washer-look", hover_target, grasp_rot, 0.0, WRIST_LOOK_STEPS, "count"),
++            Stage("lower", lower_target, grasp_rot, 0.0, 110, "reached"),
+             Stage("washer-settle", lambda kin, q, log: grip_target(kin, q, log), grasp_rot, 0.0, 20, "count"),
+             Stage("release", lambda kin, q, log: grip_target(kin, q, log), grasp_rot, 1.0, 60, "still"),
+             Stage("lift-off", lambda kin, q, log: grip_target(kin, q, log, 0.06), grasp_rot, 1.0, 40, "count"),
+diff -ruN -x COMMIT -x __pycache__ -x .git a/policy/rc_v1/insert_plan.py b/policy/rc_v1/insert_plan.py
+--- a/policy/rc_v1/insert_plan.py	2026-11-28 21:00:14
++++ b/policy/rc_v1/insert_plan.py	2026-11-28 21:06:42
+@@ -146,7 +146,7 @@
+         return min(trials, key=lambda trial: trial[0])[1:] if trials else None
+ 
+ 
+-def plan_insert_bolt(kin, q, part, seat, fixture) -> list[Stage]:
++def plan_insert_bolt(kin, q, part, seat, fixture, washer_thickness: float = 0.) -> list[Stage]:
+     """Return a whole pick, turn, insert and retreat plan for a lying or leaning bolt.
+ 
+     Use calibrated world head_xyz and tip_xyz when available, especially
+@@ -155,13 +155,19 @@
+     bore mouth. An optional part.measure_held(kin, q) callback can use the
+     current camera frame at "held-look" and return world (head_xyz, tip_xyz)
+     or None when the view is inconclusive.
++
++    For the washer-stack skill pass washer_thickness > 0 with the seat already
++    raised to the washer's top face: M24 and M30 bolts then take the large-bolt
++    plan too (near-head pinch, standing bolts laid flat first), measured from
++    the washer's top, where the bearing face comes to rest.
+     """
+     bolt = _BOLTS.get(part.part_id)
+     if bolt is None:
+         raise ValueError(f"unsupported bolt: {part.part_id}")
+-    # A raised seat is the washer-stack skill; keep its existing pick and release.
+-    if bolt.length > .05 and float(seat[2]) <= CELL["block_top_z"] + .001:
+-        return _plan_large_bolt(kin, q, part, np.asarray(seat, float), fixture, bolt)
++    # A raised seat without a declared washer keeps the legacy pick and release.
++    stacked = washer_thickness > 0.
++    if bolt.length > .05 and (stacked or float(seat[2]) <= CELL["block_top_z"] + .001):
++        return _plan_large_bolt(kin, q, part, np.asarray(seat, float), fixture, bolt, stacked)
+     if part.pose == "standing":
+         raise ValueError("standing insertion requires tipping and reacquiring the bolt")
+     seat = np.asarray(seat, float)
+@@ -531,8 +537,12 @@
+             for i in range(raise_count + return_count)]
+ 
+ 
+-def _plan_large_bolt(kin, q, part, seat, fixture, bolt):
+-    """Near-head pinch, safe turn, guided deep insertion and back-out for M24/M30."""
++def _plan_large_bolt(kin, q, part, seat, fixture, bolt, on_washer=False):
++    """Near-head pinch, safe turn, guided deep insertion and back-out for M24/M30.
++
++    With on_washer the seat is the top face of a washer lying on the bore's mouth:
++    the head comes to rest on that face, not in the bore's chamfer, so no chamfer
++    sink is added to the insertion depth (every height is measured from the seat)."""
+     q = np.asarray(q, float)
+     path = _Path(kin)
+     head, tip = _endpoints(part, bolt)
+@@ -582,6 +592,8 @@
+     dims = CELL["seats_nominal_world"]["bore_m24" if bolt.length < .08 else "bore_m30"]
+     sink = np.clip(.5 * dims["diameter"] + dims["chamfer"] - bolt.across_flats / np.sqrt(3.),
+                    0., dims["chamfer"])
++    if on_washer:
++        sink = 0.
+     requested_depth = bolt.length + sink - .014
+     state = {}
+ 
+diff -ruN -x COMMIT -x __pycache__ -x .git a/policy/rc_v1/policy.py b/policy/rc_v1/policy.py
+--- a/policy/rc_v1/policy.py	2026-11-28 21:01:02
++++ b/policy/rc_v1/policy.py	2026-11-28 21:09:25
+@@ -640,6 +640,8 @@
+                 stages = nut_pick_stages(self.kin, q, st.target)
+             else:
+                 stages = pick_stages(self.kin, q, *self._pinch(goal, st.target))[1:]
++                if goal["shape"] == "washer" and goal["seat"] == "hole":   # stack path only (hidden_stack)
++                    stages = hk.with_pinch_settle(stages)
+             st.grasp_rot = np.asarray(stages[0].rotation, float)
+             st.grasp_point = np.asarray(stages[0].target, float)
+             st.mover.load(stages)
+@@ -666,8 +668,12 @@
+                 stages = nut_place_stages(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture,
+                                           goal_seat(goal, st.target.part_id))
+             elif goal["shape"] == "washer":  # placed from where the pads really closed (hidden_stack)
+-                stages = hk.plan_washer_over_bore(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture,
+-                                                  goal_seat(goal, st.target.part_id))
++                gi = st.gi
++                stages = hk.plan_washer_over_bore(
++                    self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture,
++                    goal_seat(goal, st.target.part_id),
++                    look=(lambda: (decode_jpeg(st.wrist_now[0]), st.wrist_now[1])) if hk.WRIST_CENTRING else None,
++                    note=lambda text: st.notes.append(f"goal {gi}: {text}"))
+             else:
+                 stages = bolt_insert_stages(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture,
+                                             goal_seat(goal, st.target.part_id))
+@@ -675,6 +681,7 @@
+             st.phase = "place"
+ 
+         if st.phase == "place":
++            st.wrist_now = (obs["images"].get("wrist"), opening)   # for stages that read the wrist camera
+             a = st.mover.action(q, opening, st.q_cmd)
+             if a is not None:
+                 return self._out(a)
