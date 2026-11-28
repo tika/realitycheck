@@ -16,9 +16,13 @@ import os
 import re
 import shutil
 import socket
+import sys
 import subprocess
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build import SAFE_NAME, copy_frame  # noqa: E402  (the gallery builder's safe copy)
 
 STALE_SECONDS = 180          # a run with no new episode for this long and no finish mark counts as stalled
 KINDS = (                    # (label, pattern on the command line): what a local process is
@@ -34,6 +38,11 @@ KINDS = (                    # (label, pattern on the command line): what a loca
     ("insertion benchmark", r"insert_(camera|plan)\.py|experiments/insertion"),
     ("policy server", r"-m rc_sdk|serve\.py"),
 )
+
+
+def number(value: object) -> float | None:
+    """A value from someone's results file as a real number, or None."""
+    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 
 def sh(command: list[str], timeout: int = 20) -> str:
@@ -129,24 +138,128 @@ def runs(root: Path, live: Path) -> list[dict]:
         remaining = (expected - done) / rate if expected and rate and state == "running" else None
         last = rows[-1] if rows else {}
         preview = None
-        if last:
-            frame = folder / f"{last.get('task')}-{last.get('seed')}" / "end-right.jpg"
-            if not frame.is_file():
-                candidates = sorted((folder / f"{last.get('task')}-{last.get('seed')}").glob("*-right.jpg"), key=lambda p: p.stat().st_mtime)
-                frame = candidates[-1] if candidates else frame
-            if frame.is_file() and not frame.is_symlink() and re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", folder.name):
-                live.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(frame, live / f"{folder.name}.jpg")
-                preview = f"live/{folder.name}.jpg?t={int(updated)}"
+        task, seed = last.get("task"), last.get("seed")
+        plain = (isinstance(task, str) and SAFE_NAME.fullmatch(task) and ".." not in task and isinstance(seed, int)
+                 and not isinstance(seed, bool) and SAFE_NAME.fullmatch(folder.name))
+        if last and plain:      # results may come from other people: only plain names, real folders inside the runs tree, no links
+            episode = folder / f"{task}-{seed}"
+            if not episode.is_symlink() and episode.is_dir() and episode.resolve().is_relative_to(root):
+                frame = episode / "end-right.jpg"
+                if not frame.exists():
+                    candidates = sorted((p for p in episode.glob("*-right.jpg") if SAFE_NAME.fullmatch(p.name)), key=lambda p: p.lstat().st_mtime)
+                    frame = candidates[-1] if candidates else frame
+                if not frame.is_symlink() and frame.exists() and frame.resolve().is_relative_to(root):
+                    live.mkdir(parents=True, exist_ok=True)
+                    if copy_frame(frame, live / f"{folder.name}.jpg") is not None:
+                        preview = f"live/{folder.name}.jpg?t={int(updated)}"
         wins = sum(bool(r.get("success")) for r in rows)
         out.append({"name": folder.name, "where": meta.get("where", "this Mac"), "gpu": meta.get("gpu", "none (CPU, local)"), "policy": meta.get("policy", ""),
                     "state": state, "done": done, "expected": expected, "success": wins, "stops": sum(bool(r.get("protective_stop")) for r in rows),
                     "started": started, "updated": updated, "elapsed_s": round((finished or (now if state == "running" else updated)) - started),
                     "remaining_s": round(remaining) if remaining is not None else None,
                     "seconds_per_episode": round((updated - started) / done, 1) if done else None,
-                    "last": {"task": last.get("task"), "seed": last.get("seed"), "success": bool(last.get("success")), "score": last.get("score"),
-                             "steps": last.get("steps")} if last else None, "preview": preview})
+                    "last": {"task": str(task)[:80], "seed": seed if isinstance(seed, int) else None, "success": bool(last.get("success")),
+                             "score": number(last.get("score")), "steps": number(last.get("steps"))} if last else None, "preview": preview})
     return out
+
+
+RUN_LINE = re.compile(r"\[([a-z]{2,24})->[a-z]+\] status: RUN (\{.*\})\s*$")
+
+
+def remote_runs(root: Path, repo: Path) -> list[dict]:
+    """Runs on other machines, from the one-line status their agents send on the bus (coord/share_run.py)."""
+    store = root / "remote-status.json"
+    try:
+        known = json.loads(store.read_text(encoding="utf-8")) if store.is_file() else {}
+    except ValueError:
+        known = {}
+    text = sh(["sh", str(repo / "coord" / "hm"), "claude", "log", "--since", "8m"], timeout=40)
+    for line in text.splitlines():
+        match = RUN_LINE.search(line)
+        if not match:
+            continue
+        try:
+            body = json.loads(match.group(2).replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&").replace("&quot;", '"'))
+        except ValueError:
+            continue
+        sender, name = match.group(1), str(body.get("run", ""))
+        if not isinstance(body, dict) or not SAFE_NAME.fullmatch(name):
+            continue
+        last = body.get("last") if isinstance(body.get("last"), dict) else {}
+        entry = {"name": name, "where": f"{sender}: {str(body.get('where', ''))[:30]}", "gpu": str(body.get("gpu", ""))[:30], "policy": str(body.get("policy", ""))[:20],
+                 "state": "finished" if body.get("state") == "finished" else "running", "done": number(body.get("done")) or 0,
+                 "expected": number(body.get("expected")), "success": number(body.get("success")) or 0, "stops": number(body.get("stops")) or 0,
+                 "started": number(body.get("started")), "updated": number(body.get("at")) or time.time(),
+                 "last": {"task": str(last.get("task", ""))[:80], "seed": number(last.get("seed")), "success": bool(last.get("success")),
+                          "score": number(last.get("score")), "steps": number(last.get("steps"))} if last else None}
+        if entry["updated"] >= (known.get(f"{sender}/{name}") or {}).get("updated", 0):
+            known[f"{sender}/{name}"] = entry
+    now, out = time.time(), []
+    for key, entry in list(known.items()):
+        if now - entry["updated"] > 3 * 3600:
+            del known[key]
+            continue
+        row = dict(entry)
+        if row["state"] == "running" and now - row["updated"] > 360:
+            row["state"] = "stalled"
+        started = row.get("started") or row["updated"]
+        row["elapsed_s"] = round((now if row["state"] == "running" else row["updated"]) - started)
+        rate = row["done"] / max(1.0, row["updated"] - started) if row["done"] else 0.0
+        row["remaining_s"] = round((row["expected"] - row["done"]) / rate) if row.get("expected") and rate and row["state"] == "running" else None
+        row["seconds_per_episode"] = round((row["updated"] - started) / row["done"], 1) if row["done"] else None
+        row["preview"] = None
+        out.append(row)
+    store.write_text(json.dumps(known), encoding="utf-8")
+    return sorted(out, key=lambda r: -r["updated"])
+
+
+def pull_shared(root: Path, repo: Path) -> bool:
+    """Bring in runs teammates pushed to their gallery/<name> branches; True if anything changed."""
+    import io
+    import tarfile
+    sh(["git", "-C", str(repo), "fetch", "-q", "origin", "+refs/heads/gallery/*:refs/remotes/origin/gallery/*"], timeout=90)
+    store = root / "shared-refs.json"
+    try:
+        seen = json.loads(store.read_text(encoding="utf-8")) if store.is_file() else {}
+    except ValueError:
+        seen = {}
+    changed = False
+    for line in sh(["git", "-C", str(repo), "for-each-ref", "--format=%(refname:short) %(objectname)", "refs/remotes/origin/gallery/"]).splitlines():
+        ref, _, sha = line.partition(" ")
+        owner = ref.rsplit("/", 1)[-1]
+        if not SAFE_NAME.fullmatch(owner) or seen.get(owner) == sha:
+            continue
+        archive = subprocess.run(["git", "-C", str(repo), "archive", "--format=tar", sha], capture_output=True, timeout=180)
+        if archive.returncode != 0 or len(archive.stdout) > 600_000_000:
+            continue
+        staging = root / f".shared-staging-{owner}"
+        shutil.rmtree(staging, ignore_errors=True)
+        staging.mkdir()
+        with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
+            tar.extractall(staging, filter="data")       # refuses links and paths that leave the folder
+        for run in staging.iterdir():
+            if run.is_dir() and not run.is_symlink() and SAFE_NAME.fullmatch(run.name) and (run / "results.jsonl").is_file():
+                target = root / f"shared-{owner}-{run.name}"[:80]
+                shutil.rmtree(target, ignore_errors=True)
+                run.rename(target)
+                changed = True
+        shutil.rmtree(staging, ignore_errors=True)
+        seen[owner] = sha
+    store.write_text(json.dumps(seen), encoding="utf-8")
+    return changed
+
+
+def publish(root: Path, repo: Path, host: str) -> None:
+    """Rebuild the gallery and benchmark pages and copy them to the web server (only changed files travel)."""
+    here = Path(__file__).resolve().parent
+    notes = [["--notes", str(root / name)] if (root / name).is_file() else [] for name in ("gallery-notes.json", "bench-notes.json")]
+    subprocess.run([sys.executable, str(here / "build.py"), "--runs", str(root), "--out", str(root / "gallery"), *notes[0]], capture_output=True, timeout=600)
+    subprocess.run([sys.executable, str(here / "benchmark.py"), "--runs", str(root), "--out", str(root / "gallery" / "benchmark.html"), *notes[1]], capture_output=True, timeout=120)
+    shutil.copyfile(here / "runs.html", root / "gallery" / "runs.html")
+    if host:
+        subprocess.run(["rsync", "-a", "--delete", "--chmod=a+rX", "--exclude", "status.json", "--exclude", "status.json.tmp", "--exclude", "live",
+                        "-e", "ssh -o BatchMode=yes -o ConnectTimeout=8", "--rsync-path", "sudo rsync", str(root / "gallery") + "/",
+                        f"{host}:/opt/appdata/caddy/data/reality-gallery/"], capture_output=True, timeout=900)
 
 
 def submission(root: Path) -> dict:
@@ -175,13 +288,31 @@ def main() -> None:
     parser.add_argument("--every", type=int, default=30)
     parser.add_argument("--push", default="", help="ssh host: copy status.json and live/ into the web server's gallery folder")
     parser.add_argument("--once", action="store_true")
+    parser.add_argument("--publish", action="store_true", help="also pull teammates' gallery branches and rebuild and deploy the pages when runs change")
     args = parser.parse_args()
     root = Path(args.runs).resolve()
     out = root / "gallery"
     out.mkdir(parents=True, exist_ok=True)
+    repo = Path(__file__).resolve().parents[2]
+    last_publish, last_pull, stamp = 0.0, 0.0, 0.0
     while True:
+        now = time.time()
+        fresh = False
+        if args.publish and now - last_pull > 120:
+            last_pull = now
+            try:
+                fresh = pull_shared(root, repo)
+            except (OSError, subprocess.SubprocessError, ValueError) as error:
+                print("pull of shared runs failed:", repr(error)[:200], flush=True)
+        newest = max((p.stat().st_mtime for p in root.glob("*/results.jsonl")), default=0.0)
+        if args.publish and (fresh or (newest > stamp and now - last_publish > 150)):
+            last_publish, stamp = now, newest
+            try:
+                publish(root, repo, args.push)
+            except (OSError, subprocess.SubprocessError) as error:
+                print("publish failed:", repr(error)[:200], flush=True)
         status = {"at": time.time(), "machines": [{**machine(), "processes": local_processes()}], "modal": modal_apps(),
-                  "runs": runs(root, out / "live"), "submission": submission(root)}
+                  "runs": runs(root, out / "live") + remote_runs(root, repo), "submission": submission(root)}
         temporary = out / "status.json.tmp"
         temporary.write_text(json.dumps(status), encoding="utf-8")
         temporary.replace(out / "status.json")

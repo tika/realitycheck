@@ -291,3 +291,12 @@ def test_plans_have_the_interface_signature_and_only_runner_stage_kinds() -> Non
         assert sum(stage.name == bs.GRASP_CHECK_AFTER for stage in stages) == 1
         for stage in stages:
             assert stage.ends_on in ("reached", "still", "count") and 0.0 <= stage.gripper <= 1.0 and stage.limit > 0
+
+
+def test_a_standing_bolt_seen_through_coarse_pixels_is_still_standing():
+    """Mask-derived pixels put a standing bolt 15 to 17 mm off straight: beyond the tolerance, inside the loose one."""
+    import inspect
+
+    source = inspect.getsource(bs.reconstruct)
+    assert "LOOSE_FIT" in source and bs.LOOSE_FIT * bs.STANDING_FIT >= 0.017
+    assert bs.LOOSE_FIT * bs.LYING_FIT < 0.040      # a 40 mm lying misfit must not be accepted as lying

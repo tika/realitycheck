@@ -52,6 +52,31 @@ def family_of(task: str) -> str | None:
     return None
 
 
+HIDDEN_PROXIES = (("washer, then bolt through it", r"^stack_"), ("washer onto standing bolt", r"^ring_"),
+                  ("bolt upright in tray", r"^stand_"), ("other sizes: bolt + nut", r"^pair_"))
+
+
+def project(points: dict[str, list[float]]) -> dict | None:
+    """The contest total this run would get if the four hidden tasks were our four practice stand-ins.
+
+    Uses the organisers' own formula: a task is the mean of its repetitions, and
+    total = (public 1 + public 2 + 1.5 x (hidden 1..4)) / 8. The hidden tasks are unknown, so the
+    stand-ins are the four goal shapes the engine supports beyond the public tasks; a family that was
+    not run counts as missing, and the projection is only given when both public tasks were run."""
+    def mean(pattern: str) -> float | None:
+        tasks = [sum(v) / len(v) for task, v in points.items() if re.search(pattern, task) and v]
+        return sum(tasks) / len(tasks) if tasks else None
+
+    tray, fixture = mean(r"^bolt_to_tray$"), mean(r"^bolt_and_nut_to_fixture$")
+    if tray is None or fixture is None:
+        return None
+    hidden = [(label, mean(pattern)) for label, pattern in HIDDEN_PROXIES]
+    known = [value or 0.0 for _, value in hidden]
+    return {"tray": round(tray, 1), "fixture": round(fixture, 1), "hidden": [[label, None if value is None else round(value, 1)] for label, value in hidden],
+            "complete": all(value is not None for _, value in hidden), "floor": round((tray + fixture) / 8, 2),
+            "total": round((tray + fixture + 1.5 * sum(known)) / 8, 2)}
+
+
 def load_runs(runs: Path) -> list[dict]:
     """Per run: success and mean score per task family, steps and timing."""
     out = []
@@ -68,10 +93,12 @@ def load_runs(runs: Path) -> list[dict]:
         if not rows:
             continue
         cells: dict[str, dict] = defaultdict(lambda: {"n": 0, "ok": 0, "score": 0.0, "stops": 0, "steps": []})
+        points: dict[str, list[float]] = defaultdict(list)      # the engine's points per episode, partial credit included
         for (task, _), row in rows.items():
             label = family_of(task)
             if label is None:
                 continue
+            points[task].append(float(row.get("score") or 0))
             cell = cells[label]
             cell["n"] += 1
             cell["ok"] += bool(row.get("success"))
@@ -83,6 +110,7 @@ def load_runs(runs: Path) -> list[dict]:
             continue
         total = sum(c["n"] for c in cells.values())
         out.append({
+            "projection": project(points),
             "name": folder.name, "when": time.strftime("%d %b %H:%M", time.localtime((folder / "results.jsonl").stat().st_mtime)),
             "episodes": total, "ok": sum(c["ok"] for c in cells.values()), "stops": sum(c["stops"] for c in cells.values()),
             "cells": {label: {"n": c["n"], "ok": c["ok"], "mean": round(c["score"] / c["n"], 1),
@@ -135,6 +163,10 @@ th { color:var(--dim); font-weight:500; } td.n { font-variant-numeric:tabular-nu
 <h2>Our judged runs</h2>
 <div class="card"><table id="judged"></table></div>
 
+<h2>Projected contest score for each practice run</h2>
+<p>The points are the engine's own (the same scorer the judges use, checked: 267 steps at full precision gives 96.7 by the formula and by the engine). The total uses the organisers' weighting, with four practice task families standing in for the four hidden tasks, which nobody outside the organisers knows. Treat it as a way to compare our own versions, not as a forecast of the leaderboard. Judged starts also vary more than practice starts.</p>
+<div class="card"><div id="proj"></div><table id="projtable" style="margin-top:8px"></table></div>
+
 <h2>Practice benchmark: what each run can do</h2>
 <p class="sub">Each cell: successes / episodes, and mean points counting failures as 0. Task families cover every goal shape the engine's task format can express; the hidden tasks are four of these shapes. Rows are our own runs, newest first.</p>
 <div class="card"><table id="matrix"></table></div>
@@ -173,7 +205,7 @@ document.getElementById("boardnote").textContent = last ? "Snapshot " + new Date
     add(s, "text", {x: left - 8, y: y + 13, "text-anchor": "end", "font-weight": mine ? 700 : 400}, "#" + r.rank + "  " + r.team.slice(0, 24));
     const bar = add(s, "rect", {x: left, y: y + 2, width: Math.max(1, x(r.score) - left), height: rowH - 8, rx: 4, fill: css(mine ? "--s2" : "--s1")});
     add(s, "text", {x: x(r.score) + 6, y: y + 13}, r.score.toFixed(2) + (mine ? "  (us)" : ""));
-    hover(bar, `<b>${esc(r.team)}</b><br>rank ${r.rank}, score ${r.score.toFixed(2)}`);
+    hover(bar, `<b>${esc(r.team)}</b><br>rank ${Number(r.rank)}, score ${Number(r.score).toFixed(2)}`);
   });
   document.getElementById("board").append(s);
 })();
@@ -192,7 +224,7 @@ document.getElementById("boardnote").textContent = last ? "Snapshot " + new Date
     add(s, "polyline", {points: line.map(p => x(p.at) + "," + y(p[key])).join(" "), fill: "none", stroke: css(colour), "stroke-width": 2, "stroke-linejoin": "round"});
     const end = line[line.length - 1];
     if (end) { add(s, "circle", {cx: x(end.at), cy: y(end[key]), r: 4, fill: css(colour), stroke: css("--card"), "stroke-width": 2}); add(s, "text", {x: x(end.at) + 8, y: y(end[key]) + 4}, label + " " + end[key].toFixed(1)); }
-    for (const p of line) { const dot = add(s, "circle", {cx: x(p.at), cy: y(p[key]), r: 9, fill: "transparent"}); hover(dot, `${label}: ${p[key].toFixed(2)}<br>${new Date(p.at * 1000).toLocaleTimeString()}`); }
+    for (const p of line) { const dot = add(s, "circle", {cx: x(p.at), cy: y(p[key]), r: 9, fill: "transparent"}); hover(dot, `${esc(label)}: ${Number(p[key]).toFixed(2)}<br>${esc(new Date(p.at * 1000).toLocaleTimeString())}`); }
   }
   box.append(s);
 })();
@@ -212,7 +244,7 @@ document.getElementById("boardnote").textContent = last ? "Snapshot " + new Date
   }
   for (const run of D.ours) for (const rep of (run.public || [])) if (rep.success && rep.steps) {
     const dot = add(s, "circle", {cx: x(rep.steps), cy: y(rep.score), r: 5, fill: css("--text"), stroke: css("--card"), "stroke-width": 2});
-    hover(dot, `run #${run.id}: ${esc(rep.task)} rep ${rep.repetition}<br>${rep.steps} steps, ${rep.score} points`);
+    hover(dot, `run #${esc(run.id)}: ${esc(rep.task)} rep ${esc(rep.repetition)}<br>${Number(rep.steps)} steps, ${Number(rep.score)} points`);
   }
   document.getElementById("curve").append(s);
 })();
@@ -221,10 +253,29 @@ document.getElementById("boardnote").textContent = last ? "Snapshot " + new Date
 (function () {
   const head = "<tr><th>Run</th><th>Submitted</th><th>Policy</th><th>Total</th><th>Tray</th><th>Fixture</th><th>Hidden 1-4</th><th>Load, memory, per step</th></tr>";
   const body = D.ours.map(r => { const p = r.public_task_scores || {}, hd = r.hidden_task_scores || {}, res = r.resources || {};
-    return `<tr><td class="n">#${r.id}</td><td class="n">${esc((r.created_at || "").slice(11, 16))}</td><td>${esc((r.repo_url || "").split("github.com/").pop())}@${esc((r.resolved_commit_sha || "").slice(0, 7))}</td>` +
-      `<td class="n"><b>${r.score_total == null ? esc(r.state) : Number(r.score_total).toFixed(2)}</b></td><td class="n">${p.bolt_to_tray ?? ""}</td><td class="n">${p.bolt_and_nut_to_fixture ?? ""}</td>` +
-      `<td class="n">${["1", "2", "3", "4"].map(k => hd[k] ?? "").join(" / ")}</td><td class="n">${res.load_seconds ? Math.max(...res.load_seconds).toFixed(0) + " s, " + res.memory_peak_gib + " GiB, " + (res.act_ms || {}).p50 + " ms" : ""}</td></tr>`; }).join("");
+    return `<tr><td class="n">#${esc(r.id)}</td><td class="n">${esc((r.created_at || "").slice(11, 16))}</td><td>${esc((r.repo_url || "").split("github.com/").pop())}@${esc((r.resolved_commit_sha || "").slice(0, 7))}</td>` +
+      `<td class="n"><b>${r.score_total == null ? esc(r.state) : Number(r.score_total).toFixed(2)}</b></td><td class="n">${esc(p.bolt_to_tray ?? "")}</td><td class="n">${esc(p.bolt_and_nut_to_fixture ?? "")}</td>` +
+      `<td class="n">${["1", "2", "3", "4"].map(k => esc(hd[k] ?? "")).join(" / ")}</td><td class="n">${res.load_seconds ? Math.max(...res.load_seconds.map(Number)).toFixed(0) + " s, " + esc(res.memory_peak_gib) + " GiB, " + esc((res.act_ms || {}).p50) + " ms" : ""}</td></tr>`; }).join("");
   document.getElementById("judged").innerHTML = head + (body || '<tr><td colspan="8" class="sub">None yet.</td></tr>');
+})();
+
+// projected totals: one series (magnitude), our best judged score as a reference line
+(function () {
+  const rs = D.runs.filter(r => r.projection), box = document.getElementById("proj");
+  if (!rs.length) { box.innerHTML = '<div class="sub">No practice run has played both public tasks yet.</div>'; return; }
+  const w = 900, rowH = 26, left = 250, right = 80, h = rs.length * rowH + 30, s = svg(w, h), x = v => left + (w - left - right) * v / 100;
+  for (const t of [0, 25, 50, 75, 100]) { add(s, "line", {x1: x(t), x2: x(t), y1: 4, y2: h - 24, stroke: css("--grid")}); add(s, "text", {x: x(t), y: h - 8, "text-anchor": "middle", class: "dim"}, t); }
+  const best = Math.max(0, ...D.ours.map(o => Number(o.score_total) || 0));
+  add(s, "line", {x1: x(best), x2: x(best), y1: 2, y2: h - 24, stroke: css("--s2"), "stroke-width": 2, "stroke-dasharray": "4 3"});
+  add(s, "text", {x: x(best) + 5, y: h - 26, class: "dim"}, "our best judged: " + best.toFixed(2));
+  rs.forEach((r, i) => { const y = 6 + i * rowH, pr = r.projection;
+    add(s, "text", {x: left - 8, y: y + 13, "text-anchor": "end"}, r.name.slice(0, 34));
+    const bar = add(s, "rect", {x: left, y: y + 2, width: Math.max(1, x(pr.total) - left), height: rowH - 9, rx: 4, fill: css("--s1")});
+    add(s, "text", {x: x(pr.total) + 6, y: y + 13}, pr.total.toFixed(1) + (pr.complete ? "" : " (some families not run)"));
+    hover(bar, `<b>${esc(r.name)}</b><br>tray ${pr.tray}, fixture ${pr.fixture}<br>` + pr.hidden.map(hd => esc(hd[0]) + ": " + (hd[1] == null ? "not run" : hd[1])).join("<br>") + `<br>public tasks alone: ${pr.floor}`); });
+  box.append(s);
+  document.getElementById("projtable").innerHTML = "<tr><th>Run</th><th>Tray</th><th>Fixture</th>" + rs[0].projection.hidden.map(hd => `<th>${esc(hd[0])}</th>`).join("") + "<th>Public only</th><th>Projected total</th></tr>" +
+    rs.map(r => { const pr = r.projection; return `<tr><td>${esc(r.name)}</td><td class="n">${pr.tray}</td><td class="n">${pr.fixture}</td>` + pr.hidden.map(hd => `<td class="n">${hd[1] == null ? "not run" : hd[1]}</td>`).join("") + `<td class="n">${pr.floor}</td><td class="n"><b>${pr.total}</b></td></tr>`; }).join("");
 })();
 
 // capability matrix: sequential single hue, value printed in every cell
@@ -232,8 +283,8 @@ document.getElementById("boardnote").textContent = last ? "Snapshot " + new Date
   const fams = D.families.filter(f => D.runs.some(r => r.cells[f]));
   const shade = frac => `rgba(51,140,237,${(0.12 + 0.78 * frac).toFixed(2)})`;
   const head = "<tr><th>Run</th><th>When</th>" + fams.map(f => `<th>${esc(f)}</th>`).join("") + "</tr>";
-  const body = D.runs.map(r => `<tr><td>${esc(r.name)}<div class="sub">${r.ok}/${r.episodes} overall, ${r.stops} protective stops${D.notes[r.name] ? "<br>" + esc(D.notes[r.name]) : ""}</div></td><td class="n">${esc(r.when)}</td>` +
-    fams.map(f => { const c = r.cells[f]; return c ? `<td class="n"><span class="cell" style="background:${shade(c.ok / c.n)}" title="median steps on successes: ${c.steps ?? "n/a"}">${c.ok}/${c.n}</span><div class="sub">${c.mean} pts</div></td>` : '<td class="sub">not run</td>'; }).join("") + "</tr>").join("");
+  const body = D.runs.map(r => `<tr><td>${esc(r.name)}<div class="sub">${Number(r.ok)}/${Number(r.episodes)} overall, ${Number(r.stops)} protective stops${D.notes[r.name] ? "<br>" + esc(D.notes[r.name]) : ""}</div></td><td class="n">${esc(r.when)}</td>` +
+    fams.map(f => { const c = r.cells[f]; return c ? `<td class="n"><span class="cell" style="background:${shade(Number(c.ok) / Number(c.n))}" title="median steps on successes: ${esc(c.steps ?? "n/a")}">${Number(c.ok)}/${Number(c.n)}</span><div class="sub">${Number(c.mean)} pts</div></td>` : '<td class="sub">not run</td>'; }).join("") + "</tr>").join("");
   document.getElementById("matrix").innerHTML = head + (body || '<tr><td class="sub">No runs yet.</td></tr>');
 })();
 
