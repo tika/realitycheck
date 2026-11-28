@@ -547,7 +547,7 @@ class NataliePolicyV1(Policy):
                     self._recheck(st, obs, views, cams)
                 st.target = self._choose(goal, views, cams, st.fixture)
                 st.notes.extend(f"goal {st.gi}: {msg}" for msg in self.classical_notes)
-                if (ws.SEARCH and st.fixture is not None and (st.target is None or ws.weak(st.target))
+                if (ws.SEARCH and cr.plain(self) and st.fixture is not None and (st.target is None or ws.weak(st.target))
                         and not (rl.RING_LOOK and goal["shape"] == "washer" and goal.get("on") == "bolt")
                         and self._search_start(st, obs, q, goal)):
                     return self._act(st, obs)

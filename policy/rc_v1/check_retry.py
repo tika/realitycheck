@@ -49,8 +49,13 @@ DROP_CLEAR = 0.07        # C2: the laid bolt's middle at least this far outside 
 REACH = (0.33, 0.84)     # C2: drop spots between these distances from the base, x below 0.86
 
 
+def plain(pol) -> bool:
+    """The plain rc_v1 class (the router's rc_v1 delegate), or any subclass with RC_CHECK_SUBCLASS=1."""
+    return SUBCLASS or type(pol).__name__ == "NataliePolicyV1"
+
+
 def enabled(pol) -> bool:
-    return CHECK and (SUBCLASS or type(pol).__name__ == "NataliePolicyV1")
+    return CHECK and plain(pol)
 
 
 def _state(st):
@@ -228,7 +233,7 @@ def declined(st) -> None:
 # ---------------------------------------------------------------------------------------------- C2
 def lay_down(pol, st, q, tgt, why: str):
     """Stages that pick a bolt rc_v1 would decline and lay it flat on the table beside the fixture, or None."""
-    if not (NEVER_DECLINE and enabled(pol)) or st.fixture is None or tgt is None:
+    if not (NEVER_DECLINE and plain(pol)) or st.fixture is None or tgt is None:
         return None
     _state(st)
     pose = getattr(tgt, "pose", None)
