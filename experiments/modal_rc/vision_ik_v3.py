@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 from typing import Any
 
+import cv2
 import mujoco
 import numpy as np
 from rc_sdk.policy import Policy
@@ -464,11 +465,60 @@ class VisionIKPolicyV3(Policy):
         refined = min(same, key=lambda p: float(np.linalg.norm(p.pos[:2] - prev_part.pos[:2])))
         if float(np.linalg.norm(refined.pos[:2] - prev_part.pos[:2])) > 0.095:
             return prev_part
+        if PART_SPECS[refined.cls_name]["kind"] == "nut":
+            hex_yaw = self._wrist_nut_flat_yaw(dets.get("wrist", []), q_meas, refined)
+            if hex_yaw is not None:
+                if os.environ.get("RC_DEBUG_NUT"):
+                    print(f"  NUTYAW {refined.cls_name} pca={refined.yaw:.3f} hex={hex_yaw:.3f}")
+                refined.yaw = hex_yaw
         # Preserve standing flag from 3-view side-aspect detection (top-down wrist can't see side height)
         if prev_part.standing:
             refined.standing = True
             refined.pos[2] = prev_part.pos[2]
         return refined
+
+    def _wrist_nut_flat_yaw(self, wrist_dets: list, q_meas: np.ndarray, part: Part3D) -> float | None:
+        """Yaw of a nut flat normal (mod pi/3) from the 6-fold symmetry of its wrist mask outline."""
+        assert self.vision is not None
+        cam = self.vision.kin.wrist_camera(q_meas)
+        z_plane = TABLE_Z + 2.0 * float(PART_SPECS[part.cls_name]["radius_z"])
+        best = None
+        for d in wrist_dets:
+            if d.cls_name not in PART_SPECS or PART_SPECS[d.cls_name]["kind"] != "nut" or d.clipped:
+                continue
+            p3 = cam.intersect_z_plane(d.centroid_uv[0], d.centroid_uv[1], z_plane)
+            if p3 is None:
+                continue
+            dist = float(np.linalg.norm(p3[:2] - part.pos[:2]))
+            if dist < 0.03 and (best is None or dist < best[0]):
+                best = (dist, d)
+        if best is None:
+            if os.environ.get("RC_DEBUG_NUT"):
+                print("  NUTYAW none:", [(d.cls_name, d.clipped, d.centroid_uv, d.mask.shape) for d in wrist_dets], part.pos.tolist())
+            return None
+        cnts, _ = cv2.findContours(best[1].mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        if not cnts:
+            return None
+        cnt = max(cnts, key=cv2.contourArea).reshape(-1, 2)
+        if len(cnt) < 24:
+            return None
+        cnt = cnt[np.linspace(0, len(cnt) - 1, min(len(cnt), 240)).astype(int)]
+        xy = []
+        for u, v in cnt:
+            q = cam.intersect_z_plane(float(u), float(v), z_plane)
+            if q is not None:
+                xy.append(q[:2])
+        if len(xy) < 24:
+            return None
+        xy = np.asarray(xy)
+        rel = xy - xy.mean(axis=0)
+        th = np.arctan2(rel[:, 1], rel[:, 0])
+        r = np.linalg.norm(rel, axis=1)
+        z = np.sum((r - r.mean()) * np.exp(6j * th))
+        if abs(z) < 1e-6 * len(r):
+            return None
+        corner = float(np.angle(z)) / 6.0
+        return _wrap_angle(corner + math.pi / 6.0)
 
     def _wrist_refine_standing_bolt_xy(
         self,
