@@ -50,7 +50,7 @@ MAX_DELTA = 0.05
 # family -> owners in order of preference: the first one that loaded and accepts the instruction gets the
 # episode; rc_v1 always accepts.
 ROUTES = {"ring": ("ring_act", "tika_v3"), "stand": ("tika_v3",), "stack": ("rc_v1",), "tray": ("rc_v1",),
-          "other": ("rc_v1",)}
+          "m36": ("rc_v1",), "other": ("rc_v1",)}
 
 
 def family(instruction: str) -> str:
@@ -70,6 +70,9 @@ def family(instruction: str) -> str:
     if (len(goals) == 2 and goals[0]["shape"] == "washer" and goals[0].get("seat") == "hole"
             and goals[1]["shape"] == "bolt" and goals[1].get("on") == "washer"):
         return "stack"
+    if any(g["shape"] == "nut" and g.get("seat") == "pocket" and 36 in (g.get("size_mm"), g.get("seat_mm"))
+           for g in goals):
+        return "m36"      # an M36 nut into its pocket, alone or with a bolt (pocket_36, pair_*_36)
     if all(g.get("seat") == "tray" and not g.get("pose") and not g.get("on") for g in goals):
         return "tray"
     return "other"
@@ -139,6 +142,24 @@ def load_ring_act(weights_root: str):
             os.environ.pop("RC_WEIGHTS_DIR", None)
         else:
             os.environ["RC_WEIGHTS_DIR"] = before
+    return pol
+
+
+def load_pocket_act(weights_root: str):
+    """jooncodex's M36 pocket specialist (PocketPolicy, a NataliePolicyV1 subclass that hands M36 nut goals to a
+    wrist-survey controller). Its load() is NataliePolicyV1.load() (RC_WEIGHTS_DIR/rc_v1) plus the controller
+    from RC_WEIGHTS_DIR/m36_pose.pt; here the checkpoint sits in RC_WEIGHTS_DIR/pocket_act/ instead."""
+    from threading import Lock
+
+    from .pocket_act.astra_act_pocket.controller import PocketController
+    from .pocket_act.astra_act_pocket.entry import PocketPolicy
+    path = os.path.join(weights_root, "pocket_act", "m36_pose.pt")
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"no {path}")
+    pol = PocketPolicy()
+    NataliePolicyV1.load(pol)
+    pol.action_lock = Lock()
+    pol.prototype = PocketController(path)
     return pol
 
 
@@ -264,6 +285,18 @@ class RouterPolicy(Policy):
         if name == "ring_act":
             from .ring_act.astra_act_ring.instruction import is_ring
             return SafetyFilter(load_ring_act(root), self.rc.kin, accepts=is_ring)
+        if name == "pocket_act":
+            pol = load_pocket_act(root)
+            from .pocket_act.astra_act_pocket.entry import m36
+
+            def accepts(instruction):
+                return any(m36(g) for g in parse_goals(instruction))
+
+            def state_of(p):
+                st = next(reversed(p.episodes.values()), None) if p.episodes else None
+                return getattr(st, "phase", "pocket_act")
+
+            return SafetyFilter(pol, self.rc.kin, state_of=state_of, accepts=accepts)
         raise KeyError(f"unknown delegate {name}")
 
     def owner(self, instruction: str) -> tuple[str, str]:
