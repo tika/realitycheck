@@ -693,7 +693,8 @@ class NataliePolicyV1(Policy):
                 self.kin.set_joints(q)
                 moved = float(np.linalg.norm(self.kin.grip_point(opening)[:2] - np.asarray(full[0].target, float)[:2]))
                 turned = float(np.arccos(np.clip(0.5 * (np.trace(self.kin.rotation().T @ full[0].rotation) - 1.0), -1.0, 1.0)))
-                if ALIGN_HOVER and (moved > ALIGN_MIN_SHIFT or turned > ALIGN_MIN_TURN):
+                round_part = st.target.part_id.startswith("washer")   # any jaw yaw grips a washer
+                if ALIGN_HOVER and (moved > ALIGN_MIN_SHIFT or (turned > ALIGN_MIN_TURN and not round_part)):
                     # The refine moved the pinch (20-53 mm) or turned the jaws: go over it at hover height first,
                     # then straight down (descending from the old hover dove diagonally while twisting, stack_30-2).
                     # Small corrections go straight down as before (an align there cost 5-12 steps a pick on tray).
