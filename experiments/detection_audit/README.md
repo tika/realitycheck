@@ -248,6 +248,40 @@ This table shows how often the first look finds the part that the instruction na
 | nut_m36 (n=30) | 83% | 100% | 100% |
 | washer_m33 (n=55) | 100% | 100% | 100% |
 
+## Side-camera calibration fix
+
+`side_calibration_prior.diff` patches `policy/rc_v1/geometry.py` and `perception.py`. It applies with
+`patch -p1` to natalie/cand-1948, policy-v1 `956857e` and the current policy-v1 head, because these files
+are identical in all three. It replaces the free 6-DoF `solvePnP` in `calibrate_camera` with a
+maximum-a-posteriori solve, which is still numpy only:
+
+- **Data:** reprojection error with a pixel sigma of 4.
+- **Prior:** a Gaussian on the engine's camera jitter. The jitter is uniform per axis, ±15 mm and ±1.5°,
+  which gives sigmas of 8.7 mm and 0.87°.
+- **Start:** the nominal pose.
+
+`calibrate_sides` now needs 3 keypoints instead of 6, and it no longer rejects a solve on its RMS
+reprojection error.
+
+`calibration_variants.py` measures each variant on the 400 scenes. It casts each task part's true pixel
+through the camera onto the part's true height, so detector error is left out. The tables are in
+`calibration-60b22aca/variants.md`. These are the median errors, with p90 in brackets:
+
+| Camera | Nominal | Current PnP | Prior, 4 px (this patch) | PnP with the true fixture pose |
+|---|---|---|---|---|
+| right | 30.1 (40.4) | 26.6 (45.2) | 14.1 (30.3) | 25.1 (41.9) |
+| left | 72.8 (135.9) | 20.4 (40.4) | 17.7 (34.9) | 17.0 (38.5) |
+
+- **Patch verified:** `calibration-60b22aca/patched-cand-1948.md` is a run of the patched cand-1948 code.
+  Its `calibrate_sides` reproduces the prior, 4 px column exactly.
+- **Prior strength:** a pixel sigma of 3, 6 or 8 moves the median by less than 1 mm. A rotation-only solve
+  is worse, at 24 mm.
+- **The nominal cameras are unbiased:** over 40 episodes, the mean offset from the true camera is about
+  1 mm, and the standard deviation is 8.7 mm per axis. So a fixed offline correction cannot help.
+- **The wrist camera is still much better:** the classical detector on the wrist view puts parts 1.4 mm
+  from the truth (median), against 14 mm through the right camera even after this patch. The wrist
+  camera sees 780 of the 920 task parts at the start pose.
+
 ## Method
 
 `audit.py run` resets the engine in-process and loads one task at a time. For each scene, it:
