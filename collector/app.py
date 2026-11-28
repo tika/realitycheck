@@ -256,7 +256,13 @@ def create_app(data_dir: Path | None = None) -> Starlette:
         backend_name, backend_label = get_backend_info()
         cfg = get_public_study_config(backend_name=backend_name, backend_label=backend_label)
         result["target_episodes"] = cfg["target_episodes"]
-        if result["episodes_submitted"] >= cfg["target_episodes"]:
+        total_saved = result["episodes_submitted"]
+        qualifying_count = (
+            result["completed_episodes_submitted"] if require_task_complete() else total_saved
+        )
+        result["episodes_submitted"] = qualifying_count
+        result["total_episodes_saved"] = total_saved
+        if qualifying_count >= cfg["target_episodes"]:
             result.update(get_completion_details())
         return JSONResponse(result)
 
