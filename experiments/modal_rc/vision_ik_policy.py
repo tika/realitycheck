@@ -98,6 +98,13 @@ SIDE_CAMERAS_NOMINAL: dict[str, dict[str, Any]] = {
 # Nominal fixture pose in base frame (cell.json)
 FIXTURE_NOMINAL_XY = np.array([0.594, 0.009], dtype=np.float64)
 FIXTURE_NOMINAL_YAW = math.radians(-90.0)
+FIXTURE_FIT_RES: tuple[int, int] = (640, 360)
+FIXTURE_FIT_STAGES: tuple[tuple[float, float, int], ...] = (
+    (0.025, math.radians(8.0), 2),
+    (0.008, math.radians(3.0), 2),
+    (0.003, math.radians(1.0), 1),
+    (0.001, math.radians(0.4), 1),
+)
 
 # Fixture v3 geometry in metres, fixture-local (origin = footprint centre on table, z up)
 FIXTURE_FOOTPRINT = (0.250, 0.230)  # (x_len, y_len)
@@ -332,6 +339,24 @@ class FixturePose2D:
         hx = 0.5 * FIXTURE_FOOTPRINT[0] + margin
         hy = 0.5 * FIXTURE_FOOTPRINT[1] + margin
         return abs(lx) <= hx and abs(ly) <= hy
+
+
+def refine_fixture_mask(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Snap a YOLO fixture mask to the fixture's cyan pixels (YOLO masks run ~1 px/edge small)."""
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    cyan = (h >= 85) & (h <= 110) & (s >= 70) & (v >= 40)
+    near = cv2.dilate(mask.astype(np.uint8), np.ones((15, 15), np.uint8)) > 0
+    out = (cyan & near).astype(np.uint8)
+    out = cv2.morphologyEx(out, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(out, connectivity=8)
+    if n <= 1:
+        return mask
+    keep = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    out = lab == keep
+    if out.sum() < 0.6 * mask.sum() or out.sum() > 1.6 * mask.sum():
+        return mask
+    return out
 
 
 @dataclass
@@ -904,11 +929,13 @@ class VisionPerception:
         cam_order = ("wrist", "left", "right")
         bgr_batch: list[np.ndarray] = []
         valid_cams: list[str] = []
+        rgbs: dict[str, np.ndarray] = {}
         for cname in cam_order:
             if cname in images_b64:
                 rgb = decode_b64_rgb(images_b64[cname])
                 bgr_batch.append(rgb[:, :, ::-1].copy())
                 valid_cams.append(cname)
+                rgbs[cname] = rgb
 
         out: dict[str, list[MaskDet]] = {c: [] for c in cam_order}
         if not bgr_batch:
@@ -942,6 +969,8 @@ class VisionPerception:
                     mask_bool = m_resized > 0.5
                 else:
                     mask_bool = m_raw > 0.5
+                if cls_name == "fixture":
+                    mask_bool = refine_fixture_mask(rgbs[cname], mask_bool)
 
                 ys, xs = np.nonzero(mask_bool)
                 area = float(len(xs))
@@ -1019,7 +1048,7 @@ class VisionPerception:
             cam = wrist_cam if cname == "wrist" else self.side_cams[cname]
             # Downsample masks 4x for fast silhouette IoU optimization (160x90)
             m_small = cv2.resize(
-                best.mask.astype(np.uint8), (160, 90), interpolation=cv2.INTER_NEAREST
+                best.mask.astype(np.uint8), FIXTURE_FIT_RES, interpolation=cv2.INTER_NEAREST
             )
             obs_masks.append((cam, m_small > 0, weight))
 
@@ -1065,12 +1094,12 @@ class VisionPerception:
             total = 0.0
             w_sum = 0.0
             for cam, mask_gt, w in obs_masks:
-                rend = np.zeros((90, 160), dtype=np.uint8)
+                rend = np.zeros((FIXTURE_FIT_RES[1], FIXTURE_FIT_RES[0]), dtype=np.uint8)
                 for box_w in (tray_w, block_w):
                     uv, valid = cam.project(box_w)
                     if np.count_nonzero(valid) < 4:
                         continue
-                    pts2d = (uv[valid] * 0.25).astype(np.int32)
+                    pts2d = np.round(uv[valid] * (FIXTURE_FIT_RES[0] / 640.0)).astype(np.int32)
                     hull = cv2.convexHull(pts2d)
                     cv2.fillConvexPoly(rend, hull, 1)
                 pred = rend > 0
@@ -1085,7 +1114,7 @@ class VisionPerception:
         best_score = score_pose(best_x, best_y, best_yaw)
 
         # Coarse-to-fine coordinate search around nominal/prior pose
-        for step_xy, step_yaw, n_ring in ((0.025, math.radians(8.0), 2), (0.008, math.radians(3.0), 2), (0.003, math.radians(1.0), 1)):
+        for step_xy, step_yaw, n_ring in FIXTURE_FIT_STAGES:
             cx, cy, cyaw = best_x, best_y, best_yaw
             for ix in range(-n_ring, n_ring + 1):
                 for iy in range(-n_ring, n_ring + 1):
