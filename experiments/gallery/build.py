@@ -12,11 +12,13 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import re
 import shutil
 import time
 from pathlib import Path
 
 VIEWS = ("right", "wrist")
+SAFE_NAME = re.compile(r"[A-Za-z0-9_.-]{1,80}")     # a task id or run folder name: no path separators
 STAGE_ORDER = ("start", "after-approach", "after-descend", "after-close", "after-lift", "after-carry", "after-lower",
                "after-release", "after-retreat", "after-wait", "goal")
 
@@ -39,6 +41,7 @@ main { padding:14px 18px 60px; }
 .ep { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; cursor:pointer; }
 .ep img { width:100%; display:block; aspect-ratio:16/9; object-fit:cover; background:#000; }
 .ep .meta { padding:6px 8px; font-size:12px; } .ep .why { color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.when { color:var(--dim); font-size:11px; font-weight:400; font-variant-numeric:tabular-nums; }
 .tag { display:inline-block; padding:0 6px; border-radius:4px; font-weight:600; }
 .ok { background:var(--ok); color:#06261a; } .bad { background:var(--bad); color:#2b0705; } .warn { background:var(--warn); color:#2b1c00; }
 dialog { width:min(1180px, 96vw); max-height:94vh; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:0; }
@@ -51,12 +54,13 @@ pre { margin:0 14px 14px; padding:10px; background:var(--card); border-radius:6p
 <header><h1>robot go brrrr: run gallery</h1>
 <div class="sub">Built __BUILT__. __COUNT__ episodes in __RUNS__ runs. Simulator frames, right and wrist cameras. Team only: do not share the link.</div>
 <div class="bar"><select id="run"></select>
-<button data-f="all" class="on">All</button><button data-f="ok">Success</button><button data-f="bad">Failed</button><button data-f="stop">Protective stop</button></div></header>
+<button data-f="all" class="on">All</button><button data-f="ok">Success</button><button data-f="bad">Failed</button><button data-f="stop">Protective stop</button>
+<select id="order"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="seed">By seed</option></select></div></header>
 <main id="main"></main>
 <dialog id="dlg"><div class="dh"><div id="dt"></div><button id="close">Close</button></div><div class="frames" id="df"></div><pre id="dj"></pre></dialog>
 <script>
 const DATA = __DATA__;
-let filter = "all", run = "all";
+let filter = "all", run = "all", order = "new";
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const kind = e => e.success ? "ok" : (e.stop ? "stop" : "bad");
@@ -66,19 +70,20 @@ function draw() {
   for (const r of DATA) {
     if (run !== "all" && run !== r.name) continue;
     const eps = r.episodes.filter(e => filter === "all" || kind(e) === filter || (filter === "bad" && kind(e) === "stop"));
+    eps.sort(order === "seed" ? (a, b) => (a.seed ?? 0) - (b.seed ?? 0) : order === "old" ? (a, b) => a.at - b.at : (a, b) => b.at - a.at);
     const box = el("section", "run");
-    box.append(el("h2", "", esc(r.name)), el("div", "tally", esc(r.tally)));
+    box.append(el("h2", "", esc(r.name) + ' <span class="when">' + esc(r.span) + '</span>'), el("div", "tally", esc(r.tally)));
     const grid = el("div", "grid");
     for (const e of eps) {
       const card = el("div", "ep");
-      card.innerHTML = `<img loading="lazy" src="${esc(e.thumb)}" alt=""><div class="meta">${tag(e)} seed ${esc(e.seed)} · ${esc(e.kind || e.task)}${e.steps ? " · " + esc(e.steps) + " steps" : ""}<div class="why">${esc(e.why)}</div></div>`;
+      card.innerHTML = `<img loading="lazy" src="${esc(e.thumb)}" alt=""><div class="meta">${tag(e)} seed ${esc(e.seed)} · ${esc(e.kind || e.task)}${e.steps ? " · " + esc(e.steps) + " steps" : ""}<div class="why">${esc(e.why)}</div><div class="when">${esc(e.when)}</div></div>`;
       card.onclick = () => open(r, e); grid.append(card);
     }
     box.append(grid); main.append(box);
   }
 }
 function open(r, e) {
-  document.getElementById("dt").innerHTML = `<b>${esc(r.name)} · seed ${esc(e.seed)}</b> ${tag(e)}<div class="sub">${esc(e.instruction)}</div><div class="sub">${esc(e.why)}</div>`;
+  document.getElementById("dt").innerHTML = `<b>${esc(r.name)} · seed ${esc(e.seed)}</b> ${tag(e)}<div class="sub">${esc(e.when)} · ${esc(e.instruction)}</div><div class="sub">${esc(e.why)}</div>`;
   const f = document.getElementById("df"); f.innerHTML = "";
   for (const [label, src] of e.frames) { const fig = el("figure"); fig.innerHTML = `<img loading="lazy" src="${esc(src)}" alt=""><figcaption>${esc(label)}</figcaption>`; f.append(fig); }
   document.getElementById("dj").textContent = JSON.stringify(e.row, null, 1);
@@ -87,6 +92,7 @@ function open(r, e) {
 document.getElementById("close").onclick = () => document.getElementById("dlg").close();
 const sel = document.getElementById("run"); sel.innerHTML = '<option value="all">All runs</option>' + DATA.map(r => `<option>${esc(r.name)}</option>`).join("");
 sel.onchange = () => { run = sel.value; draw(); };
+const ord = document.getElementById("order"); ord.onchange = () => { order = ord.value; draw(); };
 for (const b of document.querySelectorAll("button[data-f]")) b.onclick = () => { filter = b.dataset.f; document.querySelectorAll("button[data-f]").forEach(x => x.classList.toggle("on", x === b)); draw(); };
 draw();
 </script></body></html>
@@ -110,9 +116,12 @@ def episode(row: dict, source: Path, target: Path, prefix: str) -> dict | None:
     """Copy one episode's frames and return what the page needs."""
     if not source.is_dir():
         return None
-    frames = []
+    frames, newest = [], 0.0
     for view in VIEWS:
         for path in sorted(source.glob(f"*-{view}.jpg"), key=stage_key):
+            if path.is_symlink() or not path.is_file() or not SAFE_NAME.fullmatch(path.name):
+                continue      # run folders may come from other people: never follow a link out of the run
+            newest = max(newest, path.stat().st_mtime)
             target.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, target / path.name)
             frames.append([f"{path.stem.rsplit('-', 1)[0]} · {view}", f"{prefix}/{path.name}"])
@@ -124,7 +133,8 @@ def episode(row: dict, source: Path, target: Path, prefix: str) -> dict | None:
     return {"seed": number(row.get("seed"), int), "task": str(row.get("task")), "kind": row.get("start_kind") or row.get("kind") or row.get("grasp"),
             "success": bool(row.get("success")), "score": number(row.get("score"), float), "steps": number(row.get("steps"), int), "stop": bool(stop),
             "instruction": row.get("instruction", ""), "why": str(why)[:240], "thumb": right[-1] if right else frames[-1][1],
-            "frames": frames, "row": {k: v for k, v in row.items() if k != "choice"}}
+            "frames": frames, "at": newest, "when": time.strftime("%d %b %H:%M:%S", time.localtime(newest)),
+            "row": {k: v for k, v in row.items() if k != "choice"}}
 
 
 def main() -> None:
@@ -149,18 +159,24 @@ def main() -> None:
                 row = json.loads(line)
                 rows[(row.get("task"), row.get("seed"))] = row      # a rerun of a seed replaces the earlier row
         episodes = []
-        for (task, seed), row in sorted(rows.items(), key=lambda item: (str(item[0][0]), item[0][1] or 0)):
+        for (task, seed), row in sorted(rows.items(), key=lambda item: (str(item[0][0]), str(item[0][1]))):
+            if not (isinstance(task, str) and SAFE_NAME.fullmatch(task) and isinstance(seed, int) and not isinstance(seed, bool)
+                    and SAFE_NAME.fullmatch(folder.name)) or ".." in task:
+                continue      # a task or seed that is not a plain name and a whole number could point outside the run
             entry = episode(row, folder / f"{task}-{seed}", out / "img" / folder.name / f"{task}-{seed}", f"img/{folder.name}/{task}-{seed}")
             if entry:
                 episodes.append(entry)
         if not episodes:
             continue
         wins, stops = sum(e["success"] for e in episodes), sum(e["stop"] for e in episodes)
+        first, last = min(e["at"] for e in episodes), max(e["at"] for e in episodes)
+        span = time.strftime("%d %b %H:%M", time.localtime(first)) + " to " + time.strftime("%H:%M", time.localtime(last))
         tally = f"{wins}/{len(episodes)} success, {stops} protective stops"
         if folder.name in notes:
             tally += f". {notes[folder.name]}"
-        data.append({"name": folder.name, "tally": tally, "episodes": episodes})
+        data.append({"name": folder.name, "tally": tally, "span": span, "last": last, "episodes": episodes})
         total += len(episodes)
+    data.sort(key=lambda run: -run["last"])
     page = (PAGE.replace("__DATA__", json.dumps(data).replace("</", "<\\/")).replace("__BUILT__", html.escape(time.strftime("%d %b %H:%M")))
             .replace("__COUNT__", str(total)).replace("__RUNS__", str(len(data))))
     out.mkdir(parents=True, exist_ok=True)
