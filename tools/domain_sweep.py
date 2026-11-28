@@ -71,9 +71,9 @@ def run(episodes: list, profile_doc: dict, entry: str, record: int = 0) -> list[
     for ep in episodes:
         Path(f"/tmp/pack/{ep['task_id']}.json").write_text(json.dumps(ep["task"]))
     Path("/tmp/pack/profiles/eval.json").write_text(json.dumps(profile_doc))
-    Path("/tmp/ovr.json").write_text(json.dumps({str(ep["seed"]): ep["override"] for ep in episodes}))
+    Path("/tmp/ovr.json").write_text(json.dumps({str(ep["seed"]): ep.get("override") or {} for ep in episodes}))
     log = "/tmp/ds_log.jsonl"
-    ids = ",".join(ep["task_id"] for ep in episodes)
+    ids = ",".join(dict.fromkeys(ep["task_id"] for ep in episodes))
     cmd = [sys.executable, "/repo/tools/domain_sweep_engine.py", "/tmp/ovr.json", log, "--",
            "--port", "8090", "--task-packs", "/tmp/pack", "--tasks", ids]
     eng = subprocess.Popen(cmd, cwd="/engine", stdout=open("/tmp/engine.log", "w"), stderr=subprocess.STDOUT)
@@ -117,7 +117,7 @@ def run(episodes: list, profile_doc: dict, entry: str, record: int = 0) -> list[
     try:
         for ep in episodes:   # one worker call per episode, so one episode's crash does not lose the others
             try:
-                got = worker((8090, [(ep["task_id"], ep["seed"])], entry, "eval", 1200, record))
+                got = worker((8090, [(ep["task_id"], ep["seed"])], entry, ep.get("profile", "eval"), 1200, record))
                 for r in got:
                     r["final"], r["instruction"] = last.get("final"), last.get("instruction")
                 rows += got
