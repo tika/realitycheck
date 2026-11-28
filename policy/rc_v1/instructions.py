@@ -112,14 +112,30 @@ def canonical(text: str) -> tuple[str, str] | None:
     if washer and bolt and hole and not (nut or tray or pocket):
         together = has(r"\b(?:bolt and (?:the )?washer|washer and (?:the )?bolt)\b.*\b(?:together|stack\w*|assembl\w*)\b"
                        r"|\b(?:together|stack\w*|assembl\w*)\b.*\b(?:bolt and (?:the )?washer|washer and (?:the )?bolt)\b")
-        # the washer is put on the bore ("washer ... over / on / atop ... the M24 bore", "cover the bore with
-        # the washer"), and the bolt goes through the washer ("through it / the washer / its centre / the middle")
-        washer_on_bore = has(r"\bwashers?\b[^.;,]*?\b(?:over|on|onto|atop|above|across|on top of|upon|concentric\w*)"
-                             r"\b[^.;,]*?\b(?:bores?|holes?)\b"
+        # Any one of these, the bolt never being the washer's base on the way to the bore:
+        #   the washer is put on the bore ("washer ... over / on / atop / aligned with ... the M24 bore", "cover
+        #   the bore with the washer"; the only task with a washer on a bore is the stack, so a bolt named with it
+        #   is the one through it: "Secure the washer over the M30 bore with the M30 bolt"),
+        #   the bolt goes through the washer and into the bore ("Put the M24 bolt through the washer and into the
+        #   M24 bore", "...so that it passes through the washer"),
+        #   the bolt goes into the bore with the washer under its head ("...into the M24 bore with the washer
+        #   underneath its head", "Insert the M24 bolt, with the washer on it, into the M24 bore"),
+        #   the washer goes onto the bolt, then the bolt is put into the bore,
+        #   "stack / assemble" the washer and the bolt on the bore.
+        no_bolt = r"(?:(?!\bbolts?\b)[^.;,])*?"
+        washer_on_bore = has(r"\bwashers?\b" + no_bolt + r"\b(?:over|on|onto|atop|above|across|on top of|upon|"
+                             r"concentric\w*|with|to|against)\b" + no_bolt + r"\b(?:bores?|holes?)\b"
                              r"|\b(?:bores?|holes?)\b[^.;,]*?\bwith (?:the |a )?washer\b")
-        through_washer = has(r"\bthrough\s+(?:the\s+|a\s+)?(?:washers?\b|it\b|its\b|middle\b|cent(?:re|er)\b|"
-                             r"hole in the washer\b|washer's\b)")
-        if (washer_on_bore and through_washer) or together:
+        through_washer = has(r"\bthrough\s+(?:the\s+|a\s+)?(?:washers?\b|hole in the washer\b|washer's\b|"
+                             r"middle of the washer\b|cent(?:re|er) of the washer\b)")
+        under_head = has(r"\bwith (?:the |a )?washers?\s+(?:under|underneath|beneath|below|between|on it|on its|"
+                         r"around|round|on the shank)")
+        onto_bolt_then_bore = has(r"\bwashers?\b[^.;]*?\b(?:on|onto|over|around|round)\s+(?:the\s+|its\s+)?"
+                                  r"(?:m\d{2}(?:x\d+)?\s+)?bolt\b[^.;]*?\b(?:insert|put|push|drive|slide|lower|place|"
+                                  r"fit|seat|thread|drop|guide|set)\b[^.;]*?\b(?:into|in)\s+(?:the|its)\b[^.;]*?"
+                                  r"\b(?:bores?|holes?)\b")
+        stack_verb = has(r"\b(?:stack|assemble)\b[^.;]*?\bwashers?\b[^.;]*?\bbolts?\b")
+        if washer_on_bore or through_washer or under_head or onto_bolt_then_bore or stack_verb or together:
             sizes = _sizes(t, r"(?:hex\s+)?(?:bores?|holes?)\b") or _sizes(t, r"(?:hex\s+)?bolts?\b")
             sizes = [s for s in sizes if s != 33]
             if sizes and len(set(sizes)) == 1:

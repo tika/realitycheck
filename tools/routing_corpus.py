@@ -74,6 +74,13 @@ def heldout_items() -> list[dict]:
     return [{"text": t, "family": f, "src": "heldout"} for f, t in json.load(open(path))] if path.exists() else []
 
 
+def probe_items() -> list[dict]:
+    """Wordings found while probing the rules (tools/routing_probes.json): the rules were fixed on these, so they
+    are a regression set, not held out."""
+    path = REPO / "tools" / "routing_probes.json"
+    return [{"text": t, "family": f, "src": "probe"} for f, t in json.load(open(path))] if path.exists() else []
+
+
 def _family_from_expected(exp: list) -> str:
     if not exp:
         return "other"
@@ -84,7 +91,7 @@ def _family_from_expected(exp: list) -> str:
         return "stand"
     if len(exp) == 2 and exp[0][0] == "washer" and seats[1] == "hole_through_washer":
         return "stack"
-    if any(e[0] == "nut" and e[3] == "pocket" and e[1] == "m36" for e in exp):
+    if any(e[0] == "nut" and e[3].startswith("pocket") and "m36" in (e[1], e[3][7:]) for e in exp):
         return "m36"
     if all(s == "tray" for s in seats):
         return "tray"
@@ -92,7 +99,7 @@ def _family_from_expected(exp: list) -> str:
         return "pair" if all(e[1] and e[1].startswith("m") for e in exp) else "fixture"
     if len(exp) == 1 and exp[0][0] == "bolt" and seats[0].startswith("hole"):
         return "bore"
-    if len(exp) == 1 and exp[0][0] == "nut" and seats[0] == "pocket":
+    if len(exp) == 1 and exp[0][0] == "nut" and seats[0].startswith("pocket"):
         return "pocket"
     return "other"
 
@@ -489,7 +496,7 @@ def main():
     ap.add_argument("--dump", default="")
     ap.add_argument("--show-misses", type=int, default=0)
     ap.add_argument("--variants", default="old,buildA,new")
-    ap.add_argument("--sources", default="pack,cases,gen,heldout")
+    ap.add_argument("--sources", default="pack,cases,gen,heldout,probe")
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
     items = []
@@ -501,6 +508,8 @@ def main():
         items += gen_items(args.seed)
     if "heldout" in args.sources:
         items += heldout_items()
+    if "probe" in args.sources:
+        items += probe_items()
     print(f"{len(items)} instructions: " + ", ".join(f"{k} {v}" for k, v in
                                                     sorted(collections.Counter(i['family'] for i in items).items())))
     import policy.router as new_router
@@ -528,7 +537,7 @@ def main():
             mod.parse_goals = PARSER["now"]
         ring_branch = "CombinedPolicy.act without its is_ring" not in Path(mod.__file__).read_text()
         rows = evaluate(items, owner_fn(mod, ev), mod.family, fine, ring_branch)
-        for src in ("pack", "cases", "gen", "heldout"):
+        for src in ("pack", "cases", "gen", "heldout", "probe"):
             sub = [r for r in rows if r["src"].startswith(src)]
             if sub:
                 table(sub, f"[{v}] source={src}")
