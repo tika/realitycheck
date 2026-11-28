@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Unverified real-footage bore candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dataset_revision", "split", "episode", "camera", "frame_index", "timestamp_ms",
+    "bore", "label", "label_type", "human_verified", "localization", "reason", "bbox_xyxy", "crop"
+  ],
+  "properties": {
+    "dataset_revision": {"const": "39a058fa0a71ab0ae60dbdc14a83bab9e4964551"},
+    "split": {"const": "train"},
+    "episode": {"type": "integer", "minimum": 0, "maximum": 89},
+    "camera": {"enum": ["wrist", "left", "right"]},
+    "frame_index": {"type": "integer", "minimum": 0},
+    "timestamp_ms": {"type": "integer", "minimum": 0, "multipleOf": 50},
+    "bore": {"type": "integer", "minimum": 1, "maximum": 3},
+    "label": {"enum": ["open", "occluded", "seated", "unknown"]},
+    "label_type": {"const": "auto_prelabel"},
+    "human_verified": {"const": false},
+    "localization": {"enum": ["fixture_registration", "fixed_side_projection", "not_localized"]},
+    "reason": {"type": "string"},
+    "bbox_xyxy": {
+      "type": ["array", "null"],
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {"type": "integer", "minimum": 0}
+    },
+    "crop": {"type": ["string", "null"], "pattern": "^crops/ep[0-9]+_(wrist|left|right)_f[0-9]+_b[1-3]\\.png$"}
+  }
+}
