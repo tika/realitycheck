@@ -211,6 +211,43 @@ The crops show the 20 worst distinct failures:
 - 1 is a washer read as `nut_m30`.
 - 2 are leaning M16 bolts read as nuts.
 
+## Fallback v3 and the side-camera calibration
+
+This run uses policy-v1 `956857e` with `perception_fallback_956857e_v3.diff` (keanu/perception `e106c96`)
+and HF weights `9f4e585`, where `part_seg.pt` is tikadevin's model. It covers the same 400 scenes, with
+the camera that the look calibrated. The results are in three folders:
+
+- `results-60b22aca-956857e-9f4e585-network-alone/` (fallback off)
+- `results-60b22aca-956857e-9f4e585-fallback-v3-veto-off/` (the diff's defaults)
+- `results-60b22aca-956857e-9f4e585-fallback-v3-veto-on/`
+
+**Size:** in the right camera, it gets the size right for 97% of parts. In the wrist camera it is 99%,
+and in the left camera 49%. It produced no false positives.
+
+**Position:** in the policy path, the classical position is 15-31 mm from the true centre of mass,
+depending on part and pose. The camera causes this, not the detector. `calibration_check.py` takes each
+task part's true pixel and casts it back through the policy's right camera onto the part's true height:
+
+- **Calibrated camera:** 22 mm median, 41 mm p90.
+- **Nominal camera:** 29 mm median, 39 mm p90.
+
+These figures cover 110 parts in the 51 scenes out of 60 where the calibration ran. The PnP calibration
+from the fixture keypoints moves the camera centre further from the truth: 27.5 mm median, against
+12.9 mm for the nominal camera. The fixture pose itself is accurate, at 2.3 mm. Only the wrist camera,
+whose pose comes exactly from the joints, gives positions accurate to a few millimetres.
+
+This table shows how often the first look finds the part that the instruction names:
+
+| Goal part | Network alone | v3, veto off | v3, veto on |
+|---|---|---|---|
+| bolt_m16x50 (n=88) | 81% | 100% | 100% |
+| bolt_m24x70 (n=80) | 99% | 100% | 100% |
+| bolt_m30x100 (n=85) | 92% | 100% | 100% |
+| nut_m24 (n=30) | 10% | 10% (27 decoys) | 43% (15 decoys) |
+| nut_m30 (n=32) | 6% | 84% | 84% |
+| nut_m36 (n=30) | 83% | 100% | 100% |
+| washer_m33 (n=55) | 100% | 100% | 100% |
+
 ## Method
 
 `audit.py run` resets the engine in-process and loads one task at a time. For each scene, it:

@@ -49,7 +49,7 @@ PART_FIELDS = (["task", "family", "seed", "name", "role", "goal_part", "part_id"
                 "x", "y", "z"]
                + [f"{c}_{k}" for c in CAMERAS for k in ("px", "outcome", "conf", "pred")]
                + ["right_region", "any_outcome"])
-CLASSICAL_FIELDS = ([f"cl_{c}_{k}" for c in CAMERAS for k in ("outcome", "pred", "conf")]
+CLASSICAL_FIELDS = ([f"cl_{c}_{k}" for c in CAMERAS for k in ("outcome", "pred", "conf", "xy_err_mm")]
                     + ["cl_right_head_err_px", "cl_right_tip_err_px"])
 LOOK_FIELDS = ["task", "family", "seed", "instruction", "goal", "supported", "outcome", "fixture_ok",
                "chosen_part_id", "chosen_is", "chosen_dist_m", "truth_part_id", "candidates_seen", "detector"]
@@ -270,6 +270,9 @@ class Auditor:
                 cl = {"outcome": outcome, "pred": sorted({g.part_id for g in got if g.part_id != p["part_id"]}),
                       "conf": round(float(max(g.conf for g in right)), 3) if right else None,
                       "on_clutter_as_kit": sorted({g.part_id for g in got if g.in_kit}) if p["role"] == "clutter" else []}
+                if right and getattr(right[0], "xy", None) is not None:
+                    com = env.data.xipos[env.part_body[p["name"]]]
+                    cl["xy_err_mm"] = round(1000 * float(np.linalg.norm(np.asarray(right[0].xy)[:2] - com[:2])), 1)
                 if c == "right" and p["shape"] == "bolt" and right and right[0].head_px is not None:
                     pts = env.bolt_points(p["name"])
                     true = {k: np.array(project(env, c, pts[k])) for k in ("head", "tip")}
@@ -393,8 +396,9 @@ class Auditor:
             kind = {n: (r, pt.part_id) for n, pt, r in entries}
             row["chosen_part_id"] = target.part_id
             row["chosen_is"] = f"{chosen}:{kind[chosen][1]}:{kind[chosen][0]}" if chosen else "no_part"
-            if truth is not None:
-                row["chosen_dist_m"] = round(float(np.linalg.norm(env.part_pose(truth)[0][:2] - target.xy)), 4)
+            if truth is not None:  # to the goal part's true centre of mass
+                com = env.data.xipos[env.part_body[truth]]
+                row["chosen_dist_m"] = round(float(np.linalg.norm(com[:2] - target.xy)), 4)
             row["outcome"] = "right_part" if chosen is not None and chosen == truth else "wrong_part"
         if not row["supported"]:
             row["outcome"] = "unsupported_goal:" + row["outcome"]
@@ -483,7 +487,7 @@ class Auditor:
                                 if "classical" in p:
                                     cl = p["classical"][c]
                                     row.update({f"cl_{c}_outcome": cl["outcome"], f"cl_{c}_pred": "|".join(cl["pred"]),
-                                                f"cl_{c}_conf": cl["conf"]})
+                                                f"cl_{c}_conf": cl["conf"], f"cl_{c}_xy_err_mm": cl.get("xy_err_mm")})
                             if "classical" in p:
                                 row.update({"cl_right_head_err_px": p["classical"]["right"].get("head_err_px"),
                                             "cl_right_tip_err_px": p["classical"]["right"].get("tip_err_px")})
@@ -680,6 +684,13 @@ def report_classical(out: Path, baseline: Path | None) -> str:
             lines.append(f"- {c} camera, task parts visible: classical right size {pct(sum(r[f'cl_{c}_outcome'] == 'hit' for r in v), len(v))}, "
                          f"found {pct(sum(r[f'cl_{c}_outcome'] in ('hit', 'confused') for r in v), len(v))} (n={len(v)}); "
                          f"network right size {pct(sum(r[f'{c}_outcome'] == 'hit' for r in nv), len(nv))}")
+        if "cl_right_xy_err_mm" in parts[0]:
+            lines += ["", "World position of right-size classical parts, right camera, vs the true centre of mass "
+                      "(the camera is the look's calibrated one):", ""]
+            for k in sorted(groups):
+                errs = [float(r["cl_right_xy_err_mm"]) for r in groups[k] if r.get("cl_right_xy_err_mm")]
+                if errs:
+                    lines.append(f"- {k}: median {q(errs, .5)} mm, p90 {q(errs, .9)} mm (n={len(errs)})")
         head = [float(r["cl_right_head_err_px"]) for r in parts if r.get("cl_right_head_err_px")]
         tip = [float(r["cl_right_tip_err_px"]) for r in parts if r.get("cl_right_tip_err_px")]
         lines += ["", f"- bolt keypoints, right camera, right-size bolts (n={len(head)}): head error median {q(head, .5)} px, "
