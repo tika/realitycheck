@@ -180,6 +180,9 @@ def run_six_task_benchmark(
                         steps += 1
                     if done:
                         end_reason = "done"
+                        stop = (getattr(last_res, "limits", None) or {}).get("protective_stop")
+                        if stop:
+                            end_reason = f"protective_stop:{stop.get('limit')}@{stop.get('step')}"
 
                 sc = round(float(last_res.score), 2) if last_res else 0.0
                 ok = bool(last_res.success) if last_res else False

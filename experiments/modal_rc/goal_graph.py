@@ -602,6 +602,37 @@ def build_goal_graph(
 
         nodes.sort(key=_stack_sort_key)
 
+    # 3b. Instruction names a washer into a hole but goal views missed it: stack it under the bolt
+    if (
+        hints["mentions_washer"]
+        and (hints["mentions_hole"] or hints["mentions_through"])
+        and not hints["mentions_onto_bolt"]
+        and not any(PART_SPECS.get(n.part_cls, {}).get("kind") == "washer" for n in nodes)
+    ):
+        bolt_node = next(
+            (
+                n for n in nodes
+                if PART_SPECS.get(n.part_cls, {}).get("kind") == "bolt"
+                and FIXTURE_SEATS_LOCAL.get(n.seat_id, {}).get("kind") == "hole_vertical"
+            ),
+            None,
+        )
+        washers = [
+            p for p in (movable_cur or cur_parts)
+            if PART_SPECS.get(p.cls_name, {}).get("kind") == "washer"
+            and not _is_on_fixture(fixture_pose, p.pos[:2], margin=0.015)
+        ]
+        washers = [w for w in washers if bolt_node is None or washer_fits_bolt(w.cls_name, bolt_node.part_cls)]
+        if bolt_node is not None and washers:
+            w = max(washers, key=lambda p: float(p.conf))
+            bolt_node.on_part_cls = w.cls_name
+            bolt_node.subtask_place = skill_place(bolt_node.part_cls, bolt_node.seat_id, bolt_node.pose, w.cls_name)
+            nodes.insert(
+                nodes.index(bolt_node),
+                GoalNode(part_cls=w.cls_name, seat_id=bolt_node.seat_id, part_hint_xy=w.pos[:2].copy()),
+            )
+            ordered = True
+
     # 4. Instruction-based fallback if goal views were occluded/empty
     # The instruction is authoritative for washer-onto-bolt: goal-view 3D of an elevated washer is unreliable.
     onto_bolt_missing = hints["mentions_onto_bolt"] and not any(n.on_part_cls and not n.seat_id for n in nodes)
