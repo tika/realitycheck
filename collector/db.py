@@ -200,6 +200,23 @@ class CollectorDB:
                     (1 if consent_given else 0, user_agent, user_agent, now, token),
                 )
             else:
+                # Reject creating a new SESSION_ID for an existing (prolific_pid, study_id) without its original cookie
+                prior_rows = conn.execute(
+                    """
+                    SELECT session_token FROM participant_sessions
+                    WHERE prolific_pid = ? AND study_id = ?
+                    """,
+                    (prolific_pid, study_id),
+                ).fetchall()
+                if prior_rows:
+                    matched = any(
+                        supplied_token and secrets.compare_digest(supplied_token, r["session_token"])
+                        for r in prior_rows
+                    )
+                    if not matched:
+                        raise PermissionError(
+                            "Existing participant identity requires its original browser session cookie."
+                        )
                 token = new_token
                 conn.execute(
                     """
@@ -263,12 +280,9 @@ class CollectorDB:
         sim_backend: str | None = None,
         allowed_task_ids: set[str] | None = None,
     ) -> dict[str, Any]:
-        # Scope progress by (prolific_pid, study_id) so changing only SESSION_ID cannot reset a finished PID
-        clauses = ["prolific_pid = ?"]
-        params: list[Any] = [prolific_pid]
-        if study_id:
-            clauses.append("study_id = ?")
-            params.append(study_id)
+        # Scope progress by exact (prolific_pid, study_id) so changing only SESSION_ID cannot reset a finished PID
+        clauses = ["prolific_pid = ?", "study_id = ?"]
+        params: list[Any] = [prolific_pid, study_id]
         if sim_backend:
             clauses.append("sim_backend = ?")
             params.append(sim_backend)

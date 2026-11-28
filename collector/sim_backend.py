@@ -727,11 +727,12 @@ def _get_rc_engine_urls() -> list[str]:
     return [u.strip().rstrip("/") for u in raw.split(",") if u.strip()]
 
 
-def _acquire_engine_url() -> str:
+def _acquire_engine_url(exclude_urls: set[str] | None = None) -> str:
     urls = _get_rc_engine_urls()
+    excluded = exclude_urls or set()
     with _ENGINE_POOL_LOCK:
         for url in urls:
-            if url not in _IN_USE_ENGINES:
+            if url not in _IN_USE_ENGINES and url not in excluded:
                 _IN_USE_ENGINES.add(url)
                 return url
     raise EngineBusyError(
@@ -938,9 +939,9 @@ def get_backend_info() -> tuple[str, str]:
     return (MockRealityCheckSession.backend_name, MockRealityCheckSession.backend_label)
 
 
-def create_sim_session() -> BaseSimSession:
+def create_sim_session(exclude_urls: set[str] | None = None) -> BaseSimSession:
     """Acquire an `RcEngineHttpSession` from `RC_ENGINE_URL(S)` when set, else `MockRealityCheckSession`."""
     if _get_rc_engine_urls():
-        url = _acquire_engine_url()
+        url = _acquire_engine_url(exclude_urls=exclude_urls)
         return RcEngineHttpSession(url, release_on_close=True)
     return MockRealityCheckSession()

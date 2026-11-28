@@ -304,6 +304,10 @@
         showAlert("Session expired. Reload the page to sign in again.");
         return;
       }
+      if (evt.code === 4408) {
+        showAlert("Session closed after prolonged inactivity. Click Reset Episode to reconnect.");
+        return;
+      }
       const delaySec = Math.round(state.reconnectDelayMs / 1000);
       showAlert(`Connection lost — reconnecting in ${delaySec}s (your in-progress episode is preserved)...`);
       state.reconnectTimer = setTimeout(() => {
@@ -391,7 +395,10 @@
   }
 
   function resetEpisode() {
-    if (!state.ws || state.ws.readyState !== WebSocket.OPEN) return;
+    if (!state.ws || state.ws.readyState !== WebSocket.OPEN) {
+      connectWebSocket();
+      return;
+    }
     const task = state.config.tasks[state.activeTaskIndex];
     state.gripperClosed = false;
     state.waitingReply = true;
@@ -471,13 +478,20 @@
   }
 
   function showCompletionScreen() {
-    // Release the live simulator slot while viewing the completion code
+    // Explicitly release the live simulator slot (bypassing resume cache) while viewing the completion code
     if (state.reconnectTimer) {
       clearTimeout(state.reconnectTimer);
       state.reconnectTimer = null;
     }
     if (state.ws) {
       state.ws.onclose = null;
+      try {
+        if (state.ws.readyState === WebSocket.OPEN) {
+          state.ws.send(JSON.stringify({ type: "release" }));
+        }
+      } catch {
+        // ignore send errors on closing socket
+      }
       state.ws.close();
       state.ws = null;
       state.wsConnected = false;

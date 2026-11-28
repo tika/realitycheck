@@ -378,25 +378,17 @@ def create_app(data_dir: Path | None = None) -> Starlette:
 
         await websocket.accept()
         resumed = resumable_sessions.pop(token, None)
-        sim: BaseSimSession
-        if resumed is not None:
-            sim = resumed["sim"]
-        else:
-            try:
-                sim = create_sim_session()
-            except EngineBusyError as exc:
-                await websocket.send_json({"type": "error", "error": str(exc)})
-                await websocket.close(code=4429, reason="All simulator slots busy")
-                return
-
-        idle_timeout_s = float(_parse_int(os.environ.get("RC_IDLE_TIMEOUT_S"), default=300, min_val=30))
-        keep_resumable = False
+        sim: BaseSimSession | None = None
+        snapshot: dict[str, Any] = {}
         trajectory: list[dict[str, Any]] = []
         ep_start_ts = time.monotonic()
         last_activity_ts = ep_start_ts
         episode_committed = False
+        keep_resumable = False
+        idle_timeout_s = float(_parse_int(os.environ.get("RC_IDLE_TIMEOUT_S"), default=300, min_val=30))
         try:
             if resumed is not None:
+                sim = resumed["sim"]
                 trajectory = resumed["trajectory"]
                 ep_start_ts = resumed["ep_start_ts"]
                 last_activity_ts = time.monotonic()
@@ -409,7 +401,27 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                 }
                 await websocket.send_json(_wire_snapshot(resumed_snap, include_goal=True))
             else:
-                snapshot = await anyio.to_thread.run_sync(sim.reset, task_id)
+                failed_urls: set[str] = set()
+                while True:
+                    try:
+                        candidate = create_sim_session(exclude_urls=failed_urls)
+                    except EngineBusyError as exc:
+                        await websocket.send_json({"type": "error", "error": str(exc)})
+                        await websocket.close(code=4429, reason="All simulator slots busy")
+                        return
+                    try:
+                        snapshot = await anyio.to_thread.run_sync(candidate.reset, task_id)
+                        sim = candidate
+                        break
+                    except Exception as exc:
+                        candidate_url = getattr(candidate, "base_url", None)
+                        candidate.close()
+                        if candidate_url:
+                            failed_urls.add(candidate_url)
+                            continue
+                        await websocket.send_json({"type": "error", "error": f"Simulator reset failed: {exc}"})
+                        await websocket.close(code=1011, reason="Simulator reset failed")
+                        return
                 trajectory = [snapshot]
                 ep_start_ts = time.monotonic()
                 last_activity_ts = ep_start_ts
@@ -433,6 +445,11 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                     return
 
                 mtype = msg.get("type")
+
+                if mtype == "release":
+                    keep_resumable = False
+                    await websocket.close(code=1000, reason="Session released")
+                    return
 
                 if mtype == "reset":
                     next_task = _sanitize_text(msg.get("task_id") or task_id, 128)
@@ -622,7 +639,7 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                     await websocket.send_json(_wire_snapshot(snapshot, include_goal=True))
 
         except WebSocketDisconnect:
-            if len(trajectory) >= 2 and not episode_committed:
+            if sim is not None and len(trajectory) >= 2 and not episode_committed:
                 displaced = resumable_sessions.pop(token, None)
                 if displaced is not None:
                     displaced["sim"].close()
@@ -636,7 +653,7 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                 keep_resumable = True
             return
         finally:
-            if not keep_resumable:
+            if sim is not None and not keep_resumable:
                 sim.close()
 
     async def api_list_episodes(request: Request) -> JSONResponse:
