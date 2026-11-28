@@ -25,7 +25,7 @@ base_image = (
     # MuJoCo 4.0.1 (the judged simulator version) with headless OSMesa/EGL rendering.
     .apt_install("libosmesa6", "libgl1", "libegl1", "libglfw3", "ripgrep", "build-essential")
     .uv_pip_install("mujoco==4.0.1", "numpy", "pillow", "safetensors", "fastapi", "uvicorn", "modal")
-    .env({"MUJOCO_GL": "osmesa", "PYOPENGL_PLATFORM": "osmesa"})
+    .env({"MUJOCO_GL": "osmesa"})
 )
 
 # Adds the modal-devin runtime after all user image customization.
