@@ -215,6 +215,21 @@ What changed from the proxy:
 7. **Real-arm final.** Masks trained on renders must hold on real images; the fit itself does not care.
 8. **Time.** Not a risk: under 1 s per fit on CPU against a 60 s per-repetition budget **[notes]**.
 
+## 7b. Sim-to-Real Insurance (Sunday Physical UR12e Final)
+
+Because the top 3 submissions run **unchanged** on the physical UR12e cell on Sunday, our perception must survive real camera noise, white-balance drift, specular metal reflections, shadows, and lens blur without collapsing:
+
+1. **Survey-viewpoint + photometric domain randomisation (YOLO11n-seg v2):**
+   - Render training frames from the exact 3 wrist survey viewpoints (`home`, `fwd_right`, `fwd_left`) plus close-up pre-grasp viewpoints, not only `home`.
+   - Apply aggressive photometric & optical augmentation during training: white-balance / colour-temperature jitter, harsh specular highlights on metal parts, directional shadows, gamma/exposure shifts, Gaussian/motion blur, and JPEG compression artefacts.
+2. **Fixture segmentation fallback (HSV + learned union):**
+   - In sim, HSV cyan achieves `0.9991` IoU, but under real overhead LEDs or shifted white balance, fixed HSV thresholds can clip.
+   - Use adaptive HSV bounds (wide hue `[75, 115]`, low-S tolerance) and automatically fall back to (or validate against) YOLO's learned `fixture` mask whenever HSV area is anomalous.
+3. **Offline stress-test gate before submission:**
+   - Benchmark both fixture HSV/learned masks and `yolo11n-seg` part masks on held-out seeds subjected to synthetic real-camera corruptions (exposure ±40%, colour-temp shift, motion blur, sensor noise, glare) and require `>= 98%` recall and `< 3 mm` median pose error under stress before freezing `/weights`.
+4. **Closed-loop pre-grasp re-check:**
+   - Optional 1-frame wrist snap right above the target part (or bore) eliminates any small real-arm hand-eye calibration offset (<5 mm) before descent and catches part slip after knock-flat.
+
 ## 8. Not verified, and how to verify
 
 - Both expert noise tolerance (5b) and real-render shape fit (5c) have now run in the pack engine (`f864e36a`).

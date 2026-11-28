@@ -456,6 +456,32 @@ def route_task_detailed(
         if seat_id != "tray":
             used_seats.add(seat_id)
 
+    # Normalize stacked washer+bolt over a bore (Hidden Pattern 1):
+    # If any goal places a bolt "on" a washer (or both washer & bolt target a bore),
+    # guarantee ordered [(washer -> bore), (bolt -> bore, on=washer)].
+    bolt_on_washer = next((g for g in routed if g.shape == "bolt" and g.on and "washer" in g.on), None)
+    if bolt_on_washer is not None:
+        w_part = next((p for p in parts if p["shape"] == "washer"), None)
+        b_part = next((p for p in parts if p["id"] == bolt_on_washer.part_id), None)
+        if w_part is not None and b_part is not None:
+            bore_seat = bolt_on_washer.target_seat or next(
+                (g.target_seat for g in routed if g.target_seat and g.target_seat.startswith("bore_")), ""
+            )
+            if not bore_seat:
+                bore_seat = _matching_seat(b_part, "hole_vertical", None, fixture_seats, set()) or "bore_m30"
+            return [
+                RoutedGoal(part_id=w_part["id"], target_seat=bore_seat, shape="washer", ordered=True),
+                RoutedGoal(part_id=b_part["id"], target_seat=bore_seat, shape="bolt", on=w_part["id"], ordered=True),
+            ]
+    # Also handle phrasing where washer matched "on:bolt" while bolt also targets a bore
+    w_on_b = next((g for g in routed if g.shape == "washer" and g.on and "bolt" in g.on), None)
+    b_bore = next((g for g in routed if g.shape == "bolt" and g.target_seat and g.target_seat.startswith("bore_")), None)
+    if w_on_b is not None and b_bore is not None:
+        return [
+            RoutedGoal(part_id=w_on_b.part_id, target_seat=b_bore.target_seat, shape="washer", ordered=True),
+            RoutedGoal(part_id=b_bore.part_id, target_seat=b_bore.target_seat, shape="bolt", on=w_on_b.part_id, ordered=True),
+        ]
+
     # Fallback: if instruction parsing produced nothing and goal_images supplies explicit hints
     if not routed and isinstance(goal_images, dict) and "goals" in goal_images:
         for item in goal_images["goals"]:

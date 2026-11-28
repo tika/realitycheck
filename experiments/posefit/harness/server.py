@@ -42,35 +42,35 @@ BENCHMARK_TASKS = [
     },
     {
         "code": "H1",
-        "task": "hidden_1",
-        "title": "Hidden Task 1",
-        "visibility": "Hidden",
+        "task": "h1_washer_bolt_stack",
+        "title": "H1: Washer-then-Bolt Stack (bore_m30)",
+        "visibility": "Hidden pattern",
         "weight_pct": 18.75,
-        "summary": "Secret combo from the same kit (M16/M24/M30 bolts, M24/M30/M36 nuts, M33 washer -> tray / bores / hex pockets). 1-2 placements, possibly ordered.",
+        "summary": "Ordered: M33 washer flat over bore_m30 (<=5 mm), then M30x100 bolt inserted through washer so head rests on it.",
     },
     {
         "code": "H2",
-        "task": "hidden_2",
-        "title": "Hidden Task 2",
-        "visibility": "Hidden",
+        "task": "h2_washer_on_bolt",
+        "title": "H2: Ring Toss (Washer onto Standing Bolt)",
+        "visibility": "Hidden pattern",
         "weight_pct": 18.75,
-        "summary": "Secret combo from the same kit. Judged via instruction + 3 goal images.",
+        "summary": "M30x100 bolt starts standing on head; drop M33 washer around shank without tipping or nudging > 3 cm.",
     },
     {
         "code": "H3",
-        "task": "hidden_3",
-        "title": "Hidden Task 3",
-        "visibility": "Hidden",
+        "task": "h3_stand_bolt_tray",
+        "title": "H3: Stand Bolt Upright in Tray",
+        "visibility": "Hidden pattern",
         "weight_pct": 18.75,
-        "summary": "Secret combo from the same kit. Judged via instruction + 3 goal images.",
+        "summary": "Pick up M30x100 bolt and stand it vertically on its head (shank up, within 10 deg of vertical) inside the tray.",
     },
     {
         "code": "H4",
-        "task": "hidden_4",
-        "title": "Hidden Task 4",
-        "visibility": "Hidden",
+        "task": "h1_m24_and_m36",
+        "title": "H4: Unused Kit (M24 Bolt + M36 Nut + Decoys)",
+        "visibility": "Hidden pattern",
         "weight_pct": 18.75,
-        "summary": "Secret combo from the same kit. Judged via instruction + 3 goal images.",
+        "summary": "M24x70 bolt -> bore_m24 + M36 nut -> hex_m36 with M16 decoy bolt, spawn swap, and washer clutter.",
     },
 ]
 
@@ -184,6 +184,10 @@ HTML = r"""<!doctype html>
         <option value="">All tasks</option>
         <option value="bolt_to_tray">P1: Part to Tray</option>
         <option value="bolt_and_nut_to_fixture">P2: Bolt & Nut</option>
+        <option value="h1_washer_bolt_stack">H1: Washer+Bolt Stack</option>
+        <option value="h2_washer_on_bolt">H2: Ring Toss</option>
+        <option value="h3_stand_bolt_tray">H3: Stand Bolt in Tray</option>
+        <option value="h1_m24_and_m36">H4: Unused Kit (M24+M36)</option>
       </select>
       <select id="modeFilter"><option value="">All modes</option></select>
       <select id="statusFilter">
@@ -229,28 +233,28 @@ async function loadAll() {
 function renderBenchmark() {
   const modes = [...new Set(RUNS.map(r => r.mode))];
   const bSel = document.getElementById('benchMode');
-  const chosenMode = (bSel && modes.includes(bSel.value)) ? bSel.value : (modes.includes('fitted_wrist_right') ? 'fitted_wrist_right' : (modes[0] || ''));
+  const defaultMode = modes.includes('offline_rgb') ? 'offline_rgb' : (modes.includes('wrist_survey') ? 'wrist_survey' : (modes.includes('fitted_wrist_right') ? 'fitted_wrist_right' : (modes[0] || '')));
+  const chosenMode = (bSel && modes.includes(bSel.value)) ? bSel.value : defaultMode;
   const curTaskFilter = document.getElementById('taskFilter').value;
 
-  let pubWeighted = 0, pubTested = 0;
+  let weightedSum = 0, weightCovered = 0;
   const rowsHtml = BENCH.map(t => {
     const matching = RUNS.filter(r => r.task === t.task && (!chosenMode || r.mode === chosenMode));
-    const isHidden = t.visibility === 'Hidden';
-    let passCell = '<span class="badge na">Not tested</span>';
+    const isProxy = t.visibility !== 'Public';
+    let passCell = '<span class="badge na">Not recorded</span>';
     let scoreCell = '—';
     if (matching.length) {
       const ok = matching.filter(r => r.success).length;
       const mean = matching.reduce((s, r) => s + r.score, 0) / matching.length;
       passCell = `<span class="badge ${ok === matching.length ? 'ok' : (ok === 0 ? 'bad' : 'na')}">${ok}/${matching.length} pass</span>`;
       scoreCell = `<b>${mean.toFixed(1)}</b>`;
-      if (!isHidden) { pubWeighted += mean * (t.weight_pct / 100); pubTested += t.weight_pct; }
-    } else if (isHidden) {
-      passCell = '<span class="badge na">Hidden (no local JSON yet)</span>';
+      weightedSum += mean * (t.weight_pct / 100);
+      weightCovered += t.weight_pct;
     }
-    const cls = `${isHidden ? 'dim' : 'clickable'} ${curTaskFilter === t.task ? 'selected-task' : ''}`;
-    const onclick = isHidden ? '' : `onclick="filterByTask('${t.task}')"`;
+    const cls = `clickable ${curTaskFilter === t.task ? 'selected-task' : ''}`;
+    const onclick = `onclick="filterByTask('${t.task}')"`;
     return `<tr class="${cls}" ${onclick}>
-      <td><span class="code-pill ${isHidden ? 'hidden' : ''}">${t.code}</span></td>
+      <td><span class="code-pill ${isProxy ? 'hidden' : ''}">${t.code}</span></td>
       <td><b>${t.title}</b><div style="font-size:11px;color:var(--muted);margin-top:2px">${t.summary}</div></td>
       <td style="white-space:nowrap">${t.visibility} · ${t.weight_pct}%</td>
       <td style="white-space:nowrap">${passCell}</td>
@@ -260,7 +264,7 @@ function renderBenchmark() {
 
   document.getElementById('benchCard').innerHTML = `
     <div class="bench-hdr">
-      <h2>6-Task Benchmark Overview (click P1 or P2 to filter runs)</h2>
+      <h2>6-Task Benchmark Overview (click any row P1–H4 to filter runs)</h2>
       <div class="right">
         <span>Scoreboard mode:</span>
         <select id="benchMode" onchange="renderBenchmark()">
@@ -275,7 +279,7 @@ function renderBenchmark() {
     </table>
     <div class="formula-note">
       <span>Official formula: <b>Total = (P1 + P2 + 1.5 × (H1 + H2 + H3 + H4)) / 8</b> (Hidden = 75% of score; 4 reps each)</span>
-      <span>Public contribution (${chosenMode || 'none'}): <b>${pubWeighted.toFixed(1)} / 25.0</b> pts (public tasks only)</span>
+      <span>Weighted total (${chosenMode || 'none'}, ${weightCovered.toFixed(0)}% weight recorded): <b>${weightedSum.toFixed(1)} pts</b></span>
     </div>
   `;
 }
@@ -324,6 +328,11 @@ function selectRun(id, keepTime=false) {
   const timeouts = new Set(r.timeouts || []);
   const goalPills = Object.entries(r.goals_met || {}).map(([k, v]) => `<span class="pill">${k}: <b>${v ? 'seated' : 'missed'}</b></span>`).join('');
 
+  const shortcuts = r.shortcuts || (r.mode === 'true' ? ['privileged true poses'] : (r.mode === 'wrist_survey' ? ['MuJoCo seg masks (Track B pending)'] : ['MuJoCo seg masks', 'true seats/cam fallback']));
+  const shortcutPill = shortcuts.length
+    ? `<span class="pill" style="border-color:var(--warn);color:var(--warn)">shortcuts: ${shortcuts.join(' · ')}</span>`
+    : `<span class="pill" style="border-color:var(--ok);color:var(--ok)">ZERO SHORTCUTS</span>`;
+
   document.getElementById('runDetail').innerHTML = `
     <div class="header-row">
       <h2><span class="code-pill" style="font-size:13px;padding:2px 8px">${r.task_code}</span> ${r.task_title} — seed ${r.seed} <span class="badge ${r.success ? 'ok' : 'bad'}">${r.success ? 'PASS' : 'FAIL'} · ${r.score}</span></h2>
@@ -332,6 +341,7 @@ function selectRun(id, keepTime=false) {
         <span class="pill">mode: <b>${r.mode}</b></span>
         <span class="pill">steps: <b>${r.steps}</b></span>
         ${goalPills}
+        ${shortcutPill}
         ${(r.timeouts || []).length ? `<span class="pill" style="border-color:var(--warn)">timeouts: ${r.timeouts.join(', ')}</span>` : ''}
       </div>
     </div>

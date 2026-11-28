@@ -26,6 +26,12 @@ import sys
 import time
 from pathlib import Path
 
+try:
+    import torch  # Import before MuJoCo EGL initializes Mesa LLVM
+    from ultralytics import YOLO as _YOLO  # noqa: F401
+except Exception:
+    pass
+
 os.environ.setdefault("MUJOCO_GL", "egl")
 HERE = Path(__file__).resolve().parent
 POSEFIT = HERE.parent
@@ -40,15 +46,18 @@ import numpy as np
 from scipy.spatial import ConvexHull
 
 import real_fit as rf
+import wrist_survey as ws
 from controller import INIT as TRAY_INIT, ScriptedController
 from fixture_expert import INIT as FIX_INIT, FixtureExpert
+from general_controller import GeneralController
 from rc_engine.schema import JointDelta
-from rc_engine.tasks.tabletop import TabletopEnv
+from rc_engine.tasks.tabletop import TabletopEnv, load_task_file
 
 W, H = 640, 360
 TILE_W, TILE_H = 480, 270
 HUD_H = 56
 RUNS_DIR = POSEFIT / "runs"
+PROXIES_DIR = POSEFIT / "hidden_proxies"
 
 TASK_META = {
     "bolt_to_tray": {
@@ -56,13 +65,53 @@ TASK_META = {
         "title": "Part to Tray",
         "weight_pct": 12.5,
         "seats": ("tray",),
+        "spec": "bolt_to_tray",
     },
     "bolt_and_nut_to_fixture": {
         "code": "P2",
         "title": "Bolt & Nut to Fixture",
         "weight_pct": 12.5,
         "seats": ("bore_m16", "hex_m30"),
+        "spec": "bolt_and_nut_to_fixture",
     },
+    "h1_washer_bolt_stack": {
+        "code": "H1",
+        "title": "H1: Washer-then-Bolt Stack (bore_m30)",
+        "weight_pct": 18.75,
+        "seats": ("bore_m30",),
+        "spec": str(PROXIES_DIR / "h1_washer_bolt_stack.json"),
+    },
+    "h2_washer_on_bolt": {
+        "code": "H2",
+        "title": "H2: Ring Toss (Washer onto Standing Bolt)",
+        "weight_pct": 18.75,
+        "seats": (),
+        "spec": str(PROXIES_DIR / "h2_washer_on_bolt.json"),
+    },
+    "h3_stand_bolt_tray": {
+        "code": "H3",
+        "title": "H3: Stand Bolt Upright in Tray",
+        "weight_pct": 18.75,
+        "seats": ("tray",),
+        "spec": str(PROXIES_DIR / "h3_stand_bolt_tray.json"),
+    },
+    "h1_m24_and_m36": {
+        "code": "H4",
+        "title": "H4: Unused Kit (M24 Bolt + M36 Nut + Decoys)",
+        "weight_pct": 18.75,
+        "seats": ("bore_m24", "hex_m36"),
+        "spec": str(PROXIES_DIR / "h1_m24_and_m36.json"),
+    },
+}
+
+MODE_SHORTCUTS = {
+    "true": ["true part poses", "true fixture seats", "privileged expert"],
+    "fitted_wrist_right": ["MuJoCo seg masks", "true right-cam pose (nut)", "true fixture seats", "non-flat true fallback"],
+    "fitted_nominal": ["MuJoCo seg masks", "true fixture seats", "non-flat true fallback"],
+    "wrist_survey": ["MuJoCo seg masks (Track B pending)"],
+    "offline_rgb": [],
+    "noisy_5mm": ["true poses + 5mm noise", "true fixture seats"],
+    "noisy_10mm": ["true poses + 10mm noise", "true fixture seats"],
 }
 
 
@@ -315,39 +364,16 @@ def record_episode(task: str, seed: int, mode: str, stride: int = 4, max_steps: 
     out_dir = RUNS_DIR / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    env = TabletopEnv(task)
+    spec = tmeta["spec"]
+    task_arg = load_task_file(Path(spec), default_visibility="hidden") if str(spec).endswith(".json") else spec
+    env = TabletopEnv(task_arg)
     env.render = False
     env.reset(seed)
     m, d = env.model, env.data
 
     target_parts = [g.part for g in env.task.goals]
+    all_parts = list(env._parts.keys())  # noqa: SLF001
     pieces_map = {n: _part_pieces(env, n) for n in target_parts}
-    bias, diags = _estimate_initial_poses(env, target_parts, mode, seed, out_dir)
-
-    true_pose = env.part_pose
-
-    def est_pose(name, data=None):
-        pos, rot = true_pose(name, data)
-        if name in bias:
-            dp, dR = bias[name]
-            return pos + dp, dR @ rot
-        return pos, rot
-
-    if task == "bolt_to_tray":
-        env.part_pose = est_pose
-        try:
-            ctl = ScriptedController(env, TRAY_INIT)
-        finally:
-            env.part_pose = true_pose
-        phase_names = ["hover", "descend", "close", "lift", "to_tray", "lower", "release"]
-        get_stage = lambda: phase_names[min(ctl.phase, len(phase_names) - 1)]
-        get_timeouts = lambda: []
-        variant_desc = f"{env._parts[target_parts[0]].part.part_id} -> tray"  # noqa: SLF001
-    else:
-        ctl = FixtureExpert(env, FIX_INIT)
-        get_stage = lambda: ctl.stage
-        get_timeouts = lambda: list(ctl.failures)
-        variant_desc = "M16x50 bolt -> bore_m16 + M30 nut -> hex_m30"
 
     renderer = mujoco.Renderer(m, H, W)
     fps = 20
@@ -369,22 +395,35 @@ def record_episode(task: str, seed: int, mode: str, stride: int = 4, max_steps: 
     stage_events = []
     last_stage = None
     frame_idx = 0
-    r = None
     t0 = time.time()
+    true_pose = env.part_pose
+    true_seats = env.seats
+    est_seats = true_seats
+    bias: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    diags: list[dict] = []
+    survey_steps = 0
 
-    def write_frame(step: int, stage: str, grip: float, goals_met: dict[str, bool], score: float):
+    def est_pose(name, data=None):
+        pos, rot = true_pose(name, data)
+        if name in bias:
+            dp, dR = bias[name]
+            return pos + dp, dR @ rot
+        return pos, rot
+
+    def write_frame(step: int, stage: str, grip: float, goals_met: dict[str, bool], score: float, show_est: bool = True):
         nonlocal frame_idx
         tiles = []
         for cn in ("left", "right", "wrist"):
+            renderer.disable_segmentation_rendering()
             renderer.update_scene(d, camera=cn)
             img = cv2.resize(renderer.render()[..., ::-1], (TILE_W, TILE_H), interpolation=cv2.INTER_AREA)
             cam = _cam_params(m, d, cn, nominal=False)
             _draw_seats(img, env, cam, tmeta["seats"])
             for pname in target_parts:
                 tpos, trot = true_pose(pname)
-                epos, erot = est_pose(pname)
                 _draw_outline(img, pieces_map[pname], tpos, trot, cam, (60, 230, 80), 1)
-                if mode != "true":
+                if show_est and mode != "true":
+                    epos, erot = est_pose(pname)
                     _draw_outline(img, pieces_map[pname], epos, erot, cam, (240, 80, 240), 1)
             cv2.rectangle(img, (0, 0), (110, 22), (18, 18, 22), -1)
             cv2.putText(img, cn.upper(), (8, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (235, 235, 240), 1, cv2.LINE_AA)
@@ -393,7 +432,7 @@ def record_episode(task: str, seed: int, mode: str, stride: int = 4, max_steps: 
         hud = np.full((HUD_H, TILE_W * 3, 3), (22, 24, 30), dtype=np.uint8)
         g_str = "  ".join(f"{k}={'OK' if v else '--'}" for k, v in goals_met.items())
         line1 = f"[{tmeta['code']}] {task}  seed={seed}  mode={mode}  step={step:4d}/{max_steps}  stage={stage}  {g_str}  score={score:.1f}"
-        line2 = "Overlays: GREEN = true pose   MAGENTA = estimated pose fed to expert   YELLOW + = target seats"
+        line2 = "Overlays: GREEN = true pose   MAGENTA = estimated pose fed to controller   YELLOW + = target seats"
         cv2.putText(hud, line1, (14, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (240, 242, 248), 1, cv2.LINE_AA)
         cv2.putText(hud, line2, (14, 45), cv2.FONT_HERSHEY_SIMPLEX, 0.44, (165, 175, 190), 1, cv2.LINE_AA)
         ff.stdin.write(np.vstack([row, hud]).tobytes())
@@ -401,17 +440,111 @@ def record_episode(task: str, seed: int, mode: str, stride: int = 4, max_steps: 
             cv2.imwrite(str(out_dir / "thumb.jpg"), cv2.resize(row, (720, 135)), [int(cv2.IMWRITE_JPEG_QUALITY), 85])
         frame_idx += 1
 
-    for t in range(max_steps):
+    if mode in ("wrist_survey", "offline_rgb"):
+        stage_events.append({"stage": "wrist_survey", "step": 0, "video_sec": 0.0})
+        last_stage = "wrist_survey"
+        write_frame(0, "wrist_survey", 1.0, {p: False for p in target_parts}, 0.0, show_est=False)
+        fk = ws.WristFK()
+
+        def on_survey_step(st_i: int, wp_name: str):
+            if st_i % 2 == 0:
+                write_frame(st_i, f"survey:{wp_name}", 1.0, {p: False for p in target_parts}, 0.0, show_est=False)
+
+        use_rgb = mode == "offline_rgb"
+        survey = ws.run_wrist_survey(env, fk, capture_seg=not use_rgb, renderer=renderer, on_step=on_survey_step)
+        survey_steps = survey.steps
+        fix_est = ws.estimate_fixture_pose(survey.frames)
+        est_seats = fix_est.seats
+        fit_names = [p for p in all_parts if not p.startswith("clutter")]
+        if use_rgb:
+            pclasses = {n: env._parts[n].part.part_id for n in fit_names}  # noqa: SLF001
+            mask_prov = ws.RGBMaskProvider(pclasses)
+        else:
+            mask_prov = ws.MujocoSegMaskProvider(env)
+        part_ests = ws.estimate_parts(env, survey.frames, fix_est, mask_prov, fit_names)
+
+        gt_fix = env.fixture_pose
+        fix_mm = float(math.hypot(fix_est.pose.x - gt_fix.x, fix_est.pose.y - gt_fix.y) * 1e3)
+        fix_deg = float(abs((math.degrees(fix_est.pose.yaw - gt_fix.yaw) + 180.0) % 360.0 - 180.0))
+        diags.append({
+            "part": "fixture", "part_id": "cyan_fixture", "camera": "wrist_survey(HSV+FK)",
+            "state": "fixed", "pos_err_mm": round(fix_mm, 2), "yaw_err_deg": round(fix_deg, 2),
+            "cost": None, "fit_sec": round(fix_est.wall_sec, 2),
+            "note": f"survey={survey.steps}st max_v={survey.max_flange_speed:.2f}m/s",
+        })
+
+        for name in fit_names:
+            tpos, trot = true_pose(name)
+            pe = part_ests[name]
+            part_obj = env._parts[name].part  # noqa: SLF001
+            true_state = _resting_state(part_obj.shape, trot)
+            ws_true_state = "on_edge" if true_state == "edge" else true_state
+            pmm, ydeg, flip = ws._part_errors(part_obj, pe.pos, pe.rot, tpos, trot, ws_true_state)  # noqa: SLF001
+            dp = pe.pos - tpos
+            dR = ws._min_symmetry_dR(part_obj, pe.rot, trot)  # noqa: SLF001
+            bias[name] = (dp, dR)
+            if name in target_parts:
+                # Save crop from the best survey frame
+                f_best = next((fr for fr in survey.frames if fr.name in pe.views_used), survey.frames[0])
+                crop_path = f"diag_{name}.jpg"
+                _save_diag_crop(
+                    f_best.rgb[..., ::-1].copy(), pieces_map[name], tpos, trot, pe.pos, pe.rot,
+                    f_best.cam, f"{part_obj.part_id} (wrist:{'+'.join(pe.views_used)}): {pmm:.1f}mm/{ydeg:.1f}deg",
+                    out_dir / crop_path,
+                )
+                diags.append({
+                    "part": name, "part_id": part_obj.part_id,
+                    "camera": "wrist:" + "+".join(pe.views_used), "state": f"{pe.state} (true:{true_state})",
+                    "pos_err_mm": round(pmm, 2), "yaw_err_deg": round(ydeg, 2),
+                    "flipped": flip, "cost": round(float(pe.cost), 3), "fit_sec": round(pe.wall_sec, 2),
+                    "crop": crop_path,
+                })
+    else:
+        bias, diags = _estimate_initial_poses(env, target_parts, mode, seed, out_dir)
+
+    if mode in ("wrist_survey", "offline_rgb") or task.startswith("h"):
+        env.part_pose = est_pose
+        env.seats = est_seats
+        try:
+            ctl = GeneralController(env)
+        finally:
+            env.part_pose = true_pose
+            env.seats = true_seats
+        get_stage = lambda: ctl.stage
+        get_timeouts = lambda: list(ctl.failures)
+        variant_desc = " + ".join(f"{env._parts[g.part].part.part_id}->{g.seat}" for g in env.task.goals)  # noqa: SLF001
+    elif task == "bolt_to_tray":
+        env.part_pose = est_pose
+        try:
+            ctl = ScriptedController(env, TRAY_INIT)
+        finally:
+            env.part_pose = true_pose
+        phase_names = ["hover", "descend", "close", "lift", "to_tray", "lower", "release"]
+        get_stage = lambda: phase_names[min(ctl.phase, len(phase_names) - 1)]
+        get_timeouts = lambda: []
+        variant_desc = f"{env._parts[target_parts[0]].part.part_id} -> tray"  # noqa: SLF001
+    else:
+        ctl = FixtureExpert(env, FIX_INIT)
+        get_stage = lambda: ctl.stage
+        get_timeouts = lambda: list(ctl.failures)
+        variant_desc = "M16x50 bolt -> bore_m16 + M30 nut -> hex_m30"
+
+    r = None
+    rem_steps = max_steps - survey_steps
+    for step_i in range(rem_steps):
+        t = survey_steps + step_i
         st = get_stage()
         if st != last_stage:
             stage_events.append({"stage": st, "step": t, "video_sec": round(frame_idx / fps, 2)})
             last_stage = st
 
         env.part_pose = est_pose
+        env.seats = est_seats
         try:
             dq, g = ctl.act()
         finally:
             env.part_pose = true_pose
+            env.seats = true_seats
 
         r = env.step(JointDelta(values=tuple(float(v) for v in dq), gripper=float(g)))
         if t % stride == 0 or r.done:
@@ -433,6 +566,7 @@ def record_episode(task: str, seed: int, mode: str, stride: int = 4, max_steps: 
         "variant_desc": variant_desc,
         "seed": seed,
         "mode": mode,
+        "shortcuts": MODE_SHORTCUTS.get(mode, []),
         "success": bool(r.success),
         "score": round(float(r.score), 1),
         "steps": t + 1,
@@ -456,8 +590,8 @@ def record_episode(task: str, seed: int, mode: str, stride: int = 4, max_steps: 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", default="bolt_and_nut_to_fixture", choices=list(TASK_META))
-    ap.add_argument("--mode", default="fitted_wrist_right", choices=["true", "fitted_wrist_right", "fitted_nominal", "noisy_5mm", "noisy_10mm"])
-    ap.add_argument("--seeds", type=int, nargs="+", default=[101, 103])
+    ap.add_argument("--mode", default="offline_rgb", choices=["true", "offline_rgb", "wrist_survey", "fitted_wrist_right", "fitted_nominal", "noisy_5mm", "noisy_10mm"])
+    ap.add_argument("--seeds", type=int, nargs="+", default=[101, 102])
     ap.add_argument("--stride", type=int, default=4)
     args = ap.parse_args()
     for s in args.seeds:

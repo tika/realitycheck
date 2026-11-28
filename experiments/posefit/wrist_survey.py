@@ -185,6 +185,7 @@ def run_wrist_survey(
     settle_steps: int = 2,
     capture_seg: bool = True,
     renderer: mujoco.Renderer | None = None,
+    on_step=None,
 ) -> SurveyResult:
     """Execute the wrist survey trajectory and capture frames at each viewpoint."""
     t0 = time.time()
@@ -228,7 +229,7 @@ def run_wrist_survey(
             )
         )
 
-    def step_env(dq: np.ndarray) -> None:
+    def step_env(dq: np.ndarray, wp_name: str = "") -> None:
         nonlocal total_steps, max_v, max_y, j3_lo, j3_hi, prev_f
         env.step(JointDelta(values=tuple(float(x) for x in dq), gripper=1.0))
         total_steps += 1
@@ -238,6 +239,8 @@ def run_wrist_survey(
         prev_f = f
         j3 = float(env.data.qpos[qadr[2]])
         j3_lo, j3_hi = min(j3_lo, j3), max(j3_hi, j3)
+        if on_step is not None:
+            on_step(total_steps, wp_name)
 
     for idx, (name, q_goal) in enumerate(waypoints):
         if idx > 0:
@@ -246,9 +249,9 @@ def run_wrist_survey(
                 if np.max(np.abs(q_goal - cur_target)) < 1e-4:
                     break
                 dq = safe_joint_step(fk, cur_target, q_goal)
-                step_env(dq)
+                step_env(dq, name)
             for _ in range(settle_steps):
-                step_env(np.zeros(6))
+                step_env(np.zeros(6), name)
         capture(name)
 
     if own_renderer:
@@ -437,6 +440,62 @@ class MujocoSegMaskProvider:
         return FramePartMasks(part_masks=part_masks, occluder_mask=rob | fix | all_parts)
 
 
+class RGBMaskProvider:
+    """Offline RGB mask provider powered by Track B's YOLO11n-seg@960 (zero MuJoCo seg masks)."""
+
+    def __init__(self, part_classes: dict[str, str], perc=None, weights: str | Path | None = None) -> None:
+        from rgb_perception import RGBPerception
+
+        self.part_classes = dict(part_classes)
+        self.perc = perc if perc is not None else RGBPerception(weights=weights)
+        self._cache: dict[int, object] = {}
+
+    def _run(self, frame: SurveyFrame):
+        key = id(frame)
+        if key not in self._cache:
+            self._cache[key] = self.perc.predict(frame.rgb)
+        return self._cache[key]
+
+    def get_masks(
+        self,
+        frame: SurveyFrame,
+        part_names: Sequence[str],
+        fixture_mask: np.ndarray | None = None,
+    ) -> FramePartMasks:
+        res = self._run(frame)
+        part_masks: dict[str, np.ndarray] = {}
+        all_parts = np.zeros((H, W), dtype=bool)
+        for p in res.parts:
+            all_parts |= p.mask
+
+        used_det: set[int] = set()
+        for name in part_names:
+            want_cls = self.part_classes.get(name)
+            want_family = want_cls.split("_", 1)[0] if want_cls else None
+            best_i, best_score = -1, -1.0
+            for i, det in enumerate(res.parts):
+                if i in used_det:
+                    continue
+                if want_cls is None or det.part_class == want_cls:
+                    score = 2.0 + float(det.conf)
+                elif want_family and det.part_class.startswith(want_family + "_"):
+                    # Same shape family fallback (survey viewpoints are higher than home so
+                    # pixel size can shift adjacent nut/bolt sizes; 3D FK mesh fit resolves scale).
+                    score = 1.0 + float(det.conf)
+                else:
+                    continue
+                if score > best_score:
+                    best_i, best_score = i, score
+            if best_i >= 0:
+                used_det.add(best_i)
+                part_masks[name] = res.parts[best_i].mask.copy()
+            else:
+                part_masks[name] = np.zeros((H, W), dtype=bool)
+
+        fix = fixture_mask if fixture_mask is not None else res.fixture_mask
+        return FramePartMasks(part_masks=part_masks, occluder_mask=frame.gripper_mask | fix | all_parts)
+
+
 # --------------------------------------------------------------------------- Part pose estimator
 
 def _Rx(a: float) -> np.ndarray:
@@ -504,7 +563,11 @@ def _canonical_resting_templates(
     if part.shape == "bolt":
         z_lying, R_lying = _bolt_lying_pose(verts)
         templates = [("lying", z_lying, R_lying)]
-        if allow_nonflat and part.part_id == "bolt_m16x50":
+        if allow_nonflat:
+            # Standing upright on head (body +x points straight down -z_world)
+            R_stand = _Ry(math.pi / 2.0)
+            z_stand = float(-(verts @ R_stand.T)[:, 2].min())
+            templates.append(("standing", z_stand, R_stand))
             theta = tip_over_angle(part) + math.radians(5.5)
             lp_pos, lp_quat = lean_pose(part, fixture_pose, FIXTURE_SPEC, 0.0, theta)
             R_lean = np.zeros(9)
