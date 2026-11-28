@@ -113,6 +113,14 @@ def _persist_episode_files(
 
             # Pair observation t with the action applied from observation t -> t+1
             next_action = trajectory[idx + 1]["action"] if idx + 1 < len(trajectory) else None
+            target_joint_pos = (
+                [
+                    round(q + dq, 6)
+                    for q, dq in zip(obs["proprio"]["joint_pos"], next_action["values"])
+                ]
+                if next_action is not None
+                else None
+            )
             step_record = {
                 "schema_version": obs["schema_version"],
                 "episode_id": obs["episode_id"],
@@ -121,6 +129,7 @@ def _persist_episode_files(
                 "instruction": obs["instruction"],
                 "proprio": obs["proprio"],
                 "action": next_action,
+                "target_joint_pos": target_joint_pos,
                 "frames": frame_rel,
             }
             line = json.dumps(step_record, ensure_ascii=False) + "\n"

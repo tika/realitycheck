@@ -290,21 +290,42 @@ class MockRealityCheckSession(BaseSimSession):
             deltas.append(0.0)
         next_gripper = max(0.0, min(1.0, float(gripper)))
 
-        self.joint_pos = [self.joint_pos[i] + deltas[i] for i in range(6)]
-        self.joint_vel = [d / 0.05 for d in deltas]  # 50 ms step
+        prev_q = list(self.joint_pos)
+        candidate_q = [prev_q[i] + deltas[i] for i in range(6)]
+        self.ee_pos, self.ee_yaw = self._joints_to_ee(candidate_q)
+        self.ee_yaw = max(-math.pi, min(math.pi, self.ee_yaw))
+        # Re-sync joints to clamped workspace pose so boundary/floor contact cannot drift joints or slide sideways
+        self.joint_pos = self._ee_to_joints(self.ee_pos, self.ee_yaw)
+        applied_deltas = [
+            max(-MAX_JOINT_DELTA, min(MAX_JOINT_DELTA, self.joint_pos[i] - prev_q[i]))
+            for i in range(6)
+        ]
+        self.joint_pos = [prev_q[i] + applied_deltas[i] for i in range(6)]
         self.ee_pos, self.ee_yaw = self._joints_to_ee(self.joint_pos)
+        self.joint_vel = [d / 0.05 for d in applied_deltas]  # 50 ms step
+
         prev_gripper = self.gripper
         self.gripper = next_gripper
         self.step_idx += 1
         self.last_action = {
             "type": "joint_delta",
-            "values": [round(d, 6) for d in deltas],
+            "values": [round(d, 6) for d in applied_deltas],
             "gripper": round(next_gripper, 4),
         }
 
         self._update_grasp_and_parts(prev_gripper)
         self._evaluate_task()
         return self.get_snapshot()
+
+    @staticmethod
+    def _part_fits_seat(part: dict[str, Any], seat_name: str) -> bool:
+        if seat_name == "tray":
+            return True
+        if seat_name.startswith("hole_"):
+            return part.get("kind") == "bolt" and part.get("size", "").lower() == seat_name[5:]
+        if seat_name.startswith("hex_"):
+            return part.get("kind") == "nut" and part.get("size", "").lower() == seat_name[4:]
+        return False
 
     def _update_grasp_and_parts(self, prev_gripper: float) -> None:
         # Grasp when closing gripper (0.0 = closed, 1.0 = open) near an unheld part
@@ -314,7 +335,7 @@ class MockRealityCheckSession(BaseSimSession):
             for part in self.parts:
                 d_xy = math.hypot(self.ee_pos[0] - part["pos"][0], self.ee_pos[1] - part["pos"][1])
                 d_z = abs(self.ee_pos[2] - (part["pos"][2] + part["height"] * 0.6))
-                if d_xy < 0.055 and d_z < 0.075 and d_xy < best_dist:
+                if d_xy < 0.042 and d_z < 0.055 and d_xy < best_dist:
                     best = part
                     best_dist = d_xy
             if best is not None:
@@ -327,13 +348,16 @@ class MockRealityCheckSession(BaseSimSession):
             if part is None:
                 self.held_part_id = None
             elif self.gripper >= 0.55 and prev_gripper <= 1.0:
-                # Release part: snap to nearest fixture seat within snap radius, else drop onto table
+                # Release part: only seat if lowered near a compatible fixture seat, else drop onto table
                 self.held_part_id = None
                 snapped = None
                 best_seat_dist = 1e9
                 for seat_name, seat in FIXTURE_SEATS.items():
+                    if not self._part_fits_seat(part, seat_name):
+                        continue
                     d_xy = math.hypot(self.ee_pos[0] - seat["pos"][0], self.ee_pos[1] - seat["pos"][1])
-                    if d_xy <= seat["radius"] + 0.015 and d_xy < best_seat_dist:
+                    max_release_z = seat["pos"][2] + part["height"] + 0.045
+                    if d_xy <= seat["radius"] + 0.015 and self.ee_pos[2] <= max_release_z and d_xy < best_seat_dist:
                         snapped = (seat_name, seat)
                         best_seat_dist = d_xy
                 if snapped is not None:

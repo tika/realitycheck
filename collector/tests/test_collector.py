@@ -82,11 +82,43 @@ class SimContractTest(unittest.TestCase):
         sim.held_part_id = bolt["id"]
         sim.gripper = 0.0
         # Position inside both hole_m24 and hole_m30 snap radii, much closer to hole_m30 (-0.06, 0.045)
-        sim.ee_pos = [-0.056, 0.042, 0.06]
+        sim.ee_pos = [-0.056, 0.042, 0.14]
         sim.joint_pos = sim._ee_to_joints(sim.ee_pos, 0.0)
         snap = sim.step_cartesian(gripper=1.0)
         self.assertEqual(bolt["seated_in"], "hole_m30")
         self.assertTrue(snap["status"]["task_complete"])
+
+    def test_high_drop_wrong_size_and_workspace_boundary_clamping(self) -> None:
+        sim = MockRealityCheckSession()
+        sim.reset("mock_bolt_to_tray", seed=11)
+        bolt = sim.parts[0]
+
+        # Dropping from 24 cm above the tray must NOT seat the bolt
+        sim.held_part_id = bolt["id"]
+        sim.gripper = 0.0
+        sim.ee_pos = [0.10, 0.0, 0.24]
+        sim.joint_pos = sim._ee_to_joints(sim.ee_pos, 0.0)
+        snap_drop = sim.step_cartesian(gripper=1.0)
+        self.assertIsNone(bolt["seated_in"])
+        self.assertFalse(snap_drop["status"]["task_complete"])
+
+        # M24 bolt must NOT fit into hole_m30 or hex_m30
+        sim.held_part_id = bolt["id"]
+        sim.gripper = 0.0
+        sim.ee_pos = [-0.05, 0.045, 0.13]  # hole_m30
+        sim.joint_pos = sim._ee_to_joints(sim.ee_pos, 0.0)
+        sim.step_cartesian(gripper=1.0)
+        self.assertIsNone(bolt["seated_in"])
+
+        # Pushing into the floor must not drift joints or slide sideways
+        sim.ee_pos = [0.0, -0.10, sim.EE_MIN[2]]
+        sim.joint_pos = sim._ee_to_joints(sim.ee_pos, 0.0)
+        y_before = sim.ee_pos[1]
+        q_before = list(sim.joint_pos)
+        for _ in range(15):
+            sim.step_cartesian(dz=-0.02)
+        self.assertAlmostEqual(sim.ee_pos[1], y_before, places=4)
+        self.assertAlmostEqual(sim.joint_pos[0], q_before[0], places=4)
 
     def test_mock_tasks_do_not_reuse_judged_ids_or_hardcoded_code(self) -> None:
         ids = {t["id"] for t in load_tasks()}
