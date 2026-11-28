@@ -33,6 +33,10 @@ from . import survey as sv
 from .geometry import CELL
 
 SEARCH = os.environ.get("RC_WRIST_SEARCH", "0") == "1"
+# Also search when the look pose's only hit is weak (RC_WRIST_SEARCH_WEAK=1): a network detection under
+# WEAK_CONF or a classical one cut by the image border. The hit stays the answer unless the search finds better.
+WEAK = os.environ.get("RC_WRIST_SEARCH_WEAK", "0") == "1"
+WEAK_CONF = 0.35
 MAX_POSES = 3
 MIN_STEPS_LEFT = 450        # a search only when this many of the 1200 steps remain (a plan needs ~300-450 after it)
 POSE_LIMIT = 90             # most steps per survey move (the Mover's own stop; the look happens from wherever it got)
@@ -144,3 +148,12 @@ def confident(est) -> bool:
     if getattr(est, "detector", "network") == "classical":
         return not getattr(est, "truncated", False)
     return float(est.conf) >= FOUND_CONF
+
+
+def weak(est) -> bool:
+    """A look-pose hit worth a wrist search (RC_WRIST_SEARCH_WEAK=1 only)."""
+    if not WEAK or est is None:
+        return False
+    if getattr(est, "detector", "network") == "classical":
+        return bool(getattr(est, "truncated", False))
+    return float(est.conf) < WEAK_CONF
