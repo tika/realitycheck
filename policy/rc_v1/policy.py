@@ -86,7 +86,16 @@ BOLT_RELOOK_IDS = ("bolt_m16x50",)
 # keeps the position. RC_SURVEY=0 turns the whole layer off (the plain d1677d1 behaviour).
 SURVEY = os.environ.get("RC_SURVEY", "1") == "1"
 SURVEY_TILT_OBLIQUE = np.radians(24)   # extra tilt when the side camera cannot see the bolt
-SURVEY_RING = os.environ.get("RC_SURVEY_RING", "0") == "1"   # survey the washer of a ring goal too (off: speed)
+# The layer (survey, seat survey, align, verify) is gated by task family on measured points (d1677d1 vs the layer,
+# Modal L40S, public 900:940, practice 0:8, eval-profile 0:20): on where it gains (bore, stand, pocket, pair and the
+# rest), off where the plain policy scored more: ring (speed score: +100 steps, 105 -> 83 per success), tray goals
+# (bolt_to_tray 90.0 -> 86.7, +70 steps) and the public fixture wording (bolt_and_nut_to_fixture 60.1 -> 54.3).
+# Off means exactly the d1677d1 behaviour for that goal. RC_SURVEY_RING / RC_SURVEY_TRAY / RC_SURVEY_PUBLIC=1 turn
+# a family back on. Stack (washer over a bore, bolt through it) is not measured and stays off (RC_SURVEY_STACK=1).
+SURVEY_RING = os.environ.get("RC_SURVEY_RING", "0") == "1"
+SURVEY_TRAY = os.environ.get("RC_SURVEY_TRAY", "0") == "1"
+SURVEY_PUBLIC = os.environ.get("RC_SURVEY_PUBLIC", "0") == "1"
+SURVEY_STACK = os.environ.get("RC_SURVEY_STACK", "0") == "1"
 # After the wrist refine, an align stage over the refined pinch at hover height before the descent (RC_ALIGN_HOVER=0
 # off): natalie/audit-fixes 38b776f's fix, here so the survey's refined pinch is not reached by a diagonal dive.
 ALIGN_HOVER = os.environ.get("RC_ALIGN_HOVER", "1") == "1"
@@ -500,24 +509,20 @@ class NataliePolicyV1(Policy):
                 self._next_goal(st)
                 return self._hold()
             st.mover.after_lift = bs.holding
-            if SURVEY and getattr(st, "survey_goal", None) != st.gi:
+            if self._layer_on(st, goal, obs) and getattr(st, "survey_goal", None) != st.gi:
                 st.survey_goal = st.gi
                 left = EPISODE_STEPS - int(obs.get("step", 0))
                 self.kin.set_joints(q)
                 away = float(np.linalg.norm(self.kin.grip_point(opening) - self.home_point))
                 if left < SURVEY_MIN_STEPS_LEFT:   # a survey costs ~50-100 steps: not when the episode is nearly out
                     st.notes.append(f"goal {st.gi}: no survey ({left} steps left)")
-                elif goal["shape"] == "washer" and goal.get("on") == "bolt" and not SURVEY_RING:
-                    # ring_24/ring_30 0:8: the washer survey and its return home cost ~100 steps and ~20 points of
-                    # speed score on every success (105 -> 83), and the ring plan already lands 13 of 16.
-                    st.notes.append(f"goal {st.gi}: no survey (washer onto a standing bolt)")
                 elif away > 0.03:
                     # The return to the look pose timed out (public 926: then the survey and the next return timed
                     # out too, 600 steps): from an odd configuration act on the look estimate as before.
                     st.notes.append(f"goal {st.gi}: no survey (arm {away * 1000:.0f} mm from the look pose)")
                 elif self._start_survey(st, obs, q, goal, views, cams):
                     return self._act(st, obs)
-            if (BOLT_RELOOK and not SURVEY and goal["shape"] == "bolt" and goal["seat"] == "hole" and st.target.source != "wrist"
+            if (BOLT_RELOOK and not self._layer_on(st, goal, obs) and goal["shape"] == "bolt" and goal["seat"] == "hole" and st.target.source != "wrist"
                     and st.target.part_id in BOLT_RELOOK_IDS and getattr(st, "bolt_relook_goal", None) != st.gi
                     and self._side_pose(st) in (bs.LYING, None)):
                 # A side camera puts a part ~2 cm off (only the wrist camera is exact) and the insertion plans
@@ -757,13 +762,13 @@ class NataliePolicyV1(Policy):
             align = []
             if goal["seat"] == "pocket" and st.target.part_id in LARGE_NUTS:
                 stages = nut_pick_stages(self.kin, q, st.target)
-                if SURVEY:   # the nut's refine can move the pinch too: over it at the nut hover height first
+                if self._layer_on(st, goal, obs):   # the nut's refine can move the pinch too: over it at hover first
                     above = np.asarray(stages[0].target, float) + np.array([0.0, 0.0, .155])
                     align = [Stage("align", above, stages[0].rotation, 1.0, 120, "reached")]
             else:
                 full = pick_stages(self.kin, q, *self._pinch(goal, st.target))
                 stages = full[1:]
-                if ALIGN_HOVER:
+                if ALIGN_HOVER and self._layer_on(st, goal, obs):
                     # The refine may have moved the pinch (20-53 mm) or turned the jaws: go over it at hover height
                     # first, then straight down (descending from the old hover dove diagonally while twisting,
                     # stack_30-2). Ends at once when the refine moved nothing. Same as natalie/audit-fixes 38b776f.
@@ -807,7 +812,7 @@ class NataliePolicyV1(Policy):
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
                 return self._out(a)
-            if VERIFY and self._start_verify(st, obs, q, opening):
+            if VERIFY and self._layer_on(st, st.goals[st.gi], obs) and self._start_verify(st, obs, q, opening):
                 return self._act(st, obs)
             return self._goal_done(st, obs)
 
@@ -856,6 +861,21 @@ class NataliePolicyV1(Policy):
             if found:
                 return min(found, key=lambda c: np.linalg.norm(c.xy - near))
         return None
+
+    @staticmethod
+    def _layer_on(st: EpisodeState, goal: dict, obs) -> bool:
+        """Is the survey-then-act layer on for this goal (see SURVEY_RING / SURVEY_TRAY / SURVEY_PUBLIC)?"""
+        if not SURVEY:
+            return False
+        if goal["shape"] == "washer" and goal.get("on") == "bolt":
+            return SURVEY_RING
+        if goal.get("on") == "washer" or (goal["shape"] == "washer" and goal["seat"] == "hole"):
+            return SURVEY_STACK   # not measured (stack is being fixed elsewhere): the plain policy
+        if goal["seat"] == "tray" and goal.get("pose") != "standing":
+            return SURVEY_TRAY
+        if goal["seat"] in ("hole", "pocket") and not goal.get("on") and known_wording(obs.get("instruction", "")):
+            return SURVEY_PUBLIC
+        return True
 
     @staticmethod
     def _look_pose(st: EpisodeState, tgt):
