@@ -1,0 +1,1 @@
+{"task": "bolt_to_tray", "seed": 0, "success": true, "score": 96.3, "steps": 275, "protective_stop": null, "message": "success", "instruction": "Set the bolt down in the tray.", "act_s": 0.6, "wall_s": 4.6}
