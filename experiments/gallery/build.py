@@ -12,12 +12,16 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import re
 import shutil
+import stat
 import time
 from pathlib import Path
 
 VIEWS = ("right", "wrist")
+MAX_FRAME_BYTES = 5_000_000      # a 640x360 JPEG is about 40 kB: anything huge is not a camera frame
+MAX_LOG_BYTES = 50_000_000
 SAFE_NAME = re.compile(r"[A-Za-z0-9_.-]{1,80}")     # a task id or run folder name: no path separators
 STAGE_ORDER = ("start", "after-approach", "after-descend", "after-close", "after-lift", "after-carry", "after-lower",
                "after-release", "after-retreat", "after-wait", "goal")
@@ -112,18 +116,36 @@ def stage_key(path: Path) -> tuple[int, str]:
     return (STAGE_ORDER.index(stem) if stem in STAGE_ORDER else len(STAGE_ORDER), stem)
 
 
-def episode(row: dict, source: Path, target: Path, prefix: str) -> dict | None:
+def copy_frame(source: Path, target: Path) -> float | None:
+    """Copy one frame without following a link at the last step; returns its modification time, or None if refused."""
+    try:
+        descriptor = os.open(source, os.O_RDONLY | os.O_NOFOLLOW)
+    except OSError:
+        return None
+    with os.fdopen(descriptor, "rb") as handle:
+        info = os.fstat(handle.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_FRAME_BYTES:
+            return None
+        with open(target, "wb") as out:
+            shutil.copyfileobj(handle, out)
+    return info.st_mtime
+
+
+def episode(row: dict, source: Path, target: Path, prefix: str, runs: Path) -> dict | None:
     """Copy one episode's frames and return what the page needs."""
-    if not source.is_dir():
+    # the episode folder must be a real folder inside the runs tree: a link could point anywhere on this machine
+    if source.is_symlink() or not source.is_dir() or not source.resolve().is_relative_to(runs):
         return None
     frames, newest = [], 0.0
     for view in VIEWS:
         for path in sorted(source.glob(f"*-{view}.jpg"), key=stage_key):
-            if path.is_symlink() or not path.is_file() or not SAFE_NAME.fullmatch(path.name):
+            if path.is_symlink() or not SAFE_NAME.fullmatch(path.name) or not path.resolve().is_relative_to(runs):
                 continue      # run folders may come from other people: never follow a link out of the run
-            newest = max(newest, path.stat().st_mtime)
             target.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(path, target / path.name)
+            modified = copy_frame(path, target / path.name)
+            if modified is None:
+                continue
+            newest = max(newest, modified)
             frames.append([f"{path.stem.rsplit('-', 1)[0]} · {view}", f"{prefix}/{path.name}"])
     if not frames:
         return None
@@ -152,7 +174,12 @@ def main() -> None:
             raise SystemExit(f"refusing to replace {out}: it exists and is not a gallery built by this script")
         shutil.rmtree(out)
     data, total = [], 0
-    for folder in sorted((p for p in runs.iterdir() if (p / "results.jsonl").is_file()), key=lambda p: -p.stat().st_mtime):
+    def is_run(p: Path) -> bool:
+        log = p / "results.jsonl"
+        return (not p.is_symlink() and p.is_dir() and not log.is_symlink() and log.is_file()
+                and log.resolve().is_relative_to(runs) and log.stat().st_size < MAX_LOG_BYTES)
+
+    for folder in sorted((p for p in runs.iterdir() if is_run(p)), key=lambda p: -p.stat().st_mtime):
         rows = {}
         for line in (folder / "results.jsonl").read_text(encoding="utf-8").splitlines():
             if line.strip():
@@ -163,7 +190,7 @@ def main() -> None:
             if not (isinstance(task, str) and SAFE_NAME.fullmatch(task) and isinstance(seed, int) and not isinstance(seed, bool)
                     and SAFE_NAME.fullmatch(folder.name)) or ".." in task:
                 continue      # a task or seed that is not a plain name and a whole number could point outside the run
-            entry = episode(row, folder / f"{task}-{seed}", out / "img" / folder.name / f"{task}-{seed}", f"img/{folder.name}/{task}-{seed}")
+            entry = episode(row, folder / f"{task}-{seed}", out / "img" / folder.name / f"{task}-{seed}", f"img/{folder.name}/{task}-{seed}", runs)
             if entry:
                 episodes.append(entry)
         if not episodes:
