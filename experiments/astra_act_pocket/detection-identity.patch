@@ -1,0 +1,11 @@
+--- a/policy/rc_v1/policy.py
++++ b/policy/rc_v1/policy.py
+@@ -160,7 +160,7 @@
+                     if not same:
+                         ests.append(e)
+                     elif cam_name == same[0].source and e.conf > same[0].conf:
+-                        ests[ests.index(same[0])] = e
++                        ests[next(i for i, o in enumerate(ests) if o is same[0])] = e
+         self.classical_notes = []   # what the classical detector changed in this choice (the look logs them)
+         ests = self._with_classical(goal, pids, ests, views, cams, fixture)
+         if not ests:
