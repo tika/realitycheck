@@ -550,6 +550,13 @@ class CollectorServerTest(unittest.TestCase):
                         "episode_id": state["ep_id"],
                         "done": state["step"] >= 2,
                         "success": state["step"] >= 2,
+                        "info": {
+                            "speed_scaled": {
+                                "tcp_speed": 1 if state["step"] >= 2 else 0,
+                                "elbow_speed": 0,
+                                "joint_clamp": 0,
+                            }
+                        },
                         "observation": {
                             "schema_version": 3,
                             "step": state["step"],
@@ -596,11 +603,13 @@ class CollectorServerTest(unittest.TestCase):
                 # Command gripper close (0.0), then move without gripper override -> must keep 0.0, not measured 0.65
                 s1 = sess.step_cartesian(dx=0.01, gripper=0.0)
                 self.assertEqual(s1["action"]["gripper"], 0.0)
+                # All-zero speed_scaled dict must NOT invalidate target_joint_pos
+                self.assertAlmostEqual(s1["target_joint_pos"][0], HOME_Q[0] + 0.02, places=5)
                 s2 = sess.step_cartesian(dx=0.01)
                 self.assertEqual(state["last_step_action"]["gripper"], 0.0)
                 self.assertTrue(s2["status"]["done"])
-                # Commanded target_joint_pos accumulates from HOME_Q + applied deltas (not lagged measured joint_pos)
-                self.assertAlmostEqual(s2["target_joint_pos"][0], HOME_Q[0] + 0.04, places=5)
+                # Non-zero speed_scaled count invalidates target_joint_pos for the rest of the episode
+                self.assertIsNone(s2["target_joint_pos"])
                 # Stepping after done=True short-circuits instead of hitting 409 episode_done
                 s3 = sess.step_cartesian(dx=0.01)
                 self.assertEqual(s3["observation"]["step"], 2)

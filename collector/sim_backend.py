@@ -842,7 +842,11 @@ class RcEngineHttpSession(BaseSimSession):
         self.done = bool(resp.get("done", False))
         self.last_action = action
         info = resp.get("info") if isinstance(resp.get("info"), dict) else {}
-        if info.get("speed_scaled"):
+        speed_scaled = info.get("speed_scaled")
+        if isinstance(speed_scaled, dict):
+            if any(speed_scaled.values()):
+                self.target_q_reliable = False
+        elif speed_scaled:
             self.target_q_reliable = False
         wrong_part = resp.get("wrong_part_penalty") if "wrong_part_penalty" in resp else None
         status = {
