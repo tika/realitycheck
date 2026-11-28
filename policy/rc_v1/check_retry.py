@@ -35,7 +35,8 @@ CHECK = os.environ.get("RC_CHECK_RETRY", "1") == "1"
 NEVER_DECLINE = os.environ.get("RC_NEVER_DECLINE", "1") == "1"
 SUBCLASS = os.environ.get("RC_CHECK_SUBCLASS", "0") == "1"
 RETRY_MAX = int(os.environ.get("RC_RETRY_MAX", "2"))
-MID = os.environ.get("RC_CHECK_MID", "1") == "1"   # ordered tasks: check a goal before the next one starts
+MID = os.environ.get("RC_CHECK_MID", "0") == "1"   # ordered tasks: check a goal before the next one starts (off:
+# pair_30_36_nb 0:8 public 8 -> 7 completions with it, no retry fired; ordered goal-0 failures are rare)
 EPISODE_STEPS = 1200
 HOME_STEPS = 60          # a usual return to the home look pose (its stage allows 220)
 # Steps a goal's plan needs from the home look pose (successful first attempts, Modal practice 0:8: insertion
