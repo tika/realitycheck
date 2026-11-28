@@ -61,7 +61,10 @@ CLASSICAL_POSE = True       # a bolt the classical detector found keeps its fitt
 SILHOUETTE_POSE = os.environ.get("RC_SILHOUETTE_POSE", "1") == "1"
 # Rest-pose rule for a network bolt (RC_POSE_SHIM): 0 = P1 as is; 1 = natalie's side-camera rule (right/left
 # classical fit vs the pixel rule, _classical_pose) instead of P1; 2 = P1, but when its wrist and right fits
-# disagree the look's pixel rule picks between them (survey-layer da2b6cf tie-break).
+# disagree the look's pixel rule picks between them (survey-layer da2b6cf tie-break); 3 = 2, and when the decided
+# pose is the pixel rule's own (or the pixel rule says leaning and the fit lying) the network estimate is kept as it
+# was, and an upright pose the right fit shares takes the right fit's head and tip (fixture 905/918/923 lost with
+# the wrist fit's geometry, 930 with the right fit's 'lying').
 POSE_SHIM = int(os.environ.get("RC_POSE_SHIM", "0") or 0)
 
 
@@ -770,9 +773,19 @@ class NataliePolicyV1(Policy):
             return part
         try:
             fits, notes = self.perc.silhouette_fits(views, cams, st.fixture)
-            if POSE_SHIM == 2:
+            if POSE_SHIM in (2, 3):
                 fits = self._look_tie_break(st, part, fits)
             posed, note = self.perc.silhouette_pose(part, fits, st.fixture)
+            if POSE_SHIM == 3 and getattr(posed, "pose_source", "mask") == "silhouette":
+                pixel = self._side_pose(st) if part.head_px is not None else None
+                if posed.pose == pixel or (pixel == bs.LEANING and posed.pose == bs.LYING):
+                    st.notes.append(f"goal {st.gi}: fit {posed.pose}, pixel rule {pixel}: network estimate kept")
+                    return part
+                right = [f for f in fits if f[0] == "right" and f[2].pose == posed.pose]
+                if right and posed.pose in (bs.STANDING, bs.LEANING) and "(right view" not in (note or ""):
+                    again, note2 = self.perc.silhouette_pose(part, right, st.fixture)
+                    if note2 is not None:
+                        posed, note = again, note2
         except Exception as exc:   # an improvement only: never let it cost the goal
             st.notes.append(f"goal {st.gi}: silhouette pose failed ({type(exc).__name__}: {exc}); mask rule used")
             return part
