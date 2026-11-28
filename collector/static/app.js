@@ -78,7 +78,6 @@
     el("recordMoreBtn").addEventListener("click", () => {
       el("stepComplete").classList.add("hidden");
       el("stepTeleop").classList.remove("hidden");
-      resetEpisode();
     });
 
     el("copyCodeBtn").addEventListener("click", async () => {
@@ -342,6 +341,7 @@
     renderProgress();
 
     if (state.episodesSubmitted === state.config.target_episodes && state.completionCode) {
+      resetEpisode();
       showCompletionScreen();
     } else {
       showAlert(`Episode saved (${msg.episode.num_steps} steps)!`, true);

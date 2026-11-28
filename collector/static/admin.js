@@ -1,7 +1,6 @@
 (() => {
   const PAGE_SIZE = 25;
   const state = {
-    adminToken: sessionStorage.getItem("rc_admin_token") || "",
     offset: 0,
     episodes: [],
     hasMore: false,
@@ -17,10 +16,6 @@
       '"': "&quot;",
       "'": "&#39;",
     }[ch]));
-  }
-
-  function adminHeaders() {
-    return state.adminToken ? { "X-Admin-Token": state.adminToken } : {};
   }
 
   function updateExportLinks() {
@@ -52,8 +47,6 @@
         alert("Invalid admin token.");
         return;
       }
-      state.adminToken = token;
-      sessionStorage.setItem("rc_admin_token", token);
       el("authCard").classList.add("hidden");
       await loadConfigAndEpisodes();
     });
@@ -69,7 +62,7 @@
   }
 
   async function loadConfigAndEpisodes() {
-    const resp = await fetch("/api/admin/config", { headers: adminHeaders() });
+    const resp = await fetch("/api/admin/config");
     if (resp.status === 401) {
       el("authCard").classList.remove("hidden");
       return;
@@ -112,7 +105,7 @@
     if (status && status !== "all") params.set("status", status);
     if (task && task !== "all") params.set("task_id", task);
 
-    const resp = await fetch(`/api/episodes?${params.toString()}`, { headers: adminHeaders() });
+    const resp = await fetch(`/api/episodes?${params.toString()}`);
     if (resp.status === 401) {
       el("authCard").classList.remove("hidden");
       return;
@@ -204,7 +197,7 @@
   async function updateStatus(episodeId, reviewStatus) {
     const resp = await fetch(`/api/episodes/${encodeURIComponent(episodeId)}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json", ...adminHeaders() },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ review_status: reviewStatus }),
     });
     if (resp.ok) await loadEpisodes(true);
@@ -214,7 +207,6 @@
     if (!confirm(`Delete episode ${episodeId} permanently?`)) return;
     const resp = await fetch(`/api/episodes/${encodeURIComponent(episodeId)}`, {
       method: "DELETE",
-      headers: adminHeaders(),
     });
     if (resp.ok) await loadEpisodes(true);
   }

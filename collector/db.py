@@ -72,8 +72,10 @@ class CollectorDB:
             self._migrate_participant_sessions_if_needed(conn)
 
     def _migrate_participant_sessions_if_needed(self, conn: sqlite3.Connection) -> None:
+        conn.execute("BEGIN IMMEDIATE")
         cols = {row["name"] for row in conn.execute("PRAGMA table_info(participant_sessions)").fetchall()}
         if "session_token" in cols:
+            conn.commit()
             return
         existing = conn.execute(
             """
