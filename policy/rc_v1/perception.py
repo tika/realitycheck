@@ -401,7 +401,7 @@ class Perception:
 
 
     # ------------------------------------------------------------------ classical fallback (no network)
-    def classical_parts(self, views, cams, fixture=None, order=("right",)) -> list:
+    def classical_parts(self, views, cams, fixture=None, order=("right",), kit_only: bool = True) -> list:
         """Every kit part the classical detector sees (fallback_detect: bright metal blobs, size class from a
         metric silhouette fit with the calibrated camera), as PartEstimates like find_all's. Right camera
         only by default: that is the view it was measured on (290 of 290 labelled bolts, right size)."""
@@ -412,7 +412,7 @@ class Perception:
                 continue
             cam = cams[cam_name]
             bgr = np.ascontiguousarray(views[cam_name][..., ::-1])   # the policy holds RGB frames
-            for p in fd.find_parts(bgr, cam, fixture, kit_only=True):
+            for p in fd.find_parts(bgr, cam, fixture, kit_only=kit_only):
                 est = self._classical_estimate(p, cam_name, cam)
                 if est is not None:
                     out.append(est)
@@ -437,6 +437,15 @@ class Perception:
         est = self.orient(inst, cam, PartEstimate(p.part_id, loc[0], loc[1], cam_name, float(p.conf)))
         est.detector = "classical"
         est.truncated = bool(p.truncated)
+        if p.kind == "nut" and p.pose == "on_edge" and getattr(p, "axis_yaw", None) is not None:
+            # A nut standing on a flat: its centre (cast at the fitted height) and the level hole axis, which
+            # is the face normal the tipping plan pushes along (first-look wrist frames: xy within ~3 mm and
+            # axis within ~8 deg on 26 of 27 on-edge nuts).
+            est.pose = "on_edge"
+            est.axis_xy = np.array([np.cos(p.axis_yaw), np.sin(p.axis_yaw)])
+            est.flat_yaw = None
+            if p.xy is not None:
+                est.xy = np.asarray(p.xy, float)
         if p.head_px is not None:   # bolts: the fitted model's head centre and shank end, not mask percentiles
             z = part_rest_height(p.part_id)
             a, b = cam.to_plane(p.tip_px, z), cam.to_plane(p.head_px, z)

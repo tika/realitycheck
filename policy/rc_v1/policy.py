@@ -43,6 +43,8 @@ KIT_TARGETS = {"bolt": ("bolt_m16x50", "bolt_m24x70", "bolt_m30x100"),
 SIZE = {pid: (CELL["parts"][pid]["diameter"] or CELL["parts"][pid]["across_flats"] or 0.0) for pid in CELL["parts"]}
 NUT_IDS = tuple(NUT_ACROSS_FLATS)   # every nut class the detector has (kit and clutter)
 NUT_OTHER_RADIUS = 0.05             # metres: a classical nut this near a nut measured as another size is that nut
+NUT_ON_EDGE = os.environ.get("RC_NUT_ON_EDGE", "1") != "0"   # look for on-edge nuts classically (wrist camera)
+NUT_ON_EDGE_CONF = 0.5
 REFINE_MAX_SHIFT = 0.04   # metres: a wrist re-look that moves the pinch further than this is distrusted
 CLASSICAL_FALLBACK = True   # no network detection of the wanted part: use the classical detector's
 # The classical detector may overrule the network's size label. Off: with the metric size check it dropped
@@ -153,6 +155,14 @@ class NataliePolicyV1(Policy):
                         ests[ests.index(same[0])] = e
         others = [e for e in ests if e.part_id not in pids]   # nuts measured as another size
         ests = [e for e in ests if e.part_id in pids]
+        if goal["shape"] == "nut" and NUT_ON_EDGE and "wrist" in views and not any(e.source == "wrist" for e in ests):
+            # The network hardly sees a nut standing on edge from the wrist (and labels it at random from the
+            # sides); the classical detector on the exact wrist camera finds it with its pose and hole axis.
+            edge = [c for c in self.perc.classical_parts(views, cams, fixture, order=("wrist",), kit_only=False)
+                    if c.part_id in pids and c.pose == "on_edge" and c.conf >= NUT_ON_EDGE_CONF
+                    and not any(np.linalg.norm(c.xy - o.xy) <= NUT_OTHER_RADIUS for o in others)]
+            if edge:
+                ests = edge
         classical = None
         if CLASSICAL_VETO and ests:
             classical = self.perc.classical_parts(views, cams, fixture)
@@ -348,7 +358,7 @@ class NataliePolicyV1(Policy):
                     st.notes.append(f"goal {st.gi}: {pose} bolt plan")
                     st.phase = "place"
                     return self._act(st, obs)
-            if goal["seat"] == "pocket" and st.target.part_id in LARGE_NUTS and st.target.pose == "on_edge":
+            if goal["seat"] == "pocket" and st.target.part_id in KIT_TARGETS["nut"] and st.target.pose == "on_edge":
                 try:
                     if getattr(st, "nut_laid_goal", None) == st.gi:
                         raise ValueError("nut remains on edge after set-down")

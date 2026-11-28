@@ -119,6 +119,7 @@ class Part:
     in_kit: bool = True               # False for decoys (small nuts and washers)
     scores: dict = field(default_factory=dict)   # best IoU per (kind, size), for debugging
     truncated: bool = False           # cut by the image border (confidence is lowered)
+    axis_yaw: float | None = None     # on-edge nuts: world yaw of the (level) hole axis, mod 180 deg
 
 
 # ------------------------------------------------------------------ segmentation
@@ -362,18 +363,18 @@ def _round_hypotheses(camera, blob: Blob) -> list[dict]:
     for kind, table in (("nut", NUTS), ("washer", WASHERS)):
         for size, (pid, width, thick) in table.items():
             radius = 0.54 * width if kind == "nut" else 0.5 * width
-            models = [("flat", disc_model(radius, thick), np.array([0.0, 0.0, 0.5 * thick]))]
+            models = [("flat", disc_model(radius, thick), np.array([0.0, 0.0, 0.5 * thick]), None)]
             if kind == "nut":
                 for yaw in np.radians(np.arange(0.0, 180.0, 30.0)):
                     a = np.array([math.cos(yaw), math.sin(yaw), 0.0])
                     centre = np.array([0.0, 0.0, radius])
                     solid = np.vstack([_ring(centre - 0.5 * thick * a, a, radius), _ring(centre + 0.5 * thick * a, a, radius)])
-                    models.append(("on_edge", [solid], centre))
-            for pose, solids, anchor in models:
+                    models.append(("on_edge", [solid], centre, float(yaw)))
+            for pose, solids, anchor, *axis_yaw in models:
                 iou, pix = _render(camera, solids, anchor, blob)
                 if pix:
                     out.append({"kind": kind, "size": size, "part_id": pid, "pose": pose, "iou": iou, "score": iou,
-                                "model_px": pix[0], "z": float(anchor[2])})
+                                "model_px": pix[0], "z": float(anchor[2]), "axis_yaw": axis_yaw[0] if axis_yaw else None})
     return out
 
 
@@ -399,7 +400,7 @@ def classify(camera, blob: Blob) -> Part | None:
     return Part(best["kind"], best["size"], best["part_id"], conf, np.asarray(best["model_px"], float), blob.mask,
                 blob.contour, best.get("head_px"), best.get("tip_px"), best["pose"],
                 None if world is None else world[:2], best["iou"], best["part_id"] in KIT,
-                {f"{k[0]}_{k[1]}": round(v, 3) for k, v in per_class.items()}, blob.truncated)
+                {f"{k[0]}_{k[1]}": round(v, 3) for k, v in per_class.items()}, blob.truncated, best.get("axis_yaw"))
 
 
 def find_parts(image_bgr: np.ndarray, camera=None, fixture=None, kit_only: bool = False) -> list[Part]:
