@@ -53,6 +53,48 @@ def test_a_body_that_is_not_an_object_is_refused(body: object) -> None:
         bench.validate_request(body)
 
 
+@pytest.mark.parametrize(("repo_url", "weights_repo"), [
+    ("https://github.com/snowcodeer/realitycheck-policy", "https://huggingface.co/nfc22/realitycheck-policy"),
+    ("https://github.com/SnowCodeer/realitycheck-policy", "NFC22/realitycheck-policy"),
+    ("https://github.com/snowcodeer/realitycheck-policy.git", "nfc22/realitycheck-policy"),
+    ("https://github.com/keanucz/x", "keanucz/x"), ("https://github.com/likethemonth/x", "7ika/x"),
+    ("https://github.com/Tika/x", "LikeTheMonth/x"),
+])
+def test_team_owners_are_accepted(repo_url: str, weights_repo: str) -> None:
+    bench.check_allowed(repo_url, weights_repo)
+    assert bench.validate_request({**GOOD, "repo_url": repo_url, "weights_repo": weights_repo})["repo_url"] == repo_url
+
+
+@pytest.mark.parametrize("change", [
+    {"repo_url": "https://github.com/octocat/Hello-World"}, {"repo_url": "https://github.com/snowcodeer-evil/realitycheck-policy"},
+    {"repo_url": "https://github.com/evil-snowcodeer/x"}, {"repo_url": "https://github.com/snowcodeer.git/x"},
+    {"repo_url": "https://github.com/snowcodee/x"}, {"repo_url": "https://github.com/snowcodeer_/x"},
+    {"repo_url": "https://github.com/octocat/snowcodeer"}, {"repo_url": "https://github.com/snowcodeer/x/../../octocat/y"},
+    {"repo_url": "https://github.com/octocat/x/snowcodeer/y"}, {"repo_url": "https://github.com.evil.io/snowcodeer/x"},
+    {"repo_url": "https://github.com/snowcodeer@evil.io/x"},
+    {"weights_repo": "octocat/model"}, {"weights_repo": "nfc22-evil/model"}, {"weights_repo": "nfc2/model"},
+    {"weights_repo": "https://huggingface.co/octocat/nfc22"}, {"weights_repo": "https://huggingface.co/nfc22/x/extra"},
+    {"weights_repo": "https://huggingface.co.evil.io/nfc22/x"}, {"weights_repo": "7ika.evil/x"},
+])
+def test_other_owners_and_look_alikes_are_refused(change: dict) -> None:
+    with pytest.raises(ValueError):
+        bench.validate_request({**GOOD, **change})
+    merged = {**GOOD, **change}
+    with pytest.raises(ValueError):
+        bench.check_allowed(merged["repo_url"], merged["weights_repo"])
+
+
+def test_the_refusal_names_the_allowlist() -> None:
+    with pytest.raises(ValueError, match="not on the team allowlist"):
+        bench.validate_request({**GOOD, "repo_url": "https://github.com/octocat/Hello-World"})
+
+
+def test_the_orchestrator_checks_the_allowlist_before_it_spawns_anything() -> None:
+    source = Path(bench.__file__).read_text(encoding="utf-8")
+    body = source[source.index("def orchestrate("):source.index("# ---------------------------------------------------------------- the web API")]
+    assert 0 < body.index("check_allowed(") < body.index("ThreadPoolExecutor(max_workers")
+
+
 def test_round_half_up() -> None:
     assert bench.round2(83.785) == 83.79
     assert bench.round2(0.445) == 0.45

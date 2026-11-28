@@ -16,6 +16,17 @@ Volume layout, under /data/runs/<run_id>/:
     results.jsonl                   every row, written once when the run is scored
     <task>-<seed>/replay.mp4, start-right.jpg, end-right.jpg, start-wrist.jpg, end-wrist.jpg
 
+Known limits (read before changing who may submit):
+  1. The orchestrator unpickles what a GPU container yields (Modal's generator transport is pickle), so
+     hostile submitted code could run code in the trusted orchestrator, which holds the volume.
+  2. The GPU container runs inside our Modal workspace with Modal's own task credentials, so submitted
+     code is not isolated from the workspace.
+  3. Scores are reported by that same container: submitted code could forge them. Only their shape
+     and range are checked.
+  What holds tonight is the owner allowlist below: only the team's own repos can be run. The proper fix
+  is a modal.Sandbox for the submitted code, a plain byte stream (no pickle) back to the orchestrator,
+  and the engine in a separate container that signs the results.
+
 The episode loop, the engine start and the video encoding come from experiments/gallery/modal_runs.py.
 """
 import hmac
@@ -61,6 +72,13 @@ MAX_STILL_BYTES = 2 * 1024 * 1024
 MAX_SCORE = 200.0           # the scorer's formula tops out near 177 (a success in one step)
 MAX_SECONDS = 24 * 3600.0
 TEXT_CAP = 300
+
+# Who can be run at all. With this allowlist the code this service runs is the team's own, the same code
+# the team already runs unisolated all day. The service must NEVER be opened to arbitrary repos without
+# Sandbox isolation (see "Known limits" above). Compared in lower case; checked in the web function before
+# anything is spawned, and again in the orchestrator.
+GITHUB_OWNERS = frozenset({"snowcodeer", "keanucz", "likethemonth", "tika"})
+HF_OWNERS = frozenset({"nfc22", "keanucz", "7ika", "likethemonth"})
 
 PUBLIC = ("bolt_to_tray", "bolt_and_nut_to_fixture")
 STAND_INS = ("stack_24", "stack_30", "ring_24", "ring_30", "stand_16", "stand_24", "stand_30",
@@ -130,6 +148,16 @@ def clean_weights_repo(value: Any) -> str:
     return name
 
 
+def check_allowed(repo_url: Any, weights_repo: Any) -> None:
+    """Only the team's own GitHub and Hugging Face owners may be run. Raises ValueError otherwise."""
+    owner = clean_repo_url(repo_url).removeprefix("https://github.com/").split("/")[0].lower()
+    if owner not in GITHUB_OWNERS:
+        raise ValueError(f"GitHub owner {owner[:40]!r} is not on the team allowlist: this service only runs the team's own repos")
+    model_owner = clean_weights_repo(weights_repo).split("/")[0].lower()
+    if model_owner not in HF_OWNERS:
+        raise ValueError(f"Hugging Face owner {model_owner[:40]!r} is not on the team allowlist: this service only runs the team's own models")
+
+
 def clean_seed_count(value: Any) -> int:
     if value is None:
         return 4
@@ -157,6 +185,7 @@ def validate_request(body: Any) -> dict[str, Any]:
     if not isinstance(suite, str) or suite not in SUITES:
         raise ValueError('suite must be "public" or "full"')
     count = clean_seed_count(body.get("seeds"))
+    check_allowed(body.get("repo_url"), body.get("weights_repo"))
     revision = body.get("weights_revision")
     return {
         "repo_url": clean_repo_url(body.get("repo_url")),
@@ -696,6 +725,7 @@ def orchestrate(request: dict[str, Any]) -> dict[str, Any]:
         write_json(path, run)
         volume.commit()
     try:
+        check_allowed(run["repo_url"], run["weights_repo"])      # again here: nothing is spawned for anyone else
         with ThreadPoolExecutor(max_workers=len(run["tasks"])) as pool:
             outcomes = list(pool.map(lambda task: consume_task(run, task), run["tasks"]))
         return finish_run(run, outcomes)
