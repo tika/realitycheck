@@ -96,6 +96,15 @@ ALIGN_HOVER = os.environ.get("RC_ALIGN_HOVER", "1") == "1"
 SURVEY_SEAT = os.environ.get("RC_SURVEY_SEAT", "1") == "1"
 EPISODE_STEPS = 1200
 SURVEY_MIN_STEPS_LEFT = 450   # no survey for a goal started with fewer steps than this left
+# Verify after place: after the release a quick wrist look at the seat; when the part is clearly not there (seen
+# lying on the table off the fixture and off the tray, near the seat or where it was picked) and enough steps
+# remain, the goal runs once more from that estimate. RC_VERIFY=0 turns it off.
+VERIFY = os.environ.get("RC_VERIFY", "1") == "1"
+VERIFY_MIN_STEPS = 250        # steps that must remain after the look for a retry
+VERIFY_EARLY_STEPS = 700      # steps that must remain to look after a goal that is not the last
+VERIFY_NEAR_SEAT = 0.25       # metres: a misplaced part is looked for this close to the seat ...
+VERIFY_NEAR_PICK = 0.08       # ... or this close to where it was picked
+VERIFY_IN_SEAT = 0.03         # metres: a part this close to a bore or pocket is taken as seated
 SEAT_GATE = 0.010
 
 
@@ -787,6 +796,20 @@ class NataliePolicyV1(Policy):
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
                 return self._out(a)
+            if VERIFY and self._start_verify(st, obs, q, opening):
+                return self._act(st, obs)
+
+        if st.phase == "verify":
+            a = st.mover.action(q, opening, st.q_cmd)
+            if a is not None:
+                return self._out(a)
+            again = self._finish_verify(st, obs, q)
+            if again is not None:
+                st.target = again
+                st.keep_target = True
+                st.mover.load([Stage("home", self.home_point, self.home_rot, 1.0, 220, "reached")])
+                st.phase = "survey_home"
+                return self._act(st, obs)
             st.done_goals.append(st.target.part_id)
             self._next_goal(st)
             if st.phase == "go_look":
@@ -943,6 +966,89 @@ class NataliePolicyV1(Policy):
         st.notes.append(f"goal {st.gi}: bolt orientation: side says {side.pose}{'' if same_dir else ' (head reversed)'}, "
                         f"wrist says {wrist.pose}: trusting the side camera at the wrist position")
         return out
+
+    # ------------------------------------------------------------------ verify after place
+    def _verify_seat(self, st: EpisodeState):
+        """(seat name, world xyz) the goal put its part in, or None (hidden patterns: not checked)."""
+        goal = st.goals[st.gi]
+        if st.fixture is None or goal.get("on") or goal.get("pose") == "standing":
+            return None
+        if goal["seat"] == "tray":
+            return "tray", np.asarray(fixture_to_world(keypoint_local3("tray"), *st.fixture), float)
+        name = goal_seat(goal, st.target.part_id)
+        if name is None or goal["shape"] == "washer":
+            return None
+        return name, np.asarray(fixture_to_world(keypoint_local3(name), *st.fixture), float)
+
+    def _start_verify(self, st: EpisodeState, obs, q, opening) -> bool:
+        if getattr(st, "verified_goal", None) == st.gi or st.target is None:
+            return False
+        st.verified_goal = st.gi
+        left = EPISODE_STEPS - int(obs.get("step", 0))
+        seat = self._verify_seat(st)
+        # The engine ends a solved episode at once, so a look after the last goal only happens when it is not solved;
+        # after an earlier goal the look must not starve the goals still to come.
+        need = VERIFY_MIN_STEPS + 60 if st.gi == len(st.goals) - 1 else VERIFY_EARLY_STEPS
+        if seat is None or left < need:
+            return False
+        pose = sv.survey_pose(self.kin, q, np.r_[seat[1][:2], 0.02], opening)
+        if pose is None:
+            return False
+        grip, rot, n = pose
+        st.mover.load([Stage("verify", grip, rot, opening, 120, "reached"),
+                       Stage("verify-still", grip, rot, 1.0, 2, "count")])
+        st.phase = "verify"
+        return True
+
+    def _off_fixture(self, st: EpisodeState, xy) -> bool:
+        """On the table: outside the fixture footprint and outside the tray (2 cm and 1 cm margins)."""
+        x, y, yaw = st.fixture
+        c, s_ = np.cos(-yaw), np.sin(-yaw)
+        d = np.asarray(xy, float) - [x, y]
+        local = np.array([c * d[0] - s_ * d[1], s_ * d[0] + c * d[1]])
+        hx, hy = CELL["half_footprint"]
+        if abs(local[0]) <= hx + 0.02 and abs(local[1]) <= hy + 0.02:
+            return False
+        tray = CELL["seats_nominal_world"]["tray"]
+        nyaw = CELL["fixture_nominal"]["yaw"]
+        half = np.abs(np.array([[np.cos(-nyaw), -np.sin(-nyaw)], [np.sin(-nyaw), np.cos(-nyaw)]])) @ np.asarray(tray["half"], float)
+        t = seat_local("tray")
+        return not (abs(local[0] - t[0]) <= half[0] + 0.01 and abs(local[1] - t[1]) <= half[1] + 0.01)
+
+    def _finish_verify(self, st: EpisodeState, obs, q):
+        """The part's estimate when it is clearly not in its seat and a retry fits in the episode, else None."""
+        name, seat = self._verify_seat(st)
+        pid = st.target.part_id
+        try:
+            img = decode_jpeg(obs["images"]["wrist"])
+            views, cams = {"wrist": img}, {"wrist": self.kin.wrist_camera(q)}
+            seen = [c for c in self.perc.classical_parts(views, cams, st.fixture, order=("wrist",),
+                                                         deadline=time.monotonic() + 1.5)
+                    if c.part_id == pid and not c.truncated and c.conf >= 0.5]
+            seen += [e for e in self.perc.find_all(pid, views, cams, order=("wrist",)) if e.conf >= 0.6]
+        except Exception as exc:
+            st.notes.append(f"goal {st.gi}: verify look failed ({type(exc).__name__})")
+            return None
+        if name == "tray":
+            placed = [e for e in seen if not self._off_fixture(st, e.xy) and np.linalg.norm(e.xy - seat[:2]) < 0.15]
+        else:
+            placed = [e for e in seen if np.linalg.norm(e.xy - seat[:2]) <= VERIFY_IN_SEAT]
+        pick = np.asarray(st.target.xy, float)   # where the part was picked from (its estimate at the pick)
+        stray = [e for e in seen if self._off_fixture(st, e.xy)
+                 and (np.linalg.norm(e.xy - seat[:2]) <= VERIFY_NEAR_SEAT
+                      or (pick is not None and np.linalg.norm(e.xy - pick) <= VERIFY_NEAR_PICK))]
+        left = EPISODE_STEPS - int(obs.get("step", 0))
+        if placed or not stray:
+            st.notes.append(f"goal {st.gi}: verify: {pid} {'in ' + name if placed else 'not seen off the fixture'}")
+            return None
+        if getattr(st, "retried_goal", None) == st.gi or left < VERIFY_MIN_STEPS:
+            st.notes.append(f"goal {st.gi}: verify: {pid} still on the table, no retry ({left} steps left)")
+            return None
+        st.retried_goal = st.gi
+        again = min(stray, key=lambda e: np.linalg.norm(e.xy - (pick if pick is not None else seat[:2])))
+        st.notes.append(f"goal {st.gi}: verify: {pid} on the table {1000 * np.linalg.norm(again.xy - seat[:2]):.0f} mm "
+                        f"from {name}: running the goal again ({left} steps left)")
+        return again
 
     @staticmethod
     def _survey_needs_home(goal: dict, target) -> bool:
