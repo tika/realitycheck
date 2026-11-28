@@ -179,6 +179,77 @@ pose, no left frame):
 Not verified: anything in motion; the left camera; looks later in an episode; the veto beyond the 3
 relabels above.
 
+## Third patch, against 956857e: `perception_fallback_956857e_v3.diff` (world pose; use this one)
+
+Why: an independent audit on 400 unseen scenes confirmed detection and size (right camera: found 100 percent,
+right size 95) but measured the world position handed to the plans at a median 31 mm from the true part.
+The cause was in the patch, not in the fit: `xy` was a blob pixel cast onto the table at the LYING height,
+which is wrong for anything with height (a standing bolt's blob centre is its mid-height), and the pose
+hint was weak.
+
+What changed:
+
+- Detector. The best-matching silhouette is now refined by a local search over its world pose (x, y, yaw,
+  and tilt for leaning; steps 4, 2, 1 mm and 6, 3, 1.5 degrees) and that pose IS the result. `Part` gains
+  `head_xyz`, `tip_xyz`, `origin_xyz` (body origin), `yaw`, `alternatives`; `xy` is the part's centre at
+  its true height (bolts: centre of mass, which is what `fixture.bolt_pinch` assumes); `head_px` and
+  `tip_px` are the projections of the fitted model.
+- Pose choice (bolts). Overlap alone cannot always separate poses, so two physical rules settle close
+  calls: next to the block a bolt leans unless lying overlaps 0.03 better, or lying would put an end inside
+  the block's footprint (needs the fixture pose); a bolt that fits standing within 0.06 of lying is standing.
+- Leaning tilt. The silhouette barely changes with tilt, so with the fixture pose the tilt is taken from
+  contact: the shank end's rim rests on the block's side face, so the tip centre is radius x sin(tilt)
+  from the footprint (true to 0.1 mm on all 28 distinct leaning bolts in the truth).
+- Nut size. The size of a nut is now chosen after refining every nut size whose coarse overlap came within
+  0.15 (`NUT_SIZE_BY_REFINED_FIT`). Evidence is thin: instructed nut present on the hidden start frames 35
+  of 40 (was 32), public frames 20 of 20 unchanged. No nut truth here; the audit should re-measure it.
+- The fixture outline in the image comes from the cyan colour first, from the pose only when no cyan is
+  found (a pose outline through an uncalibrated camera cut three leaning bolts).
+- Policy. `_classical_estimate` passes `xy`, `pose`, `head_xyz`, `tip_xyz`, `alternatives` from the fit.
+  New `bolt_posed(part, fixture)` replaces the three `bs.with_pose(bs.classify_bolt_pose(...))` calls in
+  `_act`: a classical bolt keeps its fitted pose (`CLASSICAL_POSE = True`), a network bolt goes through
+  `classify_bolt_pose` as before. A standing bolt has `head_known = False`. The hidden_ring branch that
+  rebuilds its bolt as standing from the pixels is untouched.
+- `CLASSICAL_VETO` is now False by default (in simulation it dropped a correct M16 on two starts). The
+  veto still pairs parts by world distance; pairing by mask overlap is NOT done.
+
+World error through the policy path (`scratchpad/fallback/policy_path.py`: `classical_parts` then the pose
+the plans receive), 290 labelled bolts, TRUE camera and fixture, millimetres, median / p90. `xy` is
+measured to the true centre of mass.
+
+| pose | n | xy before | xy after | head before | head after | tip before | tip after | pose right before | after |
+|---|---|---|---|---|---|---|---|---|---|
+| lying | 194 | 2.8 / 4.9 | 1.9 / 3.9 | 1.7 / 4.9 | 2.3 / 4.1 | 1.5 / 4.8 | 3.0 / 4.7 | 186 | 192 |
+| leaning | 51 | 28.4 / 43.4 | 2.4 / 4.9 | 4.1 / 7.5 | 3.8 / 8.8 | 9.1 / 60.9 | 5.4 / 16.4 | 45 | 50 |
+| standing | 45 | 24.7 / 39.5 | 1.1 / 2.1 | 1.2 / 2.4 | 1.1 / 2.1 | 1.2 / 2.5 | 1.1 / 2.1 | 45 | 45 |
+
+Targets (under 5 mm median lying and standing, under 8 leaning) are met with the true camera. "Before" head
+and tip were already the policy's own reconstruction from accurate pixels, so they barely move; what was
+wrong was `xy` (standing and leaning) and 14 poses. For lying bolts the policy's reconstruction is slightly
+better than the fitted model (1.7 against 2.3 mm head). In-sample numbers: the pose margins were set on
+these scenes.
+
+The limit I cannot fix here: with the NOMINAL right camera the same fit is 21 to 29 mm off for every pose
+(`evaluate.py --camera nominal --fixture`: head 22.2 / 38.4, tip 21.9 / 38.9), because the camera itself is
+about 2 cm off. If the audit's 31 mm was measured with an uncalibrated or poorly calibrated side camera,
+this patch removes the pose part of the error (up to 70 mm on standing bolts) but not the camera part.
+`calibrate_sides` falls back to nominal when fewer than 6 keypoints are confident; that needs its own check.
+
+Other numbers for v3: size 290 / 290 unchanged, head 0.6 / 1.4 px, tip 0.7 / 1.6 px, no false bolts, runtime
+median 50 ms, worst 122 ms per frame when idle (the refinement costs about 25 ms).
+
+Choice regression with the final v3 patch (`check2.py`, right and wrist start frames, flags off then on,
+veto off as shipped): public run 60 goals, the 10 without a target all get one, no existing target changes,
+the five "smaller bolt" seeds resolve to `bolt_m16x50` (904, 906, 911 classical; 903, 916 network, which
+this replay cannot reproduce failing). Hidden frames 152 goals: 80 of the 86 without a target get one (75
+before the nut change), 94 of the 95 that logged "look failed", every named size matched (132 of 132), no
+existing target changed, 6 still none (the washer of seed 6 and two nuts, all cut by the bottom border).
+
+Doubts specific to v3: no labelled scene has a LYING bolt next to the block, so the "leans unless lying is
+clearly better" rule is untested against its obvious failure (13 of the 21 classical bolt targets on the
+hidden frames come out leaning, which may be right or may be this rule); nut and washer world positions have
+no truth here; the contact rule assumes the bolt leans on a side face of the block, tip up, head on the table.
+
 ## Known failure modes
 
 - A part cut by the image border: size from the visible arc only. Washers and nuts near the camera sit at
@@ -200,7 +271,8 @@ relabels above.
 
 - `fallback_detect.py` detector
 - `evaluate.py` the tables above (`--camera nominal`, `--overlays <dir>`)
-- `test_fallback_detect.py` 44 tests: 6 recorded frames in `tests/data/` and synthetic scenes
+- `test_fallback_detect.py` 56 tests: 6 recorded frames in `tests/data/` and synthetic scenes
 - `perception_fallback.diff` the first patch (against 1268acd, fallback only when the network sees nothing)
-- `perception_fallback_956857e.diff` the current patch (against clean 956857e)
-- `test_integration_956857e.py` 8 tests: the patch applies to 956857e and the merge rules hold
+- `perception_fallback_956857e.diff` the second patch (candidate merge, notes), built on the v2 detector
+- `perception_fallback_956857e_v3.diff` the current patch (against clean 956857e): world pose from the fit
+- `test_integration_956857e.py` 9 tests: the v3 patch applies to 956857e, merge rules, fitted pose reaches the plans

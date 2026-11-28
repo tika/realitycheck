@@ -18,7 +18,7 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
-DIFF = HERE / "perception_fallback_956857e.diff"
+DIFF = HERE / "perception_fallback_956857e_v3.diff"
 COMMIT = "956857e"
 BOLTS = ("bolt_m16x50", "bolt_m24x70", "bolt_m30x100")
 
@@ -94,3 +94,28 @@ def test_flags_off_means_untouched(perception):
     cls = [est("bolt_m24x70", (0.61, -0.31), detector="classical"), est("bolt_m16x50", (0.5, -0.5), detector="classical")]
     out, notes = merge(perception, net, cls, resize=False, add=False)
     assert out == net and notes == []
+
+
+# ------------------------------------------------------------------ v3: the fitted pose reaches the plans
+def test_classical_estimates_carry_the_fitted_world_pose(perception):
+    import json
+
+    import cv2
+    case = next(c for c in json.loads((HERE / "tests" / "data" / "cases.json").read_text()) if c["image"].startswith("bore_30-1"))
+    geometry = importlib.import_module("policy.rc_v1.geometry")
+    policy = importlib.import_module("policy.rc_v1.policy")
+    cam = geometry.Camera(case["camera"]["pos"], case["camera"]["rot"], case["camera"]["fovy"])
+    rgb = cv2.imread(str(HERE / "tests" / "data" / case["image"]))[..., ::-1]
+    perc = object.__new__(perception.Perception)          # classical path only: no network, no weights
+    ests = perc.classical_parts({"right": rgb}, {"right": cam}, tuple(case["fixture"]))
+    assert policy.CLASSICAL_VETO is False and policy.CLASSICAL_FALLBACK and policy.CLASSICAL_POSE
+    for b in case["bolts"]:
+        head, tip = np.asarray(b["head"]), np.asarray(b["tip"])
+        e = min((x for x in ests if x.part_id == b["part_id"]), key=lambda x: np.linalg.norm(x.head_xyz - head))
+        truth = "standing" if b["elev_deg"] > 78 else "lying"
+        assert e.detector == "classical" and e.pose == truth
+        assert np.linalg.norm(e.head_xyz - head) < 0.008 and np.linalg.norm(e.tip_xyz - tip) < 0.008
+        foot = head[:2] if truth == "standing" else None
+        if foot is not None:                              # a standing bolt's xy is where it stands
+            assert np.linalg.norm(e.xy - foot) < 0.006 and not e.head_known
+        assert policy.bolt_posed(e, tuple(case["fixture"])) is e   # the plans get this pose, not a pixel re-fit

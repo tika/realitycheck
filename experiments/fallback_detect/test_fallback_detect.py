@@ -109,7 +109,9 @@ def test_synthetic_lying_bolt_size_and_head_end(size, yaw_deg):
     move = np.array([at[0], at[1], 0.0])
     assert np.linalg.norm(p.head_px - cam.project(head + move)) < 4.0   # the head is the wider end
     assert np.linalg.norm(p.tip_px - cam.project(tip + move)) < 4.0
-    assert p.xy is not None and np.linalg.norm(p.xy - (0.5 * (head + tip) + move)[:2]) < 0.006
+    from_tip, com = fd.BOLT_FRAME[size]                                 # xy is the centre of mass, as the policy assumes
+    centre = tip + move + (from_tip + com) * (head - tip) / np.linalg.norm(head - tip)
+    assert p.xy is not None and np.linalg.norm(p.xy - centre[:2]) < 0.006
 
 
 @pytest.mark.parametrize("size", ["m16", "m24", "m30"])
@@ -176,3 +178,68 @@ def test_axis_candidates_project_along_the_blob_axis():
             assert abs(np.linalg.norm(a) - 1.0) < 1e-9 and abs(a[2] - math.sin(elevation)) < 1e-9
             d = cam.project(base + 0.02 * a) - cam.project(base)
             assert abs(d[0] * axis[1] - d[1] * axis[0]) / np.linalg.norm(d) < 0.03   # parallel to the axis
+
+
+# ------------------------------------------------------------------ world pose of the fitted model (v3)
+@pytest.mark.parametrize("case", LABELLED, ids=[c["image"] for c in LABELLED])
+def test_recorded_bolts_world_head_and_tip(case):
+    """The fitted pose is the answer: head and tip in the world, and the centre the policy grasps at."""
+    img = cv2.imread(str(DATA / case["image"]))
+    cam = fd.SimpleCamera(case["camera"]["pos"], case["camera"]["rot"], case["camera"]["fovy"])
+    parts = fd.find_parts(img, cam, tuple(case["fixture"]))
+    for b in case["bolts"]:
+        head, tip = np.asarray(b["head"]), np.asarray(b["tip"])
+        p = _nearest_bolt(parts, 0.5 * (cam.project(head) + cam.project(tip)))
+        truth = "lying" if b["elev_deg"] < 12 else ("standing" if b["elev_deg"] > 78 else "leaning")
+        assert p.pose == truth, f"{case['why']}: {truth} seen as {p.pose}"
+        limit = 0.020 if truth == "leaning" else 0.008
+        assert np.linalg.norm(p.head_xyz - head) < limit and np.linalg.norm(p.tip_xyz - tip) < limit
+        axis = (head - tip) / np.linalg.norm(head - tip)
+        from_tip, com = fd.BOLT_FRAME[p.size]
+        assert np.linalg.norm(p.xy - (tip + (from_tip + com) * axis)[:2]) < 0.008
+
+
+@pytest.mark.parametrize("size", ["m16", "m24", "m30"])
+def test_synthetic_standing_bolt_stands_where_it_was_drawn(size):
+    cam = fd.nominal_right_camera()
+    img = _table()
+    solids, head, tip = fd.bolt_model(size, np.array([0.0, 0.0, -1.0]))
+    at = np.array([0.60, -0.35, 0.0])
+    _paint(img, cam, solids, at)
+    p = fd.find_parts(img, cam)[0]
+    assert p.pose == "standing" and p.yaw is None
+    assert np.linalg.norm(p.xy - at[:2]) < 0.004                      # its foot, not its mid-height cast on the table
+    assert np.linalg.norm(p.head_xyz - (head + at)) < 0.004 and np.linalg.norm(p.tip_xyz - (tip + at)) < 0.004
+
+
+@pytest.mark.parametrize("yaw_deg", [20, 110, 250])
+def test_synthetic_lying_bolt_world_pose(yaw_deg):
+    cam = fd.nominal_right_camera()
+    img = _table()
+    solids, head, tip = fd.bolt_model("m24", _lying_axis("m24", math.radians(yaw_deg)))
+    at = np.array([0.62, -0.30, 0.0])
+    _paint(img, cam, solids, at)
+    p = fd.find_parts(img, cam)[0]
+    assert p.pose == "lying"
+    assert np.linalg.norm(p.head_xyz - (head + at)) < 0.004 and np.linalg.norm(p.tip_xyz - (tip + at)) < 0.004
+    turn = math.atan2(math.sin(p.yaw - math.radians(yaw_deg)), math.cos(p.yaw - math.radians(yaw_deg)))
+    assert abs(math.degrees(turn)) < 4.0
+    assert np.linalg.norm(p.origin_xyz - (tip + at + fd.BOLT_FRAME["m24"][0] * (head - tip) / np.linalg.norm(head - tip))) < 0.004
+
+
+def test_synthetic_nut_and_washer_centres():
+    cam = fd.nominal_right_camera()
+    for at, radius, thick, want in (((0.60, -0.30), 0.54 * 0.046, 0.0256, "nut_m30"), ((0.70, -0.20), 0.030, 0.005, "washer_m33")):
+        img = _table()
+        _paint(img, cam, fd.disc_model(radius, thick), at)
+        if want.startswith("washer"):
+            _paint(img, cam, fd.disc_model(0.017, 0.005), at, TABLE_BGR)
+        p = fd.find_parts(img, cam)[0]
+        assert p.part_id == want and np.linalg.norm(p.xy - np.asarray(at)) < 0.003
+
+
+def test_lying_bolt_inside_the_block_is_impossible():
+    fixture = (0.594, 0.009, -math.pi / 2)
+    assert fd.in_block(fixture, (0.594, 0.009)) and not fd.in_block(fixture, (0.594, 0.20))
+    assert fd.block_distance(fixture, (0.594, 0.009)) < 0 < fd.block_distance(fixture, (0.594 + 0.115 + 0.01, 0.009))
+    assert abs(fd.block_distance(fixture, (0.594 + 0.115 + 0.01, 0.009)) - 0.01) < 1e-9

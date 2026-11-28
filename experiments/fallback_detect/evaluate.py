@@ -52,14 +52,15 @@ def match(parts: list, mid: np.ndarray, used: set, part_id: str | None):
     return (best, best_d) if best_d <= MATCH_PX else (None, best_d)
 
 
-def run_fallback(scenes: list[dict], data: Path, camera_mode: str, overlays: Path | None) -> tuple[list, dict]:
+def run_fallback(scenes: list[dict], data: Path, camera_mode: str, overlays: Path | None,
+                 use_fixture: bool = False) -> tuple[list, dict]:
     rows, info = [], Counter()
     seconds = []
     for sc in scenes:
         img = cv2.imread(str(data / f"{sc['task']}-{sc['seed']}-right.jpg"))
         cam = true_camera(sc["right_cam"])
         t = time.perf_counter()
-        parts = fd.find_parts(img, cam if camera_mode == "true" else None)
+        parts = fd.find_parts(img, cam if camera_mode == "true" else None, tuple(sc["fixture"]) if use_fixture else None)
         seconds.append(time.perf_counter() - t)
         used_any, used_right, bad = set(), set(), False
         for b in sc["bolts"]:
@@ -79,9 +80,9 @@ def run_fallback(scenes: list[dict], data: Path, camera_mode: str, overlays: Pat
                 row["head_err"] = float(np.linalg.norm(p.head_px - head))
                 row["tip_err"] = float(np.linalg.norm(p.tip_px - tip))
                 row["pose_seen"] = p.pose
-                if p.xy is not None:   # world position of the bolt's middle, as the policy would cast it
-                    true_mid = 0.5 * (np.asarray(b["head"]) + np.asarray(b["tip"]))[:2]
-                    row["xy_err"] = 1000.0 * float(np.linalg.norm(p.xy - true_mid))
+                if getattr(p, "head_xyz", None) is not None:   # world head and tip of the fitted pose
+                    row["head_mm"] = 1000.0 * float(np.linalg.norm(p.head_xyz - np.asarray(b["head"])))
+                    row["tip_mm"] = 1000.0 * float(np.linalg.norm(p.tip_xyz - np.asarray(b["tip"])))
             bad = bad or not row["right"]
             rows.append(row)
         info["false_bolts"] += sum(1 for i, p in enumerate(parts) if p.kind == "bolt" and i not in used_any)
@@ -131,7 +132,7 @@ def _pct(values, q) -> str:
 
 def table(title: str, rows: list[dict]) -> None:
     print(f"\n=== {title}: {len(rows)} bolts ===")
-    print("pose      part   n  found  right   head px med/p90   tip px med/p90   middle mm med/p90")
+    print("pose      part   n  found  right   head px med/p90   tip px med/p90   head mm med/p90   tip mm med/p90")
     groups = defaultdict(list)
     for r in rows:
         groups[(r["truth"], r["part_id"][5:8])].append(r)
@@ -145,9 +146,10 @@ def table(title: str, rows: list[dict]) -> None:
             continue
         he = [r["head_err"] for r in g if "head_err" in r]
         te = [r["tip_err"] for r in g if "tip_err" in r]
-        xe = [r["xy_err"] for r in g if "xy_err" in r]
+        xe = [r["head_mm"] for r in g if "head_mm" in r]
+        ye = [r["tip_mm"] for r in g if "tip_mm" in r]
         print(f"{key[0]:9s} {key[1]:4s} {len(g):3d}  {sum(r['found'] for r in g):5d}  {sum(r['right'] for r in g):5d}"
-              f"   {_pct(he, 50)} / {_pct(he, 90)}     {_pct(te, 50)} / {_pct(te, 90)}     {_pct(xe, 50)} / {_pct(xe, 90)}")
+              f"   {_pct(he, 50)} / {_pct(he, 90)}     {_pct(te, 50)} / {_pct(te, 90)}     {_pct(xe, 50)} / {_pct(xe, 90)}    {_pct(ye, 50)} / {_pct(ye, 90)}")
 
 
 def union_table(ours: list[dict], yolo: list[dict]) -> None:
@@ -168,13 +170,14 @@ def main() -> None:
     ap.add_argument("--camera", choices=("true", "nominal"), default="true",
                     help="true: the simulator's right camera (stands in for the policy's calibrated one)")
     ap.add_argument("--overlays", default=None)
+    ap.add_argument("--fixture", action="store_true", help="pass the true fixture pose, as the policy passes its own")
     args = ap.parse_args()
     data = Path(args.data)
     overlays = Path(args.overlays) if args.overlays else None
     if overlays:
         overlays.mkdir(parents=True, exist_ok=True)
     scenes = load_scenes(data)
-    rows, info = run_fallback(scenes, data, args.camera, overlays)
+    rows, info = run_fallback(scenes, data, args.camera, overlays, args.fixture)
     table(f"classical fallback, {args.camera} camera, {info['images']} scenes", rows)
     wrong = Counter((r["part_id"][5:8], r.get("seen_as", "none")[5:8], r["truth"]) for r in rows if not r["right"])
     print("not right (true, seen as, pose):", dict(wrong))
