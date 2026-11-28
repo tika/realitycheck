@@ -110,9 +110,42 @@ def bolt_insert_stages(kin, q, part, grasp_rot, grasp_point, fixture) -> list[St
 
     above = np.r_[hole[:2] - 0.10 * radial[:2], BOLT_TURN_Z]
     final = gp_for_tip(-BOLT_RELEASE_DEPTH)
-    return [Stage("turn", above, rot, 0.0, 240, "reached"),
-            Stage("over", gp_for_tip(0.06), rot, 0.0, 160, "reached"),
-            Stage("align", gp_for_tip(0.015), rot, 0.0, 120, "reached"),
-            Stage("lower", final, rot, 0.0, 110, "reached"),
-            Stage("release", final, rot, 1.0, 80, "still"),
-            Stage("retreat", final + np.r_[0.0, 0.0, 0.12], rot, 1.0, 80, "count")]
+    return ([Stage("turn", above, rot, 0.0, 240, "reached"),
+             Stage("over", gp_for_tip(0.06), rot, 0.0, 160, "reached"),
+             Stage("align", gp_for_tip(0.015), rot, 0.0, 120, "reached"),
+             Stage("lower", final, rot, 0.0, 110, "reached")]
+            + spiral_search(final, rot)
+            + [Stage("release", lambda kin, q, log: kin.grip_point(0.0), rot, 1.0, 80, "still"),
+               Stage("retreat", lambda kin, q, log: kin.grip_point(0.0) + np.r_[0.0, 0.0, 0.12], rot, 1.0, 80, "count")])
+
+
+SPIRAL_POINTS = 14          # positions on the search spiral
+SPIRAL_R = (0.002, 0.009)   # metres: inner and outer radius
+SPIRAL_STEPS = 7            # control steps spent moving to each point
+SPIRAL_PRESS = 0.004        # metres below the stalled height while searching (a gentle press)
+INSERTED_WITHIN = 0.006     # metres: a grip point this close to the final height means the tip went in
+
+
+def _inserted(final, log) -> bool:
+    last = next((e for e in reversed(log) if e.get("grip_point")), None)
+    return last is not None and last["grip_point"][2] <= final[2] + INSERTED_WITHIN
+
+
+def spiral_search(final, rot) -> list[Stage]:
+    """Peg-in-hole without a force sensor: if lowering stalled on the fixture top (tip off the hole), trace
+    a widening spiral round the target while pressing gently until the tip drops in, then push to depth.
+    Each point is a lazy stage: once the grip point is down at the final height it stays put."""
+    final = np.asarray(final, float)
+    stages = []
+    for i in range(SPIRAL_POINTS):
+        r = SPIRAL_R[0] + (SPIRAL_R[1] - SPIRAL_R[0]) * i / max(1, SPIRAL_POINTS - 1)
+        ang = i * 2.4  # golden-angle steps spread the points round the circle
+
+        def target(kin, q, log, r=r, ang=ang):
+            here = kin.grip_point(0.0)
+            if _inserted(final, log) or here[2] <= final[2] + INSERTED_WITHIN:
+                return np.r_[here[:2], min(here[2], final[2])]
+            return np.r_[final[:2] + r * np.array([math.cos(ang), math.sin(ang)]), here[2] - SPIRAL_PRESS]
+        stages.append(Stage(f"spiral-{i + 1}", target, rot, 0.0, SPIRAL_STEPS, "count"))
+    stages.append(Stage("push", lambda kin, q, log: np.r_[kin.grip_point(0.0)[:2], final[2]], rot, 0.0, 30, "count"))
+    return stages
