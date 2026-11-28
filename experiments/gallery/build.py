@@ -60,7 +60,7 @@ let filter = "all", run = "all";
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const kind = e => e.success ? "ok" : (e.stop ? "stop" : "bad");
-function tag(e) { return e.success ? `<span class="tag ok">${e.score != null ? e.score.toFixed(1) : "ok"}</span>` : e.stop ? '<span class="tag warn">stop</span>' : '<span class="tag bad">fail</span>'; }
+function tag(e) { return e.success ? `<span class="tag ok">${typeof e.score === "number" ? e.score.toFixed(1) : "ok"}</span>` : e.stop ? '<span class="tag warn">stop</span>' : '<span class="tag bad">fail</span>'; }
 function draw() {
   const main = document.getElementById("main"); main.innerHTML = "";
   for (const r of DATA) {
@@ -71,14 +71,14 @@ function draw() {
     const grid = el("div", "grid");
     for (const e of eps) {
       const card = el("div", "ep");
-      card.innerHTML = `<img loading="lazy" src="${esc(e.thumb)}" alt=""><div class="meta">${tag(e)} seed ${e.seed} · ${esc(e.kind || e.task)}${e.steps ? " · " + e.steps + " steps" : ""}<div class="why">${esc(e.why)}</div></div>`;
+      card.innerHTML = `<img loading="lazy" src="${esc(e.thumb)}" alt=""><div class="meta">${tag(e)} seed ${esc(e.seed)} · ${esc(e.kind || e.task)}${e.steps ? " · " + esc(e.steps) + " steps" : ""}<div class="why">${esc(e.why)}</div></div>`;
       card.onclick = () => open(r, e); grid.append(card);
     }
     box.append(grid); main.append(box);
   }
 }
 function open(r, e) {
-  document.getElementById("dt").innerHTML = `<b>${esc(r.name)} · seed ${e.seed}</b> ${tag(e)}<div class="sub">${esc(e.instruction)}</div><div class="sub">${esc(e.why)}</div>`;
+  document.getElementById("dt").innerHTML = `<b>${esc(r.name)} · seed ${esc(e.seed)}</b> ${tag(e)}<div class="sub">${esc(e.instruction)}</div><div class="sub">${esc(e.why)}</div>`;
   const f = document.getElementById("df"); f.innerHTML = "";
   for (const [label, src] of e.frames) { const fig = el("figure"); fig.innerHTML = `<img loading="lazy" src="${esc(src)}" alt=""><figcaption>${esc(label)}</figcaption>`; f.append(fig); }
   document.getElementById("dj").textContent = JSON.stringify(e.row, null, 1);
@@ -91,6 +91,14 @@ for (const b of document.querySelectorAll("button[data-f]")) b.onclick = () => {
 draw();
 </script></body></html>
 """
+
+
+def number(value: object, kind: type) -> int | float | None:
+    """A value from a results file as a real number, or None: run files may come from other people."""
+    try:
+        return kind(value) if value is not None and not isinstance(value, bool) else None
+    except (TypeError, ValueError):
+        return None
 
 
 def stage_key(path: Path) -> tuple[int, str]:
@@ -113,8 +121,8 @@ def episode(row: dict, source: Path, target: Path, prefix: str) -> dict | None:
     right = [src for label, src in frames if label.endswith("right")]
     stop = row.get("protective_stop") or ("protective" in str(row.get("message", "")).lower() and "stop" in str(row.get("message", "")).lower())
     why = row.get("message") or row.get("failed_stage") or ""
-    return {"seed": row.get("seed"), "task": row.get("task"), "kind": row.get("start_kind") or row.get("kind"),
-            "success": bool(row.get("success")), "score": row.get("score"), "steps": row.get("steps"), "stop": bool(stop),
+    return {"seed": number(row.get("seed"), int), "task": str(row.get("task")), "kind": row.get("start_kind") or row.get("kind") or row.get("grasp"),
+            "success": bool(row.get("success")), "score": number(row.get("score"), float), "steps": number(row.get("steps"), int), "stop": bool(stop),
             "instruction": row.get("instruction", ""), "why": str(why)[:240], "thumb": right[-1] if right else frames[-1][1],
             "frames": frames, "row": {k: v for k, v in row.items() if k != "choice"}}
 
@@ -127,7 +135,11 @@ def main() -> None:
     args = parser.parse_args()
     runs, out = Path(args.runs).resolve(), Path(args.out).resolve()
     notes = json.loads(Path(args.notes).read_text(encoding="utf-8")) if args.notes else {}
+    if out == runs or out in runs.parents or (out / "results.jsonl").exists():
+        raise SystemExit(f"refusing to write the gallery to {out}: it is, or contains, the runs it reads")
     if out.exists():
+        if not (out / "index.html").is_file():
+            raise SystemExit(f"refusing to replace {out}: it exists and is not a gallery built by this script")
         shutil.rmtree(out)
     data, total = [], 0
     for folder in sorted((p for p in runs.iterdir() if (p / "results.jsonl").is_file()), key=lambda p: -p.stat().st_mtime):
