@@ -25,7 +25,7 @@ PARAMS = {
     "release_steps": (10.0, 4.0),
     "turn_n": (40.0, 10.0),
     "lean_along": (0.012, 0.01),
-    "lay_dist": (0.08, 0.02),
+    "lay_dist": (0.12, 0.02),
     "lay_z": (0.03, 0.01),
 }
 NAMES = list(PARAMS)
@@ -77,12 +77,18 @@ class FixtureExpert:
         a_h = arm.rot.T @ env.bolt_points("small_bolt")["axis"]
         a_h = unit(a_h - a_h[1] * np.array([0.0, 1.0, 0.0]))
         e_y = np.array([0.0, 1.0, 0.0])
-        y_w = unit(np.r_[arm.rot[:2, 1], 0.0])
-        h_w = np.cross(y_w, UP)
-        Rh = np.column_stack([h_w, y_w, np.cross(h_w, y_w)]) @ np.column_stack([a_h, e_y, np.cross(a_h, e_y)]).T
-        if Rh[2, 2] > 0:
-            h_w = -h_w
-            Rh = np.column_stack([h_w, y_w, np.cross(h_w, y_w)]) @ np.column_stack([a_h, e_y, np.cross(a_h, e_y)]).T
+        y0 = unit(np.r_[arm.rot[:2, 1], 0.0])
+        H = np.column_stack([a_h, e_y, np.cross(a_h, e_y)]).T
+        away = unit(np.r_[drop - fx, 0.0])
+        best = None
+        for sy in (1.0, -1.0):
+            for sh in (1.0, -1.0):
+                y_w = sy * y0
+                h_w = sh * np.cross(y_w, UP)
+                Rh = np.column_stack([h_w, y_w, np.cross(h_w, y_w)]) @ H
+                if Rh[2, 2] < 0 and (best is None or Rh[:, 2] @ away < best[0]):
+                    best = (Rh[:, 2] @ away, Rh)  # fingers lean toward the fixture so the wrist stays clear of it
+        Rh = best[1]
         yield from turn(arm, np.r_[drop, p["lift"]], Rh, 0.0, n=int(p["turn_n"]))
         yield from arm.move(np.r_[drop, OPEN_TIP_DEPTH + p["lay_z"]], Rh, 0.0, tol=0.006, timeout=120)
         yield from arm.hold(arm.pos, Rh, 1.0, p["release_steps"])
