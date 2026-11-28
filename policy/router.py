@@ -93,7 +93,7 @@ PICTURE_VETO = os.environ.get("RC_ROUTER_PICTURE_VETO", "1") == "1"
 # A specialist that raises or answers with no usable action still hands over to rc_v1.
 WORDS_ONLY = frozenset(("lean_stack",))
 
-LEAN_STACK_PLAN = os.environ.get("RC_LEAN_STACK_PLAN", "1") == "1"   # lean_stack's wrist-survey washer plan (see load_lean_stack)
+LEAN_STACK_PLAN = os.environ.get("RC_LEAN_STACK_PLAN", "0") == "1"   # lean_stack's wrist-survey washer plan (see load_lean_stack)
 
 # family -> owners in order of preference: the first one that loaded and accepts the instruction gets the
 # episode; rc_v1 always accepts (and takes anything no listed owner could). Chosen from measured mean points

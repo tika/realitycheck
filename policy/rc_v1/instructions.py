@@ -43,7 +43,7 @@ CANONICAL = os.environ.get("RC_PARSE_CANONICAL", "1") == "1"
 # RC_PARSE_STACK_EVIDENCE=0: a wording that names a washer, a bolt and a bore (any synonym) is parsed exactly as
 # before all of this (48f4640: no stack evidence, no typo or '24-millimetre' fix, no through-the-washer seat, no
 # side-note fallback), so every stack wording keeps its old goals and its old owner and inner plan in lean_stack.
-STACK_EVIDENCE = os.environ.get("RC_PARSE_STACK_EVIDENCE", "0") == "1"
+STACK_EVIDENCE = os.environ.get("RC_PARSE_STACK_EVIDENCE", "1") == "1"
 _STACK_WORDS_RE = (re.compile(r"\b(?:washers?|rings?|spacers?|shims?)\b"),
                    re.compile(r"\b(?:bolts?|screws?|fasteners?|studs?)\b"),
                    re.compile(r"\b(?:bores?|holes?|openings?|sockets?|boreholes?)\b"))
