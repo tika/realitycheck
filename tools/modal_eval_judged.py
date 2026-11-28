@@ -51,6 +51,9 @@ image = (
     .add_local_dir(str(PROFILE), "/profile")
     .add_local_dir(str(PRACTICE), "/practice")
 )
+for _sub in ("ring_act", "pocket_act", "stack_act", "stack_goal", "lean_stack"):  # the router's specialists:
+    if (WEIGHTS / _sub).is_dir():                       # without them the router silently routes to rc_v1
+        image = image.add_local_dir(str(WEIGHTS / _sub), f"/weights/{_sub}")
 app = modal.App("rc-policy-eval-judged", image=image)
 
 
