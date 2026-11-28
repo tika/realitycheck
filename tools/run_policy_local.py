@@ -30,7 +30,8 @@ def post(port: int, path: str, body: dict) -> dict:
 
 
 def worker(args):
-    port, jobs, entry, profile, max_steps = args
+    port, jobs, entry, profile, max_steps = args[:5]
+    record = args[5] if len(args) > 5 else 0   # keep every Nth step's right + wrist frames as a GIF
     sys.path.insert(0, str(REPO))
     mod, cls = entry.split(":")
     policy = getattr(importlib.import_module(mod), cls)()
@@ -44,6 +45,7 @@ def worker(args):
         r = post(port, "/reset", body)
         ep, obs = r["episode_id"], r["observation"]
         act_s, last, n, held = 0.0, {}, 0, 0
+        frames = []
         for _ in range(max_steps):
             env = {**obs, "episode_id": ep, "step": obs.get("step", n), "task_id": obs.get("task_id", task)}
             t = time.time()
@@ -51,6 +53,8 @@ def worker(args):
             act_s += time.time() - t
             s = post(port, "/step", {"episode_id": ep, "step": env["step"], "action": action})
             n += 1
+            if record and n % record == 1 and "observation" in s:
+                frames.append({k: s["observation"]["images"][k] for k in ("right", "wrist")})
             last = s
             if s.get("done"):
                 break
@@ -68,6 +72,20 @@ def worker(args):
                "end_reason": info.get("end_reason"), "protective_stop": info.get("protective_stop"),
                "phase": getattr(st, "phase", None), "notes": getattr(st, "notes", None),
                "stages": getattr(getattr(st, "mover", None), "log", None)}
+        if record and frames:
+            import base64
+            import io
+            from PIL import Image, ImageDraw
+            tiles = []
+            for i, fr in enumerate(frames):
+                a = Image.open(io.BytesIO(base64.b64decode(fr["right"]))).convert("RGB")
+                b = Image.open(io.BytesIO(base64.b64decode(fr["wrist"]))).convert("RGB")
+                t = Image.new("RGB", (1280, 360)); t.paste(a, (0, 0)); t.paste(b, (640, 0))
+                ImageDraw.Draw(t).text((8, 8), f"{task} seed {seed}  step {1 + i * record}", fill=(255, 255, 0))
+                tiles.append(t.resize((960, 270)))
+            buf = io.BytesIO()
+            tiles[0].save(buf, format="GIF", save_all=True, append_images=tiles[1:], duration=120, loop=0)
+            row["gif_b64"] = base64.b64encode(buf.getvalue()).decode()
         rows.append(row)
         print(json.dumps({k: row[k] for k in ("task", "seed", "success", "score", "steps", "act_s", "end_reason", "phase")}), flush=True)
     return rows
