@@ -1,0 +1,90 @@
+{
+  "control": {
+    "policy": "router",
+    "task": "ring_30_side",
+    "seed": 76102,
+    "room": "workshop",
+    "instruction": "Slide the washer over the shank of the standing M30 bolt.",
+    "score": 0.0,
+    "success": false,
+    "stop": null,
+    "calls": 229,
+    "peaks": {
+      "tcp_force_n": 49.83282277172562,
+      "momentum_kg_m_s": 4.467004222507365,
+      "power_w": 31.542819901462785
+    },
+    "steps": 1200,
+    "notes": [
+      "route: ring -> rc_v1",
+      "fixture refined by 3.55 mm",
+      "goal images: no goal read",
+      "goals: [('washer', None, None, None)]",
+      "goal pictures read; first look on the next call",
+      "right camera refined from cyan silhouette",
+      "goal 0: ring first look: washer (0.838, -0.460) left, bolt bolt_m30x100 (0.648, -0.413) wrist",
+      "goal 0: bolt top by wrist (look 1): (0.649, -0.415), moved 2 mm, overlap 0.93",
+      "goal 0: washer not in the hand, looking and picking once more",
+      "goal 0: washer not in the hand after the second pick, skipping"
+    ]
+  },
+  "rotate": {
+    "policy": "router",
+    "task": "ring_30_side",
+    "seed": 76102,
+    "room": "workshop",
+    "instruction": "Slide the washer over the shank of the standing M30 bolt.",
+    "score": 0.0,
+    "success": false,
+    "stop": null,
+    "calls": 269,
+    "peaks": {
+      "tcp_force_n": 49.83282277172562,
+      "momentum_kg_m_s": 4.467004222507365,
+      "power_w": 31.92401104646742
+    },
+    "steps": 1200,
+    "notes": [
+      "route: ring -> rc_v1",
+      "fixture refined by 3.55 mm",
+      "goal images: no goal read",
+      "goals: [('washer', None, None, None)]",
+      "goal pictures read; first look on the next call",
+      "right camera refined from cyan silhouette",
+      "goal 0: ring first look: washer (0.838, -0.460) left, bolt bolt_m30x100 (0.648, -0.413) wrist",
+      "goal 0: bolt top by wrist (look 1): (0.649, -0.415), moved 2 mm, overlap 0.93",
+      "goal 0: washer not in the hand, looking and picking once more",
+      "goal 0: retrying washer from a perpendicular grasp",
+      "goal 0: washer not in the hand after the second pick, skipping"
+    ]
+  },
+  "relook": {
+    "policy": "router",
+    "task": "ring_30_side",
+    "seed": 76102,
+    "room": "workshop",
+    "instruction": "Slide the washer over the shank of the standing M30 bolt.",
+    "score": 76.60986290002016,
+    "success": true,
+    "stop": null,
+    "calls": 248,
+    "peaks": {
+      "tcp_force_n": 49.83282277172562,
+      "momentum_kg_m_s": 4.467004222507365,
+      "power_w": 31.542819901462785
+    },
+    "steps": 248,
+    "notes": [
+      "route: ring -> rc_v1",
+      "fixture refined by 3.55 mm",
+      "goal images: no goal read",
+      "goals: [('washer', None, None, None)]",
+      "goal pictures read; first look on the next call",
+      "right camera refined from cyan silhouette",
+      "goal 0: ring first look: washer (0.838, -0.460) left, bolt bolt_m30x100 (0.648, -0.413) wrist",
+      "goal 0: bolt top by wrist (look 1): (0.649, -0.415), moved 2 mm, overlap 0.93",
+      "goal 0: washer not in the hand, looking and picking once more",
+      "goal 0: washer reacquired from overhead, moved 82 mm"
+    ]
+  }
+}

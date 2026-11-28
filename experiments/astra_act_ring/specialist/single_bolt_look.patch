@@ -1,0 +1,19 @@
+--- a/policy/rc_v1/ring_look.py
++++ b/policy/rc_v1/ring_look.py
+@@ -336,7 +336,15 @@
+         bolt.xy, bolt.head_xyz, bolt.tip_xyz, bolt.source, ring["sure"] = xy, head, tip, "wrist", True
+         st.notes.append(f"goal {st.gi}: bolt top by wrist (look {ring['looks']}): {_fmt(xy)}, moved "
+                         f"{moved * 1000:.0f} mm, overlap {iou:.2f}")
+-        ring["top_done"] = moved <= TOP_AGAIN
++        # When both ends of a well-fitting bolt silhouette are well inside the wrist image,
++        # the first look already measures the axis along the visible shank.
++        endpoints = cam.project(np.stack([head, tip]))
++        margin = np.array([40., 35.])
++        inside = np.all((endpoints >= margin) & (endpoints < np.array([cam.w, cam.h]) - margin))
++        clear_fit = iou >= .90 and moved < .045 and inside
++        ring["top_done"] = moved <= TOP_AGAIN or clear_fit
++        if clear_fit and moved > TOP_AGAIN:
++            st.notes.append("ring: accepted first interior bolt fit")
+     return _advance(pol, st, obs, q)
+ 
+ 

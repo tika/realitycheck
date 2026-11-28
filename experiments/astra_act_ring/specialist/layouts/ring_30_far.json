@@ -1,0 +1,85 @@
+{
+  "task_id": "ring_30_far",
+  "kind": "tabletop",
+  "visibility": "public",
+  "instruction": "Place the M33 washer around the standing M30 bolt.",
+  "parts": [
+    {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+        "xy": [
+          0.89,
+          -0.28
+        ],
+        "jitter": [
+          0.028,
+          0.028
+        ],
+        "yaw_jitter_deg": 90,
+        "pose": "standing"
+      }
+    },
+    {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+        "xy": [
+          0.8,
+          -0.12
+        ],
+        "jitter": [
+          0.017,
+          0.017
+        ],
+        "yaw_jitter_deg": 90,
+        "pose": "lying"
+      }
+    },
+    {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+        "xy": [
+          0.61,
+          -0.377
+        ],
+        "jitter": [
+          0.028,
+          0.028
+        ],
+        "yaw_jitter_deg": 90,
+        "pose": {
+          "lying": 1
+        }
+      }
+    }
+  ],
+  "goals": [
+    {
+      "part": "washer",
+      "on": "small_bolt"
+    }
+  ],
+  "ordered": false,
+  "clutter": [
+    {
+      "part": "washer_m12"
+    },
+    {
+      "part": "nut_m16"
+    },
+    {
+      "part": "washer_m20"
+    }
+  ],
+  "spawn_swap": true,
+  "decoys": [
+    {
+      "part": "other_bolt",
+      "not_in": [
+        "tray"
+      ]
+    }
+  ]
+}

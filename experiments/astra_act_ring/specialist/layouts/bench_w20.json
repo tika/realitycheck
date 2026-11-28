@@ -1,0 +1,82 @@
+{
+  "task_id": "bench_w20",
+  "kind": "tabletop",
+  "visibility": "public",
+  "instruction": "Slip the M20 washer onto the standing M16 bolt.",
+  "parts": [
+    {
+      "id": "small_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+        "xy": [
+          0.83,
+          -0.377
+        ],
+        "jitter": [
+          0.028,
+          0.028
+        ],
+        "yaw_jitter_deg": 90,
+        "pose": "standing"
+      }
+    },
+    {
+      "id": "other_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+        "xy": [
+          0.8,
+          -0.12
+        ],
+        "jitter": [
+          0.017,
+          0.017
+        ],
+        "yaw_jitter_deg": 90,
+        "pose": "lying"
+      }
+    },
+    {
+      "id": "washer",
+      "part": "washer_m20",
+      "spawn": {
+        "xy": [
+          0.64,
+          -0.22
+        ],
+        "jitter": [
+          0.028,
+          0.028
+        ],
+        "yaw_jitter_deg": 90,
+        "pose": {
+          "lying": 1
+        }
+      }
+    }
+  ],
+  "goals": [
+    {
+      "part": "washer",
+      "on": "small_bolt"
+    }
+  ],
+  "ordered": false,
+  "clutter": [
+    {
+      "part": "washer_m33"
+    },
+    {
+      "part": "nut_m16"
+    }
+  ],
+  "spawn_swap": true,
+  "decoys": [
+    {
+      "part": "other_bolt",
+      "not_in": [
+        "tray"
+      ]
+    }
+  ]
+}

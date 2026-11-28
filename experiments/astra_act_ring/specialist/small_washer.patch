@@ -1,0 +1,90 @@
+--- a/policy/rc_v1/ring_look.py
++++ b/policy/rc_v1/ring_look.py
+@@ -152,6 +152,33 @@
+     return max(found, key=lambda e: e.conf) if found else None
+ 
+ 
++def requested_small_washer(pol, st, views, cams, goal):
++    """Fit an explicitly named small washer, including parts normally treated as clutter."""
++    from . import fallback_detect as fd
++    from .perception import PartEstimate
++    size = goal.get("size_mm")
++    part_id = f"washer_m{size}"
++    if part_id not in _washer_pids(goal) or part_id == "washer_m33":
++        return None
++    hits = []
++    for name in ("wrist", "right", "left"):
++        if name not in views or name not in cams:
++            continue
++        cam = cams[name]
++        bgr = np.ascontiguousarray(views[name][..., ::-1])
++        for blob in fd.find_blobs(bgr, cam, st.fixture):
++            if blob.truncated or blob.ring < fd.HOLE_MIN_WASHER:
++                continue
++            part = fd.classify(cam, blob, st.fixture)
++            if part is None or part.part_id != part_id or part.xy is None:
++                continue
++            hits.append(PartEstimate(part_id, np.asarray(part.xy), np.array([1., 0.]),
++                                     name, float(part.conf)))
++        if hits:
++            return max(hits, key=lambda hit: hit.conf)
++    return None
++
++
+ def grasp_axis(xy, fixture) -> np.ndarray:
+     """axis_xy for the washer pick (the fingers close across it): the usual [1, 0] unless a finger would come
+     down within FIXTURE_CLEAR of the fixture block, then the direction that leaves the block most room."""
+@@ -218,11 +245,25 @@
+     return {"shape": "bolt", "size": goal.get("on_size"), "size_mm": goal.get("on_mm"), "near": None}
+ 
+ 
++def _washer_pids(goal: dict) -> tuple:
++    size = goal.get("size_mm")
++    if size is not None:
++        name = f"washer_m{size}"
++        return (name,) if name in CELL["parts"] else ()
++    bolt_size = goal.get("on_mm")
++    if bolt_size is None:
++        return ("washer_m33",)
++    bolts = [v for k, v in CELL["parts"].items() if k.startswith(f"bolt_m{bolt_size}x")]
++    return tuple(k for k, v in CELL["parts"].items() if k.startswith("washer_")
++                 and any(b["diameter"] < v["hole"] < b["across_flats"] for b in bolts))
++
++
+ def _bolt_pids(goal: dict) -> tuple:
+-    pids = ("bolt_m24x70", "bolt_m30x100")       # the bolts an M33 washer fits around
+-    if goal.get("on_mm"):
+-        pids = tuple(p for p in pids if f"_m{goal['on_mm']}" in p) or pids
+-    return pids
++    washers = [CELL["parts"][k] for k in _washer_pids(goal)]
++    size = goal.get("on_mm")
++    return tuple(k for k, b in CELL["parts"].items() if k.startswith("bolt_")
++                 and (size is None or k.startswith(f"bolt_m{size}x"))
++                 and any(b["diameter"] < w["hole"] < b["across_flats"] for w in washers))
+ 
+ 
+ def _down(pol, q) -> np.ndarray:
+@@ -236,6 +277,12 @@
+     goal = st.goals[st.gi]
+     bolt = pol._choose(_bolt_goal(goal), views, cams, st.fixture)
+     st.notes.extend(f"goal {st.gi}: {msg}" for msg in pol.classical_notes)
++    if bolt is not None and bolt.part_id not in _bolt_pids(goal):
++        bolt = None
++    if st.target is not None and st.target.part_id not in _washer_pids(goal):
++        st.target = None
++    if st.target is None:
++        st.target = requested_small_washer(pol, st, views, cams, goal)
+     bolt = standing(bolt)
+     st.ring = {"bolt": bolt, "search": 0, "looks": 0, "retry": 0, "sure": False, "side": None}
+     st.mover.after_lift = bs.holding
+@@ -299,7 +346,9 @@
+     if st.phase == "ring_search":
+         ring["search"] += 1
+         if st.target is None:
+-            st.target = seen_by_wrist(pol, st, image, cam, ("washer_m33",))
++            st.target = seen_by_wrist(pol, st, image, cam, _washer_pids(goal))
++            if st.target is None:
++                st.target = requested_small_washer(pol, st, {"wrist": image}, {"wrist": cam}, goal)
+         if ring["bolt"] is None:
+             avoid = None if st.target is None else st.target.xy
+             ring["bolt"] = standing_search(image, cam, _bolt_pids(goal), st.fixture, avoid)

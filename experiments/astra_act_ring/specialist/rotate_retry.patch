@@ -1,0 +1,23 @@
+--- a/policy/rc_v1/ring_look.py
++++ b/policy/rc_v1/ring_look.py
+@@ -346,7 +346,19 @@
+         if st.ring["retry"] < 1:
+             st.ring["retry"] += 1
+             st.notes.append(f"goal {st.gi}: washer not in the hand, looking and picking once more")
+-            st.mover.load(pick_stages(pol.kin, q, *pinch(st.target, st.goals[st.gi]["ring_axis"]))[:1])
++            goal = st.goals[st.gi]
++            axis = np.asarray(goal["ring_axis"], float)
++            alternate = np.array([-axis[1], axis[0]])
++            # A circular washer permits a second closing direction. Keep both open
++            # fingers clear of the calibrated fixture before rotating the wrist.
++            from . import fallback_detect as fd
++            if st.fixture is None or all(
++                fd.block_distance(st.fixture, st.target.xy + sign * FINGER_SPAN * axis) >= FIXTURE_CLEAR
++                for sign in (-1, 1)
++            ):
++                goal["ring_axis"] = alternate
++                st.notes.append(f"goal {st.gi}: retrying washer from a perpendicular grasp")
++            st.mover.load(pick_stages(pol.kin, q, *pinch(st.target, goal["ring_axis"]))[:1])
+             st.phase = "approach"
+             return None
+         st.notes.append(f"goal {st.gi}: washer not in the hand after the second pick, skipping")
