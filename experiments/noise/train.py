@@ -22,6 +22,15 @@ UPSTREAM = "https://github.com/qlabs-eng/noise/blob/fbd6ed5deac1ce7e88b709c3bd74
 STATE = Path.home() / ".local/share/realitycheck"
 
 
+def command_deltas(initial_joints, next_joints):
+    """Produce bounded increments of the commanded target for one episode."""
+    target = np.asarray(initial_joints, dtype=np.float64).copy()
+    for joints in next_joints:
+        delta = np.clip(np.subtract(joints, target), -MAX_JOINT_DELTA, MAX_JOINT_DELTA)
+        target += delta
+        yield delta
+
+
 def dataset(root):
     """Join camera frames to actions by episode camera offset and frame index."""
     columns = ["episode_index", "frame_index", "observation.state", "action", "task_index"]
@@ -63,15 +72,15 @@ def dataset(root):
             ordered = sorted(records[eid], key=lambda row: row["frame_index"])
             if [row["frame_index"] for row in ordered] != list(range(episode["length"])):
                 raise ValueError(f"Incomplete action sequence in episode {eid}")
-            for prev, row in zip(ordered, ordered[1:]):
+            deltas = command_deltas(
+                ordered[0]["observation.state"][:6], (row["action"][:6] for row in ordered)
+            )
+            for row, delta in zip(ordered, deltas):
                 step = row["frame_index"]
                 q = row["observation.state"]
                 task = row["task_index"]
                 xs.append(features(frames[video][offset + step], q[:6], q[6], step, task != 0))
-                # The robot accumulates command increments. Differentiate consecutive
-                # demonstrated absolute targets within the episode only.
-                delta = np.subtract(row["action"][:6], prev["action"][:6]) / MAX_JOINT_DELTA
-                ys.append(np.r_[np.clip(delta, -1, 1), np.clip(row["action"][6], 0, 1)])
+                ys.append(np.r_[delta / MAX_JOINT_DELTA, np.clip(row["action"][6], 0, 1)])
                 episodes.append(eid)
                 tasks.append(task)
     return np.stack(xs), np.asarray(ys, np.float32), np.array(episodes), np.array(tasks)
@@ -132,6 +141,7 @@ def train(data, output, seed):
     result = {
         "source": UPSTREAM,
         "method": "Dust direct output perturbation, linear reassembly and Adam",
+        "arm_labels": "bounded deltas from the accumulated command, initialized to demonstration start",
         "seed": seed,
         "updates": updates,
         "draws": draws,
