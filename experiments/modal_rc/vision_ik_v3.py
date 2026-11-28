@@ -8,6 +8,7 @@ Zero `modal` imports; never branches on hidden `task_id` strings.
 from __future__ import annotations
 
 import math
+import re
 import os
 from pathlib import Path
 from typing import Any
@@ -73,6 +74,8 @@ LYING_BOLT_HOLD_DEPTH = 0.1295  # measured bolt axis depth along gripperframe +Z
 SAFETY_BOX_PLANES = ((2, -0.20, 1), (1, 0.45, -1), (1, -0.60, 1), (0, -0.50, 1), (0, 0.95, -1))
 SAFETY_BOX_BODIES = ("shoulder_link", "upper_arm_link", "forearm_link", "wrist_1_link", "wrist_2_link", "wrist_3_link", "tool0")
 BOX_GUARD_MARGIN = 0.02
+PRESS_STATES = ("DESCEND_GRASP", "CLOSE_GRIPPER", "DESCEND_PLACE", "DESCEND_PLACE_MID", "OPEN_GRIPPER")
+LEAD_CATCHUP_FRAC = 0.35
 NUT_ON_EDGE_ASPECT = 0.70  # top-down nut outline short/long below this = nut standing on a flat
 LAY_EDGE_NUTS = bool(os.environ.get("RC_LAY_NUT"))
 WASHER_RIM_PINCH_THRESH = 0.30  # washer grasp below this aperture = one finger in the hole (centre ~21 mm off)
@@ -380,6 +383,10 @@ class VisionIKPolicyV3(Policy):
                 return np.zeros(6, dtype=np.float64)
 
         tool0_cap = TOOL0_SPEED_CAP * float(np.clip(speed_scale, 0.25, 1.0))
+        q_meas_last = getattr(self, "_q_meas", None)
+        if q_meas_last is not None and self.state not in PRESS_STATES:
+            lead_v = float(np.linalg.norm(self._jt0[:, self.kin.dofs] @ (q_start - q_meas_last))) / CONTROL_DT
+            tool0_cap = max(0.05, tool0_cap - LEAD_CATCHUP_FRAC * lead_v)
         ratio = max(
             tool0_v / tool0_cap,
             tcp_v / TCP_SPEED_CAP,
@@ -477,6 +484,30 @@ class VisionIKPolicyV3(Policy):
                 return True
         return False
 
+    def _relabel_nut_by_size(self, part: Part3D) -> None:
+        """Fix M24/M30/M36 nut class from the wrist-measured across-flats when the goal seat follows the nut's size."""
+        af = getattr(self, "_nut_af_est", None)
+        if af is None:
+            return
+        nuts = [n for n, sp in PART_SPECS.items() if sp.get("kind") == "nut"]
+        best = min(nuts, key=lambda n: abs(af - float(PART_SPECS[n]["across_flats"])))
+        cur_err = abs(af - float(PART_SPECS[part.cls_name]["across_flats"]))
+        best_err = abs(af - float(PART_SPECS[best]["across_flats"]))
+        if os.environ.get("RC_DEBUG_NUT"):
+            print(f"  NUTSIZE af={af * 1000:.1f}mm cls={part.cls_name} best={best}")
+        if best == part.cls_name or cur_err - best_err < 0.003:
+            return
+        if re.search(r"m(24|30|36)\s*nut|nut\W{0,3}m(24|30|36)|(24|30|36)\s*mm\s*nut", self._instruction.lower()):
+            return
+        goal = self._active_goal()
+        old = part.cls_name
+        part.cls_name = best
+        if goal is not None and goal.part_cls == old:
+            goal.part_cls = best
+            if goal.seat_id == PART_SPECS[old].get("default_seat"):
+                goal.seat_id = str(PART_SPECS[best]["default_seat"])
+        print(f"  NUTRELABEL {old}->{best} af={af * 1000:.1f}mm seat={None if goal is None else goal.seat_id}")
+
     def _wrist_refine_part(
         self,
         images_b64: dict[str, str],
@@ -489,18 +520,25 @@ class VisionIKPolicyV3(Policy):
             return prev_part
         dets = self.vision.detect_views({"wrist": images_b64["wrist"]}, conf=0.18)
         parts = self.vision.estimate_parts_3d(dets, q_meas, self.fixture_pose)
-        same = [p for p in parts if p.cls_name == prev_part.cls_name]
+        prev_kind = PART_SPECS[prev_part.cls_name]["kind"]
+        same = [
+            p for p in parts
+            if p.cls_name == prev_part.cls_name or (prev_kind == "nut" and PART_SPECS.get(p.cls_name, {}).get("kind") == "nut")
+        ]
         if not same:
             return prev_part
         refined = min(same, key=lambda p: float(np.linalg.norm(p.pos[:2] - prev_part.pos[:2])))
         if float(np.linalg.norm(refined.pos[:2] - prev_part.pos[:2])) > 0.095:
             return prev_part
+        if prev_kind == "nut" and refined.cls_name != prev_part.cls_name:
+            refined.cls_name = prev_part.cls_name
         if PART_SPECS[refined.cls_name]["kind"] == "nut":
             hex_yaw = self._wrist_nut_flat_yaw(dets.get("wrist", []), q_meas, refined)
             if hex_yaw is not None:
                 if os.environ.get("RC_DEBUG_NUT"):
                     print(f"  NUTYAW {refined.cls_name} pca={refined.yaw:.3f} hex={hex_yaw:.3f}")
                 refined.yaw = hex_yaw
+            self._relabel_nut_by_size(refined)
         # Preserve standing flag from 3-view side-aspect detection (top-down wrist can't see side height)
         if prev_part.standing:
             refined.standing = True
@@ -511,6 +549,7 @@ class VisionIKPolicyV3(Policy):
         """Yaw of a nut flat normal (mod pi/3) from the 6-fold symmetry of its wrist mask outline."""
         assert self.vision is not None
         self._nut_on_edge = False
+        self._nut_af_est = None
         cam = self.vision.kin.wrist_camera(q_meas)
         z_plane = TABLE_Z + 2.0 * float(PART_SPECS[part.cls_name]["radius_z"])
         best = None
@@ -546,6 +585,8 @@ class VisionIKPolicyV3(Policy):
         self._nut_on_edge = min(rw, rh) < NUT_ON_EDGE_ASPECT * max(rw, rh)
         short_ang = math.radians(rang) + (0.0 if rw < rh else 0.5 * math.pi)
         self._nut_axis_yaw = _wrap_angle(short_ang)
+        if not self._nut_on_edge:
+            self._nut_af_est = math.sqrt(2.0 * abs(float(cv2.contourArea(xy.astype(np.float32)))) / math.sqrt(3.0))
         if os.environ.get("RC_DEBUG_NUT"):
             print(f"  NUTRECT w={rw:.1f} h={rh:.1f} ang={rang:.1f} on_edge={self._nut_on_edge} axis={self._nut_axis_yaw:.3f}")
         rel = xy - xy.mean(axis=0)
@@ -1082,10 +1123,12 @@ class VisionIKPolicyV3(Policy):
 
         proprio = obs.get("proprio", {})
         q_meas = np.asarray(proprio.get("joint_pos", HOME_Q), dtype=np.float64)
+        self._q_meas = q_meas
         gripper_meas = float(proprio.get("gripper", 1.0))
         images_b64: dict[str, str] = obs.get("images", {})
         goal_b64: dict[str, str] = obs.get("goal", {})
         instruction = str(obs.get("instruction", ""))
+        self._instruction = instruction
 
         # Run YOLO on goal views once per episode
         if self.goal_dets is None and goal_b64:

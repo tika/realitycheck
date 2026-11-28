@@ -633,6 +633,40 @@ def build_goal_graph(
             )
             ordered = True
 
+    # 3c. Washer over a hole and "insert the bolt through it", but goal views missed the bolt
+    wnode = next(
+        (
+            n for n in nodes
+            if PART_SPECS.get(n.part_cls, {}).get("kind") == "washer"
+            and FIXTURE_SEATS_LOCAL.get(n.seat_id, {}).get("kind") == "hole_vertical"
+        ),
+        None,
+    )
+    if (
+        wnode is not None
+        and "bolt" in instruction.lower()
+        and (hints["mentions_through"] or "insert" in instruction.lower())
+        and not any(PART_SPECS.get(n.part_cls, {}).get("kind") == "bolt" for n in nodes)
+    ):
+        bolts = [
+            p for p in (movable_cur or cur_parts)
+            if PART_SPECS.get(p.cls_name, {}).get("kind") == "bolt"
+            and washer_fits_bolt(wnode.part_cls, p.cls_name)
+            and not _is_on_fixture(fixture_pose, p.pos[:2], margin=0.015)
+        ]
+        if bolts:
+            b = max(bolts, key=lambda p: float(p.conf))
+            nodes.insert(
+                nodes.index(wnode) + 1,
+                GoalNode(
+                    part_cls=b.cls_name,
+                    seat_id=wnode.seat_id,
+                    on_part_cls=wnode.part_cls,
+                    part_hint_xy=b.pos[:2].copy(),
+                ),
+            )
+            ordered = True
+
     # 4. Instruction-based fallback if goal views were occluded/empty
     # The instruction is authoritative for washer-onto-bolt: goal-view 3D of an elevated washer is unreliable.
     onto_bolt_missing = hints["mentions_onto_bolt"] and not any(n.on_part_cls and not n.seat_id for n in nodes)
