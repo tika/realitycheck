@@ -22,7 +22,8 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build import SAFE_NAME, copy_frame  # noqa: E402  (the gallery builder's safe copy)
+from build import SAFE_NAME, copy_frame, read_log  # noqa: E402  (the gallery builder's safe copy)
+from shared import task_scores  # noqa: E402
 
 STALE_SECONDS = 180          # a run with no new episode for this long and no finish mark counts as stalled
 KINDS = (                    # (label, pattern on the command line): what a local process is
@@ -113,23 +114,32 @@ def runs(root: Path, live: Path) -> list[dict]:
     for folder in sorted((p for p in root.iterdir() if p.is_dir() and not p.is_symlink() and (p / "results.jsonl").is_file()),
                          key=lambda p: -(p / "results.jsonl").stat().st_mtime)[:12]:
         log = folder / "results.jsonl"
+        text = read_log(log)
+        if text is None:
+            continue
         rows = []
-        for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+        for line in text.splitlines():
             try:
                 rows.append(json.loads(line))
             except ValueError:
                 continue
         rows = [r for r in rows if isinstance(r, dict)]
         meta = {}
-        if (folder / "run.json").is_file():
-            try:
-                meta = json.loads((folder / "run.json").read_text(encoding="utf-8"))
-            except ValueError:
-                meta = {}
+        meta_path = folder / "run.json"
+        if meta_path.is_file() and not meta_path.is_symlink():
+            meta_text = read_log(meta_path)
+            if meta_text is not None:
+                try:
+                    loaded = json.loads(meta_text)
+                    meta = loaded if isinstance(loaded, dict) else {}
+                except ValueError:
+                    meta = {}
         updated = log.stat().st_mtime
-        started = meta.get("started") or min((f.stat().st_mtime for f in folder.iterdir()), default=updated)
-        finished = meta.get("finished")
-        expected = meta.get("expected")
+        # run.json can come from a teammate's branch: only numbers and short text leave this function
+        started = number(meta.get("started")) or min((f.stat().st_mtime for f in folder.iterdir()), default=updated)
+        finished = number(meta.get("finished"))
+        expected = number(meta.get("expected"))
+        expected = int(expected) if expected and 0 < expected <= 100_000 else None
         done = len(rows)
         state = "finished" if finished or (expected and done >= expected) else ("running" if now - updated < STALE_SECONDS else ("stalled" if meta else "finished"))
         if state != "running" and now - updated > 3600:
@@ -153,13 +163,14 @@ def runs(root: Path, live: Path) -> list[dict]:
                     if copy_frame(frame, live / f"{folder.name}.jpg") is not None:
                         preview = f"live/{folder.name}.jpg?t={int(updated)}"
         wins = sum(bool(r.get("success")) for r in rows)
-        out.append({"name": folder.name, "where": meta.get("where", "this Mac"), "gpu": meta.get("gpu", "none (CPU, local)"), "policy": meta.get("policy", ""),
+        out.append({"name": folder.name, "where": str(meta.get("where", "this Mac"))[:40], "gpu": str(meta.get("gpu", "none (CPU, local)"))[:40], "policy": str(meta.get("policy", ""))[:40],
                     "state": state, "done": done, "expected": expected, "success": wins, "stops": sum(bool(r.get("protective_stop")) for r in rows),
                     "started": started, "updated": updated, "elapsed_s": round((finished or (now if state == "running" else updated)) - started),
                     "remaining_s": round(remaining) if remaining is not None else None,
                     "seconds_per_episode": round((updated - started) / done, 1) if done else None,
                     "last": {"task": str(task)[:80], "seed": seed if isinstance(seed, int) else None, "success": bool(last.get("success")),
-                             "score": number(last.get("score")), "steps": number(last.get("steps"))} if last else None, "preview": preview})
+                             "score": number(last.get("score")), "steps": number(last.get("steps"))} if last else None, "preview": preview,
+                    "scores": task_scores(rows)})
     return out
 
 
@@ -213,6 +224,25 @@ def remote_runs(root: Path, repo: Path) -> list[dict]:
     return sorted(out, key=lambda r: -r["updated"])
 
 
+MAX_SHARED_BYTES, MAX_SHARED_FILES = 600_000_000, 20_000
+
+
+def small_enough(repo: Path, sha: str) -> bool:
+    """Is this commit's tree within the size and file-count caps? Read from the listing, before anything is unpacked."""
+    listing = subprocess.run(["git", "-C", str(repo), "ls-tree", "-r", "-l", sha], capture_output=True, text=True, timeout=60)
+    if listing.returncode != 0:
+        return False
+    total = files = 0
+    for line in listing.stdout.splitlines():
+        fields = line.split(None, 4)
+        if len(fields) < 5 or fields[1] != "blob" or not fields[3].isdigit():
+            return False          # links, submodules or anything unexpected: refuse the whole branch
+        total, files = total + int(fields[3]), files + 1
+        if total > MAX_SHARED_BYTES or files > MAX_SHARED_FILES:
+            return False
+    return True
+
+
 def pull_shared(root: Path, repo: Path) -> bool:
     """Bring in runs teammates pushed to their gallery/<name> branches; True if anything changed."""
     import io
@@ -229,8 +259,11 @@ def pull_shared(root: Path, repo: Path) -> bool:
         owner = ref.rsplit("/", 1)[-1]
         if not SAFE_NAME.fullmatch(owner) or seen.get(owner) == sha:
             continue
+        if not re.fullmatch(r"[0-9a-f]{40,64}", sha) or not small_enough(repo, sha):
+            seen[owner] = sha       # too big or unreadable: do not look at this commit again
+            continue
         archive = subprocess.run(["git", "-C", str(repo), "archive", "--format=tar", sha], capture_output=True, timeout=180)
-        if archive.returncode != 0 or len(archive.stdout) > 600_000_000:
+        if archive.returncode != 0 or len(archive.stdout) > 2 * MAX_SHARED_BYTES:
             continue
         staging = root / f".shared-staging-{owner}"
         shutil.rmtree(staging, ignore_errors=True)

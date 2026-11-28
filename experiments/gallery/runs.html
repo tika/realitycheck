@@ -1,74 +1,282 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>robot go brrrr: live runs</title>
+<meta name="robots" content="noindex, nofollow"><title>robot go brrrr: system</title>
 <style>
-:root { color-scheme: dark; --bg:#101418; --card:#1a2028; --line:#2c3642; --text:#efefef; --dim:#9c9c9c; --s1:#338ced; --good:#0aac23; --bad:#dc3c3d; --warn:#fbb315; }
-* { box-sizing:border-box; } body { margin:0; font:14px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
-header { padding:14px 18px; border-bottom:1px solid var(--line); } h1 { font-size:17px; margin:0 0 4px; }
-nav a { color:var(--text); margin-right:14px; text-decoration:none; border-bottom:2px solid transparent; padding-bottom:2px; } nav a.on { border-color:var(--s1); }
-.sub { color:var(--dim); font-size:12px; } main { padding:16px 18px 70px; max-width:1180px; } h2 { font-size:15px; margin:24px 0 6px; }
-.tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; }
-.tile { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 12px; } .tile b { display:block; font-size:22px; font-variant-numeric:tabular-nums; } .tile span { color:var(--dim); font-size:12px; }
-.run { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; margin-bottom:10px; display:grid; grid-template-columns:230px 1fr; gap:14px; }
-.run img { width:100%; border-radius:6px; display:block; aspect-ratio:16/9; object-fit:cover; background:#000; }
-.run h3 { margin:0 0 2px; font-size:14px; } .facts { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:4px 14px; margin-top:8px; font-size:13px; } .facts span { color:var(--dim); display:block; font-size:11px; }
-.bar { height:8px; background:#27303a; border-radius:4px; overflow:hidden; margin-top:8px; } .bar i { display:block; height:100%; background:var(--s1); border-radius:4px; }
-.state { display:inline-block; padding:0 7px; border-radius:4px; font-size:12px; font-weight:600; margin-left:6px; }
-.running { background:var(--s1); color:#04121f; } .finished { background:#27303a; color:var(--text); } .stalled { background:var(--warn); color:#2b1c00; }
-table { border-collapse:collapse; width:100%; font-size:13px; } th, td { text-align:left; padding:5px 9px; border-bottom:1px solid var(--line); } th { color:var(--dim); font-weight:500; } td.n { font-variant-numeric:tabular-nums; white-space:nowrap; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 12px; overflow-x:auto; }
-@media (max-width:640px) { .run { grid-template-columns:1fr; } }
+:root {
+  color-scheme: dark;
+  --bg: #101418;
+  --card: #1a2028;
+  --card-hi: #212934;
+  --line: #2c3642;
+  --grid: #27303a;
+  --text: #efefef;
+  --dim: #9c9c9c;
+  --s1: #338ced;
+  --s2: #e76624;
+  --s3: #00a888;
+  --good: #0aac23;
+  --bad: #dc3c3d;
+  --warn: #fbb315;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+body { font: 14px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
+a { color: var(--s1); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, .mono { font-family: var(--mono); font-size: 12px; }
+.num { font-variant-numeric: tabular-nums; }
+.sub { color: var(--dim); font-size: 12px; }
+
+.topbar { position: sticky; top: 0; z-index: 20; background: rgba(16, 20, 24, 0.96); border-bottom: 1px solid var(--line); }
+.topbar-inner { max-width: 1200px; margin: 0 auto; padding: 12px 18px 10px; }
+.brand-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand a { color: var(--text); font-size: 16px; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
+.brand-tag { font-size: 11px; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.topnav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.topnav a {
+  color: var(--dim); padding: 5px 11px; border-radius: 6px; font-size: 13px;
+  font-weight: 500; text-decoration: none; border: 1px solid transparent;
+}
+.topnav a:hover { color: var(--text); background: var(--card); text-decoration: none; }
+.topnav a.on { color: var(--text); background: var(--card); border-color: var(--line); box-shadow: inset 0 -2px 0 var(--s1); }
+.subbar { margin-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--dim); font-size: 12px; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: var(--dim); }
+.dot.good { background: var(--good); }
+.dot.warn { background: var(--warn); }
+
+main { max-width: 1200px; margin: 0 auto; padding: 18px 18px 72px; }
+h2 { font-size: 15px; font-weight: 600; margin: 24px 0 8px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 24px 0 8px; }
+.section-head h2 { margin: 0; }
+
+.banner {
+  background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--warn);
+  border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px;
+}
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.tile .k { color: var(--dim); font-size: 12px; display: block; }
+.tile .v { font-size: 22px; font-weight: 700; display: block; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tile .s { color: var(--dim); font-size: 12px; display: block; margin-top: 3px; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--dim); font-weight: 500; font-size: 12px; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+
+.live-run {
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  padding: 12px 14px; margin-bottom: 10px;
+  display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px; align-items: center;
+}
+.live-run img { width: 100%; border-radius: 6px; display: block; aspect-ratio: 16/9; object-fit: cover; background: #000; border: 1px solid var(--line); }
+.thumb-empty {
+  width: 100%; aspect-ratio: 16/9; border-radius: 6px; background: var(--bg);
+  border: 1px dashed var(--line); display: flex; align-items: center; justify-content: center;
+  color: var(--dim); font-size: 11px;
+}
+.run-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.state-pill {
+  display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px;
+  font-weight: 600; text-transform: capitalize;
+}
+.st-running { background: rgba(51, 140, 237, 0.22); color: #8ec1f7; }
+.st-scored { background: rgba(10, 172, 35, 0.18); color: #6ae27c; }
+.st-stalled { background: rgba(251, 179, 21, 0.2); color: #ffd166; }
+.st-neutral { background: #27303a; color: var(--dim); }
+
+.prog-bar { height: 7px; background: var(--grid); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.prog-bar i { display: block; height: 100%; background: var(--s1); border-radius: 999px; }
+.prog-bar.stalled i { background: var(--warn); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 6px 14px; margin-top: 10px; font-size: 13px; }
+.facts span { color: var(--dim); display: block; font-size: 11px; }
+
+.empty { background: var(--card); border: 1px dashed var(--line); border-radius: 8px; padding: 20px; text-align: center; color: var(--dim); }
+
+@media (max-width: 640px) {
+  .topbar-inner { padding: 10px 12px 8px; }
+  main { padding: 12px 12px 56px; }
+  .brand-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .tiles, .live-run, .facts { grid-template-columns: 1fr; }
+}
 </style></head><body>
-<header><h1>robot go brrrr: live runs</h1>
-<nav><a href="index.html">Run gallery</a><a href="benchmark.html">Benchmark</a><a class="on" href="runs.html">Live runs</a></nav>
-<div class="sub" id="fresh">Loading.</div></header>
+<header class="topbar"><div class="topbar-inner">
+  <div class="brand-row">
+    <div class="brand"><a href="index.html">robot go brrrr</a><span class="brand-tag">team dashboard</span></div>
+    <nav class="topnav" aria-label="Primary">
+      <a href="index.html">Policy runs</a>
+      <a href="benchmark.html">Leaderboard</a>
+      <a href="benchmark.html#capabilities">Capabilities</a>
+      <a class="on" href="runs.html">System</a>
+    </nav>
+  </div>
+  <div class="subbar">
+    <span>Machines, local processes, Modal containers, and collector health. Refreshes every 10 seconds.</span>
+    <span id="fresh"><span class="dot"></span>Loading...</span>
+  </div>
+</div></header>
+
 <main>
-<div class="tiles" id="tiles"></div>
-<h2>Runs</h2><div id="runs"></div>
-<h2>Modal apps running</h2><div class="card"><table id="modal"></table></div>
-<h2>Machines</h2><div id="machines"></div>
-<p class="sub">Covers Keanu's Mac and Keanu's Modal workspace. Other machines appear here once their agents publish a status file; ask on the team bus.</p>
+  <div id="status-banner"></div>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="section-head">
+    <h2>Machines &amp; local processes</h2>
+    <span class="sub">Covers Keanu's Mac and Keanu's Modal workspace. Other machines appear via coord/share_run.py.</span>
+  </div>
+  <div id="machines"><div class="empty">Loading machine status...</div></div>
+
+  <div class="section-head"><h2>Modal apps running</h2></div>
+  <div class="card table-wrap"><table id="modal"></table></div>
+
+  <div class="section-head">
+    <h2>Live runs feed (last hour)</h2>
+    <a class="sub" href="index.html">Open Policy runs home for scores &amp; replays -></a>
+  </div>
+  <div id="runs"></div>
 </main>
+
 <script>
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const span = s => { if (s == null) return "n/a"; s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : m ? `${m} min ${s % 60} s` : `${s} s`; };
-const clock = t => t ? new Date(t * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", second: "2-digit"}) : "n/a";
-async function load() {
-  let d;
-  try { d = await (await fetch("status.json?t=" + Date.now(), {cache: "no-store"})).json(); }
-  catch (e) { document.getElementById("fresh").textContent = "No status yet: the collector is not publishing."; return; }
-  const age = Date.now() / 1000 - d.at;
-  document.getElementById("fresh").innerHTML = `Status from ${clock(d.at)} (${span(age)} ago)` + (age > 120 ? ' <b style="color:var(--warn)">stale: collector stopped?</b>' : "") + ". Refreshes every 10 seconds.";
-  const active = d.runs.filter(r => r.state === "running"), sub = d.submission || {}, latest = sub.latest || {};
-  const slot = sub.next_slot ? sub.next_slot - Date.now() / 1000 : null;
-  document.getElementById("tiles").innerHTML = [
-    [active.length, "runs in progress"], [d.modal.length, "Modal apps running"],
-    [latest.id ? "#" + latest.id + " " + (latest.score_total != null ? Number(latest.score_total).toFixed(2) : latest.state) : "n/a", "latest judged run"],
-    [slot == null ? "n/a" : slot <= 0 ? "open now" : span(slot), "until next submission slot"],
-  ].map(t => `<div class="tile"><b>${esc(t[0])}</b><span>${esc(t[1])}</span></div>`).join("");
-  document.getElementById("runs").innerHTML = d.runs.map(r => {
-    const frac = r.expected ? Math.min(1, r.done / r.expected) : (r.state === "finished" ? 1 : 0), last = r.last || {};
-    return `<div class="run"><div>${r.preview ? `<img src="${esc(r.preview)}" alt="">` : '<div class="sub">no frame yet</div>'}<div class="sub">latest finished episode</div></div><div>
-      <h3>${esc(r.name)}<span class="state ${esc(r.state)}">${esc(r.state)}</span></h3>
-      <div class="sub">${esc(r.where)}${r.policy ? " · policy " + esc(r.policy) : ""}</div>
-      <div class="bar"><i style="width:${(frac * 100).toFixed(1)}%"></i></div>
-      <div class="facts">
-        <div><span>episodes</span>${r.done}${r.expected ? " of " + r.expected : ""}</div>
-        <div><span>successes</span>${r.success} (${r.done ? Math.round(100 * r.success / r.done) : 0}%)</div>
-        <div><span>protective stops</span>${r.stops}</div>
-        <div><span>elapsed</span>${span(r.elapsed_s)}</div>
-        <div><span>remaining (estimate)</span>${r.state === "running" ? span(r.remaining_s) : "done"}</div>
-        <div><span>per episode</span>${r.seconds_per_episode != null ? r.seconds_per_episode + " s" : "n/a"}</div>
-        <div><span>rendering</span>${esc(r.gpu)}</div>
-        <div><span>last episode</span>${last.task ? esc(last.task) + " seed " + esc(last.seed) + (last.success ? ", success " + esc(last.score) : ", not completed") : "n/a"}</div>
-        <div><span>last update</span>${clock(r.updated)}</div>
-      </div></div></div>`; }).join("") || '<div class="sub">No runs in the last hour.</div>';
-  document.getElementById("modal").innerHTML = "<tr><th>App</th><th>State</th><th>Containers</th><th>Created</th></tr>" +
-    (d.modal.map(a => `<tr><td>${esc(a.name)}</td><td>${esc(a.state)}</td><td class="n">${esc(a.containers)}</td><td class="n">${esc(a.created)}</td></tr>`).join("") || '<tr><td colspan="4" class="sub">None running.</td></tr>');
-  document.getElementById("machines").innerHTML = d.machines.map(m => `<div class="card" style="margin-bottom:10px"><b>${esc(m.name)}</b>
-    <span class="sub"> · ${m.cpus} cores, load ${m.load_1m} · memory ${m.memory_available_gb} of ${m.memory_gb} GB available · swap in use ${m.swap_used_gb ?? "n/a"} GB</span>
-    <table style="margin-top:6px"><tr><th>Process</th><th>Detail</th><th>Running for</th><th>Memory</th></tr>` +
-    m.processes.map(p => `<tr><td>${esc(p.kind)}</td><td>${esc(p.detail)}</td><td class="n">${esc(p.elapsed)}</td><td class="n">${p.memory_mb ? (p.memory_mb >= 1024 ? (p.memory_mb / 1024).toFixed(1) + " GB" : p.memory_mb + " MB") : ""}</td></tr>`).join("") + "</table></div>").join("");
+const STATE_CLS = { running: "st-running", finished: "st-scored", scored: "st-scored", stalled: "st-stalled" };
+
+function span(s) {
+  if (s == null || !Number.isFinite(s)) return "n/a";
+  s = Math.max(0, Math.round(s));
+  const m = Math.floor(s / 60), h = Math.floor(m / 60);
+  return h ? `${h} h ${m % 60} min` : m ? `${m} min ${s % 60} s` : `${s} s`;
 }
-load(); setInterval(load, 10000);
+
+function approxLeft(s) {
+  if (s == null || !Number.isFinite(s)) return "";
+  s = Math.max(0, Math.round(s));
+  if (s < 45) return "under 1 min left";
+  const m = Math.round(s / 60);
+  if (m < 60) return `about ${m} min left`;
+  const h = Math.floor(m / 60), rm = m % 60;
+  return rm ? `about ${h} h ${rm} min left` : `about ${h} h left`;
+}
+
+function progressText(r) {
+  const done = Number(r.done || 0), exp = r.expected != null ? Number(r.expected) : null;
+  if (r.state === "stalled") return exp ? `${done} of ${exp} episodes, stalled` : `${done} episodes, stalled`;
+  if (r.state === "finished") return exp ? `${done} of ${exp} episodes, finished` : `${done} episodes, finished`;
+  if (exp) {
+    if (done === 0) return `0 of ${exp} episodes, waiting for first episode`;
+    const left = approxLeft(r.remaining_s);
+    return left ? `${done} of ${exp} episodes, ${left}` : `${done} of ${exp} episodes`;
+  }
+  return `${done} episodes done`;
+}
+
+function clock(t) {
+  return t ? new Date(t * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", second: "2-digit"}) : "n/a";
+}
+
+async function load() {
+  const freshEl = document.getElementById("fresh");
+  const bannerEl = document.getElementById("status-banner");
+  let d;
+  try {
+    const resp = await fetch("status.json?t=" + Date.now(), {cache: "no-store"});
+    if (!resp.ok) throw new Error("http " + resp.status);
+    d = await resp.json();
+  } catch (e) {
+    freshEl.innerHTML = '<span class="dot warn"></span>Collector not publishing';
+    bannerEl.innerHTML = '<div class="banner"><b>No live status yet:</b> <code>status.json</code> is missing or unreachable. Start <code>experiments/gallery/status.py</code> to publish live telemetry.</div>';
+    document.getElementById("tiles").innerHTML = "";
+    document.getElementById("machines").innerHTML = '<div class="empty">No machine data while collector is offline.</div>';
+    document.getElementById("modal").innerHTML = '<tr><td class="sub">Unavailable.</td></tr>';
+    document.getElementById("runs").innerHTML = '<div class="empty">No live run data.</div>';
+    return;
+  }
+
+  const age = Math.max(0, Date.now() / 1000 - Number(d.at || 0));
+  const stale = age > 120;
+  freshEl.innerHTML = stale
+    ? `<span class="dot warn"></span>Stale: ${esc(span(age))} ago`
+    : `<span class="dot good"></span>Updated ${esc(clock(d.at))} (${esc(span(age))} ago)`;
+  bannerEl.innerHTML = stale
+    ? `<div class="banner"><b>Collector looks stale:</b> last status snapshot was at ${esc(clock(d.at))} (${esc(span(age))} ago). Check whether <code>status.py</code> stopped.</div>`
+    : "";
+
+  const runs = Array.isArray(d.runs) ? d.runs : [];
+  const modalApps = Array.isArray(d.modal) ? d.modal : [];
+  const machines = Array.isArray(d.machines) ? d.machines : [];
+  const active = runs.filter(r => r.state === "running");
+  const stalled = runs.filter(r => r.state === "stalled");
+  const sub = d.submission || {}, latest = sub.latest || {};
+  const slot = sub.next_slot ? sub.next_slot - Date.now() / 1000 : null;
+  const latestHref = latest.id ? "index.html#run=" + encodeURIComponent("judged-" + latest.id) : "";
+  const latestVal = latest.id
+    ? `<a href="${esc(latestHref)}">#${esc(latest.id)} ${esc(latest.score_total != null ? Number(latest.score_total).toFixed(2) : latest.state)}</a>`
+    : "n/a";
+
+  document.getElementById("tiles").innerHTML = [
+    ["Runs in progress", esc(String(active.length)), stalled.length ? esc(stalled.length + " stalled") : "from status.json"],
+    ["Modal apps running", esc(String(modalApps.length)), "ephemeral & active"],
+    ["Latest judged run", latestVal, esc(latest.state || "no snapshot")],
+    ["Next submission slot", esc(slot == null ? "n/a" : slot <= 0 ? "open now" : span(slot)), "hourly submission cadence"]
+  ].map(t => `<div class="tile"><span class="k">${esc(t[0])}</span><span class="v">${t[1]}</span><span class="s">${t[2]}</span></div>`).join("");
+
+  document.getElementById("machines").innerHTML = machines.map(m => {
+    const procs = Array.isArray(m.processes) ? m.processes : [];
+    const rows = procs.map(p =>
+      `<tr><td>${esc(p.kind)}</td><td>${esc(p.detail)}</td><td class="n">${esc(p.elapsed)}</td><td class="n">${p.memory_mb ? (p.memory_mb >= 1024 ? (Number(p.memory_mb) / 1024).toFixed(1) + " GB" : Number(p.memory_mb) + " MB") : "--"}</td></tr>`
+    ).join("") || '<tr><td colspan="4" class="sub">No tracked processes running.</td></tr>';
+    return `<div class="card" style="margin-bottom:10px">
+      <div class="run-head">
+        <b>${esc(m.name)}</b>
+        <span class="sub">${Number(m.cpus)} cores · load ${esc(m.load_1m)} · memory ${esc(m.memory_available_gb)} of ${esc(m.memory_gb)} GB free · swap ${esc(m.swap_used_gb ?? "n/a")} GB</span>
+      </div>
+      <div class="table-wrap" style="margin-top:8px">
+        <table><tr><th>Process</th><th>Detail</th><th class="n">Running for</th><th class="n">Memory</th></tr>${rows}</table>
+      </div>
+    </div>`;
+  }).join("") || '<div class="empty">No machines reporting.</div>';
+
+  document.getElementById("modal").innerHTML =
+    '<tr><th>App</th><th>State</th><th class="n">Containers</th><th class="n">Created</th></tr>' +
+    (modalApps.map(a =>
+      `<tr><td>${esc(a.name || "(ephemeral app)")}</td><td>${esc(a.state)}</td><td class="n">${esc(a.containers)}</td><td class="n">${esc(a.created)}</td></tr>`
+    ).join("") || '<tr><td colspan="4" class="sub">No Modal apps running.</td></tr>');
+
+  document.getElementById("runs").innerHTML = runs.map(r => {
+    const frac = r.expected ? Math.min(1, Number(r.done || 0) / Number(r.expected)) : (r.state === "finished" ? 1 : 0);
+    const last = r.last || {};
+    const stCls = STATE_CLS[r.state] || "st-neutral";
+    const href = "index.html#run=" + encodeURIComponent("practice-" + r.name);
+    const proj = r.scores && r.scores.projection ? r.scores.projection.total.toFixed(1) + " proj." : "";
+    return `<div class="live-run">
+      <div>${r.preview ? `<img src="${esc(r.preview)}" alt="">` : '<div class="thumb-empty">no frame yet</div>'}</div>
+      <div>
+        <div class="run-head">
+          <a href="${esc(href)}" style="font-weight:600;font-size:14px">${esc(r.name)}</a>
+          <span class="state-pill ${stCls}">${esc(r.state)}</span>
+          ${proj ? `<span class="sub num">· ${esc(proj)}</span>` : ""}
+        </div>
+        <div class="sub">${esc(r.where)}${r.policy ? " · policy " + esc(r.policy) : ""} · ${esc(progressText(r))}</div>
+        <div class="prog-bar ${r.state === "stalled" ? "stalled" : ""}"><i style="width:${(frac * 100).toFixed(1)}%"></i></div>
+        <div class="facts">
+          <div><span>episodes</span>${Number(r.done || 0)}${r.expected ? " of " + Number(r.expected) : ""}</div>
+          <div><span>successes</span>${Number(r.success || 0)} (${r.done ? Math.round(100 * Number(r.success || 0) / Number(r.done)) : 0}%)</div>
+          <div><span>protective stops</span>${Number(r.stops || 0)}</div>
+          <div><span>elapsed</span>${esc(span(r.elapsed_s))}</div>
+          <div><span>per episode</span>${r.seconds_per_episode != null ? esc(r.seconds_per_episode) + " s" : "n/a"}</div>
+          <div><span>rendering</span>${esc(r.gpu || "CPU")}</div>
+          <div><span>last episode</span>${last.task ? esc(last.task) + " #" + esc(last.seed) + (last.success ? " (ok " + esc(last.score) + ")" : " (missed)") : "n/a"}</div>
+          <div><span>last update</span>${esc(clock(r.updated))}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join("") || '<div class="empty">No live or recent practice runs in the last hour.</div>';
+}
+
+load();
+setInterval(load, 10000);
 </script></body></html>
