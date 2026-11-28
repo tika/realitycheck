@@ -32,7 +32,8 @@ WEIGHTS = Path(os.path.expanduser(os.environ.get("RC_WEIGHTS_DIR", "~/Desktop/ha
 PROFILE = Path(os.path.expanduser("~/Desktop/hackathons/rc-data/wide_profile"))
 PRACTICE = Path(os.path.expanduser("~/Desktop/hackathons/rc-data/practice_tasks"))  # matrix.py output (PR #20)
 
-_LOCAL_ONLY = {"RC_WEIGHTS_DIR", "RC_ENGINE_SRC", "RC_EVAL_GPU"}
+_LOCAL_ONLY = {"RC_WEIGHTS_DIR", "RC_ENGINE_SRC", "RC_EVAL_GPU", "RC_MAX_CONTAINERS"}
+MAX_CONTAINERS = int(os.environ.get("RC_MAX_CONTAINERS", "3"))   # concurrent containers of this client (team cap: 8 in total)
 EVAL_GPU = os.environ.get("RC_EVAL_GPU", "")  # e.g. L40S: EGL rendering, about 10x faster than OSMesa on CPU
 GL = {"MUJOCO_GL": "egl", "PYOPENGL_PLATFORM": "egl", "NVIDIA_DRIVER_CAPABILITIES": "all"} if EVAL_GPU else \
      {"MUJOCO_GL": "osmesa", "PYOPENGL_PLATFORM": "osmesa"}
@@ -64,7 +65,7 @@ for _sub in ("ring_act", "pocket_act", "stack_act", "stack_goal", "lean_stack"):
 app = modal.App("rc-policy-eval-cr", image=image)
 
 
-@app.function(cpu=4, memory=8192, timeout=3600, gpu=EVAL_GPU or None)
+@app.function(cpu=4, memory=8192, timeout=3600, gpu=EVAL_GPU or None, max_containers=MAX_CONTAINERS)
 def run(jobs: list, profile: str, entry: str, practice: bool = False, record: int = 0) -> list[dict]:
     import subprocess
     import time

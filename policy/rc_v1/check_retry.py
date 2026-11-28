@@ -43,10 +43,12 @@ HOME_STEPS = 60          # a usual return to the home look pose (its stage allow
 RETRY_STEPS = {"hole": 380, "pocket": 340, "tray": 260, "stand": 340}
 NEAR_ATTEMPT = 0.10      # metres: the part seen again this close to where it was picked (or laid down) ...
 NEAR_SEAT = 0.30         # ... or this close to its seat is the same part
+BLOCKED_MOVE = 0.03      # a pick that stopped on the way (timeout) is retried only if its part moved this far
 FOOT_MARGIN = 0.02       # metres outside the block footprint: on the table
 TRAY_MARGIN = 0.01
 DROP_OUT = 0.09          # C2: lay a leaning bolt down this far out from the block face it leans on
 DROP_CLEAR = 0.07        # C2: the laid bolt's middle at least this far outside the block footprint
+NO_LEAN_LAY = ("bolt_m16x50",)
 REACH = (0.33, 0.84)     # C2: drop spots between these distances from the base, x below 0.86
 
 
@@ -63,6 +65,7 @@ def _state(st):
     if not hasattr(st, "cr_retries"):
         st.cr_retries, st.cr_attempt_xy, st.cr_attempt_pid, st.cr_laid = {}, {}, {}, {}
         st.cr_retrying, st.cr_lay_pending, st.cr_checks, st.cr_log, st.cr_resume = False, None, 0, [], None
+        st.cr_mark, st.cr_blocked = 0, {}
     return st
 
 
@@ -126,12 +129,25 @@ def take_over(pol, st) -> bool:
         return False
     _state(st)
     gi = st.gi
-    if st.target is not None and st.phase in ("place", "pick"):    # the goal moved (or tried to move) its part
+    moved = st.phase in ("place", "pick")
+    log = st.mover.log[st.cr_mark:] if st.mover is not None else []
+    st.cr_mark = len(st.mover.log) if st.mover is not None else 0
+    aborted = bool(log) and log[-1].get("end") == "timeout"      # a "reached" stage timed out: the plan stopped
+    closed = any("close" in str(e.get("stage", "")) for e in log)
+    if st.target is not None and moved:    # the goal moved (or tried to move) its part
         laid = st.cr_lay_pending == gi
         st.cr_attempt_xy[gi] = np.asarray(st.cr_laid[gi] if laid else st.target.xy, float)[:2]
         st.cr_attempt_pid[gi] = st.target.part_id
-    moved = st.phase in ("place", "pick")
+        if aborted and not closed:     # stopped on the way to the part (blocked): the same pick would block again
+            st.cr_blocked[gi] = True
     st.cr_lay_pending = None
+    if moved and aborted and closed:
+        # The plan stopped after the fingers closed: the part may still be in the hand. Going home would carry it
+        # away from its seat (bore_16 7: partial credit 2.7 -> 0.8); hold there as before.
+        st.notes.append(f"check: goal {gi} stopped at {log[-1].get('stage')} after the grasp; holding as before")
+        st.gi = len(st.goals) - 1
+        st.phase = "hold"
+        return True
     last = gi + 1 >= len(st.goals)
     if not st.cr_retrying:
         if last:
@@ -227,6 +243,10 @@ def _check_look(pol, st, obs, q, upto: int):
         d_seat = float(np.linalg.norm(est.xy - seat)) if seat is not None else np.inf
         if attempted:
             d_try = float(np.linalg.norm(est.xy - st.cr_attempt_xy[i]))
+            if st.cr_blocked.get(i) and d_try < BLOCKED_MOVE:
+                st.notes.append(f"check: goal {i}: its pick was blocked on the way and {est.part_id} has not moved "
+                                f"({d_try * 1000:.0f} mm): not retried")
+                continue
             if d_try > NEAR_ATTEMPT and d_seat > NEAR_SEAT:
                 st.notes.append(f"check: goal {i}: {est.part_id} {d_try * 1000:.0f} mm from the attempt, "
                                 f"{d_seat * 1000:.0f} mm from the seat: not the same part")
@@ -255,6 +275,8 @@ def lay_down(pol, st, q, tgt, why: str):
     pose = getattr(tgt, "pose", None)
     if st.gi in st.cr_laid or pose not in (bs.STANDING, bs.LEANING) or tgt.part_id not in bs.DRAWINGS:
         return None
+    if pose == bs.LEANING and tgt.part_id in NO_LEAN_LAY:
+        return None   # the leaning grasp's descent on a short M16 met the block: 233-268 N (stand_16 0, 7)
     if steps_left(st) < 300 + HOME_STEPS + RETRY_STEPS["hole"] // 2:
         return None
     plan = bs.plan_standing_bolt if pose == bs.STANDING else bs.plan_leaning_bolt
@@ -297,3 +319,41 @@ def _drop_spots(st, tgt) -> list:
                 and REACH[0] <= r <= REACH[1] and p[0] <= 0.86 and -0.50 <= p[1] <= 0.36):
             out.append(p)
     return out[:3]
+
+
+# ---------------------------------------------------------------------------------------------- C2: no fixture
+FIXTURE_FALLBACK = os.environ.get("RC_FIXTURE_FALLBACK", "1") == "1"
+FALLBACK_CONFS = (0.3, 0.15)   # keypoint confidences tried when none reaches the look's 0.5
+FALLBACK_IOU = 0.85            # the wrist-view silhouette must confirm the pose this well (the refiner's own bar)
+
+
+def _wrist_iou(refiner, rgb, cam, pose) -> float:
+    from .fixture_refine import _observe, _project
+    projected = _project(refiner.boxes, cam, pose)
+    mask = _observe(rgb, projected)
+    return 0.0 if mask is None else float(mask.iou(projected))
+
+
+def fixture_fallback(pol, st, views, nominal, kps):
+    """C2: the look found no fixture (fewer than 3 keypoints at 0.5): the keypoints at lower confidence, each pose
+    refined on the exact wrist view and kept only when the block's cyan silhouette confirms it (IoU >= 0.85)."""
+    if not (NEVER_DECLINE and FIXTURE_FALLBACK and plain(pol)) or getattr(pol, "fixture_refiner", None) is None:
+        return None
+    rgb, cam = views.get("wrist"), nominal.get("wrist")
+    if rgb is None or cam is None:
+        return None
+    best = None
+    for conf in FALLBACK_CONFS:
+        try:
+            pose = pol.perc.fixture_pose(views, nominal, min_conf=conf, keypoints=kps)
+            if pose is None:
+                continue
+            fitted = pol.fixture_refiner.fit_pose(rgb, cam, pose)
+            iou = _wrist_iou(pol.fixture_refiner, rgb, cam, fitted)
+        except Exception as exc:   # a fallback only
+            st.notes.append(f"fixture fallback at keypoint conf {conf} failed ({type(exc).__name__}: {exc})")
+            continue
+        st.notes.append(f"fixture fallback: keypoints at conf {conf}: wrist silhouette IoU {iou:.2f}")
+        if iou >= FALLBACK_IOU and (best is None or iou > best[0]):
+            best = (iou, fitted)
+    return None if best is None else tuple(float(v) for v in best[1])
