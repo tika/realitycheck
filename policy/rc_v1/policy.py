@@ -798,6 +798,7 @@ class NataliePolicyV1(Policy):
                 return self._out(a)
             if VERIFY and self._start_verify(st, obs, q, opening):
                 return self._act(st, obs)
+            return self._goal_done(st, obs)
 
         if st.phase == "verify":
             a = st.mover.action(q, opening, st.q_cmd)
@@ -810,10 +811,14 @@ class NataliePolicyV1(Policy):
                 st.mover.load([Stage("home", self.home_point, self.home_rot, 1.0, 220, "reached")])
                 st.phase = "survey_home"
                 return self._act(st, obs)
-            st.done_goals.append(st.target.part_id)
-            self._next_goal(st)
-            if st.phase == "go_look":
-                return self._act(st, obs)
+            return self._goal_done(st, obs)
+        return self._hold()
+
+    def _goal_done(self, st: EpisodeState, obs) -> dict:
+        st.done_goals.append(st.target.part_id)
+        self._next_goal(st)
+        if st.phase == "go_look":
+            return self._act(st, obs)
         return self._hold()
 
     # ------------------------------------------------------------------ survey, then act
