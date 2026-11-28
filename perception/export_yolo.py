@@ -42,16 +42,21 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=str(DEFAULT_ROOT))
     ap.add_argument("--out", required=True)
+    ap.add_argument("--all-train", action="store_true",
+                    help="extra data rendered for training only: every 10th start to val, the rest to train")
     ap.add_argument("--min-px", type=int, default=15)
     a = ap.parse_args()
     root, out = Path(os.path.expanduser(a.data)), Path(os.path.expanduser(a.out))
     cls = {n: i for i, n in enumerate(CLASSES)}
     counts = {}
+    every = load_labels(root)
     for split in ("train", "val", "test"):
         (out / "images" / split).mkdir(parents=True, exist_ok=True)
         (out / "labels" / split).mkdir(parents=True, exist_ok=True)
         n = 0
-        for f in frames(load_labels(root, split), CAMERAS, root):
+        rows = ([r for r in every if (r["seed"] % 10 == 0) == (split == "val")] if split != "test" else []) \
+            if a.all_train else load_labels(root, split)
+        for f in frames(rows, CAMERAS, root):
             stem = f"{f.label['id']}__{f.camera}"
             src = root / "images" / f"{stem}.jpg"
             dst = out / "images" / split / f"{stem}.jpg"
