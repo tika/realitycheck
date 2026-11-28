@@ -232,8 +232,6 @@ class VLAPolicy(Policy):
         for attr in ("attn_implementation", "attention_implementation"):
             if hasattr(policy_cfg, attr):
                 setattr(policy_cfg, attr, "sdpa")
-        if hasattr(policy_cfg, "dtype"):
-            policy_cfg.dtype = "bfloat16"
         if hasattr(policy_cfg, "tokenizer_name_or_path") and tok_dir.is_dir():
             policy_cfg.tokenizer_name_or_path = str(tok_dir)
 
@@ -497,15 +495,15 @@ class VLAPolicy(Policy):
             x=self.fixture_pose.x, y=self.fixture_pose.y, yaw=self.fixture_pose.yaw
         )
         fb.goal_dets = self.goal_dets
-        fb.goals = [
+        fb.plan = [
             GoalItem(
                 part_cls=node.part_cls,
                 seat_id=node.seat_id or "tray",
                 part_hint_xy=node.part_hint_xy,
             )
         ]
-        fb.goal_idx = 0
-        fb._set_state("PLAN_GOAL")
+        fb.plan_idx = 0
+        fb._set_state("SCAN_PERCEIVE")
         self.in_ik_fallback = True
         print(
             f"[vla_policy] Subtask {self.subtask_idx} ({node.part_cls}->{node.seat_id or node.on_part_cls}) "
@@ -526,7 +524,7 @@ class VLAPolicy(Policy):
         )
         # Keep q_target synced with what IK fallback emitted
         self.q_target = fb.q_target.copy()
-        if fb.state == "DONE":
+        if fb.state in ("HOLD", "DONE"):
             self.in_ik_fallback = False
             self.subtask_idx += 1
             self.subtask_start_step = int(obs.get("step", 0))
@@ -588,11 +586,12 @@ class VLAPolicy(Policy):
                 self.vla.reset()
                 node = self._active_node()
 
-        # Check stall (> 150 steps on same subtask) -> fall back to IK primitive
+        # Check stall (> 400 steps on same subtask, unless disabled via RC_DISABLE_IK_FALLBACK=1)
         if (
-            node is not None
+            os.environ.get("RC_DISABLE_IK_FALLBACK") != "1"
+            and node is not None
             and not self.in_ik_fallback
-            and (step - self.subtask_start_step) > STALL_FALLBACK_STEPS
+            and (step - self.subtask_start_step) > max(STALL_FALLBACK_STEPS, 400)
         ):
             self._start_ik_fallback_for_node(node, obs)
 
