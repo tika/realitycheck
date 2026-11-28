@@ -40,7 +40,8 @@ image = (
           "RC_WRIST_CLASSICAL": os.environ.get("RC_WRIST_CLASSICAL", "1"),
           "RC_FIXTURE_REFINE": os.environ.get("RC_FIXTURE_REFINE", "1"),
           "RC_NUT_EDGE_LOOK": os.environ.get("RC_NUT_EDGE_LOOK", "1"),
-          "RC_BOLT_RELOOK": os.environ.get("RC_BOLT_RELOOK", "1")})
+          "RC_BOLT_RELOOK": os.environ.get("RC_BOLT_RELOOK", "1"),
+          "RC_ALIGN_HOVER": os.environ.get("RC_ALIGN_HOVER", "1")})
     .add_local_dir(str(ENGINE / "rc_engine"), "/engine/rc_engine", ignore=["__pycache__"])
     .add_local_dir(str(REPO / "policy"), "/repo/policy", ignore=["__pycache__"])
     .add_local_dir(str(REPO / "rc_sdk" / "rc_sdk"), "/repo/rc_sdk", ignore=["__pycache__"])

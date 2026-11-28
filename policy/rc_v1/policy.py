@@ -111,6 +111,10 @@ WORDS_WIN = frozenset((
     "seat the smaller bolt in its matching hole and the nut in its matching hex pocket",
 ))
 PICTURE_PICK_RADIUS = 0.06   # metres: among several candidates, the one this close to where the pictures saw the part move from
+# After the wrist refine, an align stage over the refined pinch at hover height before the descent (RC_ALIGN_HOVER=0 off).
+ALIGN_HOVER = os.environ.get("RC_ALIGN_HOVER", "1") == "1"
+ALIGN_MIN_SHIFT = 0.015   # metres of refine before the align stage is used
+ALIGN_MIN_TURN = 0.17     # radians (10 deg) of jaw turn before it is used (not for washers: any yaw grips them)
 
 
 def weights_dir() -> Path:
@@ -680,12 +684,25 @@ class NataliePolicyV1(Policy):
                     again.flat_yaw = st.target.flat_yaw
                 st.notes.append(f"goal {st.gi}: refined by {np.linalg.norm(again.xy - st.target.xy) * 1000:.0f} mm")
                 st.target = again
+            align = []
             if goal["seat"] == "pocket" and st.target.part_id in LARGE_NUTS:
                 stages = nut_pick_stages(self.kin, q, st.target)
             else:
-                stages = pick_stages(self.kin, q, *self._pinch(goal, st.target))[1:]
+                full = pick_stages(self.kin, q, *self._pinch(goal, st.target))
+                stages = full[1:]
+                self.kin.set_joints(q)
+                moved = float(np.linalg.norm(self.kin.grip_point(opening)[:2] - np.asarray(full[0].target, float)[:2]))
+                turned = float(np.arccos(np.clip(0.5 * (np.trace(self.kin.rotation().T @ full[0].rotation) - 1.0), -1.0, 1.0)))
+                round_part = st.target.part_id.startswith("washer")
+                if ALIGN_HOVER and (moved > ALIGN_MIN_SHIFT or (turned > ALIGN_MIN_TURN and not round_part)):
+                    # The refine moved the pinch (20-53 mm) or turned the jaws: go over it at hover height first,
+                    # then straight down (descending from the old hover dove diagonally while twisting, stack_30-2).
+                    # Small corrections and a washer's arbitrary yaw go straight down as before.
+                    align = [Stage("align", full[0].target, full[0].rotation, 1.0, full[0].limit, "reached")]
+                    st.notes.append(f"goal {st.gi}: align over the refined pinch ({moved * 1000:.0f} mm, {np.degrees(turned):.0f} deg)")
             st.grasp_rot = np.asarray(stages[0].rotation, float)
             st.grasp_point = np.asarray(stages[0].target, float)
+            stages = align + stages
             st.mover.load(stages)
             st.phase = "pick"
 
