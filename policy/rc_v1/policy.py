@@ -132,11 +132,16 @@ class NataliePolicyV1(Policy):
                 continue
             for pid in pids:
                 for e in self.perc.find_all(pid, {cam_name: views[cam_name]}, cams, order=(cam_name,)):
-                    if all(np.linalg.norm(e.xy - o.xy) > 0.03 or e.part_id != o.part_id for o in ests):
-                        ests.append(e)  # a new part (the wrist camera's estimate wins for duplicates)
+                    # One physical part can be detected twice with different size labels: anything within
+                    # 3 cm of a kept part is the same part (keep the more confident label; wrist first).
+                    same = [o for o in ests if np.linalg.norm(e.xy - o.xy) <= 0.03]
+                    if not same:
+                        ests.append(e)
+                    elif cam_name == same[0].source and e.conf > same[0].conf:
+                        ests[ests.index(same[0])] = e
         if not ests:
             return None
-        if goal["size"] in ("small", "large") and len({e.part_id for e in ests}) < 2:
+        if goal["size"] in ("small", "large") and (len(ests) < 2 or len({e.part_id for e in ests}) < 2):
             # Only one size in view: we cannot tell which is the smaller/larger. Pick nothing rather than
             # risk the decoy; the goal is skipped and other goals still score.
             return None
