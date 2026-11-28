@@ -22,7 +22,7 @@ The policy then returns home, looks again and runs its normal lying-bolt plan fo
 fixture = (x, y, yaw) of the fixture, obstacles = world xy of the other parts seen.
 
 True poses, practice seeds 0:12 (scratchpad run_lay.py): stand_16/24/30 leaning starts 0/12 -> 11/12 stood
-(81.8 to 84.2 points each), stack_24/30 standing starts 0/8 -> 4/8 through the washer; no protective stops.
+(81.8 to 84.2 points each), stack_24/30 standing starts 0/8 -> 3/8 through the washer; no protective stops.
 """
 from __future__ import annotations
 
