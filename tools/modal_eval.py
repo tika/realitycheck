@@ -21,6 +21,7 @@ REPO = Path(__file__).resolve().parents[1]
 ENGINE = Path(os.path.expanduser(os.environ.get("RC_ENGINE_SRC", "~/Desktop/hackathons/rc-pack-new/reality-check-practice/engine")))
 WEIGHTS = Path(os.path.expanduser(os.environ.get("RC_WEIGHTS_DIR", "~/Desktop/hackathons/rc-weights")))
 PROFILE = Path(os.path.expanduser("~/Desktop/hackathons/rc-data/wide_profile"))
+PRACTICE = Path(os.path.expanduser("~/Desktop/hackathons/rc-data/practice_tasks"))  # matrix.py output (PR #20)
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
@@ -36,16 +37,18 @@ image = (
     .add_local_dir(str(REPO / "tools"), "/repo/tools", ignore=["__pycache__"])
     .add_local_dir(str(WEIGHTS / "rc_v1"), "/weights/rc_v1")
     .add_local_dir(str(PROFILE), "/profile")
+    .add_local_dir(str(PRACTICE), "/practice")
 )
 app = modal.App("rc-policy-eval", image=image)
 
 
 @app.function(cpu=4, memory=8192, timeout=3600)
-def run(seeds: list[int], task: str, profile: str, entry: str) -> list[dict]:
+def run(jobs: list, profile: str, entry: str, practice: bool = False) -> list[dict]:
     import subprocess
     import time
     import urllib.request
-    cmd = [sys.executable, "-m", "rc_engine", "--port", "8090"] + (["--task-packs", "/profile"] if profile else [])
+    packs = "/practice" if practice else ("/profile" if profile else "")
+    cmd = [sys.executable, "-m", "rc_engine", "--port", "8090"] + (["--task-packs", packs] if packs else [])
     eng = subprocess.Popen(cmd, cwd="/engine", stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
     for _ in range(120):
         try:
@@ -56,24 +59,26 @@ def run(seeds: list[int], task: str, profile: str, entry: str) -> list[dict]:
     sys.path.insert(0, "/repo")
     from tools.run_policy_local import worker
     try:
-        return worker((8090, [(task, s) for s in seeds], entry, profile, 1200))
+        return worker((8090, [tuple(j) for j in jobs], entry, profile, 1200))
     finally:
         eng.terminate()
 
 
 @app.local_entrypoint()
 def main(task: str = "bolt_to_tray", seeds: str = "900:1000", profile: str = "", per_container: int = 4,
-         name: str = "", entry: str = "policy.rc_v1.policy:NataliePolicyV1"):
+         name: str = "", entry: str = "policy.rc_v1.policy:NataliePolicyV1", practice: bool = False):
     lo, hi = (int(v) for v in seeds.split(":")[:2])
-    all_seeds = list(range(lo, hi))
-    chunks = [all_seeds[i:i + per_container] for i in range(0, len(all_seeds), per_container)]
+    tasks = sorted(p.stem for p in PRACTICE.glob("*.json")) if task == "practice" else task.split(",")
+    practice = practice or task == "practice" or any(not t.startswith(("bolt_to_tray", "bolt_and_nut")) for t in tasks)
+    jobs = [(t, s) for t in tasks for s in range(lo, hi)]
+    chunks = [jobs[i:i + per_container] for i in range(0, len(jobs), per_container)]
     rows = []
-    for res in run.map(chunks, kwargs={"task": task, "profile": profile, "entry": entry}, return_exceptions=True):
+    for res in run.map(chunks, kwargs={"profile": profile, "entry": entry, "practice": practice}, return_exceptions=True):
         if isinstance(res, Exception):
             print("container failed:", repr(res)[:300])
             continue
         rows += res
-    rows.sort(key=lambda r: r["seed"])
+    rows.sort(key=lambda r: (r["task"], r["seed"]))
     ok = sum(r["success"] for r in rows)
     summary = {"task": task, "profile": profile or "public", "starts": len(rows), "success": ok,
                "mean_score_failures_as_0": round(sum(r["score"] for r in rows if r["success"]) / max(1, len(rows)), 1),
@@ -83,4 +88,11 @@ def main(task: str = "bolt_to_tray", seeds: str = "900:1000", profile: str = "",
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(json.dumps({"summary": summary, "rows": rows}, indent=1, default=str))
     print(json.dumps(summary))
+    by_task = {}
+    for r in rows:
+        b = by_task.setdefault(r["task"], [0, 0, 0.0])
+        b[0] += r["success"]; b[1] += 1; b[2] += r["score"]
+    if len(by_task) > 1:
+        for t, (ok_, n_, sc) in sorted(by_task.items()):
+            print(f"  {t:24s} {ok_}/{n_}  mean score {sc / n_:.1f}")
     print("->", out / "results.json")
