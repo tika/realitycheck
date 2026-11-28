@@ -33,6 +33,25 @@ STOP_SPEED = 0.6
 CALL_LIMIT_S = 1.0        # every router call in these tests must answer within this (the runner allows 10 s)
 
 
+def runner_accepts(a) -> bool:
+    """The judged runner's rules for an answer (runner/rc_runner/motion.py HOLD_REASONS): a joint_delta with
+    exactly six finite values and a finite gripper and no unknown field, or an action_chunk of 1 to 16 of them.
+    Anything else is answered by the runner with a hold. Independent of the router's own check on purpose."""
+    def one(x):
+        if not isinstance(x, dict) or set(x) - {"type", "values", "gripper"} or x.get("type") != "joint_delta":
+            return False
+        v = x.get("values")
+        if not isinstance(v, list) or len(v) != 6 or not all(isinstance(e, (int, float)) for e in v):
+            return False
+        g = x.get("gripper")
+        return bool(np.all(np.isfinite(v))) and isinstance(g, (int, float)) and np.isfinite(g) and 0.0 <= g <= 1.0
+    if isinstance(a, dict) and a.get("type") == "action_chunk":
+        acts = a.get("actions")
+        return (not set(a) - {"type", "actions"} and isinstance(acts, list) and 1 <= len(acts) <= 16
+                and all(one(x) for x in acts))
+    return one(a)
+
+
 class FakeRC:
     """rc_v1 stand-in: the router's kinematics, home pose and _out; act() moves joint 0 a little (or raises)."""
     ACT_SOFT_BUDGET_S = 1.2
@@ -173,7 +192,7 @@ def run(router, steps=400, start=0, plant=None, text=RING, obs_patch=None, ep="e
         a = router.act(o)
         dt = time.monotonic() - t
         worst = max(worst, dt)
-        assert R.valid_action(a) == a, f"step {step}: invalid action {a}"
+        assert runner_accepts(a), f"step {step}: invalid action {str(a)[:200]}"
         assert dt < CALL_LIMIT_S, f"step {step}: router took {dt:.2f}s"
         plant.apply(a, step)
         assert plant.max_speed < STOP_SPEED, f"step {step}: flange {plant.max_speed:.2f} m/s"
@@ -220,9 +239,14 @@ def case_raise_mid():
 
 
 def case_malformed():
+    bad = []
     for mode in ("nan", "nan_grip", "inf", "short", "long", "empty", "huge_chunk", "none", "garbage", "strings"):
         for at in (0, 60):
-            _handed(mode, at)
+            try:
+                _handed(mode, at)
+            except Exception as exc:
+                bad.append(f"{mode}@{at}: {type(exc).__name__}: {str(exc)[:90]}")
+    assert not bad, " | ".join(bad)
 
 
 def case_extra_fields():
@@ -235,7 +259,7 @@ def case_extra_fields():
 def case_slow_call():
     # a call that answers, but late (1.5 s, over SLOW_CALL_S): that answer is the specialist's last
     global CALL_LIMIT_S
-    old, old_lim = R.SLOW_CALL_S, CALL_LIMIT_S
+    old, old_lim = getattr(R, "SLOW_CALL_S", None), CALL_LIMIT_S
     R.SLOW_CALL_S, CALL_LIMIT_S = 1.0, 1.5 + 0.3
     try:
         _handed("slow", 40)
@@ -245,14 +269,14 @@ def case_slow_call():
 
 def case_hanging_call():
     # a call that does not answer within CALL_TIMEOUT_S (here 0.5 s): abandoned, the router answers anyway
-    old_t = R.CALL_TIMEOUT_S
+    old_t = getattr(R, "CALL_TIMEOUT_S", None)
     R.CALL_TIMEOUT_S = 0.5
     try:
         r, _ = _handed("hang", 40)
         # a second episode while the abandoned call still runs goes straight to rc_v1
         plant = Plant()
         a = r.act(obs_at(0, plant, ep="ep2"))
-        assert R.valid_action(a) == a and where(r, "ep2") == "rc_v1", notes(r, "ep2")
+        assert runner_accepts(a) and where(r, "ep2") == "rc_v1", notes(r, "ep2")
         time.sleep(3.2)
     finally:
         R.CALL_TIMEOUT_S = old_t
@@ -272,7 +296,7 @@ def case_budget():
     # keeps moving slowly (a far pose): only the step budget hands it back
     spec = FakeSpecialist(pose=HOME + np.array([0.0, 0.0, 0.0, 0.0, 0.0, 30.0]), chunk=4)
     r = make_router(spec, family=("ring",))
-    run(r, R.WATCH["ring"]["budget"] + 300)
+    run(r, getattr(R, "WATCH", {"ring": {"budget": 500}})["ring"]["budget"] + 300)
     assert where(r) == "rc_v1" and any("budget" in n for n in notes(r)), notes(r)
 
 
@@ -290,6 +314,26 @@ def case_blocked_then_free():
     r = make_router(spec)
     plant, _ = run(r, 300, plant=Plant(blocked=lambda s: 15 <= s < 45))
     assert plant.max_speed < 0.5, plant.max_speed
+
+
+def case_handback_while_blocked():
+    # R4: the specialist fails while contact holds the arm and its command leads: the way home starts from the
+    # real command (no jump), and when the arm frees it does not snap past the stop
+    for at in (25, 40, 70):
+        spec = FakeSpecialist("raise", at)
+        r = make_router(spec)
+        plant, _ = run(r, 500, plant=Plant(blocked=lambda s: 15 <= s < 90))
+        assert where(r) == "rc_v1", notes(r)
+        assert plant.max_speed < 0.5, (at, plant.max_speed)
+
+
+def case_handback_every_step():
+    # R4: a hand-back at any step of a moving specialist leaves a valid command and no speed stop
+    for at in range(1, 80, 3):
+        r = make_router(FakeSpecialist("raise", at))
+        plant, _ = run(r, 260)
+        assert where(r) == "rc_v1", (at, notes(r))
+        assert np.max(np.abs(r.rc.first_q - HOME)) < 0.05, (at, r.rc.first_q - HOME)
 
 
 def case_not_step0():
@@ -323,12 +367,13 @@ def case_instructions():
         spec = FakeSpecialist()
         r = make_router(spec)
         plant = Plant()
-        t = time.monotonic()
         for step in range(5):
+            t = time.monotonic()
             a = r.act(obs_at(step, plant, text=text))
-            assert R.valid_action(a) == a
+            dt = time.monotonic() - t
+            assert runner_accepts(a), str(a)[:200]
+            assert dt < CALL_LIMIT_S, f"{repr(text)[:30]} step {step}: {dt:.2f}s"
             plant.apply(a, step)
-        assert time.monotonic() - t < 5 * CALL_LIMIT_S, repr(text)[:40]
 
 
 def case_rc_raises():
@@ -351,7 +396,7 @@ def case_garbage_obs():
     for o in (None, {}, {"episode_id": "x"}, {"episode_id": "y", "step": "zero"},
               {"episode_id": "z", "step": 0, "instruction": RING, "proprio": {"joint_pos": [float("nan")] * 6, "gripper": 1.0}}):
         a = r.act(o)
-        assert R.valid_action(a) == a, (o, a)
+        assert runner_accepts(a), (o, a)
 
 
 def case_stack_family():

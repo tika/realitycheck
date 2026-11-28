@@ -121,9 +121,10 @@ for _item in os.environ.get("RC_ROUTER_WATCH", "").split(","):     # "ring=50/30
             WATCH[_fam.strip()] = {"stall": _s, "finished": _f, "budget": _b}
         except ValueError:
             pass
-SLOW_CALL_S = float(os.environ.get("RC_ROUTER_SLOW_CALL_S", "2.0"))        # one specialist call slower than this
+SLOW_CALL_S = float(os.environ.get("RC_ROUTER_SLOW_CALL_S", "4.0"))        # one specialist call slower than this
+# (lean_stack: 0.5-1.6 s per call at worst, once 2.2 s, on 16 eval stack starts; ring_act 0.2 s)
 DELEGATE_TOTAL_S = float(os.environ.get("RC_ROUTER_DELEGATE_TOTAL_S", "40"))  # specialist seconds per episode
-CALL_TIMEOUT_S = float(os.environ.get("RC_ROUTER_CALL_TIMEOUT_S", "3.0"))    # 0: specialist calls run inline
+CALL_TIMEOUT_S = float(os.environ.get("RC_ROUTER_CALL_TIMEOUT_S", "6.0"))    # 0: specialist calls run inline
 DEFER_S = float(os.environ.get("RC_ROUTER_DEFER_S", "0.35"))   # a call already this slow does not also start rc_v1
 MAX_CHUNK = 16
 MAX_INSTRUCTION = 2000   # characters of the instruction the router and its policies are given
