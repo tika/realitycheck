@@ -1,0 +1,40 @@
+{"task": "bolt_to_tray", "seed": 900, "success": false, "score": 0.0, "steps": 0, "protective_stop": null, "message": "needs_qwen", "wall_s": 0.11}
+{"task": "bolt_to_tray", "seed": 901, "success": true, "score": 93.3, "steps": 337, "protective_stop": null, "message": "", "wall_s": 12.09}
+{"task": "bolt_to_tray", "seed": 902, "success": true, "score": 92.3, "steps": 361, "protective_stop": null, "message": "", "wall_s": 14.87}
+{"task": "bolt_to_tray", "seed": 903, "success": true, "score": 96.2, "steps": 277, "protective_stop": null, "message": "", "wall_s": 16.34}
+{"task": "bolt_to_tray", "seed": 904, "success": true, "score": 97.6, "steps": 250, "protective_stop": null, "message": "", "wall_s": 9.71}
+{"task": "bolt_to_tray", "seed": 905, "success": true, "score": 96.0, "steps": 279, "protective_stop": null, "message": "", "wall_s": 10.94}
+{"task": "bolt_to_tray", "seed": 906, "success": false, "score": 3.0, "steps": 247, "protective_stop": {"limit": "tcp_force_n", "value": 235.2, "step": 247}, "message": "protective_stop", "wall_s": 9.74}
+{"task": "bolt_to_tray", "seed": 907, "success": true, "score": 96.0, "steps": 279, "protective_stop": null, "message": "", "wall_s": 12.97}
+{"task": "bolt_to_tray", "seed": 908, "success": true, "score": 96.7, "steps": 266, "protective_stop": null, "message": "", "wall_s": 20.61}
+{"task": "bolt_to_tray", "seed": 909, "success": true, "score": 96.2, "steps": 276, "protective_stop": null, "message": "", "wall_s": 12.74}
+{"task": "bolt_to_tray", "seed": 910, "success": false, "score": 3.1, "steps": 296, "protective_stop": {"limit": "tcp_force_n", "value": 284.0, "step": 296}, "message": "protective_stop", "wall_s": 14.32}
+{"task": "bolt_to_tray", "seed": 911, "success": true, "score": 95.5, "steps": 289, "protective_stop": null, "message": "", "wall_s": 18.36}
+{"task": "bolt_to_tray", "seed": 912, "success": false, "score": 0.0, "steps": 0, "protective_stop": null, "message": "needs_qwen", "wall_s": 0.22}
+{"task": "bolt_to_tray", "seed": 913, "success": true, "score": 96.4, "steps": 272, "protective_stop": null, "message": "", "wall_s": 17.5}
+{"task": "bolt_to_tray", "seed": 914, "success": true, "score": 96.6, "steps": 268, "protective_stop": null, "message": "", "wall_s": 15.12}
+{"task": "bolt_to_tray", "seed": 915, "success": true, "score": 96.3, "steps": 275, "protective_stop": null, "message": "", "wall_s": 12.79}
+{"task": "bolt_to_tray", "seed": 916, "success": true, "score": 97.2, "steps": 258, "protective_stop": null, "message": "", "wall_s": 14.23}
+{"task": "bolt_to_tray", "seed": 917, "success": true, "score": 92.1, "steps": 366, "protective_stop": null, "message": "", "wall_s": 14.57}
+{"task": "bolt_to_tray", "seed": 918, "success": true, "score": 96.8, "steps": 264, "protective_stop": null, "message": "", "wall_s": 15.11}
+{"task": "bolt_to_tray", "seed": 919, "success": true, "score": 93.0, "steps": 344, "protective_stop": null, "message": "", "wall_s": 12.76}
+{"task": "bolt_to_tray", "seed": 920, "success": true, "score": 96.7, "steps": 267, "protective_stop": null, "message": "", "wall_s": 15.05}
+{"task": "bolt_to_tray", "seed": 921, "success": true, "score": 96.6, "steps": 268, "protective_stop": null, "message": "", "wall_s": 13.17}
+{"task": "bolt_to_tray", "seed": 922, "success": false, "score": 3.3, "steps": 250, "protective_stop": {"limit": "tcp_force_n", "value": 239.4, "step": 250}, "message": "protective_stop", "wall_s": 12.63}
+{"task": "bolt_to_tray", "seed": 923, "success": true, "score": 93.1, "steps": 343, "protective_stop": null, "message": "", "wall_s": 19.2}
+{"task": "bolt_to_tray", "seed": 924, "success": true, "score": 94.0, "steps": 321, "protective_stop": null, "message": "", "wall_s": 14.38}
+{"task": "bolt_to_tray", "seed": 925, "success": true, "score": 96.3, "steps": 274, "protective_stop": null, "message": "", "wall_s": 11.23}
+{"task": "bolt_to_tray", "seed": 926, "success": false, "score": 0.0, "steps": 1200, "protective_stop": null, "message": "", "wall_s": 36.43}
+{"task": "bolt_to_tray", "seed": 927, "success": false, "score": 3.3, "steps": 277, "protective_stop": {"limit": "tcp_force_n", "value": 247.2, "step": 277}, "message": "protective_stop", "wall_s": 9.66}
+{"task": "bolt_to_tray", "seed": 928, "success": true, "score": 97.3, "steps": 255, "protective_stop": null, "message": "", "wall_s": 11.3}
+{"task": "bolt_to_tray", "seed": 929, "success": true, "score": 92.7, "steps": 353, "protective_stop": null, "message": "", "wall_s": 16.48}
+{"task": "bolt_to_tray", "seed": 930, "success": true, "score": 97.0, "steps": 262, "protective_stop": null, "message": "", "wall_s": 14.51}
+{"task": "bolt_to_tray", "seed": 931, "success": false, "score": 3.1, "steps": 248, "protective_stop": {"limit": "tcp_force_n", "value": 152.4, "step": 248}, "message": "protective_stop", "wall_s": 6.28}
+{"task": "bolt_to_tray", "seed": 932, "success": true, "score": 96.2, "steps": 277, "protective_stop": null, "message": "", "wall_s": 9.69}
+{"task": "bolt_to_tray", "seed": 933, "success": true, "score": 96.8, "steps": 264, "protective_stop": null, "message": "", "wall_s": 11.01}
+{"task": "bolt_to_tray", "seed": 934, "success": true, "score": 92.2, "steps": 365, "protective_stop": null, "message": "", "wall_s": 17.9}
+{"task": "bolt_to_tray", "seed": 935, "success": true, "score": 96.0, "steps": 279, "protective_stop": null, "message": "", "wall_s": 13.76}
+{"task": "bolt_to_tray", "seed": 936, "success": false, "score": 4.3, "steps": 1200, "protective_stop": null, "message": "", "wall_s": 49.11}
+{"task": "bolt_to_tray", "seed": 937, "success": true, "score": 96.5, "steps": 270, "protective_stop": null, "message": "", "wall_s": 9.83}
+{"task": "bolt_to_tray", "seed": 938, "success": false, "score": 0.0, "steps": 0, "protective_stop": null, "message": "needs_qwen", "wall_s": 0.11}
+{"task": "bolt_to_tray", "seed": 939, "success": true, "score": 95.1, "steps": 297, "protective_stop": null, "message": "", "wall_s": 12.38}
