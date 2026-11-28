@@ -59,6 +59,10 @@ CLASSICAL_VETO = os.environ.get("RC_CLASSICAL_VETO", "0") == "1"
 CLASSICAL_POSE = True       # a bolt the classical detector found keeps its fitted pose and 3D head and tip
 # Pose fix (P1): a bolt the network found also takes pose, head and tip from the silhouette fit of the same bolt.
 SILHOUETTE_POSE = os.environ.get("RC_SILHOUETTE_POSE", "1") == "1"
+# Rest-pose rule for a network bolt (RC_POSE_SHIM): 0 = P1 as is; 1 = natalie's side-camera rule (right/left
+# classical fit vs the pixel rule, _classical_pose) instead of P1; 2 = P1, but when its wrist and right fits
+# disagree the look's pixel rule picks between them (survey-layer da2b6cf tie-break).
+POSE_SHIM = int(os.environ.get("RC_POSE_SHIM", "0") or 0)
 
 
 def bolt_posed(part, fixture):
@@ -478,8 +482,12 @@ class NataliePolicyV1(Policy):
                     self._recheck(st, obs, views, cams)
                 st.target = self._choose(goal, views, cams, st.fixture)
                 st.notes.extend(f"goal {st.gi}: {msg}" for msg in self.classical_notes)
-            if SILHOUETTE_POSE and st.target is not None and st.target.part_id.startswith("bolt"):
+            if POSE_SHIM == 1 and st.target is not None and st.target.part_id.startswith("bolt"):
+                st.target = self._classical_pose(st, views, cams, st.target)
+            elif SILHOUETTE_POSE and st.target is not None and st.target.part_id.startswith("bolt"):
                 st.target = self._silhouette_posed(st, st.target, views, cams)
+            if st.target is not None and st.target.part_id.startswith("nut"):
+                self._nut_orientation_note(st, views, cams, st.target)
             skip = None
             if st.fixture is None or st.target is None:
                 skip = f"look failed (fixture={st.fixture is not None}, target={st.target is not None})"
@@ -762,6 +770,8 @@ class NataliePolicyV1(Policy):
             return part
         try:
             fits, notes = self.perc.silhouette_fits(views, cams, st.fixture)
+            if POSE_SHIM == 2:
+                fits = self._look_tie_break(st, part, fits)
             posed, note = self.perc.silhouette_pose(part, fits, st.fixture)
         except Exception as exc:   # an improvement only: never let it cost the goal
             st.notes.append(f"goal {st.gi}: silhouette pose failed ({type(exc).__name__}: {exc}); mask rule used")
@@ -770,6 +780,99 @@ class NataliePolicyV1(Policy):
         st.notes.append(f"goal {st.gi}: {note}" if note else
                         f"goal {st.gi}: no confident silhouette fit for {part.part_id}; pose from the mask rule")
         return posed
+
+    def _classical_pose(self, st: EpisodeState, views, cams, tgt):
+        """RC_POSE_SHIM: verify a network bolt's rest pose with a side camera's classical silhouette fit of the same
+        bolt (same size; right camera within 4 cm, refined by fixture_refine to ~5 mm; left within 6 cm, ~16 mm).
+        The side view used: the one that sees the bolt whole; both whole: the right one (logged when they
+        disagree). The rest pose comes from that side view, the position from the network (wrist) estimate:
+          side fit = pixel rule: keep the network estimate;
+          either says standing/leaning and they differ: take the side fit (pose, 3D head and tip; an overhead view
+            foreshortens a standing/leaning bolt into a lying one; tray 912: a lying bolt read as standing);
+          side fit lying, pixel rule unclear: keep the network estimate as lying, with the side fit's head direction."""
+        if getattr(tgt, "detector", "network") == "classical":
+            st.notes.append(f"goal {st.gi}: orientation from {tgt.source} (classical): {tgt.pose}")
+            return tgt
+        reach = {"right": 0.04, "left": 0.06}
+        try:
+            near = [c for c in self.perc.classical_parts(views, cams, st.fixture, order=("right", "left"))
+                    if c.part_id == tgt.part_id and c.pose is not None and c.head_xyz is not None
+                    and c.tip_xyz is not None
+                    and np.linalg.norm(np.asarray(c.xy) - np.asarray(tgt.xy)) < reach.get(c.source, 0.04)]
+        except Exception as exc:
+            st.notes.append(f"goal {st.gi}: orientation check failed ({type(exc).__name__}), keeping the pixel rule")
+            return tgt
+        pixel = self._side_pose(st) if tgt.head_px is not None else None
+        if not near:
+            st.notes.append(f"goal {st.gi}: orientation: no side camera sees the bolt, pixel rule {pixel}")
+            return tgt
+        best = {}
+        for c in near:   # per camera, the nearest fit
+            gap = float(np.linalg.norm(np.asarray(c.xy) - np.asarray(tgt.xy)))
+            if c.source not in best or gap < best[c.source][0]:
+                best[c.source] = (gap, c)
+        fits = {k: v[1] for k, v in best.items()}
+        whole = [fits[k] for k in ("right", "left") if k in fits and not fits[k].truncated]
+        side = whole[0] if whole else fits.get("right", fits.get("left"))
+        if len(fits) == 2 and fits["right"].pose != fits["left"].pose:
+            st.notes.append(f"goal {st.gi}: side cameras disagree (right {fits['right'].pose}, left {fits['left'].pose})")
+        st.notes.append(f"goal {st.gi}: orientation from {side.source}: {side.pose} (pixel rule {pixel})")
+        if side.pose == pixel:
+            return tgt
+        if side.pose == bs.LYING and pixel == bs.LEANING:
+            # The pixel rule only says leaning when the bolt's ends fit the block's lean face (lean_accepted): keep
+            # it (fixture 930: the side fit said lying, the leaning plan scored 79.4, the lying one missed).
+            st.notes.append(f"goal {st.gi}: keeping the pixel rule's leaning (it fits the lean face)")
+            return tgt
+        if side.pose in (bs.STANDING, bs.LEANING) or pixel == bs.STANDING:
+            return side
+        if not tgt.head_known and side.head_known:
+            ax = np.asarray(tgt.axis_xy, float)
+            tgt.axis_xy = ax if ax @ np.asarray(side.axis_xy, float) >= 0 else -ax
+            tgt.head_known = True
+        tgt.pose = bs.LYING
+        return tgt
+
+    def _look_tie_break(self, st: EpisodeState, part, fits: list) -> list:
+        """RC_POSE_SHIM=2: when the wrist and right silhouette fits of this bolt disagree on its rest pose, keep only
+        the fit whose pose the look's pixel rule shares (neither: P1 decides as before)."""
+        matched = {}
+        for cam_name, cam, p in fits:
+            gap = self.perc._fit_gap_px(part, p)
+            limit = 4.0 if cam_name == part.source else 12.0
+            if gap <= limit and (cam_name not in matched or gap < matched[cam_name][0]):
+                matched[cam_name] = (gap, p)
+        if "wrist" not in matched or "right" not in matched or matched["wrist"][1].pose == matched["right"][1].pose:
+            return fits
+        pixel = self._side_pose(st) if part.head_px is not None else None
+        for cam_name in ("wrist", "right"):
+            if matched[cam_name][1].pose == pixel:
+                st.notes.append(f"goal {st.gi}: wrist fit {matched['wrist'][1].pose}, right fit "
+                                f"{matched['right'][1].pose}: the look's pixel rule ({pixel}) picks the {cam_name} fit")
+                return [f for f in fits if f[0] == cam_name]
+        return fits
+
+    def _nut_orientation_note(self, st: EpisodeState, views, cams, nut) -> None:
+        """Log the side cameras' classical rest pose of the target nut (flat / on_edge, and an on-edge nut's hole
+        axis yaw); the on-edge handling itself stays with the wrist look at the approach."""
+        from . import fallback_detect as fd
+        for cam_name in ("right", "left"):
+            if cam_name not in views or cam_name not in cams:
+                continue
+            try:
+                parts = fd.find_parts(np.ascontiguousarray(views[cam_name][..., ::-1]), cams[cam_name], st.fixture,
+                                      kit_only=True)
+            except Exception as exc:
+                st.notes.append(f"goal {st.gi}: nut orientation from {cam_name} failed ({type(exc).__name__})")
+                continue
+            near = [q for q in parts if q.kind == "nut" and q.xy is not None and not q.truncated
+                    and np.linalg.norm(np.asarray(q.xy) - np.asarray(nut.xy)) < (0.04 if cam_name == "right" else 0.06)]
+            if near:
+                q = min(near, key=lambda q: np.linalg.norm(np.asarray(q.xy) - np.asarray(nut.xy)))
+                yaw = f", hole axis yaw {np.degrees(q.yaw):.0f} deg" if q.pose == "on_edge" and q.yaw is not None else ""
+                st.notes.append(f"goal {st.gi}: nut orientation from {cam_name}: {q.pose}{yaw}")
+                return
+        st.notes.append(f"goal {st.gi}: nut orientation: no side camera sees the nut")
 
     @staticmethod
     def _side_pose(st: EpisodeState):
