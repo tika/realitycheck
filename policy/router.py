@@ -53,6 +53,8 @@ from .rc_v1.strategy import J1_RANGE, J3_RANGE, Mover
 
 HOME_Q = np.asarray(CELL["home_q"], float)
 MAX_DELTA = 0.05
+CATCHUP_TOL = 0.002        # rad: a non-synced delegate is asked again once the command is this close to its own
+CATCHUP_MAX_STEPS = 60     # at most this many catch-up steps in a row (contact can keep the command short)
 
 # family -> owners in order of preference: the first one that loaded and accepts the instruction gets the
 # episode; rc_v1 always accepts.
@@ -192,12 +194,15 @@ class FilteredEpisode:
         self.j_clip = 0                 # steps where J1/J3 margins clipped the wanted command
         self.max_lead_speed = 0.0       # m/s, flange speed implied by the wanted lead, before the cap
         self.errors: list[str] = []
+        self.grip = 1.0                 # the last gripper target sent
+        self.catchup = 0                # consecutive catch-up steps (delegates without sync)
+        self.catchup_steps = 0
 
     @property
     def notes(self) -> list[str]:
         return [f"route: {self.family} -> {self.owner}",
                 f"filter: {self.steps} steps, {self.calls} delegate calls, {self.scaled} shortened, "
-                f"{self.j_clip} J1/J3-clipped, {self.mover.box_holds} box holds, "
+                f"{self.j_clip} J1/J3-clipped, {self.mover.box_holds} box holds, {self.catchup_steps} catch-up, "
                 f"max wanted lead speed {self.max_lead_speed:.2f} m/s"] + self.errors
 
 
@@ -210,6 +215,7 @@ class SafetyFilter:
         self.sync = sync            # tell the delegate where the command really is before it plans
         self.state_of = state_of    # the delegate's own phase name, "hold" when it has finished
         self.accepts = accepts      # instruction -> whether this delegate takes it (None: every routed one)
+        self.raw = False            # diagnosis only (RC_ROUTER_RAW): pass the delegate's deltas through unfiltered
 
     def _lead_speed(self, q: np.ndarray, lead: np.ndarray, mover: Mover) -> float:
         self.kin.set_joints(q)
@@ -219,7 +225,16 @@ class SafetyFilter:
 
     def act(self, st: FilteredEpisode, obs: dict) -> dict:
         q = np.asarray(obs["proprio"]["joint_pos"], float)
-        if not st.queue:
+        if (not st.queue and self.sync is None and st.calls and st.catchup < CATCHUP_MAX_STEPS
+                and float(np.max(np.abs(st.q_intent - st.q_cmd))) > CATCHUP_TOL):
+            # A delegate that keeps its own command (it cannot be re-synced) is not asked again until the real
+            # command has caught up with what it believes it sent: its next look and its waypoint timing then
+            # see the arm where it thinks the arm is. Bounded, in case contact keeps the command short.
+            st.queue.append((st.q_intent.copy(), st.grip))
+            st.catchup += 1
+            st.catchup_steps += 1
+        elif not st.queue:
+            st.catchup = 0
             if self.sync is not None and st.calls:
                 # The delegate replans from the command as it really is (it re-issues what was held back).
                 self.sync(self.delegate, st.q_cmd.copy())
@@ -239,12 +254,13 @@ class SafetyFilter:
             if self.state_of is not None:
                 st.phase = self.state_of(self.delegate)
         target, grip = st.queue.pop(0)
+        st.grip = grip
         want = np.clip(target - st.q_cmd, -MAX_DELTA, MAX_DELTA)
         nxt = st.q_cmd + want
         if not (J1_RANGE[0] <= nxt[0] <= J1_RANGE[1] and J3_RANGE[0] <= nxt[2] <= J3_RANGE[1]):
             st.j_clip += 1
         st.max_lead_speed = max(st.max_lead_speed, self._lead_speed(q, nxt - q, st.mover))
-        dq = st.mover._safe(q, want.copy(), st.q_cmd)
+        dq = want.copy() if self.raw else st.mover._safe(q, want.copy(), st.q_cmd)
         if np.max(np.abs(dq - want)) > 1e-6:
             st.scaled += 1
         values = [round(float(v), 6) for v in dq]
@@ -269,6 +285,7 @@ class RouterPolicy(Policy):
         for name in sorted(wanted):
             try:
                 self.delegates[name] = self._load_delegate(name, root)
+                self.delegates[name].raw = name in os.environ.get("RC_ROUTER_RAW", "").split(",")
             except Exception as exc:  # a delegate that cannot load hands its families to the next owner
                 self.load_errors[name] = f"{type(exc).__name__}: {exc}"
                 print(f"[router] {name} failed to load, its families go to the next owner: {exc}", flush=True)
