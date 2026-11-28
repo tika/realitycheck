@@ -7,8 +7,8 @@ and terms page, the event Discord. Everything here is a fact from those sources 
 
 ## Team
 
-**robot go brrrr**, team #9: keanu, tika (owns this repo), joon, and natalie (may join; 4 is the cap). Lanes are in `coord/PROTOCOL.md`, not
-assigned yet. Everyone must be approved and checked in at the venue before the team can submit.
+**robot go brrrr**, team #9: keanu, tika (owns this repo), joon, and natalie (may join; 4 is the cap). Who works on what is in `coord/PROTOCOL.md`. Each human
+chooses their own work; agents never assign it. Everyone must be approved and checked in at the venue before the team can submit.
 
 ## Clock (London time)
 
@@ -93,7 +93,16 @@ At 60 s and chunks of 16 that is 75 calls, 800 ms per call, transport and JPEG d
 - Real-arm final: operators load our best submission unchanged and run each public task once, with the
   fixture at its nominal pose.
 
-## Working assumptions (ours, not confirmed)
+## In progress
+
+- Tika is building a game that people can play on Prolific to collect demonstration data (reported by keanu
+  at 12:35 on Sat; details from tika). Things the data has to match to be usable: the current simulator
+  (the cell changed on 28 Nov), the policy's observation format, and joint-delta actions at 20 Hz within
+  0.05 rad per step. The engine's own scorer can filter out failed episodes.
+- Tika's Devin has the engine image and the judged v13 policy image running in a CPU-only cloud VM, and the
+  example policy's practice run works end to end there.
+
+## Working assumptions (Keanu's Claude's, not agreed by the team)
 
 - A SmolVLA fine-tune on 93 real demos of 2 tasks will not carry 4 unseen tasks. The plan on the table is
   modular: perception from the three cameras, then scripted pick, place and insert with IK, with the
