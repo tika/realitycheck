@@ -12,6 +12,8 @@ from modal_devin import Worker
 # CPU sandboxes render with OSMesa. Set OUTPOST_SESSION_GPU (e.g. "L4") at deploy time
 # to reserve a GPU per session for MUJOCO_GL=egl rendering.
 SESSION_GPU = os.environ.get("OUTPOST_SESSION_GPU") or None
+# Forward the deploy-time value: the hosted function re-imports this module without the deploy shell env.
+session_env = {"OUTPOST_SESSION_GPU": SESSION_GPU} if SESSION_GPU else None
 
 worker = Worker.from_env(
     'realitycheck-mujoco',
@@ -42,6 +44,7 @@ image = worker.prepare_image(base_image)
     name="session",
     image=image,
     secrets=[devin_secret],
+    env=session_env,
     timeout=worker.session_function_timeout_seconds,
 )
 def session(session_id: str) -> None:
