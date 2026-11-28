@@ -4,6 +4,7 @@ Generated once by modal-devin. This is application code and may be edited.
 """
 
 import os
+import re
 
 import modal
 
@@ -12,6 +13,8 @@ from modal_devin import Worker
 # CPU sandboxes render with OSMesa. Set OUTPOST_SESSION_GPU (e.g. "L4") at deploy time
 # to reserve a GPU per session for MUJOCO_GL=egl rendering.
 SESSION_GPU = os.environ.get("OUTPOST_SESSION_GPU") or None
+if SESSION_GPU and not re.fullmatch(r"[A-Za-z0-9-]+(:[1-9][0-9]*)?", SESSION_GPU):
+    raise ValueError(f"Invalid OUTPOST_SESSION_GPU={SESSION_GPU!r}; expected e.g. 'L4' or 'H100:2'")
 # Forward the deploy-time value: the hosted function re-imports this module without the deploy shell env.
 session_env = {"OUTPOST_SESSION_GPU": SESSION_GPU} if SESSION_GPU else None
 
@@ -33,7 +36,8 @@ base_image = (
     # MuJoCo 4.0.1 (the judged simulator version) with headless OSMesa/EGL rendering.
     .apt_install("libosmesa6", "libgl1", "libegl1", "libglfw3", "ripgrep", "build-essential")
     .uv_pip_install("mujoco==4.0.1", "numpy", "pillow", "safetensors", "fastapi", "uvicorn", "modal")
-    .env({"MUJOCO_GL": "osmesa"})
+    # NVIDIA "graphics" capability lets EGL create a GPU context when a GPU is reserved.
+    .env({"MUJOCO_GL": "osmesa", "NVIDIA_DRIVER_CAPABILITIES": "all"})
 )
 
 # Adds the modal-devin runtime after all user image customization.
