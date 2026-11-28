@@ -16,6 +16,7 @@ skipped, its families fall to the next owner):
   tika_v3     VisionIKPolicyV3, policy/tika_v3 (tikadevin/modal-vla-ik @cc68846)
   ring_act    jooncodex's ring ACT, policy/ring_act (c3d42e5); takes only what its own is_ring() accepts
   pocket_act  jooncodex's M36 pocket specialist, policy/pocket_act (661671d); takes only M36-nut goals
+  stack_act   jooncodex's washer-then-bolt stack specialist, policy/stack_act (stack-83e402b)
 RC_ROUTER_TABLE="ring=ring_act>tika_v3,stack=tika_v3" overrides rows (testing only).
 
 Every delegate runs behind SafetyFilter (rc_v1 itself already moves through Mover): it may return a joint_delta
@@ -30,6 +31,7 @@ Weights (RC_WEIGHTS_DIR, /weights when judged):
   rc_v1/part_seg.pt, rc_v1/fixture_pose.pt, rc_v1/bolt_size_model.json      rc_v1 (and tika_v3, see below)
   ring_act/{ring_act.pt, act.pt, wrist.pt, landmarks.npz, size.npz, inference.json}    ring_act
   pocket_act/m36_pose.pt                                                    pocket_act
+  stack_act/stack_pose.npz                                                  stack_act
 VisionIKPolicyV3 uses the same 14-class YOLO11s-seg as rc_v1/part_seg.pt (sha256 891b8b1b), so it shares
 rc_v1's loaded model instead of a second copy.
 """
@@ -64,6 +66,7 @@ CATCHUP_MAX_STEPS = 60     # at most this many catch-up steps in a row (contact 
 #          24.9 / 59.0 (and 5.2 overall for rc_v1 3c5d42f): rc_v1 now, pocket_act kept as a ready delegate
 #   stand  tika_v3 cc68846 4/24 = 16.3, stack 0/8 = 1.7, pair 0/16 = 1.9: below rc_v1, so V3 owns nothing
 #   tray   tika_v3 92.2 vs rc_v1 3c5d42f 84.1 (900:920), level with rc_v1 cand-2048 (90.2): rc_v1
+#   stack  stack_act 1/16 = 9.9 on stack_24/30 0:8 vs rc_v1 3/16 = 14.4 (cand-2048 11.9): rc_v1
 ROUTES = {"ring": ("ring_act",), "stand": ("rc_v1",), "stack": ("rc_v1",), "tray": ("rc_v1",),
           "m36": ("rc_v1",), "pair": ("rc_v1",), "other": ("rc_v1",)}
 
