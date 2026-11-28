@@ -1,0 +1,119 @@
+# Detection coverage audit
+
+This audit measures where natalie's part detector misses or mislabels parts on hidden-type tasks. It uses
+the detector exactly as the team policy runs it:
+
+- code: `policy/rc_v1/perception.py` at natalie/policy-v1 `85c3dbc`
+- weights: `nfc22/realitycheck-policy` revision `8488f02`, `rc_v1/part_seg.pt` (sha256 `0b6de5e2...`)
+
+The audit covers both public tasks and all 56 practice tasks from PR #20
+(`experiments/synthetic_data/matrix.py` at `d69dc33`). It uses seeds 0-9, the current pack `60b22aca`, the
+public variation profile and the frames at the start of each episode. The full tables are in
+[`results-60b22aca/summary.md`](results-60b22aca/summary.md).
+
+## Results
+
+The audit has 400 distinct scenes. The `pair_*_bn` and `pair_*_nb` order variants reset to the same scene
+as `pair_*_any`, so they count once.
+
+The audit replays the policy's first look with the policy's own code. This table shows how often that look
+finds the part that the instruction names:
+
+| Goal part | Looks | Found | Nothing found | Wrong part chosen | Refused |
+|---|---|---|---|---|---|
+| bolt_m30x100 | 85 | 100% | 0% | 0% | 0% |
+| washer_m33 | 55 | 89% | 11% | 0% | 0% |
+| bolt_m16x50 | 88 | 51% | 47% | 0% | 2% |
+| nut_m24 | 60 | 33% | 20% | 47% | 0% |
+| bolt_m24x70 | 80 | 20% | 80% | 0% | 0% |
+| nut_m30 | 62 | 11% | 89% | 0% | 0% |
+| nut_m36 | 60 | 0% | 100% | 0% | 0% |
+
+"Refused" means that the look saw candidates, but `_choose` returned none: for a "small" or "large" goal,
+only one size was in view.
+
+- **The wrong part:** for an M24 nut goal, the policy picked the M30 decoy nut 23 times and a clutter
+  `washer_m20` 5 times. The detector labels both of them as `nut_m24`.
+- **Wrong size:** this explains most failures for M24 bolts and for nuts. Most "nothing found" results
+  happen because the part is labelled with another size and the size filter discards it.
+  - In the right camera, a standing M24 bolt is labelled `bolt_m30x100` 91% of the time. A lying M24 bolt
+    gets that label 47% of the time and a leaning one 46%.
+  - A lying `nut_m30` gets another label 83% of the time, mostly `nut_m24`.
+  - A lying `nut_m36` gets another label 85% of the time, either `bolt_m30x100` or `nut_m30`. The detector
+    never outputs `nut_m36`: the class exists, but the public tasks have no M36 nut to train on.
+- **No mask:** this explains most failures for small and tilted parts. The percentages count every
+  camera and show how often no camera has a detection on the part:
+  - leaning M16 bolt: 76%
+  - leaning M24 bolt: 54%
+  - M36 nut on its edge: 50%
+  - M24 nut on its edge: 44%
+  - M30 nut on its edge: 32%
+  - standing M16 bolt: 27%
+  - lying M16 bolt: 25%
+- **Part size in the image:** in the right camera, the miss rate is 63% for parts that cover 200-399
+  pixels, and 8% for parts that cover 1,000 pixels or more.
+- **False positives:** at confidence 0.25, every detection covered a real part. So a miss means that
+  nothing fired on the part, not that a mask landed just beside it.
+- **Position in the image:** 80% of task parts appear in the bottom-left cell of the right image. So the
+  3x3 region table mostly reflects pose and size rather than position. The centre cell has a 52% miss
+  rate, from 85 parts.
+
+## Method
+
+`audit.py run` resets the engine in-process and loads one task at a time. For each scene, it:
+
+1. Encodes the wrist, left and right images as the engine does for `/act` (`encode_policy_images`, JPEG
+   quality 90).
+2. Decodes them with the policy's `decode_jpeg`.
+3. Runs `Perception.detect_parts` with image size 640 and confidence 0.25.
+
+The ground truth for each part comes from the simulator: its kit ID, its resting pose (classified by the
+PR #20 shard rule) and an exact instance mask for each camera, from MuJoCo segmentation.
+
+Each detection belongs to the part that it overlaps most. The overlap must cover at least 30% of the
+detection's pixels or of the part's visible pixels. In each camera where a part shows at least 40
+pixels, the part gets one of these results:
+
+- **Hit:** one of its detections has the right class.
+- **Confused:** all of its detections have other classes.
+- **Missed:** it has no detections.
+
+The first look runs `parse_goals`, `detect_seats`, `fixture_pose`, `calibrate_sides` and `_choose` on
+the same detections. The audit identifies the chosen part by the detection that the estimate came from.
+The policy skips stand and ring goals, but the audit looks them up anyway and marks them `unsupported_goal`.
+
+To run the audit, set up a Python 3.11 venv with the pack engine, `ultralytics==8.4.216` and the
+`torch` version from the judged lock, then run:
+
+```sh
+git show d69dc33:experiments/synthetic_data/matrix.py > /tmp/matrix_pr20.py
+MUJOCO_GL=cgl $VENV/bin/python audit.py run --engine $PACK/engine --policy $POLICY_ROOT \
+    --weights $HF_SNAPSHOT --matrix /tmp/matrix_pr20.py --seeds 0:10 --out $OUT --shard 0/2
+# Start a second process with --shard 1/2. 580 scenes take about 4 minutes on an M5 Pro.
+$VENV/bin/python audit.py report $OUT
+```
+
+`$POLICY_ROOT` is a folder that contains `policy/rc_v1`, for example from
+`git archive 85c3dbc policy | tar -x`. To audit a retrained detector, point `--weights` at its snapshot.
+
+## Files in `results-60b22aca/`
+
+- `summary.md`: every table.
+- `parts.csv`: one row for each part in each scene. It includes the outcome, pixels and confidence for each
+  camera, the region in the right image and the result across all cameras.
+- `looks.csv`: one row for each scene, with the first-look result.
+- `scenes.jsonl`: the full record for each scene.
+- `missed/`: the 385 distinct scenes where a task part (a goal part or a decoy) is missed or mislabelled
+  in a camera where it is visible. The folder uses natalie's `perception/gen_data.py` format:
+  `images/<task>__<seed>__<camera>.jpg`, `masks/` (0 background, 1 fixture, 2 and up for parts in label
+  order) and `labels.jsonl`. To add it as training data, run
+  `perception/export_yolo.py --data results-60b22aca/missed --out <dataset folder> --all-train`. A test run
+  of that command wrote 1,038 training frames and 117 validation frames.
+
+## Limits
+
+- The audit uses start frames only. Looks after the first goal happen from home or from the `go_look` pose,
+  after earlier goals have moved parts.
+- It uses seeds 0-9 with the public variation profile. Judged runs can vary the scene more than that.
+- The part positions come from the PR #20 spawn pads. Where hidden tasks place parts is unknown.
+- It tests the deployed detector only. natalie's retrained yolo11s has not gone through this audit yet.
