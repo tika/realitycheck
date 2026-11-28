@@ -42,7 +42,9 @@ KIT_TARGETS = {"bolt": ("bolt_m16x50", "bolt_m24x70", "bolt_m30x100"),
 SIZE = {pid: (CELL["parts"][pid]["diameter"] or CELL["parts"][pid]["across_flats"] or 0.0) for pid in CELL["parts"]}
 REFINE_MAX_SHIFT = 0.04   # metres: a wrist re-look that moves the pinch further than this is distrusted
 CLASSICAL_FALLBACK = True   # no network detection of the wanted part: use the classical detector's
-CLASSICAL_VETO = True       # the classical detector may overrule the network's size label (side cameras)
+# The classical detector may overrule the network's size label. Off: with the metric size check it dropped
+# correct detections (fixture 932: the M16 bolt vetoed, 72.3 -> 7.5). RC_CLASSICAL_VETO=1 turns it on.
+CLASSICAL_VETO = os.environ.get("RC_CLASSICAL_VETO", "0") == "1"
 
 
 def weights_dir() -> Path:
