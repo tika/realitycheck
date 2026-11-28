@@ -2,13 +2,13 @@
 at its task family, decided from the instruction text only (rc_v1's parse_goals; never the task id).
 
   family  instruction (parse_goals)                                         owners (ROUTES, measured below)
-  ring    one goal: a washer onto / around a bolt (on == "bolt")            see ROUTES
-  stand   one goal: a bolt standing on its head in the tray                 see ROUTES
-  stack   a washer over a bore, then a bolt through it                      see ROUTES
-  m36     any goal puts an M36 nut in its pocket (pocket_36, pair_*_36)     see ROUTES
-  pair    a bolt into its bore and a nut into its pocket, both named by size
-  tray    every goal is a part into the tray (no pose, no stack)
-  other   the public fixture task (size rules), bore, pocket, ambiguous or empty: rc_v1
+  ring    one goal: a washer onto / around a bolt (on == "bolt")            ring_act
+  stand   one goal: a bolt standing on its head in the tray                 rc_v1
+  stack   a washer over a bore, then a bolt through it                      rc_v1
+  m36     any goal puts an M36 nut in its pocket (pocket_36, pair_*_36)     pocket_act
+  pair    a bolt into its bore and a nut into its pocket, both named by size  rc_v1
+  tray    every goal is a part into the tray (no pose, no stack)            rc_v1
+  other   the public fixture task (size rules), bore, pocket, ambiguous or empty  rc_v1
 
 ROUTES is the table: each family lists owners in order of preference, and the first one that loaded and
 accepts the instruction gets the episode (rc_v1 always accepts). Delegates (a delegate that fails to load is
@@ -57,8 +57,12 @@ CATCHUP_TOL = 0.002        # rad: a non-synced delegate is asked again once the 
 CATCHUP_MAX_STEPS = 60     # at most this many catch-up steps in a row (contact can keep the command short)
 
 # family -> owners in order of preference: the first one that loaded and accepts the instruction gets the
-# episode; rc_v1 always accepts.
-ROUTES = {"ring": ("ring_act", "tika_v3"), "stand": ("tika_v3",), "stack": ("rc_v1",), "tray": ("rc_v1",),
+# episode; rc_v1 always accepts (and takes anything no listed owner could). Chosen from measured mean points
+# with 0 protective stops (Modal L40S, judged safety, natalie/router 20:00 report):
+#   ring  ring_act 8/8 = 86.9 (ring_24/30 0:4), local 7/7 = 91.5; tika_v3 stand 0/7 = 1.1 and pair 0/16 = 1.9,
+#   so V3 owns nothing here; m36 pocket_act 8/16 = 40.6 vs rc_v1 1/16 = 5.2; tray V3 92.2 vs rc_v1 84.1 at
+#   3c5d42f but level with the newer rc_v1 (92.9), so rc_v1.
+ROUTES = {"ring": ("ring_act",), "stand": ("rc_v1",), "stack": ("rc_v1",), "tray": ("rc_v1",),
           "m36": ("pocket_act",), "pair": ("rc_v1",), "other": ("rc_v1",)}
 
 
