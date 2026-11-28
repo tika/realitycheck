@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+import warnings
 
 import numpy as np
 import pyarrow.parquet as pq
@@ -20,6 +21,34 @@ from rc_sdk.contract import MAX_JOINT_DELTA
 
 UPSTREAM = "https://github.com/qlabs-eng/noise/blob/fbd6ed5deac1ce7e88b709c3bd74cfc656cdef0c/train/val/dust.py"
 STATE = Path.home() / ".local/share/realitycheck"
+HOME_Q = (-2.932028, -1.278959, -2.076159, -1.365526, 1.570474, 0.615173307)
+HOME_TOLERANCE_RAD = 0.01
+
+
+def command_deltas(initial_joints, next_joints):
+    """Produce bounded increments of the commanded target for one episode.
+
+    The engine may also scale the whole step when hand or elbow speed would
+    exceed 1.5 m/s (info.speed_scaled). Offline labels cannot model that scaling,
+    so fast moves can still drift in replay.
+    """
+    target = np.asarray(initial_joints, dtype=np.float64).copy()
+    for joints in next_joints:
+        delta = np.clip(np.subtract(joints, target), -MAX_JOINT_DELTA, MAX_JOINT_DELTA)
+        target += delta
+        yield delta
+
+
+def report_off_home_starts(initial_joints):
+    off_home = sum(not np.allclose(q, HOME_Q, atol=HOME_TOLERANCE_RAD, rtol=0) for q in initial_joints)
+    if off_home:
+        warnings.warn(
+            f"{off_home}/{len(initial_joints)} demonstration episodes start more than "
+            f"{HOME_TOLERANCE_RAD:g} rad from simulator HOME_Q on at least one joint; "
+            "retaining them with their measured starting poses",
+            stacklevel=2,
+        )
+    return off_home
 
 
 def dataset(root):
@@ -32,6 +61,7 @@ def dataset(root):
     camera = "observation.images.wrist"
     fps = json.loads((root / "meta/info.json").read_text())["fps"]
     frames = {}
+    initial_joints = []
     xs, ys, episodes, tasks = [], [], [], []
     for path in sorted(root.glob("meta/episodes/**/*.parquet")):
         for episode in pq.read_table(path).to_pylist():
@@ -63,18 +93,19 @@ def dataset(root):
             ordered = sorted(records[eid], key=lambda row: row["frame_index"])
             if [row["frame_index"] for row in ordered] != list(range(episode["length"])):
                 raise ValueError(f"Incomplete action sequence in episode {eid}")
-            for prev, row in zip(ordered, ordered[1:]):
+            start = ordered[0]["observation.state"][:6]
+            initial_joints.append(start)
+            deltas = command_deltas(start, (row["action"][:6] for row in ordered))
+            for row, delta in zip(ordered, deltas):
                 step = row["frame_index"]
                 q = row["observation.state"]
                 task = row["task_index"]
                 xs.append(features(frames[video][offset + step], q[:6], q[6], step, task != 0))
-                # The robot accumulates command increments. Differentiate consecutive
-                # demonstrated absolute targets within the episode only.
-                delta = np.subtract(row["action"][:6], prev["action"][:6]) / MAX_JOINT_DELTA
-                ys.append(np.r_[np.clip(delta, -1, 1), np.clip(row["action"][6], 0, 1)])
+                ys.append(np.r_[delta / MAX_JOINT_DELTA, np.clip(row["action"][6], 0, 1)])
                 episodes.append(eid)
                 tasks.append(task)
-    return np.stack(xs), np.asarray(ys, np.float32), np.array(episodes), np.array(tasks)
+    off_home = report_off_home_starts(initial_joints)
+    return np.stack(xs), np.asarray(ys, np.float32), np.array(episodes), np.array(tasks), off_home
 
 
 def errors(x, y, weight, bias):
@@ -89,7 +120,7 @@ def errors(x, y, weight, bias):
 
 def train(data, output, seed):
     started = time.monotonic()
-    x, y, episode, task = dataset(data)
+    x, y, episode, task, off_home = dataset(data)
     rng = np.random.default_rng(seed)
     held = []
     for key in np.unique(task):
@@ -132,6 +163,9 @@ def train(data, output, seed):
     result = {
         "source": UPSTREAM,
         "method": "Dust direct output perturbation, linear reassembly and Adam",
+        "arm_labels": "bounded deltas from the accumulated command, initialized to demonstration start",
+        "home_start_tolerance_rad": HOME_TOLERANCE_RAD,
+        "off_home_start_episodes": off_home,
         "seed": seed,
         "updates": updates,
         "draws": draws,
