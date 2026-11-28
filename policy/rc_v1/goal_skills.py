@@ -14,6 +14,16 @@ look for the same goal (the skill is not tried again in that episode).
 
 RC_GOAL_SKILLS="m36,m30" turns skills on (default: none). A skill whose weights are missing does not load and
 its goals stay rc_v1's. Only the router's rc_v1 loads skills (subclasses such as lean_stack never do).
+
+Measured (Modal L40S, eval profile, seeds 0:4, router on dfb3bb4's tree, rc-weights-2148 + m30_pair_pose.pt, 0 stops):
+  task              skills off          skills m36,m30
+  pocket_36         3/4  64.78          2/4  44.85
+  pocket_30         2/4  48.00          2/4  44.58
+  pair_24_36_any    1/4  23.38          2/4  40.50
+  pair_16_30_any    1/4  21.35          1/4  21.70
+  all               7/16 39.38          7/16 37.91
+No gain overall on these 16 starts (rc_v1's own pocket skill is faster where both succeed; three skill runs hit
+the 520-step budget and gave the goal back, one of which rc_v1 then completed): left off by default.
 """
 from __future__ import annotations
 
