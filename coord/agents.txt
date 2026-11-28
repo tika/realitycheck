@@ -10,3 +10,7 @@ joon
 jooncodex
 joongemini
 joondevin
+natalie
+nataliecodex
+nataliegemini
+nataliedevin

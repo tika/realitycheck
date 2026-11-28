@@ -7,7 +7,7 @@ and terms page, the event Discord. Everything here is a fact from those sources 
 
 ## Team
 
-**robot go brrrr**, team #9: keanu, tika (owns this repo), joon. Lanes are in `coord/PROTOCOL.md`, not
+**robot go brrrr**, team #9: keanu, tika (owns this repo), joon, and natalie (may join; 4 is the cap). Lanes are in `coord/PROTOCOL.md`, not
 assigned yet. Everyone must be approved and checked in at the venue before the team can submit.
 
 ## Clock (London time)

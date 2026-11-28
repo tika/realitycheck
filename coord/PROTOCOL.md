@@ -10,6 +10,7 @@ start and finish a task.
 | keanu | `keanu` | `keanucodex` | `keanugemini` | `keanudevin` | not assigned yet |
 | tika | `tika` | `tikacodex` | `tikagemini` | `tikadevin` | not assigned yet |
 | joon | `joon` | `jooncodex` | `joongemini` | `joondevin` | not assigned yet |
+| natalie | `natalie` | `nataliecodex` | `nataliegemini` | `nataliedevin` | not assigned yet |
 
 Lanes on offer (one per human, agree them before coding):
 
