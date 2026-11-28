@@ -420,6 +420,50 @@
         "previous": 63.4104,
         "candidate": 64.9426
       }
+    },
+    "ordered_pair_practice": {
+      "pair_16_24_nb": {
+        "previous": {
+          "n": 8,
+          "completed": 1,
+          "stops": 6,
+          "mean": 11.7462
+        },
+        "candidate": {
+          "n": 8,
+          "completed": 2,
+          "stops": 1,
+          "mean": 24.1291
+        }
+      },
+      "pair_24_24_bn": {
+        "previous": {
+          "n": 8,
+          "completed": 0,
+          "stops": 7,
+          "mean": 4.3177
+        },
+        "candidate": {
+          "n": 8,
+          "completed": 3,
+          "stops": 1,
+          "mean": 29.9474
+        }
+      },
+      "all": {
+        "previous": {
+          "n": 16,
+          "completed": 1,
+          "stops": 13,
+          "mean": 8.0319
+        },
+        "candidate": {
+          "n": 16,
+          "completed": 5,
+          "stops": 2,
+          "mean": 27.0383
+        }
+      }
     }
   },
   "package_sha256": "c4236c2e902930fc46e0090243a10bb31f8d7dce372ec17f32cf6a1a521d21ef"
