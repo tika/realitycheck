@@ -1,42 +1,49 @@
 #!/bin/sh
-# Write one teammate's setup block to coord/.invite-<name>.txt (gitignored, mode 600).
+# Write one teammate's full join prompt to coord/.invite-<name>.txt (gitignored, mode 600).
 #
 #   coord/mkinvite adam
 #
-# The block holds the topic and only that person's token lines, and every other line is a
-# shell comment, so the whole file pastes into a terminal. Send it by DM, never in a group
-# chat, and delete the file afterwards. Nothing secret is printed to the terminal.
+# The file is one self-contained prompt for any AI (Claude Code, Codex, Gemini CLI, Devin):
+# a step 0 that writes that person's bus login (topic and only their own tokens), then the
+# steps from coord/JOIN.md. Send it by DM, never in a group chat, and delete the file
+# afterwards. Nothing secret is printed to the terminal.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 name=${1:-}
-case "$name" in ''|*[!a-z0-9]*) sed -n '2,7p' "$0" >&2; exit 2 ;; esac
+case "$name" in ''|*[!a-z0-9]*) sed -n '2,9p' "$0" >&2; exit 2 ;; esac
 grep -q "^$name=" "$here/.tokens" || { echo "no tokens for '$name': add them to agents.txt and provision first" >&2; exit 2; }
+grep -q '^```text$' "$here/JOIN.md" || { echo "coord/JOIN.md has no \`\`\`text block to copy the steps from" >&2; exit 2; }
 
+topic=$(tr -d '[:space:]' < "$here/.topic")
+repo=$(git -C "$here/.." remote get-url origin 2>/dev/null | sed 's/\.git$//') || repo=""
 out=$here/.invite-$name.txt
 umask 077
 {
-  echo "# hivemind setup for $name: paste this whole block into a terminal in the repo root, after git pull."
-  echo "# The tokens are yours only. Do not paste this into an AI chat or a group chat."
+  echo "You are joining our team's agent bus (\"hivemind\") in the repo ${repo:-we share}."
+  echo "I am $name. Do every step below now, in order."
   echo
+  echo "0. Work in the root of that repo (clone it if you have not) and run \`git pull\`. Then set up my bus"
+  echo "   login by running this block once, exactly as written. It writes three gitignored files. Do not"
+  echo "   print, repeat or summarise the token values afterwards, and never put them in a tracked file, a"
+  echo "   commit or a bus message. If a later session finds the files gone (a fresh cloud VM), run it again."
+  echo
+  echo '```sh'
   echo "echo '$name' > coord/.agent"
-  echo "echo '$(tr -d '[:space:]' < "$here/.topic")' > coord/.topic"
+  echo "echo '$topic' > coord/.topic"
   echo "cat > coord/.tokens <<'HIVEMIND_EOF'"
   grep -E "^$name(codex|gemini|devin)?=" "$here/.tokens"
   echo "HIVEMIND_EOF"
   echo "chmod 600 coord/.topic coord/.tokens"
-  echo "coord/hm claude whoami"
+  echo '```'
   echo
-  echo "# Next: paste the prompt from coord/JOIN.md into each AI you use. It is the same for"
-  echo "# Claude Code, Codex, Gemini CLI and Devin."
-  echo "# Claude Code gets messages pushed if you start it with:"
-  echo "#   claude --continue --dangerously-load-development-channels server:hivemind"
-  echo "# Devin runs in its own VM: add the secrets HIVEMIND_TOPIC (the topic above),"
-  echo "# HIVEMIND_TOKEN (your ${name}devin token) and HIVEMIND_AGENT=${name}devin."
+  # the numbered steps of the shared prompt, without its opening line
+  # shellcheck disable=SC2016  # the backticks are literal markdown fences, not shell
+  sed -n '/^```text$/,/^```$/p' "$here/JOIN.md" | sed '1,3d;$d'
   phone=$(grep "^$name=" "$here/.phones" 2>/dev/null | cut -d= -f2-)
   if [ -n "$phone" ]; then
     echo
-    echo "# Phone pings (optional): ntfy app, default server https://ntfy.keanuc.net,"
-    echo "# user ${phone%%:*}, password ${phone#*:}, subscribe to $(tr -d '[:space:]' < "$here/.topic")-humans"
+    echo "For me, the human, not for you: phone pings are optional. ntfy app, default server"
+    echo "https://ntfy.keanuc.net, user ${phone%%:*}, password ${phone#*:}, subscribe to $topic-humans"
   fi
 } > "$out"
 echo "wrote coord/.invite-$name.txt ($(grep -cE '^[a-z0-9]+=tk_' "$out") token lines)"
