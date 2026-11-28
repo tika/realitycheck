@@ -1,0 +1,82 @@
+[
+  {
+    "task": "bolt_to_tray",
+    "seed": 0,
+    "before_points": 0.0,
+    "before_success": false,
+    "success": false,
+    "score": 0.0,
+    "steps": 1200,
+    "abstained": false
+  },
+  {
+    "task": "bolt_to_tray",
+    "seed": 1,
+    "before_points": 0.0,
+    "before_success": false,
+    "success": true,
+    "score": 110.42318163312663,
+    "steps": 103,
+    "abstained": false
+  },
+  {
+    "task": "bolt_to_tray",
+    "seed": 2,
+    "before_points": 0.0,
+    "before_success": false,
+    "success": false,
+    "score": 0.0,
+    "steps": 1200,
+    "abstained": false
+  },
+  {
+    "task": "bolt_to_tray",
+    "seed": 3,
+    "before_points": 0.0,
+    "before_success": false,
+    "success": true,
+    "score": 111.43856189774725,
+    "steps": 96,
+    "abstained": false
+  },
+  {
+    "task": "bolt_and_nut_to_fixture",
+    "seed": 0,
+    "before_points": 0.0,
+    "before_success": false,
+    "success": true,
+    "score": 76.81626434988098,
+    "steps": 706,
+    "abstained": false
+  },
+  {
+    "task": "bolt_and_nut_to_fixture",
+    "seed": 1,
+    "before_points": 0.0,
+    "before_success": false,
+    "success": false,
+    "score": 0.0,
+    "steps": 1200,
+    "abstained": false
+  },
+  {
+    "task": "bolt_and_nut_to_fixture",
+    "seed": 2,
+    "before_points": 2.009684322705735,
+    "before_success": false,
+    "success": false,
+    "score": 2.0105703841963387,
+    "steps": 1200,
+    "abstained": false
+  },
+  {
+    "task": "bolt_and_nut_to_fixture",
+    "seed": 3,
+    "before_points": 0.0,
+    "before_success": false,
+    "success": false,
+    "score": 0.0,
+    "steps": 1200,
+    "abstained": false
+  }
+]
