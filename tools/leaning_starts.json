@@ -1,0 +1,503 @@
+{
+ "about": "Leaning-bolt starts for tools/leaning_bench.sh. 'practice': organisers' practice tasks (~/Desktop/hackathons/rc-data/practice_tasks/<task>.json) at a seed, public or eval profile (eval = rc-data/wide_profile/profiles/eval.json, as tools/modal_eval_judged.py). 'sweep': episodes of the domain-sweep design design_v1 (tools/leaning_sweep_design.json holds just these idx, copied from natalie/domain-sweep reports/domain_sweep/designs/design_v1.json; their 'pose' is the true rest pose). group 'leaning' = main bolt leaning; 'control' = lying/standing starts the policy completes today. Every bench row also logs the engine's realised start pose of each part (true_pose). true_pose_engine = the goal bolt's realised start pose logged by the engine in the 28 Nov 23:12 proof run (run 20261128_231238); base_dfb3bb4 = natalie/cand-2349-on-174's result there.",
+ "practice": [
+  {
+   "task": "stand_16",
+   "seed": 0,
+   "profile": "public",
+   "group": "leaning",
+   "evidence": "declined/labelled leaning in viz_hidden, ws_search_prac, sv_s4_prac",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 60,
+    "tcp_force_max_n": 0.0
+   }
+  },
+  {
+   "task": "stand_24",
+   "seed": 0,
+   "profile": "public",
+   "group": "leaning",
+   "evidence": "declined/labelled leaning in viz_hidden, ws_search_prac, sv_s4_prac",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 60,
+    "tcp_force_max_n": 0.0
+   }
+  },
+  {
+   "task": "stand_24",
+   "seed": 5,
+   "profile": "public",
+   "group": "leaning",
+   "evidence": "declined/labelled leaning in viz_hidden, ws_search_prac, sv_s4_prac",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 60,
+    "tcp_force_max_n": 0.0
+   }
+  },
+  {
+   "task": "stand_30",
+   "seed": 0,
+   "profile": "public",
+   "group": "leaning",
+   "evidence": "declined/labelled leaning in viz_hidden, ws_search_prac, sv_s4_prac",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 60,
+    "tcp_force_max_n": 0.0
+   }
+  },
+  {
+   "task": "stand_30",
+   "seed": 7,
+   "profile": "public",
+   "group": "leaning",
+   "evidence": "declined/labelled leaning in viz_hidden, ws_search_prac, sv_s4_prac",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 60,
+    "tcp_force_max_n": 0.0
+   }
+  },
+  {
+   "task": "stand_16",
+   "seed": 7,
+   "profile": "eval",
+   "group": "leaning",
+   "evidence": "labelled leaning in k49_m3p_evalstand (eval profile)",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 60,
+    "tcp_force_max_n": 0.0
+   }
+  },
+  {
+   "task": "stand_24",
+   "seed": 7,
+   "profile": "eval",
+   "group": "leaning",
+   "evidence": "labelled leaning in k49_m3p_evalstand (eval profile)",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 60,
+    "tcp_force_max_n": 0.0
+   }
+  },
+  {
+   "task": "stand_30",
+   "seed": 0,
+   "profile": "eval",
+   "group": "leaning",
+   "evidence": "labelled leaning in k49_m3p_evalstand (eval profile)",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 60,
+    "tcp_force_max_n": 0.0
+   }
+  },
+  {
+   "task": "bore_16",
+   "seed": 0,
+   "profile": "public",
+   "group": "leaning",
+   "evidence": "leaning insertion plan in viz_hidden / sv_s4_prac",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 222,
+    "tcp_force_max_n": 80.2
+   }
+  },
+  {
+   "task": "bore_24",
+   "seed": 7,
+   "profile": "public",
+   "group": "leaning",
+   "evidence": "leaning insertion plan in viz_hidden / sv_s4_prac",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 501,
+    "tcp_force_max_n": 61.7
+   }
+  },
+  {
+   "task": "bore_30",
+   "seed": 0,
+   "profile": "eval",
+   "group": "leaning",
+   "evidence": "leaning on public (viz_hidden / sv_s4_prac); eval pose from the engine log",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 60,
+    "tcp_force_max_n": 0.0
+   }
+  },
+  {
+   "task": "bore_16",
+   "seed": 7,
+   "profile": "eval",
+   "group": "leaning",
+   "evidence": "leaning on public (viz_hidden / sv_s4_prac); eval pose from the engine log",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": true,
+    "steps": 303,
+    "tcp_force_max_n": 81.7
+   }
+  },
+  {
+   "task": "pair_16_24_bn",
+   "seed": 0,
+   "profile": "public",
+   "group": "leaning",
+   "evidence": "leaning in viz_hidden / ws_search_prac, 0 completions there",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 693,
+    "tcp_force_max_n": 80.2
+   }
+  },
+  {
+   "task": "pair_24_36_any",
+   "seed": 5,
+   "profile": "public",
+   "group": "leaning",
+   "evidence": "leaning in viz_hidden / ws_search_prac, 0 completions there",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 763,
+    "tcp_force_max_n": 98.0
+   }
+  },
+  {
+   "task": "pair_16_24_nb",
+   "seed": 7,
+   "profile": "eval",
+   "group": "leaning",
+   "evidence": "leaning on public (k49_m3np_prac / sv_s4_prac); eval pose from the engine log",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 612,
+    "tcp_force_max_n": 72.5
+   }
+  },
+  {
+   "task": "pair_30_36_any",
+   "seed": 7,
+   "profile": "eval",
+   "group": "leaning",
+   "evidence": "leaning on public (k49_m3np_prac / sv_s4_prac); eval pose from the engine log",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 693,
+    "tcp_force_max_n": 82.6
+   }
+  },
+  {
+   "task": "stack_30",
+   "seed": 7,
+   "profile": "public",
+   "group": "leaning",
+   "evidence": "leaning bolt-through-washer plan in rcv1f_stack, 0/10",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": true,
+    "steps": 663,
+    "tcp_force_max_n": 56.8
+   }
+  },
+  {
+   "task": "stack_24",
+   "seed": 7,
+   "profile": "eval",
+   "group": "leaning",
+   "evidence": "leaning on public (rcv1f_stack); eval pose from the engine log",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 801,
+    "tcp_force_max_n": 61.8
+   }
+  },
+  {
+   "task": "stand_24",
+   "seed": 2,
+   "profile": "public",
+   "group": "control",
+   "evidence": "lying, 1/1 in ws_search_prac",
+   "true_pose_engine": "lying",
+   "base_dfb3bb4": {
+    "success": true,
+    "steps": 342,
+    "tcp_force_max_n": 28.2
+   }
+  },
+  {
+   "task": "stand_24",
+   "seed": 1,
+   "profile": "public",
+   "group": "control",
+   "evidence": "standing, 2/2 k49_m3np_prac + ws_search_prac",
+   "true_pose_engine": "standing",
+   "base_dfb3bb4": {
+    "success": true,
+    "steps": 201,
+    "tcp_force_max_n": 23.6
+   }
+  },
+  {
+   "task": "bore_24",
+   "seed": 2,
+   "profile": "public",
+   "group": "control",
+   "evidence": "lying, 1/1 k49_base_prac",
+   "true_pose_engine": "lying",
+   "base_dfb3bb4": {
+    "success": true,
+    "steps": 298,
+    "tcp_force_max_n": 62.8
+   }
+  },
+  {
+   "task": "pair_16_30_any",
+   "seed": 2,
+   "profile": "public",
+   "group": "control",
+   "evidence": "lying, 3/3 k49_base/ws2249_base/ws_search",
+   "true_pose_engine": "lying",
+   "base_dfb3bb4": {
+    "success": true,
+    "steps": 862,
+    "tcp_force_max_n": 30.4
+   }
+  }
+ ],
+ "sweep": [
+  {
+   "idx": 27,
+   "family": "stand",
+   "pose": "leaning",
+   "group": "leaning",
+   "router2148_success": false,
+   "route": "stand -> rc_v1",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 60,
+    "tcp_force_max_n": 0.0
+   }
+  },
+  {
+   "idx": 64,
+   "family": "stand",
+   "pose": "leaning",
+   "group": "leaning",
+   "router2148_success": false,
+   "route": "stand -> rc_v1",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 60,
+    "tcp_force_max_n": 0.0
+   }
+  },
+  {
+   "idx": 153,
+   "family": "stand",
+   "pose": "leaning",
+   "group": "leaning",
+   "router2148_success": false,
+   "route": "stand -> rc_v1",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 60,
+    "tcp_force_max_n": 0.0
+   }
+  },
+  {
+   "idx": 0,
+   "family": "bore",
+   "pose": "leaning",
+   "group": "leaning",
+   "router2148_success": false,
+   "route": "other -> rc_v1",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 220,
+    "tcp_force_max_n": 84.1
+   }
+  },
+  {
+   "idx": 10,
+   "family": "bore",
+   "pose": "leaning",
+   "group": "leaning",
+   "router2148_success": false,
+   "route": "other -> rc_v1",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 211,
+    "tcp_force_max_n": 187.5
+   }
+  },
+  {
+   "idx": 11,
+   "family": "bore",
+   "pose": "leaning",
+   "group": "leaning",
+   "router2148_success": false,
+   "route": "other -> rc_v1",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": true,
+    "steps": 330,
+    "tcp_force_max_n": 2.6
+   }
+  },
+  {
+   "idx": 7,
+   "family": "pair_bn",
+   "pose": "leaning",
+   "group": "leaning",
+   "router2148_success": false,
+   "route": "pair -> rc_v1",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 891,
+    "tcp_force_max_n": 74.6
+   }
+  },
+  {
+   "idx": 50,
+   "family": "pair_bn",
+   "pose": "leaning",
+   "group": "leaning",
+   "router2148_success": false,
+   "route": "pair -> rc_v1",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 875,
+    "tcp_force_max_n": 40.3
+   }
+  },
+  {
+   "idx": 15,
+   "family": "pair_nb",
+   "pose": "leaning",
+   "group": "leaning",
+   "router2148_success": false,
+   "route": "pair -> rc_v1",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": true,
+    "steps": 613,
+    "tcp_force_max_n": 20.3
+   }
+  },
+  {
+   "idx": 48,
+   "family": "pair_nb",
+   "pose": "leaning",
+   "group": "leaning",
+   "router2148_success": false,
+   "route": "pair -> rc_v1",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 824,
+    "tcp_force_max_n": 66.4
+   }
+  },
+  {
+   "idx": 28,
+   "family": "pair_any",
+   "pose": "leaning",
+   "group": "leaning",
+   "router2148_success": false,
+   "route": "pair -> rc_v1",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 242,
+    "tcp_force_max_n": 43.2
+   }
+  },
+  {
+   "idx": 13,
+   "family": "stack",
+   "pose": "leaning",
+   "group": "leaning",
+   "router2148_success": false,
+   "route": "stack -> lean_stack",
+   "true_pose_engine": "leaning",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 724,
+    "tcp_force_max_n": 94.4
+   }
+  },
+  {
+   "idx": 179,
+   "family": "stand",
+   "pose": "lying",
+   "group": "control",
+   "router2148_success": true,
+   "route": "stand -> rc_v1",
+   "true_pose_engine": "lying",
+   "base_dfb3bb4": {
+    "success": true,
+    "steps": 312,
+    "tcp_force_max_n": 28.5
+   }
+  },
+  {
+   "idx": 154,
+   "family": "stand",
+   "pose": "standing",
+   "group": "control",
+   "router2148_success": true,
+   "route": "stand -> rc_v1",
+   "true_pose_engine": "standing",
+   "base_dfb3bb4": {
+    "success": false,
+    "steps": 162,
+    "tcp_force_max_n": 0.8
+   }
+  },
+  {
+   "idx": 235,
+   "family": "bore",
+   "pose": "lying",
+   "group": "control",
+   "router2148_success": true,
+   "route": "other -> rc_v1",
+   "true_pose_engine": "lying",
+   "base_dfb3bb4": {
+    "success": true,
+    "steps": 366,
+    "tcp_force_max_n": 60.9
+   }
+  }
+ ]
+}

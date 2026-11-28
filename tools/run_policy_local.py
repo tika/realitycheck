@@ -46,6 +46,11 @@ def worker(args):
         ep, obs = r["episode_id"], r["observation"]
         act_s, last, n, held = 0.0, {}, 0, 0
         frames = []
+        # The engine (rc_engine/episode.py Episode.step) puts the repetition's running safety peaks in every
+        # /step reply under info.safety_peaks {tcp_force_n, momentum_kg_m_s, power_w} (tabletop tasks always
+        # set them; measured only). Keep the max of each field over the episode and the step it was reached.
+        peaks: dict = {}
+        peak_step: dict = {}
         for _ in range(max_steps):
             env = {**obs, "episode_id": ep, "step": obs.get("step", n), "task_id": obs.get("task_id", task)}
             t = time.time()
@@ -56,6 +61,9 @@ def worker(args):
             if record and n % record == 1 and "observation" in s:
                 frames.append({k: s["observation"]["images"][k] for k in ("right", "wrist")})
             last = s
+            for k, v in ((s.get("info") or {}).get("safety_peaks") or {}).items():
+                if isinstance(v, (int, float)) and v > peaks.get(k, -1.0):
+                    peaks[k], peak_step[k] = float(v), n
             if s.get("done"):
                 break
             obs = s["observation"]
@@ -71,7 +79,9 @@ def worker(args):
                "steps": n, "done": bool(last.get("done")), "act_s": round(act_s, 1), "wall_s": round(time.time() - t0, 1),
                "end_reason": info.get("end_reason"), "protective_stop": info.get("protective_stop"),
                "phase": getattr(st, "phase", None), "notes": getattr(st, "notes", None),
-               "stages": getattr(getattr(st, "mover", None), "log", None)}
+               "stages": getattr(getattr(st, "mover", None), "log", None),
+               "safety_peaks": {k: round(v, 1) for k, v in peaks.items()},
+               "safety_peak_step": peak_step, "speed_scaled": info.get("speed_scaled")}
         if record and frames:
             import base64
             import io

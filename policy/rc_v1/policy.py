@@ -24,12 +24,14 @@ except ImportError:  # pragma: no cover
     Policy = object
 
 from . import bolt_strategies as bs
+from . import check_retry as cr
 from . import goal_reader as gr
 from . import hidden_ring as hr
 from . import hidden_stack as hk
 from . import hidden_stand as hs
 from . import insert_plan as ip
 from . import ring_look as rl
+from . import wrist_search as ws
 from .fixture import (LARGE_NUTS, bolt_insert_stages, bolt_pinch, nut_approach_stages, nut_grasp_axis,
                       nut_lay_flat_stages, nut_pick_stages, nut_place_stages, seat_for,
                       washer_over_hole_stages)
@@ -272,10 +274,22 @@ class NataliePolicyV1(Policy):
         dq, g = a
         return {"type": "joint_delta", "values": [round(float(v), 6) for v in dq], "gripper": float(g)}
 
-    def _choose(self, goal: dict, views, cams, fixture):
+    @staticmethod
+    def _goal_pids(goal: dict):
         pids = KIT_TARGETS[goal["shape"]]
         if goal.get("size_mm"):  # "the M24 bolt": only that size will do
             pids = tuple(p for p in pids if f"_m{goal['size_mm']}" in p) or pids
+        return pids
+
+    def _choose(self, goal: dict, views, cams, fixture):
+        """The goal's part among every view's candidates (self.last_candidates keeps them), or None."""
+        return self._select(goal, self._gather(goal, views, cams, fixture), fixture)
+
+    def _gather(self, goal: dict, views, cams, fixture, classical_order=None, pool=None) -> list:
+        """Network candidates for the goal from every view (one part within 3 cm once, wrist first), plus the
+        classical detector's when they cannot satisfy the goal. `pool`: candidates seen earlier (the wrist
+        search), merged before that test; `classical_order`: the views the classical detector looks at."""
+        pids = self._goal_pids(goal)
         # Every view, not just the first one that sees something: a size rule ("the smaller bolt") must
         # compare all candidates, or a lone decoy seen by the wrist camera gets picked (wrong part = 0).
         ests = []
@@ -303,10 +317,16 @@ class NataliePolicyV1(Policy):
                             ests[next(i for i, o in enumerate(ests) if o is same[0])] = e  # identity: == on arrays raises
         finally:
             self.perc.detect_parts = raw_dp
-        ests, seated_notes = self._without_seated(ests, views, cams, fixture)   # P3
+        ests, seated_notes = self._without_seated(ests, views, cams, fixture)   # P3 (this call's views only)
+        if pool:
+            ests = ws.merge(pool, ests)
         self.classical_notes = []   # what the classical detector changed in this choice (the look logs them)
-        ests = self._with_classical(goal, pids, ests, views, cams, fixture)
+        ests = self._with_classical(goal, pids, ests, views, cams, fixture, order=classical_order)
         self.classical_notes = seated_notes + list(self.classical_notes)
+        self.last_candidates = list(ests)
+        return ests
+
+    def _select(self, goal: dict, ests: list, fixture):
         if not ests:
             return None
         spot = goal.get("now_xy") if GOAL_IMAGES else None
@@ -347,7 +367,7 @@ class NataliePolicyV1(Policy):
                 notes.append(f"{e.part_id} seen by {e.source} is already seated on {seat}: not a pick candidate")
         return kept, notes
 
-    def _with_classical(self, goal: dict, pids, ests: list, views, cams, fixture) -> list:
+    def _with_classical(self, goal: dict, pids, ests: list, views, cams, fixture, order=None) -> list:
         """Network and classical parts as one candidate set. The classical detector (bright metal on the dark
         table, sized in millimetres) is asked when the network's parts cannot satisfy the goal: none of the
         wanted kind, or a size rule ("the smaller bolt") with fewer than two different sizes to compare.
@@ -358,7 +378,8 @@ class NataliePolicyV1(Policy):
         resize = CLASSICAL_VETO and bool(ests)
         if not add and not resize:
             return ests
-        classical = self.perc.classical_parts(views, cams, fixture, deadline=getattr(self, '_deadline', None))
+        classical = self.perc.classical_parts(views, cams, fixture, deadline=getattr(self, '_deadline', None),
+                                              **({"order": order} if order else {}))
         ests, self.classical_notes = self.perc.classical_merge(ests, classical, pids, resize=resize, add=add,
                                                                     whole_only=rule)
         return ests
@@ -420,6 +441,8 @@ class NataliePolicyV1(Policy):
             st.notes.append(f"goal images re-check failed ({type(exc).__name__}: {exc})")
 
     def _next_goal(self, st: EpisodeState) -> None:
+        if cr.take_over(self, st):   # check and retry (RC_CHECK_RETRY): after the last goal, look again first
+            return
         st.gi += 1
         if st.gi >= len(st.goals):
             st.phase = "hold"
@@ -446,6 +469,7 @@ class NataliePolicyV1(Policy):
                 st.cache.pop(min(st.cache))
             return action
         self._deadline = time.monotonic() + self.ACT_SOFT_BUDGET_S
+        st.step_now = step
         try:
             action = self._act(st, obs)
         except Exception as exc:  # never crash the episode: hold still and say why in the log
@@ -523,8 +547,13 @@ class NataliePolicyV1(Policy):
                     self._recheck(st, obs, views, cams)
                 st.target = self._choose(goal, views, cams, st.fixture)
                 st.notes.extend(f"goal {st.gi}: {msg}" for msg in self.classical_notes)
+                if (ws.SEARCH and st.fixture is not None and (st.target is None or ws.weak(st.target))
+                        and not (rl.RING_LOOK and goal["shape"] == "washer" and goal.get("on") == "bolt")
+                        and self._search_start(st, obs, q, goal)):
+                    return self._act(st, obs)
             if (SILHOUETTE_POSE and not getattr(st, "plain_stand", False) and st.target is not None
-                    and st.target.part_id.startswith("bolt")):
+                    and st.target.part_id.startswith("bolt")
+                    and not getattr(st.target, "searched", False)):   # the search posed it in its own view
                 st.target = self._silhouette_posed(st, st.target, views, cams)
             if rl.RING_LOOK and goal["shape"] == "washer" and goal.get("on") == "bolt":
                 # Washer around a standing bolt, wherever the parts are: wrist search, bolt top, then the pick.
@@ -570,6 +599,7 @@ class NataliePolicyV1(Policy):
                     stages = hr.plan_washer_on_bolt(self.kin, q, st.target, bolt, st.fixture)
                 except (ValueError, KeyError, TypeError) as exc:
                     st.notes.append(f"goal {st.gi}: ring plan declined ({exc}), skipping")
+                    cr.declined(st)
                     self._next_goal(st)
                     return self._hold()
                 st.mover.load(stages)
@@ -598,9 +628,17 @@ class NataliePolicyV1(Policy):
                         stages = hk.plan_bolt_through_washer(self.kin, q, tgt, seat, st.fixture)
                         what = f"bolt-through-washer into {seat_name}"
                 except (ValueError, KeyError, TypeError) as exc:
-                    st.notes.append(f"goal {st.gi}: plan declined ({exc}), skipping")
-                    self._next_goal(st)
-                    return self._hold()
+                    stages = (cr.lay_down(self, st, q, tgt, f"plan declined ({exc})")
+                              if goal.get("pose") == "standing" else None)
+                    if stages is None:
+                        st.notes.append(f"goal {st.gi}: plan declined ({exc}), skipping")
+                        cr.declined(st)
+                        self._next_goal(st)
+                        return self._hold()
+                    st.target = tgt
+                    st.mover.load(stages)
+                    st.phase = "place"
+                    return self._act(st, obs)
                 st.target = tgt
                 st.mover.load(stages)
                 st.notes.append(f"goal {st.gi}: {tgt.pose} {tgt.part_id} {what} plan")
@@ -623,9 +661,16 @@ class NataliePolicyV1(Policy):
                     seat = fixture_to_world(keypoint_local3(seat_name), *st.fixture)
                     stages = ip.plan_insert_bolt(self.kin, q, tgt, seat, st.fixture)
                 except ValueError as exc:
-                    st.notes.append(f"goal {st.gi}: insertion declined ({exc}), skipping")
-                    self._next_goal(st)
-                    return self._hold()
+                    stages = cr.lay_down(self, st, q, tgt, f"insertion declined ({exc})")
+                    if stages is None:
+                        st.notes.append(f"goal {st.gi}: insertion declined ({exc}), skipping")
+                        cr.declined(st)
+                        self._next_goal(st)
+                        return self._hold()
+                    st.target = tgt
+                    st.mover.load(stages)
+                    st.phase = "place"
+                    return self._act(st, obs)
                 st.target = tgt
                 st.mover.load(stages)
                 st.notes.append(f"goal {st.gi}: {tgt.pose} {tgt.part_id} insertion plan into {seat_name}")
@@ -651,6 +696,7 @@ class NataliePolicyV1(Policy):
                     stages = nut_lay_flat_stages(self.kin, q, st.target)
                 except ValueError as exc:
                     st.notes.append(f"goal {st.gi}: nut set-down declined ({exc})")
+                    cr.declined(st)
                     self._next_goal(st)
                     return self._hold()
                 st.nut_laid_goal = st.gi
@@ -666,11 +712,32 @@ class NataliePolicyV1(Policy):
         if st.phase in ("ring_search", "ring_top"):
             return rl.step(self, st, obs, q, opening)
 
+        if st.phase == "check_home":   # check and retry: back home, look again, run a goal once more
+            return cr.step(self, st, obs, q, opening)
+
         if st.phase == "nut_relook":
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
                 return self._out(a)
             st.phase = "look"
+            return self._act(st, obs)
+
+        if st.phase == "search":
+            a = st.mover.action(q, opening, st.q_cmd)
+            if a is not None:
+                return self._out(a)
+            return self._search_look(st, obs, q)
+
+        if st.phase == "search_home":
+            a = st.mover.action(q, opening, st.q_cmd)
+            if a is not None:
+                return self._out(a)
+            found, st.search = st.search.get("found"), None
+            if found is None:
+                st.notes.append(f"goal {st.gi}: wrist search found nothing, skipping")
+                self._next_goal(st)
+                return self._hold()
+            st.target, st.keep_target, st.phase = found, True, "look"
             return self._act(st, obs)
 
         if st.phase == "bolt_relook":
@@ -813,6 +880,82 @@ class NataliePolicyV1(Policy):
         st.notes.append(f"goal {st.gi}: {note}" if note else
                         f"goal {st.gi}: no confident silhouette fit for {part.part_id}; pose from the mask rule")
         return posed
+
+    # ------------------------------------------------------------------ wrist search (RC_WRIST_SEARCH=1)
+    def _search_start(self, st: EpisodeState, obs, q, goal: dict) -> bool:
+        """No view found the goal's part (or the size rule saw one size only): start a wrist search (phase
+        "search") when there is room for it. Once per goal, from the home look pose only."""
+        step = int(obs.get("step", 0))
+        if getattr(st, "searched_goal", None) == st.gi or not ws.at_home(q) or 1200 - step < ws.MIN_STEPS_LEFT:
+            return False
+        prior = goal.get("now_xy") if GOAL_IMAGES else None
+        if prior is not None and float(prior[0]) >= ws.REACH_X:
+            st.notes.append(f"goal {st.gi}: the goal pictures put the part at x {float(prior[0]):.2f}, beyond reach: no search")
+            return False
+        try:
+            poses = ws.plan(self.kin, q, prior)
+        except Exception as exc:   # the search is a bonus: never let it cost the episode
+            st.notes.append(f"goal {st.gi}: wrist search not planned ({type(exc).__name__}: {exc})")
+            return False
+        if not poses:
+            return False
+        st.searched_goal = st.gi
+        st.search = {"goal": goal, "poses": poses, "i": 0, "pool": list(getattr(self, "last_candidates", [])),
+                     "seen": [], "found": None, "weak": st.target, "start": step}
+        self._search_move(st)
+        why = "part not found" if st.target is None else f"only a weak hit ({st.target.part_id}, conf {st.target.conf:.2f})"
+        st.notes.append(f"goal {st.gi}: {why} from the look pose; wrist search over "
+                        f"{[p[0] for p in poses]} (seen so far: {sorted(e.part_id for e in st.search['pool'])})")
+        return True
+
+    def _search_move(self, st: EpisodeState) -> None:
+        name, grip, rot, _ = st.search["poses"][st.search["i"]]
+        st.mover.load([Stage(f"search-{name}", grip, rot, 1.0, ws.POSE_LIMIT, "reached")])
+        st.phase = "search"
+
+    def _search_look(self, st: EpisodeState, obs, q) -> dict:
+        """At a survey pose (or wherever its move ended): detect with the exact wrist camera, merge, choose.
+        Found with confidence, or no pose left: back to the home look pose (phase "search_home")."""
+        s, step = st.search, int(obs.get("step", 0))
+        goal, name = s["goal"], s["poses"][s["i"]][0]
+        views = {"wrist": decode_jpeg(obs["images"]["wrist"])}
+        cams = {"wrist": self.kin.wrist_camera(q)}
+        pick, before = None, {id(e) for e in s["pool"]}
+        try:
+            s["pool"] = self._gather(goal, views, cams, st.fixture, classical_order=("wrist",), pool=s["pool"])
+            st.notes.extend(f"goal {st.gi}: search {name}: {msg}" for msg in self.classical_notes)
+            far = [e for e in s["pool"] if not ws.reachable(e)]
+            pick = self._select(goal, [e for e in s["pool"] if ws.reachable(e)], st.fixture)
+            if pick is None and far:   # it is there, but no plan can pick it: stop looking
+                st.notes.append(f"goal {st.gi}: search {name}: {sorted(e.part_id for e in far)} beyond reach (x >= {ws.REACH_X})")
+                s["i"] = len(s["poses"])
+            if pick is not None and id(pick) not in before and pick.part_id.startswith("bolt") and SILHOUETTE_POSE:
+                pick = self._silhouette_posed(st, pick, views, cams)   # its pose from this close view
+                pick.searched = True
+        except Exception as exc:   # a detector failure must not cost the goal
+            st.notes.append(f"goal {st.gi}: search {name} look failed ({type(exc).__name__}: {exc})")
+        s["seen"].append(cams["wrist"])
+        what = "nothing" if pick is None else f"{pick.part_id} ({pick.detector}, conf {pick.conf:.2f}, {pick.source})"
+        st.notes.append(f"goal {st.gi}: search {name} at step {step}: {what}; candidates "
+                        f"{sorted(e.part_id for e in s['pool'])}")
+        if ws.confident(pick):
+            s["found"] = pick
+        else:
+            s["weak"] = pick or s["weak"]
+            s["i"] += 1
+            while s["i"] < len(s["poses"]) and any(ws.density(c, s["poses"][s["i"]][3]) >= ws.COVER_DENSITY
+                                                   for c in s["seen"]):
+                st.notes.append(f"goal {st.gi}: search {s['poses'][s['i']][0]} skipped (already in view)")
+                s["i"] += 1
+            if s["i"] < len(s["poses"]) and 1200 - step >= ws.MIN_STEPS_LEFT - 60:
+                self._search_move(st)
+                return self._act(st, obs)
+            s["found"] = s["weak"]   # the best guess, as the look pose would have taken it
+        st.notes.append(f"goal {st.gi}: wrist search done after {step - s['start']} steps: "
+                        f"{'found ' + s['found'].part_id if s['found'] is not None else 'not found'}")
+        st.mover.load([Stage("home", self.home_point, self.home_rot, 1.0, 220, "reached")])
+        st.phase = "search_home"
+        return self._act(st, obs)
 
     @staticmethod
     def _side_pose(st: EpisodeState):
