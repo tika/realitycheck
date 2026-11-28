@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import csv
 import io
@@ -195,6 +196,7 @@ def create_app(data_dir: Path | None = None) -> Starlette:
 
     # Resumable per-token WebSocket episode cache (survives brief network drops)
     resumable_sessions: dict[str, dict[str, Any]] = {}
+    storage_lock = asyncio.Lock()
     RESUME_TTL_S = 300.0
     MAX_SESSION_EPISODES = _parse_int(os.environ.get("RC_MAX_SESSION_EPISODES"), default=50, min_val=1)
     MAX_SESSION_BYTES = _parse_int(
@@ -295,6 +297,14 @@ def create_app(data_dir: Path | None = None) -> Starlette:
         user_agent = _sanitize_text(request.headers.get("user-agent", ""), 256)
         supplied_token = (request.cookies.get("rc_session_token") or "").strip()
 
+        # Resolve fallible engine task catalog BEFORE creating/updating the session row
+        backend_name, backend_label = get_backend_info()
+        cfg = get_public_study_config(backend_name=backend_name, backend_label=backend_label)
+        try:
+            active_tasks = await anyio.to_thread.run_sync(get_active_tasks)
+        except Exception as exc:
+            return JSONResponse({"error": f"Simulator backend unavailable: {exc}"}, status_code=503)
+
         try:
             result = db.upsert_session(
                 prolific_pid=prolific_pid,
@@ -306,33 +316,45 @@ def create_app(data_dir: Path | None = None) -> Starlette:
             )
         except PermissionError as exc:
             return JSONResponse({"error": str(exc)}, status_code=403)
-        backend_name, backend_label = get_backend_info()
-        cfg = get_public_study_config(backend_name=backend_name, backend_label=backend_label)
-        active_tasks = await anyio.to_thread.run_sync(get_active_tasks)
+
+        allowed_task_ids = {t["id"] for t in active_tasks}
+        progress = db.get_session_progress(
+            prolific_pid,
+            study_id,
+            session_id,
+            sim_backend=backend_name,
+            allowed_task_ids=allowed_task_ids,
+        )
         result["target_episodes"] = cfg["target_episodes"]
-        total_saved = result["episodes_submitted"]
+        total_saved = progress["episodes_submitted"]
         req_complete = require_task_complete()
         if req_complete:
             qualifying_count = (
-                len(set(result["completed_task_ids"]))
+                len(set(progress["completed_task_ids"]))
                 if cfg["target_episodes"] <= len(active_tasks)
-                else result["completed_episodes_submitted"]
+                else progress["completed_episodes_submitted"]
             )
         else:
             qualifying_count = total_saved
         result["episodes_submitted"] = qualifying_count
         result["total_episodes_saved"] = total_saved
+        result["completed_task_ids"] = progress["completed_task_ids"]
         result["qualifying_task_ids"] = (
-            result["completed_task_ids"] if req_complete else result["all_task_ids"]
+            progress["completed_task_ids"] if req_complete else progress["all_task_ids"]
         )
         if qualifying_count >= cfg["target_episodes"]:
             result.update(get_completion_details())
+        is_https = (
+            request.url.scheme == "https"
+            or request.headers.get("x-forwarded-proto", "").lower() == "https"
+        )
         resp = JSONResponse(result)
         resp.set_cookie(
             key="rc_session_token",
             value=result["session_token"],
             httponly=True,
             samesite="lax",
+            secure=is_https,
             path="/",
         )
         return resp
@@ -356,19 +378,9 @@ def create_app(data_dir: Path | None = None) -> Starlette:
 
         await websocket.accept()
         resumed = resumable_sessions.pop(token, None)
+        sim: BaseSimSession
         if resumed is not None:
-            sim: BaseSimSession = resumed["sim"]
-            trajectory: list[dict[str, Any]] = resumed["trajectory"]
-            ep_start_ts: float = resumed["ep_start_ts"]
-            last_activity_ts: float = time.monotonic()
-            task_id = resumed["task_id"]
-            snapshot = trajectory[-1]
-            resumed_snap = {
-                "observation": {**snapshot["observation"], "goal": trajectory[0]["observation"].get("goal")},
-                "action": snapshot["action"],
-                "status": {**snapshot["status"], "resumed": True},
-            }
-            await websocket.send_json(_wire_snapshot(resumed_snap, include_goal=True))
+            sim = resumed["sim"]
         else:
             try:
                 sim = create_sim_session()
@@ -376,17 +388,50 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                 await websocket.send_json({"type": "error", "error": str(exc)})
                 await websocket.close(code=4429, reason="All simulator slots busy")
                 return
-            snapshot = await anyio.to_thread.run_sync(sim.reset, task_id)
-            trajectory = [snapshot]
-            ep_start_ts = time.monotonic()
-            last_activity_ts = ep_start_ts
-            await websocket.send_json(_wire_snapshot(snapshot, include_goal=True))
 
         idle_timeout_s = float(_parse_int(os.environ.get("RC_IDLE_TIMEOUT_S"), default=300, min_val=30))
         keep_resumable = False
+        trajectory: list[dict[str, Any]] = []
+        ep_start_ts = time.monotonic()
+        last_activity_ts = ep_start_ts
+        episode_committed = False
         try:
+            if resumed is not None:
+                trajectory = resumed["trajectory"]
+                ep_start_ts = resumed["ep_start_ts"]
+                last_activity_ts = time.monotonic()
+                task_id = resumed["task_id"]
+                snapshot = trajectory[-1]
+                resumed_snap = {
+                    "observation": {**snapshot["observation"], "goal": trajectory[0]["observation"].get("goal")},
+                    "action": snapshot["action"],
+                    "status": {**snapshot["status"], "resumed": True},
+                }
+                await websocket.send_json(_wire_snapshot(resumed_snap, include_goal=True))
+            else:
+                snapshot = await anyio.to_thread.run_sync(sim.reset, task_id)
+                trajectory = [snapshot]
+                ep_start_ts = time.monotonic()
+                last_activity_ts = ep_start_ts
+                await websocket.send_json(_wire_snapshot(snapshot, include_goal=True))
+
             while True:
-                msg = await websocket.receive_json()
+                remaining_idle = idle_timeout_s - (time.monotonic() - last_activity_ts)
+                if remaining_idle <= 0:
+                    await websocket.send_json(
+                        {"type": "error", "error": "Session closed after prolonged inactivity."}
+                    )
+                    await websocket.close(code=4408, reason="Idle timeout")
+                    return
+                try:
+                    msg = await asyncio.wait_for(websocket.receive_json(), timeout=remaining_idle)
+                except asyncio.TimeoutError:
+                    await websocket.send_json(
+                        {"type": "error", "error": "Session closed after prolonged inactivity."}
+                    )
+                    await websocket.close(code=4408, reason="Idle timeout")
+                    return
+
                 mtype = msg.get("type")
 
                 if mtype == "reset":
@@ -401,6 +446,7 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                     trajectory = [snapshot]
                     ep_start_ts = time.monotonic()
                     last_activity_ts = ep_start_ts
+                    episode_committed = False
                     await websocket.send_json(_wire_snapshot(snapshot, include_goal=True))
 
                 elif mtype == "step":
@@ -460,81 +506,84 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                         )
                         continue
 
-                    if time.monotonic() - last_activity_ts > idle_timeout_s:
-                        await websocket.send_json(
-                            {
-                                "type": "error",
-                                "error": "Episode expired after prolonged inactivity and was reset.",
-                            }
-                        )
-                        snapshot = await anyio.to_thread.run_sync(sim.reset, task_id)
-                        trajectory = [snapshot]
-                        ep_start_ts = time.monotonic()
-                        last_activity_ts = ep_start_ts
-                        await websocket.send_json(_wire_snapshot(snapshot, include_goal=True))
-                        continue
-
-                    usage = db.get_storage_usage(
-                        session_rec["prolific_pid"],
-                        session_rec["study_id"],
-                        session_rec["session_id"],
-                    )
-                    if (
-                        usage["session_episodes"] >= MAX_SESSION_EPISODES
-                        or usage["session_bytes"] >= MAX_SESSION_BYTES
-                        or usage["total_bytes"] >= MAX_TOTAL_BYTES
-                    ):
-                        await websocket.send_json(
-                            {"type": "error", "error": "Storage quota reached; cannot save more episodes."}
-                        )
-                        continue
-
                     obs0 = trajectory[0]["observation"]
                     last_status = trajectory[-1]["status"]
                     ep_id = obs0["episode_id"]
                     notes = _sanitize_text(msg.get("notes"), 512)
                     duration_ms = max(0, int((time.monotonic() - ep_start_ts) * 1000))
 
-                    total_bytes = await anyio.to_thread.run_sync(
-                        lambda: _persist_episode_files(
-                            episodes_dir,
-                            episode_id=ep_id,
-                            goal_images=obs0["goal"],
-                            trajectory=trajectory,
-                        )
-                    )
+                    # Idempotent save: if this episode_id was already committed, do not rewrite disk
+                    existing_rec = db.get_episode(ep_id)
+                    if existing_rec is not None:
+                        record = existing_rec
+                    else:
+                        est_bytes = sum(
+                            len(v) * 3 // 4
+                            for entry in trajectory
+                            for v in entry["observation"].get("images", {}).values()
+                        ) + sum(len(v) * 3 // 4 for v in obs0.get("goal", {}).values())
+                        async with storage_lock:
+                            usage = db.get_storage_usage(
+                                session_rec["prolific_pid"],
+                                session_rec["study_id"],
+                                session_rec["session_id"],
+                            )
+                            if (
+                                usage["session_episodes"] + 1 > MAX_SESSION_EPISODES
+                                or usage["session_bytes"] + est_bytes > MAX_SESSION_BYTES
+                                or usage["total_bytes"] + est_bytes > MAX_TOTAL_BYTES
+                            ):
+                                await websocket.send_json(
+                                    {
+                                        "type": "error",
+                                        "error": "Storage quota reached; cannot save more episodes.",
+                                    }
+                                )
+                                continue
 
-                    wrong_part_val = last_status.get("wrong_part_penalty")
-                    wrong_part_db = None if wrong_part_val is None else (1 if wrong_part_val else 0)
-                    record = db.insert_episode(
-                        {
-                            "episode_id": ep_id,
-                            "prolific_pid": session_rec["prolific_pid"],
-                            "study_id": session_rec["study_id"],
-                            "session_id": session_rec["session_id"],
-                            "task_id": obs0["task_id"],
-                            "instruction": obs0["instruction"],
-                            "sim_backend": last_status["backend"],
-                            "seed": getattr(sim, "seed", 0),
-                            "num_steps": len(trajectory),
-                            "duration_ms": duration_ms,
-                            "task_complete": 1 if last_status["task_complete"] else 0,
-                            "wrong_part_penalty": wrong_part_db,
-                            "storage_dir": ep_id,
-                            "total_bytes": total_bytes,
-                            "notes": notes,
-                            "review_status": "pending",
-                            "review_note": "",
-                            "recorded_at": utc_now_iso(),
-                        }
-                    )
+                            total_bytes = await anyio.to_thread.run_sync(
+                                lambda: _persist_episode_files(
+                                    episodes_dir,
+                                    episode_id=ep_id,
+                                    goal_images=obs0["goal"],
+                                    trajectory=trajectory,
+                                )
+                            )
 
+                            wrong_part_val = last_status.get("wrong_part_penalty")
+                            wrong_part_db = None if wrong_part_val is None else (1 if wrong_part_val else 0)
+                            record = db.insert_episode(
+                                {
+                                    "episode_id": ep_id,
+                                    "prolific_pid": session_rec["prolific_pid"],
+                                    "study_id": session_rec["study_id"],
+                                    "session_id": session_rec["session_id"],
+                                    "task_id": obs0["task_id"],
+                                    "instruction": obs0["instruction"],
+                                    "sim_backend": last_status["backend"],
+                                    "seed": getattr(sim, "seed", 0),
+                                    "num_steps": len(trajectory),
+                                    "duration_ms": duration_ms,
+                                    "task_complete": 1 if last_status["task_complete"] else 0,
+                                    "wrong_part_penalty": wrong_part_db,
+                                    "storage_dir": ep_id,
+                                    "total_bytes": total_bytes,
+                                    "notes": notes,
+                                    "review_status": "pending",
+                                    "review_note": "",
+                                    "recorded_at": utc_now_iso(),
+                                }
+                            )
+                    episode_committed = True
+
+                    backend_name, backend_label = get_backend_info()
                     progress = db.get_session_progress(
                         session_rec["prolific_pid"],
                         session_rec["study_id"],
                         session_rec["session_id"],
+                        sim_backend=backend_name,
+                        allowed_task_ids=allowed_task_ids,
                     )
-                    backend_name, backend_label = get_backend_info()
                     cfg = get_public_study_config(
                         backend_name=backend_name, backend_label=backend_label
                     )
@@ -569,10 +618,14 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                     trajectory = [snapshot]
                     ep_start_ts = time.monotonic()
                     last_activity_ts = ep_start_ts
+                    episode_committed = False
                     await websocket.send_json(_wire_snapshot(snapshot, include_goal=True))
 
         except WebSocketDisconnect:
-            if len(trajectory) >= 2:
+            if len(trajectory) >= 2 and not episode_committed:
+                displaced = resumable_sessions.pop(token, None)
+                if displaced is not None:
+                    displaced["sim"].close()
                 resumable_sessions[token] = {
                     "sim": sim,
                     "trajectory": trajectory,

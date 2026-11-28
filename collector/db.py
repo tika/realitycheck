@@ -70,6 +70,46 @@ class CollectorDB:
                 """
             )
             self._migrate_participant_sessions_if_needed(conn)
+            self._migrate_episodes_wrong_part_nullable_if_needed(conn)
+
+    def _migrate_episodes_wrong_part_nullable_if_needed(self, conn: sqlite3.Connection) -> None:
+        """Allow NULL in episodes.wrong_part_penalty for existing DBs upgraded to engine mode."""
+        cols = conn.execute("PRAGMA table_info(episodes)").fetchall()
+        wp_col = next((c for c in cols if c["name"] == "wrong_part_penalty"), None)
+        if wp_col is None or wp_col["notnull"] == 0:
+            return
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("DROP TABLE IF EXISTS episodes_new")
+        conn.execute(
+            """
+            CREATE TABLE episodes_new (
+                episode_id TEXT PRIMARY KEY,
+                prolific_pid TEXT NOT NULL,
+                study_id TEXT NOT NULL DEFAULT '',
+                session_id TEXT NOT NULL DEFAULT '',
+                task_id TEXT NOT NULL,
+                instruction TEXT NOT NULL DEFAULT '',
+                sim_backend TEXT NOT NULL DEFAULT 'mock_ur12e',
+                seed INTEGER NOT NULL DEFAULT 0,
+                num_steps INTEGER NOT NULL DEFAULT 0,
+                duration_ms INTEGER NOT NULL DEFAULT 0,
+                task_complete INTEGER NOT NULL DEFAULT 0,
+                wrong_part_penalty INTEGER DEFAULT NULL,
+                storage_dir TEXT NOT NULL,
+                total_bytes INTEGER NOT NULL DEFAULT 0,
+                notes TEXT NOT NULL DEFAULT '',
+                review_status TEXT NOT NULL DEFAULT 'pending',
+                review_note TEXT NOT NULL DEFAULT '',
+                recorded_at TEXT NOT NULL
+            )
+            """
+        )
+        conn.execute("INSERT INTO episodes_new SELECT * FROM episodes")
+        conn.execute("DROP TABLE episodes")
+        conn.execute("ALTER TABLE episodes_new RENAME TO episodes")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_episodes_pid ON episodes(prolific_pid)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_episodes_status ON episodes(review_status)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_episodes_recorded ON episodes(recorded_at DESC)")
 
     def _migrate_participant_sessions_if_needed(self, conn: sqlite3.Connection) -> None:
         conn.execute("BEGIN IMMEDIATE")
@@ -214,18 +254,39 @@ class CollectorDB:
             ).fetchone()
         return dict(row) if row else None
 
-    def get_session_progress(self, prolific_pid: str, study_id: str, session_id: str) -> dict[str, Any]:
+    def get_session_progress(
+        self,
+        prolific_pid: str,
+        study_id: str,
+        session_id: str,
+        *,
+        sim_backend: str | None = None,
+        allowed_task_ids: set[str] | None = None,
+    ) -> dict[str, Any]:
+        # Scope progress by (prolific_pid, study_id) so changing only SESSION_ID cannot reset a finished PID
+        clauses = ["prolific_pid = ?"]
+        params: list[Any] = [prolific_pid]
+        if study_id:
+            clauses.append("study_id = ?")
+            params.append(study_id)
+        if sim_backend:
+            clauses.append("sim_backend = ?")
+            params.append(sim_backend)
         with self._connect() as conn:
             episodes = conn.execute(
-                """
+                f"""
                 SELECT episode_id, task_id, num_steps, task_complete, review_status, recorded_at
                 FROM episodes
-                WHERE prolific_pid = ? AND study_id = ? AND session_id = ?
+                WHERE {' AND '.join(clauses)}
                 ORDER BY recorded_at ASC
                 """,
-                (prolific_pid, study_id, session_id),
+                params,
             ).fetchall()
-        ep_list = [dict(row) for row in episodes]
+        ep_list = [
+            dict(row)
+            for row in episodes
+            if allowed_task_ids is None or row["task_id"] in allowed_task_ids
+        ]
         completed = [e for e in ep_list if e["task_complete"]]
         return {
             "episodes_submitted": len(ep_list),

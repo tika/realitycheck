@@ -364,6 +364,11 @@ button.sm, .btn.sm {
   }
 }
 
+.goal-strip img {
+  max-height: 110px;
+  object-fit: cover;
+}
+
 .cam-frame {
   position: relative;
   background: #05070c;

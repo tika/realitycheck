@@ -501,15 +501,29 @@ class MockRealityCheckSession(BaseSimSession):
         self._draw_box(draw, cam, (-0.015, 0.0, 0.0), (0.15, 0.14, 0.075), (56, 212, 245), (30, 168, 212), (18, 120, 155))
         self._draw_box(draw, cam, (0.10, 0.0, 0.0), (0.08, 0.14, 0.014), (72, 224, 252), (38, 180, 220), (18, 120, 155))
 
-        # Fixture seats (holes + hex pockets)
+        # Fixture seats (holes + hex pockets) with subtle labels
+        seat_short = {
+            "hole_m16": "H16",
+            "hole_m24": "H24",
+            "hole_m30": "H30",
+            "hex_m24": "X24",
+            "hex_m30": "X30",
+            "hex_m36": "X36",
+        }
         for seat_name, seat in FIXTURE_SEATS.items():
             if seat_name == "tray":
+                tp = cam.project((seat["pos"][0], seat["pos"][1], 0.016))
+                if tp:
+                    draw.text((tp[0] - 12, tp[1] - 5), "TRAY", fill=(10, 68, 92))
                 continue
             p = cam.project((seat["pos"][0], seat["pos"][1], 0.076))
             if p:
                 r = max(4, int(seat["radius"] * cam.f / p[2] * 0.55))
                 fill = (16, 118, 148) if "hole" in seat_name else (22, 145, 178)
                 draw.ellipse([p[0] - r, p[1] - r * 0.7, p[0] + r, p[1] + r * 0.7], fill=fill, outline=(12, 92, 118))
+                lbl = seat_short.get(seat_name, "")
+                if lbl:
+                    draw.text((p[0] - 9, p[1] - 5), lbl, fill=(215, 246, 255))
 
         # Draw parts sorted back-to-front
         part_items = []
@@ -523,10 +537,16 @@ class MockRealityCheckSession(BaseSimSession):
             r = part["radius"]
             h = part["height"]
             is_target = bool(part.get("target_seat"))
-            top_c = (198, 204, 212) if is_target else (145, 150, 158)
-            side_c = (152, 158, 166) if is_target else (112, 117, 124)
+            is_nut = part.get("kind") == "nut"
+            top_c = (210, 198, 168) if (is_nut and is_target) else ((198, 204, 212) if is_target else (145, 150, 158))
+            side_c = (166, 154, 126) if (is_nut and is_target) else ((152, 158, 166) if is_target else (112, 117, 124))
             outline = (92, 98, 108)
             self._draw_box(draw, cam, (part["pos"][0], part["pos"][1], part["pos"][2]), (r * 2, r * 2, h), top_c, side_c, outline)
+            if is_nut:
+                top_p = cam.project((part["pos"][0], part["pos"][1], part["pos"][2] + h + 0.002))
+                if top_p:
+                    hr = max(3, int(r * 0.45 * cam.f / top_p[2]))
+                    draw.ellipse([top_p[0] - hr, top_p[1] - hr * 0.7, top_p[0] + hr, top_p[1] + hr * 0.7], fill=(58, 54, 48))
 
         # Draw UR12e pedestal + arm segments + Robotiq 2F-140 gripper
         base = (0.0, 0.24, 0.0)
@@ -724,6 +744,9 @@ def _release_engine_url(url: str) -> None:
         _IN_USE_ENGINES.discard(url)
 
 
+_ENGINE_TASKS_CACHE: dict[str, Any] = {"urls": None, "tasks": None}
+
+
 def fetch_engine_tasks(base_url: str) -> list[dict[str, Any]]:
     """Fetch task definitions from a running `rc_engine` server (`GET /tasks`)."""
     req = urllib.request.Request(f"{base_url.rstrip('/')}/tasks", method="GET")
@@ -743,17 +766,31 @@ def fetch_engine_tasks(base_url: str) -> list[dict[str, Any]]:
                     "id": tid,
                     "title": str(item.get("title") or item.get("name") or tid),
                     "instruction": str(item.get("instruction") or ""),
-                    "max_steps": int(item.get("max_steps") or 1200),
+                    "max_steps": int(item.get("episode_length") or item.get("max_steps") or 1200),
                 }
             )
     return tasks
 
 
 def get_active_tasks() -> list[dict[str, Any]]:
-    """Return tasks from `rc_engine` (`GET /tasks`) when configured, else local mock tasks."""
+    """Return tasks from `rc_engine` (`GET /tasks`, failing over across URLs) when configured, else local mock tasks."""
     urls = _get_rc_engine_urls()
     if urls:
-        return fetch_engine_tasks(urls[0])
+        last_exc: Exception | None = None
+        for url in urls:
+            try:
+                tasks = fetch_engine_tasks(url)
+                if tasks:
+                    _ENGINE_TASKS_CACHE["urls"] = tuple(urls)
+                    _ENGINE_TASKS_CACHE["tasks"] = tasks
+                    return tasks
+            except Exception as exc:
+                last_exc = exc
+        if _ENGINE_TASKS_CACHE["urls"] == tuple(urls) and _ENGINE_TASKS_CACHE["tasks"]:
+            return copy.deepcopy(_ENGINE_TASKS_CACHE["tasks"])
+        if last_exc is not None:
+            raise last_exc
+        return []
     from collector.tasks import load_tasks
 
     return load_tasks()
@@ -773,6 +810,7 @@ class RcEngineHttpSession(BaseSimSession):
         self.seed = 0
         self.done = False
         self.commanded_target_q: list[float] = list(HOME_Q)
+        self.target_q_reliable = True
         self.last_snapshot: dict[str, Any] = {}
         self.last_action: dict[str, Any] = {"type": "joint_delta", "values": [0.0] * 6, "gripper": 1.0}
         self.max_steps = 1200
@@ -803,12 +841,15 @@ class RcEngineHttpSession(BaseSimSession):
 
         self.done = bool(resp.get("done", False))
         self.last_action = action
+        info = resp.get("info") if isinstance(resp.get("info"), dict) else {}
+        if info.get("speed_scaled"):
+            self.target_q_reliable = False
         wrong_part = resp.get("wrong_part_penalty") if "wrong_part_penalty" in resp else None
         status = {
             "backend": self.backend_name,
             "episode_id": self.episode_id,
             "step": int(obs.get("step", 0)),
-            "max_steps": int(resp.get("max_steps", self.max_steps)),
+            "max_steps": int(resp.get("episode_length") or resp.get("max_steps") or self.max_steps),
             "done": self.done,
             "task_complete": bool(resp.get("success", resp.get("task_complete", False))),
             "wrong_part_penalty": None if wrong_part is None else bool(wrong_part),
@@ -818,7 +859,7 @@ class RcEngineHttpSession(BaseSimSession):
         self.last_snapshot = {
             "observation": obs,
             "action": copy.deepcopy(action),
-            "target_joint_pos": [round(q, 6) for q in self.commanded_target_q],
+            "target_joint_pos": [round(q, 6) for q in self.commanded_target_q] if self.target_q_reliable else None,
             "status": status,
         }
         return self.last_snapshot
@@ -828,6 +869,11 @@ class RcEngineHttpSession(BaseSimSession):
         self.seed = chosen_seed
         self.done = False
         self.commanded_target_q = list(HOME_Q)
+        self.target_q_reliable = True
+        for t in (_ENGINE_TASKS_CACHE.get("tasks") or []):
+            if t.get("id") == task_id and t.get("max_steps"):
+                self.max_steps = int(t["max_steps"])
+                break
         resp = self._post("/reset", {"task_id": task_id, "seed": chosen_seed})
         if "seed" in resp:
             self.seed = int(resp["seed"])

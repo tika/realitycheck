@@ -86,7 +86,10 @@
     el("recordMoreBtn").addEventListener("click", () => {
       el("stepComplete").classList.add("hidden");
       el("stepTeleop").classList.remove("hidden");
-      if (state.pendingNextTaskReset) {
+      if (!state.ws || state.ws.readyState !== WebSocket.OPEN) {
+        state.pendingNextTaskReset = false;
+        connectWebSocket();
+      } else if (state.pendingNextTaskReset) {
         state.pendingNextTaskReset = false;
         resetEpisode();
       }
@@ -226,7 +229,9 @@
     const target = state.config.target_episodes;
     const done = state.episodesSubmitted;
     const pct = Math.min(100, Math.round((done / target) * 100));
-    el("progressText").textContent = `${done} / ${target} episodes submitted`;
+    const shownDone = Math.min(done, target);
+    const extra = done > target ? ` (+${done - target} extra)` : "";
+    el("progressText").textContent = `${shownDone} / ${target} episodes submitted${extra}`;
     el("progressFill").style.width = `${pct}%`;
 
     if (done >= target && state.completionCode) {
@@ -362,7 +367,15 @@
   function sendStep(dx, dy, dz, dyaw, gripperOverride = null) {
     if (!state.ws || state.ws.readyState !== WebSocket.OPEN || state.episodeDone) return;
     if (state.waitingReply) {
-      state.queuedStep = { dx, dy, dz, dyaw, gripper: gripperOverride };
+      // Preserve any queued gripper command when coalescing subsequent movement ticks
+      const prevGripper = state.queuedStep ? state.queuedStep.gripper : null;
+      state.queuedStep = {
+        dx,
+        dy,
+        dz,
+        dyaw,
+        gripper: gripperOverride !== null ? gripperOverride : prevGripper,
+      };
       return;
     }
     state.waitingReply = true;
@@ -458,6 +471,17 @@
   }
 
   function showCompletionScreen() {
+    // Release the live simulator slot while viewing the completion code
+    if (state.reconnectTimer) {
+      clearTimeout(state.reconnectTimer);
+      state.reconnectTimer = null;
+    }
+    if (state.ws) {
+      state.ws.onclose = null;
+      state.ws.close();
+      state.ws = null;
+      state.wsConnected = false;
+    }
     el("stepTeleop").classList.add("hidden");
     el("stepComplete").classList.remove("hidden");
     el("completePid").textContent = state.prolificPid;
