@@ -6,6 +6,8 @@ episode instruction — without ever branching on hidden task_id strings.
 """
 from __future__ import annotations
 
+import re
+
 import math
 import sys
 import types
@@ -672,6 +674,9 @@ def build_goal_graph(
                     )
 
             if hints["mentions_nut"] and off_nuts:
+                if not re.search(r"\bnuts\b", instruction.lower()):
+                    # "the nut": one nut only; extra nut detections are clutter or misclassified washers
+                    off_nuts = [max(off_nuts, key=lambda p: float(p.conf))]
                 for n in off_nuts:
                     if hints["mentions_tray"] and not hints["mentions_pocket"]:
                         seat = "tray"

@@ -1149,6 +1149,14 @@ class VisionIKPolicyV3(Policy):
         if self.state == "LIFT":
             assert self.lift_q is not None
             if self._arrived(self.lift_q, q_meas, tol_target=0.010, tol_meas=0.035):
+                if gripper_meas <= GRIPPER_STALL_THRESH and self.retries < MAX_GRASP_RETRIES:
+                    # Part slipped out during the lift: re-scan and re-grasp
+                    self.retries += 1
+                    self._set_state("SCAN_MOVE")
+                    assert self.scan_q is not None
+                    return self._make_chunk_toward(
+                        self.scan_q, gripper=1.0, max_steps=10, speed_scale=0.95
+                    )
                 goal = self._active_goal()
                 assert goal is not None
                 seat_kind = FIXTURE_SEATS_LOCAL.get(goal.seat_id, {}).get("kind", "")
