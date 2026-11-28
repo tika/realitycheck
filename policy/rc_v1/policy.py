@@ -782,7 +782,12 @@ class NataliePolicyV1(Policy):
         st.notes.append(f"goal {st.gi}: orientation from {side.source}: {side.pose} (pixel rule {pixel})")
         if side.pose == pixel:
             return tgt
-        if side.pose in (bs.STANDING, bs.LEANING) or pixel in (bs.STANDING, bs.LEANING):
+        if side.pose == bs.LYING and pixel == bs.LEANING:
+            # The pixel rule only says leaning when the bolt's ends fit the block's lean face (lean_accepted): keep
+            # it (fixture 930: the side fit said lying, the leaning plan scored 79.4, the lying one missed).
+            st.notes.append(f"goal {st.gi}: keeping the pixel rule's leaning (it fits the lean face)")
+            return tgt
+        if side.pose in (bs.STANDING, bs.LEANING) or pixel == bs.STANDING:
             return side
         if not tgt.head_known and side.head_known:
             ax = np.asarray(tgt.axis_xy, float)
