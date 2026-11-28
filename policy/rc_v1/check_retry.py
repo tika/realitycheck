@@ -35,6 +35,7 @@ CHECK = os.environ.get("RC_CHECK_RETRY", "1") == "1"
 NEVER_DECLINE = os.environ.get("RC_NEVER_DECLINE", "1") == "1"
 SUBCLASS = os.environ.get("RC_CHECK_SUBCLASS", "0") == "1"
 RETRY_MAX = int(os.environ.get("RC_RETRY_MAX", "2"))
+MID = os.environ.get("RC_CHECK_MID", "1") == "1"   # ordered tasks: check a goal before the next one starts
 EPISODE_STEPS = 1200
 HOME_STEPS = 60          # a usual return to the home look pose (its stage allows 220)
 # Steps a goal's plan needs from the home look pose (successful first attempts, Modal practice 0:8: insertion
@@ -61,7 +62,7 @@ def enabled(pol) -> bool:
 def _state(st):
     if not hasattr(st, "cr_retries"):
         st.cr_retries, st.cr_attempt_xy, st.cr_attempt_pid, st.cr_laid = {}, {}, {}, {}
-        st.cr_retrying, st.cr_lay_pending, st.cr_checks, st.cr_log = False, None, 0, []
+        st.cr_retrying, st.cr_lay_pending, st.cr_checks, st.cr_log, st.cr_resume = False, None, 0, [], None
     return st
 
 
@@ -129,12 +130,24 @@ def take_over(pol, st) -> bool:
         laid = st.cr_lay_pending == gi
         st.cr_attempt_xy[gi] = np.asarray(st.cr_laid[gi] if laid else st.target.xy, float)[:2]
         st.cr_attempt_pid[gi] = st.target.part_id
+    moved = st.phase in ("place", "pick")
     st.cr_lay_pending = None
     last = gi + 1 >= len(st.goals)
-    if not (st.cr_retrying or last):
-        return False
+    if not st.cr_retrying:
+        if last:
+            st.cr_resume = None
+        elif MID and moved and any(g.get("ordered") for g in st.goals):
+            # An ordered task ("..., then ..."): a goal met after a later one never counts, so a goal that did not
+            # land is run again before the next one starts. The arm goes home for the next look anyway.
+            st.cr_resume = gi + 1
+        else:
+            return False
     st.cr_retrying = False
-    if steps_left(st) < HOME_STEPS + min(RETRY_STEPS.values()) or not _any_left(st):
+    upto = st.cr_resume if st.cr_resume is not None else len(st.goals)
+    if steps_left(st) < HOME_STEPS + min(RETRY_STEPS.values()) or not _any_left(st, upto):
+        if st.cr_resume is not None:   # no room or nothing left to retry: on to the next goal as usual
+            st.gi, st.cr_resume = st.cr_resume - 1, None
+            return False
         st.notes.append(f"check: no retry ({steps_left(st)} steps left)")
         st.gi = len(st.goals) - 1
         st.phase = "hold"
@@ -144,8 +157,8 @@ def take_over(pol, st) -> bool:
     return True
 
 
-def _any_left(st) -> bool:
-    return any(st.cr_retries.get(i, 0) < RETRY_MAX and kind_of(g) is not None for i, g in enumerate(st.goals))
+def _any_left(st, upto: int) -> bool:
+    return any(st.cr_retries.get(i, 0) < RETRY_MAX and kind_of(g) is not None for i, g in enumerate(st.goals[:upto]))
 
 
 def step(pol, st, obs, q, opening) -> dict:
@@ -154,12 +167,15 @@ def step(pol, st, obs, q, opening) -> dict:
     if a is not None:
         return pol._out(a)
     st.cr_checks += 1
-    pick = None
+    pick, resume = None, st.cr_resume
     try:
-        pick = _check_look(pol, st, obs, q)
+        pick = _check_look(pol, st, obs, q, resume if resume is not None else len(st.goals))
     except Exception as exc:   # the check is a bonus: never let it cost the episode
         st.notes.append(f"check: look failed ({type(exc).__name__}: {exc})")
     if pick is None:
+        if resume is not None:     # every earlier goal looks done: the next goal, from this home look pose
+            st.gi, st.cr_resume, st.phase = resume, None, "look"
+            return pol._hold()     # its look on the next call, with a call's whole time budget
         st.gi = len(st.goals) - 1
         st.phase = "hold"
         return pol._hold()
@@ -172,11 +188,11 @@ def step(pol, st, obs, q, opening) -> dict:
     if getattr(st, "nut_laid_goal", None) == i:
         st.nut_laid_goal = None       # and the large-nut edge check
     st.phase = "look"
-    return pol._act(st, obs)
+    return pol._hold()                # the retry's look on the next call, with a call's whole time budget
 
 
-def _check_look(pol, st, obs, q):
-    """(goal index, part estimate, reason) of the first goal to run again, or None."""
+def _check_look(pol, st, obs, q, upto: int):
+    """(goal index, part estimate, reason) of the first goal before `upto` to run again, or None."""
     if st.fixture is None or not obs.get("images"):
         return None
     views = {k: decode_jpeg(v) for k, v in obs["images"].items()}
@@ -186,7 +202,7 @@ def _check_look(pol, st, obs, q):
     if st.right_camera is not None:
         cams["right"] = st.right_camera
     left = steps_left(st)
-    for i, goal in enumerate(st.goals):
+    for i, goal in enumerate(st.goals[:upto]):
         kind = kind_of(goal)
         if kind is None or st.cr_retries.get(i, 0) >= RETRY_MAX:
             continue
