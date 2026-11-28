@@ -1,0 +1,996 @@
+{
+  "prior_heldout": {
+    "episodes": 20,
+    "completions": 0,
+    "mean": 0.0,
+    "protective_stops": 0,
+    "rows": [
+      {
+        "mode": "tray",
+        "task": "ring_24",
+        "seed": 7300,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_24",
+        "seed": 7301,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_24",
+        "seed": 7302,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_24",
+        "seed": 7303,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_24",
+        "seed": 7304,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_24",
+        "seed": 7305,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_24",
+        "seed": 7306,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_24",
+        "seed": 7307,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_24",
+        "seed": 7308,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_24",
+        "seed": 7309,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_30",
+        "seed": 7300,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_30",
+        "seed": 7301,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_30",
+        "seed": 7302,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_30",
+        "seed": 7303,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_30",
+        "seed": 7304,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_30",
+        "seed": 7305,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_30",
+        "seed": 7306,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_30",
+        "seed": 7307,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_30",
+        "seed": 7308,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      },
+      {
+        "mode": "tray",
+        "task": "ring_30",
+        "seed": 7309,
+        "score": 0.0,
+        "success": false,
+        "steps": 1200,
+        "stop": null
+      }
+    ]
+  },
+  "act_heldout": {
+    "episodes": 20,
+    "completions": 17,
+    "mean": 81.05659777755673,
+    "protective_stops": 0,
+    "rows": [
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7300,
+        "score": 103.18234160447705,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 2.075765238210363,
+        "tip_err_mm": 0.7997457155037182
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7301,
+        "score": 73.1309607527145,
+        "success": true,
+        "steps": 240,
+        "stop": null,
+        "pick_err_mm": 0.1600599486812526,
+        "tip_err_mm": 0.29133953891573616
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7302,
+        "score": 90.62507057100379,
+        "success": true,
+        "steps": 164,
+        "stop": null,
+        "pick_err_mm": 0.09877221282739562,
+        "tip_err_mm": 0.8936237643918317
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7303,
+        "score": 4.20581898215651,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 1.1121993957824965,
+        "tip_err_mm": 0.8462082479229741
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7304,
+        "score": 4.157252318563093,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.512825932259521,
+        "tip_err_mm": 1.1772193976503824
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7305,
+        "score": 4.204744714879944,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.049496644173720655,
+        "tip_err_mm": 0.34455998729628434
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7306,
+        "score": 86.42671637640215,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 1.5010541372362154,
+        "tip_err_mm": 0.9575582373533779
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7307,
+        "score": 103.45114398021829,
+        "success": true,
+        "steps": 167,
+        "stop": null,
+        "pick_err_mm": 0.1519004828698054,
+        "tip_err_mm": 0.4788734300802804
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7308,
+        "score": 77.59250204020012,
+        "success": true,
+        "steps": 174,
+        "stop": null,
+        "pick_err_mm": 0.18874654723481596,
+        "tip_err_mm": 0.256008782995677
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7309,
+        "score": 101.54693958150906,
+        "success": true,
+        "steps": 169,
+        "stop": null,
+        "pick_err_mm": 0.19479190581060307,
+        "tip_err_mm": 1.0972257782566368
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 7300,
+        "score": 100.75515102870989,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 2.075765238210363,
+        "tip_err_mm": 2.337139663700178
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 7301,
+        "score": 99.6637429784569,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.16005993963169904,
+        "tip_err_mm": 1.0602293005526402
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 7302,
+        "score": 92.80720025596226,
+        "success": true,
+        "steps": 162,
+        "stop": null,
+        "pick_err_mm": 0.09877221282739562,
+        "tip_err_mm": 1.1713318088387705
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 7303,
+        "score": 98.49344534200462,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 1.1121993957824965,
+        "tip_err_mm": 0.4446122307721679
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 7304,
+        "score": 96.53022314922559,
+        "success": true,
+        "steps": 164,
+        "stop": null,
+        "pick_err_mm": 0.512825932259521,
+        "tip_err_mm": 1.0799444789476342
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 7305,
+        "score": 99.46520907112492,
+        "success": true,
+        "steps": 167,
+        "stop": null,
+        "pick_err_mm": 0.0494965989804879,
+        "tip_err_mm": 0.21819827000929679
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 7306,
+        "score": 78.66204552513088,
+        "success": true,
+        "steps": 275,
+        "stop": null,
+        "pick_err_mm": 1.501054131829863,
+        "tip_err_mm": 1.3979719070031225
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 7307,
+        "score": 101.41456295560604,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 0.1519004828698054,
+        "tip_err_mm": 0.28462859562628373
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 7308,
+        "score": 101.45187164561784,
+        "success": true,
+        "steps": 163,
+        "stop": null,
+        "pick_err_mm": 0.18874068853635612,
+        "tip_err_mm": 1.2055328238538143
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 7309,
+        "score": 103.36501267717121,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 0.1947870492566975,
+        "tip_err_mm": 0.7145764923315374
+      }
+    ]
+  },
+  "act_team_panel": {
+    "episodes": 16,
+    "completions": 15,
+    "mean": 87.68165766632295,
+    "protective_stops": 0,
+    "rows": [
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 900,
+        "score": 70.07631414506345,
+        "success": true,
+        "steps": 173,
+        "stop": null,
+        "pick_err_mm": 0.26476330057578457,
+        "tip_err_mm": 3.9125903308334733
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 901,
+        "score": 97.08418512992627,
+        "success": true,
+        "steps": 169,
+        "stop": null,
+        "pick_err_mm": 0.3300850779810031,
+        "tip_err_mm": 0.35614683636111655
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 902,
+        "score": 92.62152663877981,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 0.21207610000935168,
+        "tip_err_mm": 0.4423123359320758
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 903,
+        "score": 70.52503658388066,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 0.12796345151305008,
+        "tip_err_mm": 0.6720287152893306
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 904,
+        "score": 90.6000677688339,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.1827497930105149,
+        "tip_err_mm": 0.862854570163354
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 905,
+        "score": 101.97861445628135,
+        "success": true,
+        "steps": 167,
+        "stop": null,
+        "pick_err_mm": 1.861690343124752,
+        "tip_err_mm": 0.405733707878311
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 906,
+        "score": 77.78229611600327,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.17013118828054596,
+        "tip_err_mm": 0.7920713178956783
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 907,
+        "score": 4.214866197248118,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.23792695295199823,
+        "tip_err_mm": 0.44291054912887784
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 900,
+        "score": 91.10601108574446,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.26476330057578457,
+        "tip_err_mm": 2.06553632959356
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 901,
+        "score": 99.32607364322547,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 0.3300850779810031,
+        "tip_err_mm": 0.4977451809498577
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 902,
+        "score": 102.59809542538261,
+        "success": true,
+        "steps": 163,
+        "stop": null,
+        "pick_err_mm": 0.21207610000935168,
+        "tip_err_mm": 1.1307294871531912
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 903,
+        "score": 103.45114398021829,
+        "success": true,
+        "steps": 167,
+        "stop": null,
+        "pick_err_mm": 0.12796345151305008,
+        "tip_err_mm": 0.7661663327364635
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 904,
+        "score": 98.56090838784675,
+        "success": true,
+        "steps": 163,
+        "stop": null,
+        "pick_err_mm": 0.1827497930105149,
+        "tip_err_mm": 1.4140150936788813
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 905,
+        "score": 98.38671363876225,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 1.861690343124752,
+        "tip_err_mm": 0.7645640395826125
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 906,
+        "score": 101.22965678679921,
+        "success": true,
+        "steps": 162,
+        "stop": null,
+        "pick_err_mm": 0.17013118828054596,
+        "tip_err_mm": 1.4003661851807694
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 907,
+        "score": 103.36501267717121,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 0.23792695295199823,
+        "tip_err_mm": 0.4969730337047402
+      }
+    ]
+  },
+  "act_strict_generic": {
+    "episodes": 8,
+    "completions": 8,
+    "mean": 96.75902153674494,
+    "protective_stops": 0,
+    "rows": [
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8400,
+        "score": 103.53779259148956,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.11168321348842604,
+        "tip_err_mm": 0.9910406503667399
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8401,
+        "score": 103.19427754358179,
+        "success": true,
+        "steps": 170,
+        "stop": null,
+        "pick_err_mm": 0.035083249373475935,
+        "tip_err_mm": 1.1769630773118638
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8402,
+        "score": 103.71266685877796,
+        "success": true,
+        "steps": 164,
+        "stop": null,
+        "pick_err_mm": 0.20465578442311289,
+        "tip_err_mm": 0.5815730230604812
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8403,
+        "score": 79.37256740244722,
+        "success": true,
+        "steps": 167,
+        "stop": null,
+        "pick_err_mm": 0.29365655915151656,
+        "tip_err_mm": 0.8725032147512346
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 8400,
+        "score": 96.83696835346089,
+        "success": true,
+        "steps": 163,
+        "stop": null,
+        "pick_err_mm": 0.11168083158497531,
+        "tip_err_mm": 1.5773894902720647
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 8401,
+        "score": 103.36501267717121,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 0.035083249373475935,
+        "tip_err_mm": 0.36678191164812335
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 8402,
+        "score": 96.15467322863279,
+        "success": true,
+        "steps": 163,
+        "stop": null,
+        "pick_err_mm": 0.20465578442311289,
+        "tip_err_mm": 1.6241138478767099
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 8403,
+        "score": 87.89821363839809,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.29365655915151656,
+        "tip_err_mm": 2.0025543516670394
+      }
+    ]
+  },
+  "act_four_ring": {
+    "episodes": 4,
+    "completions": 4,
+    "mean": 84.75124564674823,
+    "protective_stops": 0,
+    "rows": [
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 3100,
+        "score": 70.49035798658633,
+        "success": true,
+        "steps": 164,
+        "stop": null,
+        "pick_err_mm": 0.2892160374199878,
+        "tip_err_mm": 1.0765455992345123
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 3101,
+        "score": 70.8790761301367,
+        "success": true,
+        "steps": 170,
+        "stop": null,
+        "pick_err_mm": 0.02833530946323964,
+        "tip_err_mm": 0.6749656956531589
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 3102,
+        "score": 101.89140581295102,
+        "success": true,
+        "steps": 163,
+        "stop": null,
+        "pick_err_mm": 0.270425440787972,
+        "tip_err_mm": 0.5183768104898604
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 3103,
+        "score": 95.74414265731886,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 0.04792048370845823,
+        "tip_err_mm": 0.4564993852937032
+      }
+    ]
+  },
+  "analytical_motion_heldout": {
+    "episodes": 20,
+    "completions": 16,
+    "mean": 76.41757156713496,
+    "protective_stops": 0,
+    "rows": [
+      {
+        "mode": "routed",
+        "task": "ring_24",
+        "seed": 7300,
+        "score": 103.53779259148956,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 2.075765238210363,
+        "tip_err_mm": 0.7997457155037182
+      },
+      {
+        "mode": "routed",
+        "task": "ring_24",
+        "seed": 7301,
+        "score": 70.5593292232011,
+        "success": true,
+        "steps": 230,
+        "stop": null,
+        "pick_err_mm": 0.1600599486812526,
+        "tip_err_mm": 0.29133953891573616
+      },
+      {
+        "mode": "routed",
+        "task": "ring_24",
+        "seed": 7302,
+        "score": 96.03728622814735,
+        "success": true,
+        "steps": 164,
+        "stop": null,
+        "pick_err_mm": 0.09877221282739562,
+        "tip_err_mm": 0.8936237643918317
+      },
+      {
+        "mode": "routed",
+        "task": "ring_24",
+        "seed": 7303,
+        "score": 4.207849493982149,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 1.1121993957824965,
+        "tip_err_mm": 0.8462082479229741
+      },
+      {
+        "mode": "routed",
+        "task": "ring_24",
+        "seed": 7304,
+        "score": 4.158953949198604,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.512825932259521,
+        "tip_err_mm": 1.1772193976503824
+      },
+      {
+        "mode": "routed",
+        "task": "ring_24",
+        "seed": 7305,
+        "score": 4.207095280945406,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.049496644173720655,
+        "tip_err_mm": 0.34455998729628434
+      },
+      {
+        "mode": "routed",
+        "task": "ring_24",
+        "seed": 7306,
+        "score": 83.38517749820375,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 1.5010541372362154,
+        "tip_err_mm": 0.9575582373533779
+      },
+      {
+        "mode": "routed",
+        "task": "ring_24",
+        "seed": 7307,
+        "score": 101.8050365464504,
+        "success": true,
+        "steps": 167,
+        "stop": null,
+        "pick_err_mm": 0.1519004828698054,
+        "tip_err_mm": 0.4788734300802804
+      },
+      {
+        "mode": "routed",
+        "task": "ring_24",
+        "seed": 7308,
+        "score": 92.75258875763015,
+        "success": true,
+        "steps": 173,
+        "stop": null,
+        "pick_err_mm": 0.18874654723481596,
+        "tip_err_mm": 0.256008782995677
+      },
+      {
+        "mode": "routed",
+        "task": "ring_24",
+        "seed": 7309,
+        "score": 102.09394548949254,
+        "success": true,
+        "steps": 169,
+        "stop": null,
+        "pick_err_mm": 0.19479190581060307,
+        "tip_err_mm": 1.0972257782566368
+      },
+      {
+        "mode": "routed",
+        "task": "ring_30",
+        "seed": 7300,
+        "score": 103.53779259148956,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 2.075765238210363,
+        "tip_err_mm": 2.337139663700178
+      },
+      {
+        "mode": "routed",
+        "task": "ring_30",
+        "seed": 7301,
+        "score": 85.08120006502347,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.16005993963169904,
+        "tip_err_mm": 1.0602293005526402
+      },
+      {
+        "mode": "routed",
+        "task": "ring_30",
+        "seed": 7302,
+        "score": 93.39806405042265,
+        "success": true,
+        "steps": 162,
+        "stop": null,
+        "pick_err_mm": 0.09877221282739562,
+        "tip_err_mm": 1.1713318088387705
+      },
+      {
+        "mode": "routed",
+        "task": "ring_30",
+        "seed": 7303,
+        "score": 96.32646084954597,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 1.1121993957824965,
+        "tip_err_mm": 0.4446122307721679
+      },
+      {
+        "mode": "routed",
+        "task": "ring_30",
+        "seed": 7304,
+        "score": 97.4225409775681,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 0.512825932259521,
+        "tip_err_mm": 1.0799444789476342
+      },
+      {
+        "mode": "routed",
+        "task": "ring_30",
+        "seed": 7305,
+        "score": 98.68327313807852,
+        "success": true,
+        "steps": 167,
+        "stop": null,
+        "pick_err_mm": 0.0494965989804879,
+        "tip_err_mm": 0.21819827000929679
+      },
+      {
+        "mode": "routed",
+        "task": "ring_30",
+        "seed": 7306,
+        "score": 2.078997538727708,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 1.501054131829863,
+        "tip_err_mm": 1.3979719070031225
+      },
+      {
+        "mode": "routed",
+        "task": "ring_30",
+        "seed": 7307,
+        "score": 99.27061110625381,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 0.1519004828698054,
+        "tip_err_mm": 0.28462859562628373
+      },
+      {
+        "mode": "routed",
+        "task": "ring_30",
+        "seed": 7308,
+        "score": 87.03190565109556,
+        "success": true,
+        "steps": 163,
+        "stop": null,
+        "pick_err_mm": 0.18874068853635612,
+        "tip_err_mm": 1.2055328238538143
+      },
+      {
+        "mode": "routed",
+        "task": "ring_30",
+        "seed": 7309,
+        "score": 102.77553031575266,
+        "success": true,
+        "steps": 169,
+        "stop": null,
+        "pick_err_mm": 0.1947870492566975,
+        "tip_err_mm": 0.7145764923315374
+      }
+    ]
+  },
+  "estimates": {
+    "standalone_before": 11.497942917209297,
+    "standalone_after": 27.38880147597459,
+    "team_reported_baseline": 29.93,
+    "team_reported_ring_mean": 25.0,
+    "team_projection": 41.68281081243555,
+    "family_weight": 1.5,
+    "total_weight": 8,
+    "source": "Standalone reuses measured unaffected rows from the matched four-start panel. Team estimate substitutes the new ring mean into team-reported practice composite, rounded input values. Neither is a judged run."
+  },
+  "sha256": {
+    "act.pt": "68bb9d4ade8ebedcf4b289f8eaa0d1aa3cc59a53a10edac3845d741c4900e3f9",
+    "inference.json": "47fa301920bff17bfc0a690c6940395f266fcef9ee41cb9d950c8ce6faa40b80",
+    "landmarks.npz": "7acc60d37fceb4e653050f6bfbe5527ff428b59082e6eb6eb775f8e41ad63b6c",
+    "ring_act.pt": "ab619103a6f8273846fd402eca93e44b7f00d6b0c5015139df06a3834e55ed34",
+    "size.npz": "796c871dad770dc54a1dd1dc4661ffb664e9d31e56cfd7ab9100d05d06610206",
+    "wrist.pt": "a740d8d431e6919b88c48824d33251884bff79bca92b245360e7340e5e6153f0"
+  }
+}
