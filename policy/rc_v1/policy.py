@@ -224,9 +224,15 @@ class NataliePolicyV1(Policy):
         print(f"[rc_v1] loaded in {time.time() - t:.1f}s from {w}", flush=True)
 
     # ------------------------------------------------------------------ helpers
+    ACT_SOFT_BUDGET_S = 1.2  # per-call soft budget for optional classical fallback loops
+
     @staticmethod
     def _hold() -> dict:
         return {"type": "joint_delta", "values": [0.0] * 6, "gripper": 1.0}
+
+    @classmethod
+    def _hold_chunk(cls, n: int = 16) -> dict:
+        return {"type": "action_chunk", "actions": [cls._hold() for _ in range(n)]}
 
     @staticmethod
     def _out(a) -> dict:
@@ -240,18 +246,30 @@ class NataliePolicyV1(Policy):
         # Every view, not just the first one that sees something: a size rule ("the smaller bolt") must
         # compare all candidates, or a lone decoy seen by the wrist camera gets picked (wrong part = 0).
         ests = []
-        for cam_name in ("wrist", "right", "left"):
-            if cam_name not in views:
-                continue
-            for pid in pids:
-                for e in self.perc.find_all(pid, {cam_name: views[cam_name]}, cams, order=(cam_name,)):
-                    # One physical part can be detected twice with different size labels: anything within
-                    # 3 cm of a kept part is the same part (keep the more confident label; wrist first).
-                    same = [o for o in ests if np.linalg.norm(e.xy - o.xy) <= 0.03]
-                    if not same:
-                        ests.append(e)
-                    elif cam_name == same[0].source and e.conf > same[0].conf:
-                        ests[next(i for i, o in enumerate(ests) if o is same[0])] = e  # identity: == on arrays raises
+        raw_dp, dp_cache = self.perc.detect_parts, {}
+
+        def cached_dp(img, camera, conf=0.25):
+            if camera not in dp_cache:
+                dp_cache[camera] = raw_dp(img, camera, conf)
+            return [type(i)(i.camera, i.part_id, i.conf, i.mask, i.centroid, i.axis_px, i.length_px, i.px)
+                    for i in dp_cache[camera]]
+
+        self.perc.detect_parts = cached_dp
+        try:
+            for cam_name in ("wrist", "right", "left"):
+                if cam_name not in views:
+                    continue
+                for pid in pids:
+                    for e in self.perc.find_all(pid, {cam_name: views[cam_name]}, cams, order=(cam_name,)):
+                        # One physical part can be detected twice with different size labels: anything within
+                        # 3 cm of a kept part is the same part (keep the more confident label; wrist first).
+                        same = [o for o in ests if np.linalg.norm(e.xy - o.xy) <= 0.03]
+                        if not same:
+                            ests.append(e)
+                        elif cam_name == same[0].source and e.conf > same[0].conf:
+                            ests[next(i for i, o in enumerate(ests) if o is same[0])] = e  # identity: == on arrays raises
+        finally:
+            self.perc.detect_parts = raw_dp
         self.classical_notes = []   # what the classical detector changed in this choice (the look logs them)
         ests = self._with_classical(goal, pids, ests, views, cams, fixture)
         if not ests:
@@ -288,7 +306,7 @@ class NataliePolicyV1(Policy):
         resize = CLASSICAL_VETO and bool(ests)
         if not add and not resize:
             return ests
-        classical = self.perc.classical_parts(views, cams, fixture)
+        classical = self.perc.classical_parts(views, cams, fixture, deadline=getattr(self, '_deadline', None))
         ests, self.classical_notes = self.perc.classical_merge(ests, classical, pids, resize=resize, add=add,
                                                                     whole_only=rule)
         return ests
@@ -360,6 +378,13 @@ class NataliePolicyV1(Policy):
             return st.cache[step]
         if st.q_cmd is None:
             st.q_cmd = np.asarray(obs["proprio"]["joint_pos"], float).copy()
+        if st.phase == "hold":
+            action = self._hold_chunk(16)
+            st.cache[step] = action
+            if len(st.cache) > 64:
+                st.cache.pop(min(st.cache))
+            return action
+        self._deadline = time.monotonic() + self.ACT_SOFT_BUDGET_S
         try:
             action = self._act(st, obs)
         except Exception as exc:  # never crash the episode: hold still and say why in the log
@@ -369,7 +394,8 @@ class NataliePolicyV1(Policy):
             print(f"[rc_v1] {st.notes[-1]}", flush=True)
             st.phase = "hold"
             action = self._hold()
-        st.q_cmd = st.q_cmd + np.clip(np.asarray(action["values"], float), -0.05, 0.05)
+        if action.get("type") == "joint_delta":
+            st.q_cmd = st.q_cmd + np.clip(np.asarray(action["values"], float), -0.05, 0.05)
         st.cache[step] = action
         if len(st.cache) > 64:
             st.cache.pop(min(st.cache))
@@ -622,7 +648,7 @@ class NataliePolicyV1(Policy):
             again = self.perc.find(st.target.part_id, views, cams, order=("wrist",))
             if (again is None or np.linalg.norm(again.xy - st.target.xy) >= REFINE_MAX_SHIFT) and WRIST_CLASSICAL_REFINE:
                 try:
-                    near = [c for c in self.perc.classical_parts(views, cams, st.fixture, order=("wrist",))
+                    near = [c for c in self.perc.classical_parts(views, cams, st.fixture, order=("wrist",), deadline=getattr(self, '_deadline', None))
                             if c.part_id == st.target.part_id and not c.truncated
                             and np.linalg.norm(c.xy - st.target.xy) < CLASSICAL_REFINE_MAX_SHIFT]
                 except Exception as exc:  # the fallback must never stop the episode
@@ -709,7 +735,7 @@ class NataliePolicyV1(Policy):
                  if np.linalg.norm(e.xy - near) <= BOLT_RELOOK_MAX]
         if not found:
             try:
-                found = [e for e in self.perc.classical_parts(views, cams, st.fixture, order=("wrist",))
+                found = [e for e in self.perc.classical_parts(views, cams, st.fixture, order=("wrist",), deadline=getattr(self, '_deadline', None))
                          if e.part_id == pid and np.linalg.norm(e.xy - near) <= BOLT_RELOOK_MAX]
             except Exception:  # the fallback must never cost the goal
                 found = []
