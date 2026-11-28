@@ -9,7 +9,9 @@ from __future__ import annotations
 import datetime
 import html
 import math
+import random
 import re
+from collections import Counter
 
 TEAM = "robot go brrrr"
 
@@ -144,9 +146,10 @@ def task_scores(rows: list[dict]) -> dict:
 
 
 def header_html(active: str, subtitle_html: str) -> str:
-    """Render the shared sticky top header and 4-tab navigation bar."""
+    """Render the shared sticky top header and 5-tab navigation bar."""
     tabs = (
         ("runs", "Policy runs", "index.html"),
+        ("submit", "Submit", "submit.html"),
         ("leaderboard", "Leaderboard", "benchmark.html"),
         ("capabilities", "Capabilities", "benchmark.html#capabilities"),
         ("system", "System", "runs.html"),
@@ -362,3 +365,269 @@ svg .dim { fill: var(--dim); }
   .toolbar { flex-direction: column; align-items: stretch; }
 }
 """
+
+
+# Judged-run prediction: what a 4-repetition judged run would score, from a practice run's episodes
+
+PREDICT_DRAWS = 20_000
+PREDICT_SEED = 20261128
+PREDICT_REPS = 4                 # the contest scores each task as the mean of 4 repetitions
+PAIR_TABLE_LIMIT = 400           # up to this many episodes per task, draw from the table of pair sums
+TRAY_TASK = "bolt_to_tray"
+FIXTURE_TASK = "bolt_and_nut_to_fixture"
+PREDICT_TASKS: tuple[tuple[str, str, str, float], ...] = (
+    ("tray", "Tray", r"^bolt_to_tray$", 1.0),
+    ("fixture", "Fixture", r"^bolt_and_nut_to_fixture$", 1.0),
+) + tuple((short.lower(), short, pattern, 1.5) for short, _, pattern in HIDDEN_PROXY_META)
+_HEX_COMMIT = re.compile(r"[0-9a-f]{7,40}")
+_HEX_TOKEN = re.compile(r"[0-9a-f]{7}")
+_PART_WORD = re.compile(r"\b(bolt|washer|nut)\b")
+_PART_GOAL = re.compile(r"\('(bolt|washer|nut)'")
+
+
+def commit_of(policy: object, name: str = "") -> str | None:
+    """The key that says which policy a practice run played.
+
+    A run.json "policy" that is pure hex gives its 7-character commit prefix. A policy with anything
+    else in it (for example "52b774f+loosefit") is a variant of that commit, so it is returned whole
+    and never pools with, or is checked against, the plain commit. Without a policy field, a
+    7-character hex token containing a digit in the folder name is used.
+    """
+    text = str(policy or "").strip().lower()
+    if text:
+        return text[:7] if _HEX_COMMIT.fullmatch(text) else text[:40]
+    for token in re.split(r"[^0-9a-z]+", str(name).lower()):
+        if _HEX_TOKEN.fullmatch(token) and any(c.isdigit() for c in token):
+            return token
+    return None
+
+
+def part_named(instruction: object, *other_texts: object) -> str | None:
+    """The single part (bolt, washer or nut) an episode asked for, from its instruction or logged goals."""
+    found = set(_PART_WORD.findall(str(instruction or "").lower()))
+    if len(found) == 1:
+        return next(iter(found))
+    for text in other_texts:
+        goals = set(_PART_GOAL.findall(str(text or "").lower()))
+        if len(goals) == 1:
+            return next(iter(goals))
+    return None
+
+
+def _sample_means(scores: list[float], count: int, rng: random.Random) -> list[float]:
+    """`count` means of 4 episodes drawn with replacement from one task's scores.
+
+    Two draws from the table of all ordered pair sums have exactly the distribution of four single
+    draws, and halve the work; very large tasks fall back to four single draws.
+    """
+    if count <= 0:
+        return []
+    if len(scores) <= PAIR_TABLE_LIMIT:
+        pairs = [a + b for a in scores for b in scores]
+        picks = rng.choices(pairs, k=2 * count)
+        return [(a + b) / PREDICT_REPS for a, b in zip(picks[:count], picks[count:])]
+    picks = rng.choices(scores, k=PREDICT_REPS * count)
+    return [(a + b + c + d) / PREDICT_REPS for a, b, c, d in zip(picks[0::4], picks[1::4], picks[2::4], picks[3::4])]
+
+
+def _family_draws(points: dict[str, list[float]], tasks: list[str], draws: int, rng: random.Random) -> list[float] | None:
+    """One simulated judged task score per draw: pick a task of the family uniformly, then 4 of its episodes."""
+    if not tasks:
+        return None
+    if len(tasks) == 1:
+        return _sample_means(sorted(points[tasks[0]]), draws, rng)
+    picks = rng.choices(range(len(tasks)), k=draws)
+    counts = Counter(picks)
+    streams = [iter(_sample_means(sorted(points[task]), counts[index], rng)) for index, task in enumerate(tasks)]
+    return [next(streams[index]) for index in picks]
+
+
+def _quantile(ordered: list[float], q: float) -> float:
+    position = q * (len(ordered) - 1)
+    low = int(position)
+    high = min(low + 1, len(ordered) - 1)
+    return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
+
+
+def _spread(values: list[float]) -> dict:
+    ordered = sorted(values)
+    return {
+        "median": round(_quantile(ordered, 0.5), 2),
+        "p10": round(_quantile(ordered, 0.1), 2),
+        "p90": round(_quantile(ordered, 0.9), 2),
+    }
+
+
+def predict_judged(
+    points: dict[str, list[float]],
+    best: float | None = None,
+    draws: int = PREDICT_DRAWS,
+    seed: int = PREDICT_SEED,
+) -> dict | None:
+    """Bootstrap prediction of a judged run (4 repetitions per task) from practice episode scores.
+
+    `points` maps a task id to that task's episode scores. Each draw takes 4 episodes with replacement
+    for both public tasks and for each hidden stand-in family (one task of the family picked uniformly
+    first), and applies the contest formula total = (tray + fixture + 1.5 x four hidden) / 8. A family
+    with no episodes counts 0, is reported with run=False, and makes the total partial. This models
+    only the noise of 4 repetitions: it assumes judged starts look like the practice starts.
+    Returns None when the run played none of the six.
+    """
+    rng = random.Random(seed)
+    tasks: list[dict] = []
+    columns: list[list[float]] = []
+    for key, label, pattern, weight in PREDICT_TASKS:
+        matched = sorted(task for task, values in points.items() if values and re.search(pattern, task))
+        column = _family_draws(points, matched, draws, rng)
+        mean = mean_for_pattern(points, pattern)
+        entry = {
+            "key": key, "label": label, "weight": weight, "run": column is not None,
+            "tasks": len(matched), "n": sum(len(points[task]) for task in matched),
+            "mean": None if mean is None else round(mean, 2), "median": None, "p10": None, "p90": None,
+        }
+        if column is not None:
+            entry.update(_spread(column))
+        tasks.append(entry)
+        columns.append([0.0] * draws if column is None else column)
+    if not any(task["run"] for task in tasks):
+        return None
+    totals = [(a + b + 1.5 * (c + d + e + f)) / 8 for a, b, c, d, e, f in zip(*columns)]
+    hidden = [(c + d + e + f) / 4 for _, _, c, d, e, f in zip(*columns)]
+    missing = [task["label"] for task in tasks if not task["run"]]
+    mean_total = sum(task["weight"] * (task["mean"] or 0.0) for task in tasks) / 8
+    hidden_run = all(task["run"] for task in tasks[2:])
+    best_value = finite_float(best)
+    return {
+        "draws": draws, "seed": seed, "reps": PREDICT_REPS,
+        "tasks": tasks,
+        "total": {**_spread(totals), "mean": round(mean_total, 2)},
+        "hidden_mean": {**_spread(hidden), "mean": round(sum(task["mean"] or 0.0 for task in tasks[2:]) / 4, 2), "run": hidden_run},
+        "partial": bool(missing), "missing": missing,
+        "best": best_value,
+        "p_beat": None if best_value is None else round(sum(1 for total in totals if total > best_value) / draws, 4),
+    }
+
+
+def pool_points(runs: list[dict[str, dict[object, float]]]) -> dict[str, list[float]]:
+    """Pool several runs (oldest first) into task -> scores, one score per (task, seed): the newest run wins."""
+    merged: dict[str, dict[object, float]] = {}
+    for seed_points in runs:
+        for task, by_seed in seed_points.items():
+            merged[task] = {**merged.get(task, {}), **by_seed}
+    return {task: list(by_seed.values()) for task, by_seed in merged.items()}
+
+
+def commit_predictions(runs: list[dict], best: float | None, draws: int = PREDICT_DRAWS, seed: int = PREDICT_SEED) -> list[dict]:
+    """One pooled prediction per distinct policy, newest first.
+
+    `runs` are dicts with name, commit (from commit_of), at (epoch) and seed_points (task -> seed -> score).
+    """
+    groups: dict[str, list[dict]] = {}
+    for run in sorted(runs, key=lambda r: r.get("at") or 0):
+        if run.get("commit"):
+            groups.setdefault(run["commit"], []).append(run)
+    out: list[dict] = []
+    for commit, members in groups.items():
+        prediction = predict_judged(pool_points([m["seed_points"] for m in members]), best, draws, seed)
+        if prediction is None:
+            continue
+        out.append({
+            "commit": commit, "newest": members[-1]["name"], "at": members[-1].get("at") or 0,
+            "runs": [m["name"] for m in reversed(members)], "prediction": prediction,
+        })
+    return sorted(out, key=lambda group: -group["at"])
+
+
+def best_judged(judged: list[dict]) -> float | None:
+    """The team's best scored judged total, or None."""
+    totals = [
+        finite_float(run.get("score_total")) for run in judged
+        if isinstance(run, dict) and str(run.get("state", "")).lower() == "scored"
+    ]
+    known = [total for total in totals if total is not None]
+    return max(known) if known else None
+
+
+def rank_at(score: float, rows: list[dict], team: str = TEAM) -> int | None:
+    """The rank `score` would hold on a leaderboard snapshot if it were this team's score."""
+    if not rows:
+        return None
+    others = [finite_float(row.get("score")) for row in rows if isinstance(row, dict) and row.get("team") != team]
+    return 1 + sum(1 for other in others if other is not None and other > score)
+
+
+def _calibration_cell(label: str, judged: float | None, source: dict, run: bool, counted: bool) -> dict:
+    usable = run and judged is not None and source.get("p10") is not None
+    return {
+        "label": label, "judged": judged, "run": run,
+        "mean": source.get("mean") if run else None,
+        "median": source.get("median") if run else None,
+        "p10": source.get("p10") if run else None,
+        "p90": source.get("p90") if run else None,
+        "inside": (source["p10"] <= judged <= source["p90"]) if usable else None,
+        "counted": bool(counted and usable),
+    }
+
+
+def calibration(judged: list[dict], groups: list[dict]) -> dict:
+    """Judged scores against the prediction pooled from practice runs of the same commit.
+
+    Per matched judged run: tray, fixture, the mean of hidden 1 to 4 against the mean of the four
+    stand-ins (which stand-in matches which hidden task is unknown, so they are not compared one to
+    one), and the total. The tally counts task scores only, and only where practice episodes exist.
+    """
+    by_commit = {group["commit"]: group for group in groups}
+    rows: list[dict] = []
+    scored = inside = counted = 0
+    worst: tuple[float, str] | None = None
+    for run in sorted((r for r in judged if isinstance(r, dict)), key=lambda r: -(finite_float(r.get("id")) or 0)):
+        total = finite_float(run.get("score_total"))
+        if str(run.get("state", "")).lower() != "scored" or total is None:
+            continue
+        scored += 1
+        commit = str(run.get("resolved_commit_sha") or "")[:7].lower()
+        group = by_commit.get(commit) if len(commit) == 7 else None
+        if group is None:
+            continue
+        prediction = group["prediction"]
+        public = run.get("public_task_scores") if isinstance(run.get("public_task_scores"), dict) else {}
+        hidden = run.get("hidden_task_scores") if isinstance(run.get("hidden_task_scores"), dict) else {}
+        hidden_values = [finite_float(hidden.get(str(index))) for index in (1, 2, 3, 4)]
+        hidden_judged = sum(hidden_values) / 4 if all(value is not None for value in hidden_values) else None
+        tray, fixture = prediction["tasks"][0], prediction["tasks"][1]
+        cells = [
+            _calibration_cell("Tray", finite_float(public.get(TRAY_TASK)), tray, tray["run"], True),
+            _calibration_cell("Fixture", finite_float(public.get(FIXTURE_TASK)), fixture, fixture["run"], True),
+            _calibration_cell("Hidden 1 to 4, mean", hidden_judged, prediction["hidden_mean"], prediction["hidden_mean"]["run"], True),
+            _calibration_cell("Total", total, prediction["total"], not prediction["partial"], False),
+        ]
+        for cell in cells:
+            if not cell["counted"]:
+                continue
+            counted += 1
+            inside += bool(cell["inside"])
+            if not cell["inside"]:
+                gap = max(cell["p10"] - cell["judged"], cell["judged"] - cell["p90"])
+                text = f'run #{run.get("id")} {cell["label"]}, judged {cell["judged"]:.2f} against a predicted {cell["p10"]:.2f} to {cell["p90"]:.2f}'
+                if worst is None or gap > worst[0]:
+                    worst = (gap, text)
+        rows.append({"id": run.get("id"), "commit": commit, "runs": group["runs"], "partial": prediction["partial"], "cells": cells})
+    if not rows:
+        sentence = (
+            f"None of our {scored} scored judged runs shares a commit with a practice run yet, "
+            "so these predictions have not been checked against a judged score."
+        )
+    elif not counted:
+        sentence = (
+            f"{len(rows)} of our {scored} scored judged runs share a commit with a practice run, "
+            "but none of their tasks has practice episodes, so nothing can be checked yet."
+        )
+    else:
+        sentence = (
+            f"So far {inside} of {counted} judged task scores fell inside their predicted p10 to p90 interval "
+            f"(scored judged runs with a practice run of the same commit: {len(rows)} of {scored}); "
+            "an interval that matched reality would hold about 8 in 10."
+        )
+        if worst is not None:
+            sentence += f" Largest miss: {worst[1]}."
+    return {"rows": rows, "inside": inside, "counted": counted, "matched": len(rows), "scored": scored, "sentence": sentence}

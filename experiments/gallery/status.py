@@ -363,6 +363,9 @@ def publish(root: Path, repo: Path, host: str) -> None:
     subprocess.run([sys.executable, str(here / "build.py"), "--runs", str(root), "--out", str(root / "gallery"), *notes[0]], capture_output=True, timeout=600)
     subprocess.run([sys.executable, str(here / "benchmark.py"), "--runs", str(root), "--out", str(root / "gallery" / "benchmark.html"), *notes[1]], capture_output=True, timeout=120)
     shutil.copyfile(here / "runs.html", root / "gallery" / "runs.html")
+    submit = here.parent / "bench" / "submit.html"       # the practice-submission page (talks to the rc-bench backend on Modal)
+    if submit.is_file() and not submit.is_symlink():
+        shutil.copyfile(submit, root / "gallery" / "submit.html")
     if host:
         subprocess.run(["rsync", "-a", "--delete", "--chmod=a+rX", "--exclude", "status.json", "--exclude", "status.json.tmp", "--exclude", "live",
                         "-e", "ssh -o BatchMode=yes -o ConnectTimeout=8", "--rsync-path", "sudo rsync", str(root / "gallery") + "/",

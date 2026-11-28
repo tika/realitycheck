@@ -19,8 +19,11 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build import SAFE_NAME, read_log, sanitize_json  # noqa: E402
-from shared import BASE_CSS, FAMILIES, HIDDEN_PROXIES, TEAM, family_of, header_html, project  # noqa: E402
+from build import SAFE_NAME, read_log, read_run_meta, sanitize_json  # noqa: E402
+from shared import (  # noqa: E402
+    BASE_CSS, FAMILIES, HIDDEN_PROXIES, TEAM, best_judged, calibration, commit_of, commit_predictions, family_of,
+    header_html, predict_judged, project, rank_at,
+)
 
 
 def load_snapshots(path: Path) -> list[dict]:
@@ -70,6 +73,7 @@ def load_runs(runs: Path) -> list[dict]:
             continue
         cells: dict[str, dict] = defaultdict(lambda: {"n": 0, "ok": 0, "score": 0.0, "stops": 0, "steps": []})
         points: dict[str, list[float]] = defaultdict(list)
+        seed_points: dict[str, dict[object, float]] = defaultdict(dict)
         for (task, _), row in rows.items():
             label = family_of(task)
             if label is None:
@@ -77,6 +81,7 @@ def load_runs(runs: Path) -> list[dict]:
             raw_score = row.get("score")
             score = float(raw_score) if isinstance(raw_score, (int, float)) and not isinstance(raw_score, bool) and math.isfinite(float(raw_score)) else 0.0
             points[task].append(score)
+            seed_points[task][row.get("seed")] = score
             cell = cells[label]
             cell["n"] += 1
             cell["ok"] += bool(row.get("success"))
@@ -87,7 +92,11 @@ def load_runs(runs: Path) -> list[dict]:
         if not cells:
             continue
         total = sum(c["n"] for c in cells.values())
+        meta = read_run_meta(folder, runs)
         out.append({
+            "commit": commit_of(meta.get("policy"), folder.name),
+            "at": meta.get("finished") or log_path.stat().st_mtime,
+            "seed_points": dict(seed_points),
             "projection": project(points),
             "name": folder.name,
             "when": time.strftime("%d %b %H:%M", time.localtime(log_path.stat().st_mtime)),
@@ -136,7 +145,16 @@ __HEADER__
   </div>
 
   <section id="view-leaderboard">
-    <div class="tiles" id="tiles"></div>
+    <div class="section-head" style="margin-top:0"><h2>Predictions: what a judged run of each policy would score</h2><span class="sub" id="prednote"></span></div>
+    <p class="sub" style="margin-top:0">One row per policy commit, newest first, named after its newest practice run. Practice runs of the same commit are pooled into one prediction (one episode per task and seed, the newest run wins). Each prediction replays a judged run 20,000 times: 4 episodes drawn with replacement per task (a hidden stand-in family first picks one of its tasks), then total = (tray + fixture + 1.5 x four hidden) / 8. Shown as median (10th to 90th percentile). It models only the luck of 4 repetitions and assumes judged starts look like practice starts and that the hidden tasks look like our four stand-ins: the calibration table below is the check on that.</p>
+    <div class="card table-wrap"><table id="predtable"></table></div>
+
+    <div class="section-head"><h2>Calibration: predictions against our judged runs</h2></div>
+    <p class="sub" style="margin-top:0">One row per judged run whose commit also has a practice run. Hidden tasks are compared as the mean of the four, because which stand-in matches which hidden task is unknown. The total is only compared when every stand-in was run.</p>
+    <div class="card table-wrap"><table id="caltable"></table></div>
+    <p id="calsentence" style="margin-top:8px"></p>
+
+    <div class="tiles" id="tiles" style="margin-top:18px"></div>
 
     <div class="section-head"><h2>Leaderboard</h2><span class="sub" id="boardnote"></span></div>
     <div class="chart-card">
@@ -223,6 +241,45 @@ function add(parent, tag, attrs, text) {
   return e;
 }
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+// 0. Predictions per policy commit, and calibration against judged runs
+const fmt = (v, d = 1) => (typeof v === "number" && Number.isFinite(v)) ? v.toFixed(d) : "--";
+const fmtRange = (b, d = 1) => `${fmt(b.median, d)} (${fmt(b.p10, d)} to ${fmt(b.p90, d)})`;
+const fmtPct = v => (typeof v === "number" && Number.isFinite(v)) ? (v * 100).toFixed(v > 0 && v < 0.1 ? 1 : 0) + "%" : "n/a";
+(function () {
+  document.getElementById("prednote").innerHTML = esc(D.best == null ? "No scored judged run yet." : "Our best judged score: " + fmt(D.best, 2));
+  const names = ["Tray", "Fixture", "Stack", "Ring", "Stand", "Pair"];
+  const head = '<tr><th>Policy</th><th>Newest practice run</th><th class="n">Predicted total</th><th class="n">Mean</th>' +
+    names.map(n => `<th class="n">${esc(n)}</th>`).join("") + '<th class="n">P(beats our best)</th><th class="n">Rank at median</th></tr>';
+  const body = D.predictions.map(g => {
+    const p = g.prediction;
+    const href = "index.html#run=" + encodeURIComponent("practice-" + g.newest);
+    const pooled = g.runs.length > 1 ? `<div class="sub">${Number(g.runs.length)} runs pooled: ${esc(g.runs.join(", "))}</div>` : "";
+    const partial = p.partial ? `<div class="sub">partial: ${esc(p.missing.join(", "))} not run, counted 0</div>` : "";
+    return `<tr><td><span class="mono">${esc(g.commit)}</span></td><td><a href="${esc(href)}">${esc(g.newest)}</a>${pooled}</td>
+      <td class="n"><b>${esc(fmtRange(p.total, 2))}</b>${partial}</td><td class="n">${esc(fmt(p.total.mean, 2))}</td>` +
+      p.tasks.map(t => t.run
+        ? `<td class="n">${esc(fmt(t.median))}<div class="sub">${esc(fmt(t.p10))} to ${esc(fmt(t.p90))}</div><div class="sub">n=${Number(t.n)}</div></td>`
+        : '<td class="n"><span class="sub">not run</span></td>').join("") +
+      `<td class="n">${esc(fmtPct(p.p_beat))}</td><td class="n">${g.rank == null ? "n/a" : "#" + Number(g.rank) + " of " + Number(D.teams)}</td></tr>`;
+  }).join("");
+  document.getElementById("predtable").innerHTML = head + (body || '<tr><td colspan="12" class="sub">No practice run names a policy commit yet.</td></tr>');
+
+  const cal = D.calibration;
+  const cell = c => {
+    const judged = `judged <b>${esc(fmt(c.judged, 2))}</b>`;
+    if (!c.run) return `<td>${judged}<div class="sub">${c.label === "Total" ? "practice is partial: not compared" : "not run in practice"}</div></td>`;
+    const verdict = c.inside == null ? "" : (c.inside ? ' <span class="res-ok">inside</span>' : ' <span class="res-miss">outside</span>');
+    return `<td>${judged}${verdict}<div class="sub">practice mean ${esc(fmt(c.mean, 2))}</div><div class="sub">predicted ${esc(fmtRange(c, 2))}</div></td>`;
+  };
+  const calHead = "<tr><th>Judged run</th><th>Practice runs of the same commit</th><th>Tray</th><th>Fixture</th><th>Hidden 1 to 4, mean</th><th>Total</th></tr>";
+  const calBody = cal.rows.map(r => {
+    const href = "index.html#run=" + encodeURIComponent("judged-" + r.id);
+    return `<tr><td><a href="${esc(href)}"><b>#${esc(r.id)}</b></a> <span class="mono">${esc(r.commit)}</span></td><td class="sub">${esc(r.runs.join(", "))}</td>${r.cells.map(cell).join("")}</tr>`;
+  }).join("");
+  document.getElementById("caltable").innerHTML = calHead + (calBody || '<tr><td colspan="6" class="sub">No judged run shares a commit with a practice run yet.</td></tr>');
+  document.getElementById("calsentence").innerHTML = esc(cal.sentence);
+})();
 
 // KPI tiles
 const last = D.snapshots[D.snapshots.length - 1];
@@ -354,13 +411,13 @@ document.getElementById("boardnote").textContent = last
   document.getElementById("projtable").innerHTML =
     "<tr><th>Run</th><th class=\"n\">Tray</th><th class=\"n\">Fixture</th>" +
     rs[0].projection.hidden.map(hd => `<th class="n">${esc(hd[0])}</th>`).join("") +
-    "<th class=\"n\">Public only</th><th class=\"n\">Projected total</th></tr>" +
+    "<th class=\"n\">Public only</th><th class=\"n\">Projected total (mean)</th><th class=\"n\">Predicted judged: median (p10 to p90)</th></tr>" +
     rs.map(r => {
       const pr = r.projection;
       const href = "index.html#run=" + encodeURIComponent("practice-" + r.name);
       return `<tr><td><a href="${esc(href)}">${esc(r.name)}</a></td><td class="n">${Number(pr.tray).toFixed(1)}</td><td class="n">${Number(pr.fixture).toFixed(1)}</td>` +
         pr.hidden.map(hd => `<td class="n">${hd[1] == null ? '<span class="sub">not run</span>' : Number(hd[1]).toFixed(1)}</td>`).join("") +
-        `<td class="n">${Number(pr.floor).toFixed(2)}</td><td class="n"><b>${Number(pr.total).toFixed(2)}</b></td></tr>`;
+        `<td class="n">${Number(pr.floor).toFixed(2)}</td><td class="n"><b>${Number(pr.total).toFixed(2)}</b></td><td class="n">${r.prediction ? esc(fmtRange(r.prediction.total, 2)) : "--"}</td></tr>`;
     }).join("");
 })();
 
@@ -442,11 +499,27 @@ def main() -> None:
     notes = json.loads(Path(args.notes).read_text(encoding="utf-8")) if args.notes else {}
     snapshots = load_snapshots(runs / "leaderboard.jsonl")
     ours = (snapshots[-1].get("ours") if snapshots else None) or []
+    best = best_judged(ours)
+    loaded = load_runs(runs)
+    groups = commit_predictions(loaded, best)
+    practice = [
+        {
+            **{key: value for key, value in run.items() if key != "seed_points"},
+            "prediction": predict_judged({task: list(by_seed.values()) for task, by_seed in run["seed_points"].items()}, best),
+        }
+        for run in loaded
+    ]
+    with_rows = [s for s in snapshots if s.get("rows")]
+    board_rows = with_rows[-1]["rows"] if with_rows else []
     data = {
         "team": TEAM,
         "snapshots": [{"at": s["at"], "rows": s["rows"]} for s in snapshots if s.get("rows")][-200:],
         "ours": sorted(ours, key=lambda r: r.get("id") or 0),
-        "runs": load_runs(runs),
+        "runs": practice,
+        "best": best,
+        "teams": len(board_rows),
+        "predictions": [{**group, "rank": rank_at(group["prediction"]["total"]["median"], board_rows)} for group in groups],
+        "calibration": calibration(ours, groups),
         "families": [label for label, _ in FAMILIES],
         "notes": notes.get("runs", {}),
         "reported": notes.get("reported", []),

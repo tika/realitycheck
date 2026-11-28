@@ -23,7 +23,10 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import BASE_CSS, TEAM, header_html, parse_iso_epoch, task_scores  # noqa: E402
+from shared import (  # noqa: E402
+    BASE_CSS, TEAM, TRAY_TASK, best_judged, commit_of, commit_predictions, header_html, parse_iso_epoch,
+    part_named, predict_judged, task_scores,
+)
 
 VIEWS = ("right", "wrist")
 MAX_FRAME_BYTES = 5_000_000      # a 640x360 JPEG is about 40 kB: anything huge is not a camera frame
@@ -79,18 +82,14 @@ PAGE_CSS = r"""
 }
 .open-link { font-size: 12px; color: var(--s1); font-weight: 500; }
 
-/* Start a practice run panel */
-.start-panel {
-  background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--s1);
-  border-radius: 10px; padding: 16px; margin-bottom: 16px;
+/* Link styled as the primary button */
+a.btn-link {
+  display: inline-block; border: 1px solid var(--s1); border-radius: 6px; padding: 6px 10px;
+  background: rgba(51, 140, 237, 0.18); color: var(--text); font-size: 13px; font-weight: 500; text-decoration: none;
 }
-.start-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-.cmd-block {
-  position: relative; background: var(--bg); border: 1px solid var(--line);
-  border-radius: 8px; padding: 12px 14px; margin: 10px 0;
-  font-family: var(--mono); font-size: 12px; line-height: 1.55;
-  overflow-x: auto; white-space: pre;
-}
+a.btn-link:hover { background: rgba(51, 140, 237, 0.28); text-decoration: none; }
+.pred-range { font-size: 12px; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chips .chips-lbl { color: var(--dim); font-size: 11px; min-width: 96px; align-self: center; }
 
 /* System footer summary */
 .sys-footer {
@@ -245,31 +244,7 @@ __HEADER__
       </div>
       <div class="btn-group">
         <input id="run-search" type="search" placeholder="Filter by run or commit..." aria-label="Filter runs">
-        <button id="toggle-start" class="primary">+ Start a practice run</button>
-      </div>
-    </div>
-
-    <div id="start-panel" class="start-panel hidden">
-      <div class="start-head">
-        <div>
-          <h3>Start a practice run</h3>
-          <div class="sub">This dashboard is static files with no backend, so runs are started from your terminal. Active runs appear here automatically once <code>status.py</code> publishes.</div>
-        </div>
-        <button id="close-start">Close</button>
-      </div>
-      <div class="cmd-block" id="start-cmd">export RC_ENGINE_SRC=/path/to/reality-check-practice/engine
-export RC_WEIGHTS_SRC=/path/to/weights
-export RC_POLICY_SRC=/path/to/policy-repo
-export RC_TASKS_SRC=/path/to/practice-tasks   # optional: extra task JSONs
-export RC_MODAL_GPU=L40S                      # optional: omit for CPU (OSMesa)
-
-modal run experiments/gallery/modal_runs.py \
-  --name my-practice-run \
-  --tasks bolt_to_tray,bolt_and_nut_to_fixture \
-  --seeds 0:4</div>
-      <div class="toolbar" style="margin-bottom:0">
-        <div class="sub">Omit <code>--tasks</code> to run every task in <code>RC_TASKS_SRC</code> plus both public tasks. Default entry: <code>policy.rc_v1.policy:NataliePolicyV1</code>. Teammates running on other machines can share live status and completed runs with <code>coord/share_run.py</code>.</div>
-        <button id="copy-cmd">Copy command</button>
+        <a id="toggle-start" class="btn-link" href="submit.html">+ Start a practice run</a>
       </div>
     </div>
 
@@ -389,6 +364,29 @@ function chipHtml(label, val, digits = 1) {
   return `<span class="chip ${chipClass(val)}"><span class="cl">${esc(label)}</span><span class="cv">${esc(txt)}</span></span>`;
 }
 
+function fmtPct(v) {
+  if (typeof v !== "number" || !Number.isFinite(v)) return "n/a";
+  return (v * 100).toFixed(v > 0 && v < 0.1 ? 1 : 0) + "%";
+}
+
+function fmtRange(b, digits = 1) {
+  return `${fmtNum(b.median, digits)} (${fmtNum(b.p10, digits)} to ${fmtNum(b.p90, digits)})`;
+}
+
+function predTitle(pred) {
+  const beat = pred.p_beat == null ? "" : ` Chance of beating our best judged ${fmtNum(pred.best, 2)}: ${fmtPct(pred.p_beat)}.`;
+  const part = pred.partial ? ` Partial: ${pred.missing.join(", ")} not run, counted as 0.` : "";
+  return `Predicted judged total: median (10th to 90th percentile) of ${pred.draws} simulated judged runs, ${pred.reps} repetitions per task drawn from this run's episodes. Mean of all episodes: ${fmtNum(pred.total.mean, 2)}.${beat}${part}`;
+}
+
+function predChipHtml(t) {
+  if (!t.run) {
+    return `<span class="chip miss" title="${esc(t.label + ": no practice episodes, counts 0 in the predicted total")}"><span class="cl">${esc(t.label)}</span><span class="cv">not run</span></span>`;
+  }
+  const title = `${t.label}: predicted judged score, median (10th to 90th percentile) of 4 repetitions drawn from ${t.n} practice episodes. Practice mean ${fmtNum(t.mean)}.`;
+  return `<span class="chip ${chipClass(t.median)}" title="${esc(title)}"><span class="cl">${esc(t.label)}</span><span class="cv">${esc(fmtRange(t))}</span></span>`;
+}
+
 function progressSummary(run) {
   const done = Number(run.done || 0);
   const exp = run.expected != null ? Number(run.expected) : null;
@@ -467,6 +465,7 @@ function buildMergedRuns() {
     const state = useLive ? (live.state === "finished" ? "scored" : live.state) : "scored";
     const scores = (useLive && live.scores && (Number(live.done || 0) >= p.episodes.length)) ? live.scores : p.scores;
     const proj = scores && scores.projection ? scores.projection : null;
+    const pred = p.prediction || null;
     const where = (useLive && live.where) || p.where || "local";
     const gpu = (useLive && live.gpu) || p.gpu || "";
     const policy = (useLive && live.policy) || p.policy || "";
@@ -483,8 +482,9 @@ function buildMergedRuns() {
     out.push({
       key: `practice-${p.name}`, kind: "practice", name: p.name, title: p.name,
       badge: practiceBadge(where, gpu), state, isActive: state === "running" || state === "stalled",
-      score: proj ? proj.total : null, scoreDigits: 1,
-      scoreLabel: proj ? (proj.complete ? "Projected" : "Partial proj.") : "No projection",
+      score: pred ? pred.total.median : (proj ? proj.total : null), scoreDigits: 1,
+      scoreLabel: pred ? (pred.partial ? "Partial prediction" : "Predicted judged") : (proj ? (proj.complete ? "Projected" : "Partial proj.") : "No projection"),
+      prediction: pred,
       commit: policy.slice(0, 7), fullCommit: policy, where, gpu, entry: p.entry || "",
       done, expected, wins, stops, note: p.note || "",
       started: (useLive && live.started) || p.started, finished: state === "scored" ? (p.finished || updated) : null,
@@ -574,7 +574,7 @@ function renderKpis(runs) {
 
   const tiles = [
     ["Best judged score", bestJudged ? bestJudged.score.toFixed(2) : (DATA.board.score != null ? Number(DATA.board.score).toFixed(2) : "--"), rankSub],
-    ["Best practice projection", bestPractice ? bestPractice.score.toFixed(1) : "--", bestPractice ? bestPractice.title : "no full projection yet"],
+    ["Best practice prediction (median)", bestPractice ? bestPractice.score.toFixed(1) : "--", bestPractice ? bestPractice.title : "no practice prediction yet"],
     ["Active runs", `${running.length} running`, stalled.length ? `${stalled.length} stalled · ${slotText}` : slotText],
     ["Policy runs tracked", String(runs.length), `${judgedCount} judged · ${practiceCount} practice`]
   ];
@@ -591,6 +591,17 @@ function renderRunCard(r) {
   const cardCls = r.state === "running" ? "is-live" : (r.state === "stalled" ? "is-stalled" : (r.kind === "judged" ? "is-judged" : ""));
   const scCls = r.score == null ? "dim" : (r.score >= 50 ? "good" : "mid");
   const scoreTxt = r.score == null ? "--" : r.score.toFixed(r.scoreDigits);
+  const pred = r.prediction || null;
+  const rangeHtml = pred ? `<div class="pred-range">(${esc(fmtNum(pred.total.p10))} to ${esc(fmtNum(pred.total.p90))})</div>` : "";
+  const scoreTitle = pred ? predTitle(pred) : "";
+  const meanLbl = pred ? '<span class="chips-lbl">Practice mean</span>' : "";
+  const predChips = pred
+    ? `<div class="chips" style="margin-top:5px"><span class="chips-lbl">Judged prediction</span>${pred.tasks.map(predChipHtml).join("")}</div>`
+    : "";
+  const group = pred ? (DATA.commit_predictions || []).find(g => g.runs.includes(r.name)) : null;
+  const pooledLine = (group && group.runs.length > 1)
+    ? `<div class="sub" style="margin-top:5px" title="${esc("Pooled runs: " + group.runs.join(", ") + ". One episode per task and seed, the newest run wins.")}">All ${Number(group.runs.length)} practice runs of ${esc(group.commit)} pooled: <b class="num">${esc(fmtRange(group.prediction.total, 2))}</b>${group.prediction.partial ? esc(" partial: " + group.prediction.missing.join(", ") + " not run") : ""}${group.prediction.p_beat == null ? "" : esc(" · beats our best " + fmtPct(group.prediction.p_beat))}</div>`
+    : "";
 
   const metaBits = [];
   if (r.commit) metaBits.push(`<span class="commit-tag">${esc(r.commit)}</span>`);
@@ -619,7 +630,7 @@ function renderRunCard(r) {
     : `<div class="thumb-empty">${r.kind === "judged" ? "judged run" : "no frame yet"}</div>`;
 
   return `<article class="run-card ${cardCls}" data-key="${esc(r.key)}" tabindex="0" role="button">
-    <div class="score-col ${scCls}"><div class="big">${esc(scoreTxt)}</div><div class="lbl">${esc(r.scoreLabel)}</div></div>
+    <div class="score-col ${scCls}" title="${esc(scoreTitle)}"><div class="big">${esc(scoreTxt)}</div>${rangeHtml}<div class="lbl">${esc(r.scoreLabel)}</div></div>
     <div>
       <div class="run-head">
         <span class="run-title">${esc(r.title)}</span>
@@ -628,7 +639,9 @@ function renderRunCard(r) {
       </div>
       <div class="run-meta">${metaBits.join("<span>·</span>")}</div>
       ${progHtml}
-      <div class="chips">${chips}</div>
+      <div class="chips">${meanLbl}${chips}</div>
+      ${predChips}
+      ${pooledLine}
     </div>
     <div class="thumb-col">${thumbHtml}<span class="open-link">View run -></span></div>
   </article>`;
@@ -653,9 +666,7 @@ function renderList() {
     const msg = runs.length
       ? "No policy runs match the current filter."
       : "No policy runs yet. Start a practice run on Modal or submit a policy to see results here.";
-    listEl.innerHTML = `<div class="empty"><p style="margin:0 auto 10px">${esc(msg)}</p><button class="primary" id="empty-start">+ Start a practice run</button></div>`;
-    const btn = document.getElementById("empty-start");
-    if (btn) btn.onclick = () => { document.getElementById("start-panel").classList.remove("hidden"); };
+    listEl.innerHTML = `<div class="empty"><p style="margin:0 auto 10px">${esc(msg)}</p><a class="btn-link" href="submit.html">+ Start a practice run</a></div>`;
     return;
   }
   listEl.innerHTML = filtered.map(renderRunCard).join("");
@@ -755,7 +766,51 @@ function renderTaskScoresSection(run) {
     <div class="card"><h3>Public tasks</h3><div class="task-grid-2">${pCard("Bolt to tray", sc.tray)}${pCard("Bolt + nut to fixture", sc.fixture)}</div></div>
     <div class="card"><h3>Hidden stand-ins (practice families)</h3><div class="task-grid-4">${hCards}</div></div>
   </div>
-  <div class="formula-note">The total is the weighted mean of the task scores: each hidden task counts 1.5 times a public one. <span class="sub">Hidden tasks are unknown outside the organisers, so practice runs substitute stack_, ring_, stand_, and pair_ families to compare versions.</span></div>`;
+  <div class="formula-note">The total is the weighted mean of the task scores: each hidden task counts 1.5 times a public one. <span class="sub">Hidden tasks are unknown outside the organisers, so practice runs substitute stack_, ring_, stand_, and pair_ families to compare versions.</span></div>
+  ${renderPredictionTable(run, sc)}`;
+}
+
+function renderPredictionTable(run, sc) {
+  const pred = run.prediction;
+  if (!pred) return "";
+  const info = {Tray: sc.tray, Fixture: sc.fixture};
+  for (const h of (sc.hidden || [])) info[h.short] = h;
+  const parts = (run.raw && run.raw.tray_parts) || [];
+  const rows = pred.tasks.map(t => {
+    const i = info[t.label] || {ok: 0, n: 0};
+    if (!t.run) {
+      return `<tr><td>${esc(t.label)}</td><td class="n">0</td><td class="sub" colspan="4">not run: counts 0 in the predicted total</td></tr>`;
+    }
+    const partLine = (t.key === "tray" && parts.length)
+      ? `<div class="sub">Completions by part asked for: ${parts.map(p => `${esc(p.part)} ${Number(p.ok)}/${Number(p.n)} (mean ${esc(fmtNum(p.mean))})${p.inferred ? ` <span title="part taken from the same seed in another run">[${Number(p.inferred)} by seed]</span>` : ""}`).join(" · ")}</div>`
+      : "";
+    return `<tr><td>${esc(t.label)}${t.tasks > 1 ? ` <span class="sub">(${Number(t.tasks)} tasks, 1.5x weight)</span>` : ""}${partLine}</td>
+      <td class="n">${Number(i.n)}</td><td class="n">${Number(i.ok)}/${Number(i.n)}</td><td class="n">${esc(fmtNum(t.mean))}</td>
+      <td class="n"><b>${esc(fmtNum(t.median))}</b></td><td class="n">${esc(fmtNum(t.p10))} to ${esc(fmtNum(t.p90))}</td></tr>`;
+  }).join("");
+  const totalLabel = pred.partial ? `Total (partial: ${pred.missing.join(", ")} not run)` : "Total";
+  const totalRow = `<tr class="group-row"><td>${esc(totalLabel)}</td><td class="n"></td><td class="n"></td>
+    <td class="n">${esc(fmtNum(pred.total.mean, 2))}</td><td class="n"><b>${esc(fmtNum(pred.total.median, 2))}</b></td>
+    <td class="n">${esc(fmtNum(pred.total.p10, 2))} to ${esc(fmtNum(pred.total.p90, 2))}</td></tr>`;
+  const beat = pred.p_beat == null
+    ? "No scored judged run yet to compare against."
+    : `Chance a judged run of this policy beats our best judged ${fmtNum(pred.best, 2)}: ${fmtPct(pred.p_beat)}.`;
+  const group = (DATA.commit_predictions || []).find(g => g.runs.includes(run.name));
+  let pooled = "";
+  if (group && group.runs.length > 1) {
+    const gp = group.prediction;
+    const gBeat = gp.p_beat == null ? "" : `, chance of beating our best ${fmtPct(gp.p_beat)}`;
+    const gPart = gp.partial ? ` (partial: ${gp.missing.join(", ")} not run)` : "";
+    pooled = `<div class="formula-note"><b>All ${Number(group.runs.length)} practice runs of ${esc(group.commit)} pooled:</b> predicted judged total ${esc(fmtRange(gp.total, 2))}${esc(gPart)}${esc(gBeat)}. <span class="sub">Pooled runs: ${esc(group.runs.join(", "))}. One episode per task and seed, the newest run wins.</span></div>`;
+  }
+  const stale = run.liveAhead ? ' <span style="color:var(--warn)">Prediction is from the last gallery build; newer episodes are not in it yet.</span>' : "";
+  return `<h2>Predicted judged score</h2>
+  <div class="card table-wrap"><table>
+    <tr><th>Task</th><th class="n">Episodes</th><th class="n">Completions</th><th class="n">Mean points</th><th class="n">Predicted judged, median</th><th class="n">p10 to p90</th></tr>
+    ${rows}${totalRow}
+  </table></div>
+  <div class="formula-note">${esc(beat)} <span class="sub">Each prediction replays a judged run ${Number(pred.draws)} times: ${Number(pred.reps)} episodes drawn with replacement per task from this run (a hidden stand-in family first picks one of its tasks), then the contest formula. It models only the luck of ${Number(pred.reps)} repetitions; judged starts can differ from practice starts, see <a href="benchmark.html">Calibration on the Leaderboard tab</a>.</span>${stale}</div>
+  ${pooled}`;
 }
 
 function renderJudgedReps(run) {
@@ -1000,7 +1055,9 @@ function renderDetail(preserveMedia = false) {
   const proj = run.kind === "practice" && run.scores ? run.scores.projection : null;
   const scoreSub = run.kind === "judged"
     ? (run.state === "scored" ? "Judged weighted total" : `State: ${run.state}`)
-    : (proj ? `Projected total · public floor ${proj.floor.toFixed(2)}` : "Run both public tasks for projected total");
+    : (run.prediction
+      ? `${run.prediction.partial ? "Partial predicted" : "Predicted"} judged total (median) · p10 to p90: ${fmtNum(run.prediction.total.p10)} to ${fmtNum(run.prediction.total.p90)} · mean ${fmtNum(run.prediction.total.mean, 2)}`
+      : (proj ? `Projected total · public floor ${proj.floor.toFixed(2)}` : "Run both public tasks for projected total"));
 
   box.innerHTML = `
     <button class="crumb" id="back-btn">&lt;- Back to Policy runs</button>
@@ -1104,8 +1161,8 @@ function closeRun() {
 function syncView() {
   const hash = location.hash || "";
   if (hash === "#start") {
-    activeKey = null;
-    document.getElementById("start-panel").classList.remove("hidden");
+    location.replace("submit.html");
+    return;
   } else if (hash.startsWith("#run=")) {
     try { activeKey = decodeURIComponent(hash.slice(5)); }
     catch (e) { activeKey = hash.slice(5); }
@@ -1152,19 +1209,6 @@ for (const b of document.querySelectorAll("#run-filters button")) {
   };
 }
 document.getElementById("run-search").oninput = e => { searchQuery = e.target.value; renderList(); };
-document.getElementById("toggle-start").onclick = () => document.getElementById("start-panel").classList.toggle("hidden");
-document.getElementById("close-start").onclick = () => document.getElementById("start-panel").classList.add("hidden");
-document.getElementById("copy-cmd").onclick = async () => {
-  const btn = document.getElementById("copy-cmd");
-  try {
-    await navigator.clipboard.writeText(document.getElementById("start-cmd").textContent);
-    btn.textContent = "Copied";
-    setTimeout(() => { btn.textContent = "Copy command"; }, 1800);
-  } catch (e) {
-    btn.textContent = "Select text to copy";
-    setTimeout(() => { btn.textContent = "Copy command"; }, 2200);
-  }
-};
 window.addEventListener("hashchange", syncView);
 window.addEventListener("popstate", syncView);
 
@@ -1395,6 +1439,68 @@ def collect_practice_run(folder: Path, out: Path, runs: Path, notes: dict[str, s
     }
 
 
+def seed_points_of(episodes: list[dict]) -> dict[str, dict[object, float]]:
+    """task -> seed -> score for one run's episodes; a missing score counts 0, as in task_scores."""
+    out: dict[str, dict[object, float]] = {}
+    for ep in episodes:
+        out.setdefault(ep["task"], {})[ep["seed"]] = ep["score"] or 0.0
+    return out
+
+
+def episode_part(ep: dict) -> str | None:
+    """The part a tray episode asked for, from its instruction or the goals the policy logged."""
+    row = ep.get("row") if isinstance(ep.get("row"), dict) else {}
+    return part_named(ep.get("instruction"), ep.get("why"), row.get("notes"))
+
+
+def known_tray_parts(practice: list[dict]) -> dict[object, str]:
+    """seed -> part for tray starts, from every run that names the part; a seed with two answers is dropped."""
+    seen: dict[object, set[str]] = {}
+    for entry in practice:
+        for ep in entry["episodes"]:
+            part = episode_part(ep) if ep["task"] == TRAY_TASK else None
+            if part:
+                seen.setdefault(ep["seed"], set()).add(part)
+    return {seed: next(iter(parts)) for seed, parts in seen.items() if len(parts) == 1}
+
+
+def tray_parts(episodes: list[dict], seed_part: dict[object, str]) -> list[dict]:
+    """Tray completions split by the part asked for (bolt, washer, nut); unnamed parts fall back to the seed."""
+    cells: dict[str, dict] = {}
+    for ep in episodes:
+        if ep["task"] != TRAY_TASK:
+            continue
+        direct = episode_part(ep)
+        part = direct or seed_part.get(ep["seed"]) or "part unknown"
+        cell = cells.setdefault(part, {"part": part, "ok": 0, "n": 0, "sum": 0.0, "inferred": 0})
+        cell["n"] += 1
+        cell["ok"] += 1 if ep["success"] else 0
+        cell["sum"] += ep["score"] or 0.0
+        cell["inferred"] += 1 if (direct is None and part != "part unknown") else 0
+    order = {"bolt": 0, "washer": 1, "nut": 2}
+    return [
+        {"part": c["part"], "ok": c["ok"], "n": c["n"], "mean": round(c["sum"] / c["n"], 1), "inferred": c["inferred"]}
+        for c in sorted(cells.values(), key=lambda c: (order.get(c["part"], 3), c["part"]))
+    ]
+
+
+def with_predictions(practice: list[dict], best: float | None) -> tuple[list[dict], list[dict]]:
+    """Each practice run with its judged-run prediction and tray split, plus one pooled prediction per policy."""
+    seed_part = known_tray_parts(practice)
+    runs: list[dict] = []
+    pool_inputs: list[dict] = []
+    for entry in practice:
+        seed_points = seed_points_of(entry["episodes"])
+        commit = commit_of(entry["policy"], entry["name"])
+        points = {task: list(by_seed.values()) for task, by_seed in seed_points.items()}
+        runs.append({
+            **entry, "commit": commit, "prediction": predict_judged(points, best),
+            "tray_parts": tray_parts(entry["episodes"], seed_part),
+        })
+        pool_inputs.append({"name": entry["name"], "commit": commit, "at": entry["last"], "seed_points": seed_points})
+    return runs, commit_predictions(pool_inputs, best)
+
+
 def load_notes(notes_path: str) -> dict[str, str]:
     """Load run notes JSON; supports either {run: note} or {'runs': {run: note}}."""
     if not notes_path:
@@ -1445,6 +1551,8 @@ def main() -> None:
             total += len(entry["episodes"])
     practice.sort(key=lambda r: -r["last"])
     board, judged = load_leaderboard_latest(runs)
+    best = best_judged(judged)
+    practice, pooled = with_predictions(practice, best)
     built_at = time.time()
     built_label = time.strftime("%d %b %H:%M")
     payload = {
@@ -1453,6 +1561,8 @@ def main() -> None:
         "board": board,
         "judged": judged,
         "practice": practice,
+        "commit_predictions": pooled,
+        "best_judged": best,
     }
     subtitle = (
         f'<span>Built {html.escape(built_label)} · {len(judged)} judged, {len(practice)} practice runs ({total} episodes). Team only.</span>'
