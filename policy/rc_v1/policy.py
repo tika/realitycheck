@@ -36,7 +36,7 @@ from .geometry import CELL, fixture_to_world, keypoint_local3, seat_local
 from .instructions import parse_goals
 from .kinematics import Kinematics
 from .perception import Perception, decode_jpeg, nominal_cameras
-from .strategy import Mover, Stage, pick_stages, place_in_tray_stages
+from .strategy import Mover, Stage, pick_stages, place_in_tray_stages, tool_rotation
 
 KIT_TARGETS = {"bolt": ("bolt_m16x50", "bolt_m24x70", "bolt_m30x100"),
                "nut": ("nut_m24", "nut_m30", "nut_m36"),
@@ -66,6 +66,17 @@ def bolt_posed(part, fixture):
             and part.head_xyz is not None and part.tip_xyz is not None):
         return part
     return bs.with_pose(part, bs.classify_bolt_pose(part.camera, part.head_px, part.tip_px, part.part_id, fixture))
+
+# A large nut's pose is checked from above before the pick (RC_NUT_EDGE_LOOK=0 turns it off).
+NUT_EDGE_LOOK = os.environ.get("RC_NUT_EDGE_LOOK", "1") == "1"
+# A bolt for a hole located by a side camera is measured again by the wrist camera before the plan
+# (RC_BOLT_RELOOK=0 turns it off).
+BOLT_RELOOK = os.environ.get("RC_BOLT_RELOOK", "1") == "1"
+BOLT_RELOOK_Z = 0.20       # grip-point height of the look over the bolt
+BOLT_RELOOK_MAX = 0.08     # metres: a wrist estimate further than this from the side one is another part
+# Only the M16 lying on the table: on hidden bore_24/stack_24 the re-look turned two seated M24 starts into misses
+# (the large-bolt and standing plans then found no path from the look pose).
+BOLT_RELOOK_IDS = ("bolt_m16x50",)
 
 
 def weights_dir() -> Path:
@@ -259,26 +270,32 @@ class NataliePolicyV1(Policy):
             goal = st.goals[st.gi]
             views = {k: decode_jpeg(v) for k, v in obs["images"].items()}
             nominal = nominal_cameras(self.kin.wrist_camera(q))
-            kps = {c: self.perc.detect_seats(img) for c, img in views.items()}
-            if st.fixture is None:
-                pose = self.perc.fixture_pose(views, nominal, keypoints=kps)
-                st.fixture = pose
-                if self.fixture_refiner is not None and pose is not None:
-                    st.fixture = self.fixture_refiner.fit_pose(views.get("wrist"), nominal["wrist"], pose)
-                    if st.fixture != pose:
-                        delta_mm = 1000 * np.linalg.norm(np.asarray(st.fixture[:2]) - pose[:2])
-                        st.notes.append(f"fixture refined by {delta_mm:.2f} mm")
-            cams = self.perc.calibrate_sides(kps, st.fixture, nominal)
-            if self.fixture_refiner is not None and st.right_camera is None and st.fixture is not None:
-                camera = self.fixture_refiner.calibrate_right(
-                    views.get("right"), nominal["right"], st.fixture, cams["right"])
-                if camera is not cams["right"]:
-                    st.right_camera = camera
-                    st.notes.append("right camera refined from cyan silhouette")
-            if st.right_camera is not None:
-                cams["right"] = st.right_camera
-            st.target = self._choose(goal, views, cams, st.fixture)
-            st.notes.extend(f"goal {st.gi}: {msg}" for msg in self.classical_notes)
+            if getattr(st, "keep_target", False):   # back from a wrist re-look over the bolt: keep that estimate
+                st.keep_target = False
+                cams = dict(nominal)
+                if st.right_camera is not None:
+                    cams["right"] = st.right_camera
+            else:
+                kps = {c: self.perc.detect_seats(img) for c, img in views.items()}
+                if st.fixture is None:
+                    pose = self.perc.fixture_pose(views, nominal, keypoints=kps)
+                    st.fixture = pose
+                    if self.fixture_refiner is not None and pose is not None:
+                        st.fixture = self.fixture_refiner.fit_pose(views.get("wrist"), nominal["wrist"], pose)
+                        if st.fixture != pose:
+                            delta_mm = 1000 * np.linalg.norm(np.asarray(st.fixture[:2]) - pose[:2])
+                            st.notes.append(f"fixture refined by {delta_mm:.2f} mm")
+                cams = self.perc.calibrate_sides(kps, st.fixture, nominal)
+                if self.fixture_refiner is not None and st.right_camera is None and st.fixture is not None:
+                    camera = self.fixture_refiner.calibrate_right(
+                        views.get("right"), nominal["right"], st.fixture, cams["right"])
+                    if camera is not cams["right"]:
+                        st.right_camera = camera
+                        st.notes.append("right camera refined from cyan silhouette")
+                if st.right_camera is not None:
+                    cams["right"] = st.right_camera
+                st.target = self._choose(goal, views, cams, st.fixture)
+                st.notes.extend(f"goal {st.gi}: {msg}" for msg in self.classical_notes)
             skip = None
             if st.fixture is None or st.target is None:
                 skip = f"look failed (fixture={st.fixture is not None}, target={st.target is not None})"
@@ -287,6 +304,19 @@ class NataliePolicyV1(Policy):
                 self._next_goal(st)
                 return self._hold()
             st.mover.after_lift = bs.holding
+            if (BOLT_RELOOK and goal["shape"] == "bolt" and goal["seat"] == "hole" and st.target.source != "wrist"
+                    and st.target.part_id in BOLT_RELOOK_IDS and getattr(st, "bolt_relook_goal", None) != st.gi
+                    and self._side_pose(st) in (bs.LYING, None)):
+                # A side camera puts a part ~2 cm off (only the wrist camera is exact) and the insertion plans
+                # pick straight from this estimate: hover over the bolt first and measure it with the wrist.
+                st.bolt_relook_goal = st.gi
+                self.kin.set_joints(q)
+                rot = tool_rotation(st.target.axis_xy, self.kin.rotation())
+                over = np.r_[np.asarray(st.target.xy, float), BOLT_RELOOK_Z]
+                st.mover.load([Stage("bolt-look", over, rot, 1.0, 200, "reached"),
+                               Stage("bolt-look-still", over, rot, 1.0, 3, "count")])
+                st.phase = "bolt_relook"
+                return self._act(st, obs)
             if goal["shape"] == "washer" and goal.get("on") == "bolt":
                 # Washer around a standing bolt (hidden_ring): find the bolt it goes on, then one whole plan.
                 bolt_goal = {"shape": "bolt", "size": goal.get("on_size"), "size_mm": goal.get("on_mm"), "near": None}
@@ -407,13 +437,56 @@ class NataliePolicyV1(Policy):
             st.phase = "look"
             return self._act(st, obs)
 
-        if st.phase == "approach":
+        if st.phase == "bolt_relook":
             a = st.mover.action(q, opening, st.q_cmd)
+            if a is not None:
+                return self._out(a)
+            views = {"wrist": decode_jpeg(obs["images"]["wrist"])}
+            cams = {"wrist": self.kin.wrist_camera(q)}
+            again = self._wrist_bolt(st, views, cams)
+            if again is not None:
+                st.notes.append(f"goal {st.gi}: bolt re-looked by wrist ({again.detector}), "
+                                f"moved {np.linalg.norm(again.xy - st.target.xy) * 1000:.0f} mm")
+                st.target = again
+            else:
+                st.notes.append(f"goal {st.gi}: bolt not found by the wrist re-look, keeping the side estimate")
+            st.keep_target = True
+            st.phase = "look"
+            return self._act(st, obs)
+
+        if st.phase == "approach":
+            try:
+                a = st.mover.action(q, opening, st.q_cmd)
+            except ValueError as exc:   # a routed approach found no safe path from here: the plain one
+                st.notes.append(f"goal {st.gi}: {exc}; plain approach instead")
+                st.mover.load(pick_stages(self.kin, q, *self._pinch(st.goals[st.gi], st.target))[:1])
+                a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
                 return self._out(a)
             goal = st.goals[st.gi]
             views = {"wrist": decode_jpeg(obs["images"]["wrist"])}
             cams = {"wrist": self.kin.wrist_camera(q)}
+            if (NUT_EDGE_LOOK and goal["seat"] == "pocket" and st.target.part_id in LARGE_NUTS
+                    and getattr(st, "nut_laid_goal", None) != st.gi):
+                # From straight above, the exact wrist camera tells a nut standing on its edge from a flat one
+                # (the classical silhouette fit); tip it over first, then look again and pick it flat.
+                try:
+                    edge = self.perc.nut_on_edge(views["wrist"], cams["wrist"], np.asarray(st.target.xy), st.fixture)
+                except Exception as exc:  # a detector failure must not cost the goal
+                    edge = None
+                    st.notes.append(f"goal {st.gi}: nut edge check failed ({type(exc).__name__})")
+                if edge is not None:
+                    st.target.xy, st.target.axis_xy, st.target.pose = edge[0], edge[1], "on_edge"
+                    try:
+                        stages = nut_lay_flat_stages(self.kin, q, st.target)
+                    except ValueError as exc:
+                        st.notes.append(f"goal {st.gi}: nut on edge, set-down declined ({exc})")
+                    else:
+                        st.nut_laid_goal = st.gi
+                        st.notes.append(f"goal {st.gi}: nut on edge, tipping it flat")
+                        st.mover.load(stages)
+                        st.phase = "nut_relook"
+                        return self._act(st, obs)
             again = self.perc.find(st.target.part_id, views, cams, order=("wrist",))
             if (again is None or np.linalg.norm(again.xy - st.target.xy) >= REFINE_MAX_SHIFT) and WRIST_CLASSICAL_REFINE:
                 try:
@@ -484,6 +557,37 @@ class NataliePolicyV1(Policy):
             if st.phase == "go_look":
                 return self._act(st, obs)
         return self._hold()
+
+    @staticmethod
+    def _side_pose(st: EpisodeState):
+        """The pose the earlier (side camera) estimate gives the target bolt, or None when unclear."""
+        tgt = st.target
+        if tgt.head_px is None or tgt.camera is None:
+            return None
+        try:
+            return bs.classify_bolt_pose(tgt.camera, tgt.head_px, tgt.tip_px, tgt.part_id, st.fixture).pose
+        except ValueError:
+            return None
+
+    def _wrist_bolt(self, st: EpisodeState, views, cams):
+        """The target bolt as the exact wrist camera sees it (network, else the classical detector), when one of
+        the same size lies within BOLT_RELOOK_MAX of the earlier estimate; None otherwise."""
+        pid, near = st.target.part_id, np.asarray(st.target.xy, float)
+        found = [e for e in self.perc.find_all(pid, views, cams, order=("wrist",))
+                 if np.linalg.norm(e.xy - near) <= BOLT_RELOOK_MAX]
+        if not found:
+            try:
+                found = [e for e in self.perc.classical_parts(views, cams, st.fixture, order=("wrist",))
+                         if e.part_id == pid and np.linalg.norm(e.xy - near) <= BOLT_RELOOK_MAX]
+            except Exception:  # the fallback must never cost the goal
+                found = []
+        if not found:
+            return None
+        best = min(found, key=lambda e: np.linalg.norm(e.xy - near))
+        if not best.head_known and st.target.head_known:   # keep the head direction we already had
+            best.axis_xy = st.target.axis_xy if best.axis_xy @ st.target.axis_xy >= 0 else -best.axis_xy
+            best.head_known = True
+        return best
 
     def _pinch(self, goal: dict, part) -> tuple[np.ndarray, np.ndarray]:
         """Where to close the fingers and the axis to close across."""

@@ -350,6 +350,31 @@ class Perception:
                     out.append(est)
         return out
 
+    def nut_on_edge(self, img: np.ndarray, cam: Camera, near_xy, fixture=None, within: float = 0.05):
+        """A nut standing on its edge near `near_xy`, seen by the classical silhouette fit in one view (the
+        exact wrist camera from above): (world xy of its middle, unit xy of its hole axis), else None.
+
+        The network never says a nut is on edge, so before this the policy grasped such nuts as if flat and
+        set them in their pocket on edge (bolt_and_nut_to_fixture: 12 of seeds 900-939, every one failed)."""
+        from . import fallback_detect as fd
+        bgr = np.ascontiguousarray(img[..., ::-1])   # the policy holds RGB frames
+        nuts = [p for p in fd.find_parts(bgr, cam, fixture, kit_only=True)
+                if p.kind == "nut" and p.xy is not None and np.linalg.norm(np.asarray(p.xy) - near_xy) <= within]
+        if not nuts:
+            return None
+        p = min(nuts, key=lambda p: np.linalg.norm(np.asarray(p.xy) - near_xy))
+        if p.pose != "on_edge":
+            return None
+        # The silhouette from above is the nut's side: long across the hole axis, short along it.
+        height = 0.5 * CELL["parts"][p.part_id]["across_flats"]
+        w = [cam.to_plane(uv, height) for uv in np.asarray(p.contour, float)]
+        w = np.array([x[:2] for x in w if x is not None])
+        if len(w) < 8:
+            return None
+        _, _, vt = np.linalg.svd(w - w.mean(0), full_matrices=False)
+        long = vt[0] / np.linalg.norm(vt[0])
+        return np.asarray(p.xy, float), np.array([-long[1], long[0]])
+
     def _classical_estimate(self, p, cam_name: str, cam: Camera):
         ys, xs = np.nonzero(p.mask)
         if p.conf < CLASSICAL_MIN_CONF or len(xs) < 8:
