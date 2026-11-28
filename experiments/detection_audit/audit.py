@@ -25,6 +25,7 @@ Scenes with a missed or confused part are also written in natalie's perception/g
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import hashlib
 import importlib.util
@@ -168,13 +169,17 @@ class Auditor:
             key = (id(img), camera, conf)
             if key not in cache:
                 cache[key] = raw(img, camera, conf)
-            return cache[key]
+            return [copy.copy(i) for i in cache[key]]  # fresh raw labels each call, as a real re-detect
 
         self.perc.detect_parts = cached
         try:
+            fixture, cams = self.look_context(obs, views)
             dets = {c: cached(views[c], c) for c in CAMERAS}
+            if getattr(self.perc, "size_check", False) and hasattr(self.perc, "checked"):
+                for c in CAMERAS:  # the metric size relabel (policy-v1 a71ddfd+), with the look's cameras
+                    self.perc.checked(dets[c], cams[c])
             parts, fps, det_part = self.match(env, entries, masks, dets)
-            look = self.first_look(env, obs, views, entries, dets, det_part)
+            look = self.first_look(env, views, entries, dets, det_part, fixture, cams)
         finally:
             self.perc.detect_parts = raw
         return obs, entries, views, masks, parts, fps, look
@@ -216,7 +221,9 @@ class Auditor:
                     outcome = ("not_visible" if n == 0 else "barely_visible") + ("_detected" if right else "")
                 p["cams"][c] = {"px": n, "outcome": outcome,
                                 "conf": round(max(g.conf for g in right), 3) if right else None,
-                                "pred": sorted({g.part_id for g in got if g.part_id != p["part_id"]})}
+                                "pred": sorted({g.part_id for g in got if g.part_id != p["part_id"]}),
+                                "relabels": [[g.relabelled_from, g.part_id] for g in got
+                                             if getattr(g, "relabelled_from", None)]}
         for p in parts:
             ys, xs = np.nonzero(masks["right"] == p["inst"])
             p["right_uv"] = [round(float(xs.mean()), 1), round(float(ys.mean()), 1)] if len(xs) else None
@@ -236,9 +243,17 @@ class Auditor:
                 p["any_outcome"] = "not_visible"
         return parts, fps, det_part
 
-    def first_look(self, env, obs, views, entries, dets, det_part) -> dict:
+    def look_context(self, obs, views):
+        """Fixture pose and calibrated cameras exactly as the policy's look computes them."""
+        perc = self.perc
+        nominal = self.nominal_cameras(self.policy.kin.wrist_camera(np.asarray(obs.joint_pos, float)))
+        kps = {c: perc.detect_seats(img) for c, img in views.items()}
+        fixture = perc.fixture_pose(views, nominal, keypoints=kps)
+        return fixture, perc.calibrate_sides(kps, fixture, nominal)
+
+    def first_look(self, env, views, entries, dets, det_part, fixture, cams) -> dict:
         """The policy's look for its first goal, on the start frames (policy.py _act, phase 'look')."""
-        pol, perc = self.pol, self.perc
+        pol = self.pol
         instruction = env.spec.instruction
         parsed = pol.parse_goals(instruction)
         goals = [g for g in parsed if pol.supported(g)]
@@ -249,10 +264,6 @@ class Auditor:
         if goal is None:
             return row
         row["goal"] = {k: goal.get(k) for k in ("shape", "size", "size_mm", "near", "seat", "pose", "on")}
-        nominal = self.nominal_cameras(self.policy.kin.wrist_camera(np.asarray(obs.joint_pos, float)))
-        kps = {c: perc.detect_seats(img) for c, img in views.items()}
-        fixture = perc.fixture_pose(views, nominal, keypoints=kps)
-        cams = perc.calibrate_sides(kps, fixture, nominal)
         target = self.policy._choose(goal, views, cams, fixture)  # noqa: SLF001
         row["fixture_ok"] = fixture is not None
         pids = pol.KIT_TARGETS[goal["shape"]]
@@ -466,6 +477,19 @@ def report(out: Path) -> str:
     for f in sorted(by):
         lines.append(f"- {f}: " + ", ".join(f"{k} {v}" for k, v in by[f].most_common()))
     lines.append("")
+    relabels = Counter()
+    for f in sorted(out.glob("scenes-*.jsonl")):
+        for sc in map(json.loads, open(f)):
+            if sc["family"] == "pair" and not sc["task"].endswith("_any"):
+                continue
+            for p in sc["parts"]:
+                for c in CAMERAS:
+                    for before, after in p["cams"][c].get("relabels", []):
+                        relabels["fixed" if after == p["part_id"] else "broke" if before == p["part_id"]
+                                 else "wrong to wrong"] += 1
+    if relabels:
+        lines += ["Metric size relabels on detections of a part (all cameras): "
+                  + ", ".join(f"{k} {v}" for k, v in relabels.most_common()), ""]
     kept = [r for r in looks if not r["task"].endswith("_bn") and r["truth_part_id"]]
     share = lambda g, end: pct(sum(r["outcome"].endswith(end) for r in g) / len(g))  # noqa: E731
     table("First look by the goal's part (all families; unsupported goals included)", kept, "goal part",
@@ -492,6 +516,7 @@ def main() -> None:
     r.add_argument("--shard", default="0/1", help="k/n: this process takes every n-th task from k")
     r.add_argument("--tasks", default="", help="comma list to restrict to")
     r.add_argument("--device", default="cpu")
+    r.add_argument("--note", default="", help="free text kept in run.json (policy commit, weights revision)")
     p = sub.add_parser("report")
     p.add_argument("out")
     a = ap.parse_args()
@@ -512,7 +537,8 @@ def main() -> None:
         "engine_published_from": (Path(a.engine).parent / "PUBLISHED_FROM").read_text().strip(),
         "matrix_sha256": hashlib.sha256(Path(a.matrix).read_bytes()).hexdigest(),
         "part_seg_sha256": hashlib.sha256((Path(a.weights) / "rc_v1" / "part_seg.pt").read_bytes()).hexdigest(),
-        "seeds": [first, last], "tasks": order, "device": a.device}, indent=1))
+        "seeds": [first, last], "tasks": order, "device": a.device, "note": a.note,
+        "RC_SIZE_CHECK": os.environ.get("RC_SIZE_CHECK")}, indent=1))
     Auditor(a).run(order[k::n], matrix_tasks, range(first, last), f"{k}of{n}")
 
 

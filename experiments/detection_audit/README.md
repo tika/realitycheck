@@ -58,6 +58,30 @@ only one size was in view.
   3x3 region table mostly reflects pose and size rather than position. The centre cell has a 52% miss
   rate, from 85 parts.
 
+## Metric size check in policy-v1 `a71ddfd`
+
+natalie asked for this comparison. It uses the same 400 scenes and the same weights (`8488f02`), with
+`RC_SIZE_CHECK=0` and `RC_SIZE_CHECK=1`. The results are in `results-60b22aca-a71ddfd-sizecheck-off/` and
+`results-60b22aca-a71ddfd-sizecheck-on/`. Before matching, the audit applies the policy's
+`Perception.checked`, with the cameras that the look calibrated.
+
+| Goal part | Found, check off | Found, check on |
+|---|---|---|
+| bolt_m16x50 | 51% | 52% |
+| bolt_m24x70 | 20% | 84% |
+| bolt_m30x100 | 100% | 86% |
+
+The nut and washer results do not change, because the check only relabels bolts. The public-task looks
+do not change either.
+
+The check relabelled 330 detections on real parts:
+
+- **Fixed:** 220 got the right size.
+- **Broken:** 85 lost the right size. 70 of them turned a real M30 bolt into an M24: 33 in the left
+  camera, 23 in the wrist camera and 14 in the right camera. Because of this, 12 of 85 M30 goals no longer
+  find their bolt.
+- **Still wrong:** 25 changed one wrong size for another.
+
 ## Method
 
 `audit.py run` resets the engine in-process and loads one task at a time. For each scene, it:
