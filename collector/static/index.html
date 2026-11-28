@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reality Check — Pickup Data Collection</title>
+  <title>Reality Check — 3-Camera Robot Teleop</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <span class="brand-dot"></span>
-      <span id="studyTitle">Reality Check — Pickup Data Collection</span>
+      <span id="studyTitle">Reality Check — 3-Camera Robot Teleop</span>
     </div>
     <div class="topbar-right">
+      <span id="backendBadge" class="pill">Sim: loading...</span>
       <span id="pidBadge" class="pill hidden">PID: —</span>
       <a href="/admin" class="pill">Researcher Dashboard</a>
     </div>
@@ -21,27 +22,12 @@
   <main class="container">
     <div id="globalAlert" class="alert err hidden"></div>
 
-    <!-- STEP 1: Welcome & Prolific Setup -->
+    <!-- STEP 1: Prolific Welcome & Consent -->
     <section id="stepSetup" class="card">
-      <h1>Record Everyday Object Pickups</h1>
+      <h1>Teleoperate the Simulated UR12e Robot Arm</h1>
       <p class="muted">
-        Help train robotics models by recording short clips (3–15 seconds each) of your hand picking up everyday objects on a table or desk.
+        Control the simulated robot arm from 3 live camera views (Left, Wrist, Right) to pick up bolts and nuts and place them into the cyan Reality Check fixture. Every trajectory is recorded in exact <code class="mono">rc_sdk</code> format for policy training.
       </p>
-
-      <div class="tips-grid">
-        <div class="tip-box">
-          <strong>1. Frame the tabletop</strong>
-          Position your webcam or phone so the table surface, the object, and your hand are clearly visible.
-        </div>
-        <div class="tip-box">
-          <strong>2. Natural motion</strong>
-          Reach in, pick up the object cleanly, move or hold it briefly, and set it back down.
-        </div>
-        <div class="tip-box">
-          <strong>3. Keep privacy in mind</strong>
-          Point the camera at your desk/hands—avoid showing sensitive documents, screens, or personal info.
-        </div>
-      </div>
 
       <div class="form-grid">
         <label class="field">
@@ -61,137 +47,146 @@
       <label class="checkbox-row">
         <input type="checkbox" id="consentCheckbox" />
         <span>
-          I consent to my uploaded video clips of object pickups being stored with my Prolific ID and used for robotics machine learning research.
+          I consent to my simulated robot teleoperation trajectories being stored with my Prolific ID and used for robotics machine learning research.
         </span>
       </label>
 
       <div class="btn-row">
-        <button id="startSessionBtn" class="primary">Continue to Camera Setup</button>
+        <button id="startSessionBtn" class="primary">Launch 3-Camera Simulator</button>
         <button id="demoIdBtn" class="ghost" type="button">Fill Demo Participant ID</button>
       </div>
     </section>
 
-    <!-- STEP 2: Recording Workspace -->
-    <section id="stepRecord" class="hidden">
+    <!-- STEP 2: 3-Camera Teleop Workspace -->
+    <section id="stepTeleop" class="hidden">
       <div class="card">
         <div class="progress-wrap">
-          <strong id="progressText">0 / 3 clips submitted</strong>
+          <strong id="progressText">0 / 3 episodes submitted</strong>
           <div class="progress-track">
             <div id="progressFill" class="progress-fill"></div>
           </div>
-          <button id="finishEarlyBtn" class="sm success hidden">View Completion Code</button>
+          <button id="viewCodeBtn" class="sm success hidden" type="button">View Completion Code</button>
         </div>
 
         <div id="taskPills" class="task-pills"></div>
 
         <div class="prompt-box">
-          <div class="prompt-label" id="taskStepLabel">Task 1</div>
-          <h2 class="prompt-title" id="taskTitle">Pick up a cup or mug</h2>
-          <p class="prompt-text" id="taskPrompt"></p>
-        </div>
-
-        <!-- Mode Toggle: Webcam vs Upload -->
-        <div class="camera-bar">
+          <div>
+            <h2 class="prompt-title" id="taskTitle">Bolt to Tray</h2>
+            <p class="prompt-text" id="taskInstruction"></p>
+          </div>
           <div class="btn-row">
-            <button id="modeWebcamBtn" class="sm primary" type="button">Webcam Recording</button>
-            <button id="modeUploadBtn" class="sm" type="button">Upload Video File</button>
-          </div>
-          <div id="webcamControls" class="btn-row">
-            <select id="cameraSelect" aria-label="Select camera"></select>
-            <span id="resolutionBadge" class="pill">Camera: off</span>
-            <label class="small muted" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-              <input type="checkbox" id="countdownToggle" checked /> 3s countdown
-            </label>
+            <span id="taskStatusPill" class="pill warn">IN PROGRESS</span>
+            <button id="toggleGoalBtn" class="sm" type="button">Show Goal Views</button>
           </div>
         </div>
 
-        <!-- Live Camera / Playback Stage -->
-        <div id="stageWrap" class="stage">
-          <video id="liveVideo" autoplay playsinline muted></video>
-          <video id="playbackVideo" controls playsinline class="hidden"></video>
-          <div id="frameGuide" class="frame-guide">
-            <span>Keep object + hand inside frame</span>
+        <!-- Live 3-Camera Feeds -->
+        <div class="cam-grid">
+          <div class="cam-frame">
+            <img id="camLeft" alt="Left camera view" />
+            <span class="cam-caption">Left (640×360)</span>
           </div>
-          <div id="recBadge" class="rec-badge hidden">
-            <span class="rec-dot"></span>
-            <span id="recTimer">00:00.0</span>
+          <div class="cam-frame">
+            <img id="camWrist" alt="Wrist camera view" />
+            <span class="cam-caption">Wrist (640×360)</span>
           </div>
-          <div id="countdownOverlay" class="countdown-overlay hidden">3</div>
-        </div>
-
-        <!-- File Upload Alternative -->
-        <div id="uploadPane" class="upload-box hidden">
-          <p class="muted small" style="margin-top:0;">
-            No webcam available or prefer filming on your phone? Select a short pickup video (.webm, .mp4, .mov).
-          </p>
-          <input type="file" id="fileInput" accept="video/*" />
-        </div>
-
-        <!-- Recording Action Buttons -->
-        <div id="recordActionRow" class="btn-row">
-          <button id="enableCameraBtn" class="primary hidden" type="button">Enable Camera</button>
-          <button id="recordBtn" class="danger" type="button">Start Recording</button>
-          <button id="stopBtn" class="primary hidden" type="button">Stop Recording</button>
-        </div>
-
-        <!-- Review & Metadata Form (shown after recording or selecting a file) -->
-        <div id="reviewPanel" class="hidden" style="margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border);">
-          <h3 style="margin-bottom: 10px;">Review &amp; Label Your Clip</h3>
-          <div class="form-grid">
-            <label class="field">
-              What object did you pick up? *
-              <input type="text" id="objectLabelInput" placeholder="e.g. ceramic mug, blue pen, water bottle" />
-              <div id="objectChips" class="chips"></div>
-            </label>
-            <label class="field">
-              Hand used
-              <select id="handUsedSelect">
-                <option value="right">Right hand</option>
-                <option value="left">Left hand</option>
-                <option value="both">Both hands</option>
-              </select>
-            </label>
-            <label class="field">
-              Notes (optional)
-              <input type="text" id="clipNotesInput" placeholder="e.g. slight slip, heavy object" />
-            </label>
-          </div>
-
-          <div class="btn-row">
-            <button id="submitClipBtn" class="primary" type="button">Submit Clip &amp; Continue</button>
-            <button id="retakeBtn" type="button">Retake Clip</button>
-            <span id="uploadStatus" class="small muted"></span>
+          <div class="cam-frame">
+            <img id="camRight" alt="Right camera view" />
+            <span class="cam-caption">Right (640×360)</span>
           </div>
         </div>
-      </div>
 
-      <!-- Submitted Clips in This Session -->
-      <div id="submittedCard" class="card hidden">
-        <h3>Submitted Clips This Session</h3>
-        <div id="submittedList" class="submitted-list"></div>
+        <!-- Collapsible Goal Views -->
+        <div id="goalStrip" class="hidden" style="margin-bottom:12px;">
+          <div class="small muted" style="margin-bottom:6px;font-weight:600;">Target Goal Views (finished scene):</div>
+          <div class="cam-grid">
+            <div class="cam-frame"><img id="goalLeft" alt="Goal left" /><span class="cam-caption">Goal Left</span></div>
+            <div class="cam-frame"><img id="goalWrist" alt="Goal wrist" /><span class="cam-caption">Goal Wrist</span></div>
+            <div class="cam-frame"><img id="goalRight" alt="Goal right" /><span class="cam-caption">Goal Right</span></div>
+          </div>
+        </div>
+
+        <!-- Controls + Live Telemetry -->
+        <div class="teleop-panel">
+          <div>
+            <div class="pad-group">
+              <div class="dpad" aria-label="XY movement controls">
+                <div></div>
+                <button type="button" data-move="0,0.015,0,0" title="Forward (W)">W ↑</button>
+                <div></div>
+                <button type="button" data-move="-0.015,0,0,0" title="Left (A)">A ←</button>
+                <button type="button" id="gripperBtn" class="primary" title="Toggle Gripper (Space)">GRIP</button>
+                <button type="button" data-move="0.015,0,0,0" title="Right (D)">D →</button>
+                <div></div>
+                <button type="button" data-move="0,-0.015,0,0" title="Back (S)">S ↓</button>
+                <div></div>
+              </div>
+
+              <div class="zpad">
+                <button type="button" class="sm" data-move="0,0,0.015,0" title="Move Up (E)">E · Up ▲</button>
+                <button type="button" class="sm" data-move="0,0,-0.015,0" title="Move Down (Q)">Q · Down ▼</button>
+              </div>
+
+              <div class="zpad">
+                <button type="button" class="sm" data-move="0,0,0,-0.12" title="Rotate Left (Z)">Z · Yaw ↺</button>
+                <button type="button" class="sm" data-move="0,0,0,0.12" title="Rotate Right (C)">C · Yaw ↻</button>
+              </div>
+            </div>
+
+            <p class="small muted" style="margin:10px 0 0;">
+              Keyboard: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move XY · <kbd>Q</kbd>/<kbd>E</kbd> down/up · <kbd>Z</kbd>/<kbd>C</kbd> yaw · <kbd>Space</kbd> gripper · <kbd>R</kbd> reset
+            </p>
+          </div>
+
+          <div>
+            <div class="hud-grid">
+              <div class="hud-item">
+                <div class="hud-label">Step</div>
+                <div id="hudStep" class="hud-val mono">0 / 400</div>
+              </div>
+              <div class="hud-item">
+                <div class="hud-label">Gripper</div>
+                <div id="hudGripper" class="hud-val">OPEN (0.0)</div>
+              </div>
+              <div class="hud-item">
+                <div class="hud-label">Holding Part</div>
+                <div id="hudHolding" class="hud-val mono">None</div>
+              </div>
+              <div class="hud-item">
+                <div class="hud-label">EE Pos (m)</div>
+                <div id="hudEe" class="hud-val mono">0.00, -0.14, 0.21</div>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:10px;">
+              <input type="text" id="episodeNotesInput" placeholder="Optional note..." style="flex:1;min-width:140px;" />
+              <button id="saveEpisodeBtn" class="success" type="button">Save Episode</button>
+              <button id="resetEpisodeBtn" class="ghost" type="button">Reset (R)</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- STEP 3: Prolific Completion -->
     <section id="stepComplete" class="card hidden">
-      <h1>Thank you — Submission Complete!</h1>
+      <h1>Thank you — Teleoperation Complete!</h1>
       <p class="muted">
-        All required pickup clips have been uploaded and linked to your Prolific ID (<span id="completePid" class="mono"></span>).
+        All required simulated episodes have been recorded and linked to your Prolific ID (<span id="completePid" class="mono"></span>).
       </p>
 
       <div class="code-box">
         <div>
           <div class="small muted">Prolific Completion Code</div>
-          <div id="completionCodeValue" class="code-value">RC-PICKUP-2026</div>
+          <div id="completionCodeValue" class="code-value"></div>
         </div>
         <button id="copyCodeBtn" class="primary" type="button">Copy Code</button>
       </div>
 
       <div class="btn-row">
-        <a id="prolificReturnLink" class="btn success" href="#" target="_blank" rel="noopener">
-          Return to Prolific
-        </a>
-        <button id="recordMoreBtn" type="button">Record Additional Clips</button>
+        <a id="prolificReturnLink" class="btn success" href="#" target="_blank" rel="noopener">Return to Prolific</a>
+        <button id="recordMoreBtn" type="button">Record Additional Episodes</button>
       </div>
     </section>
   </main>

@@ -1,4 +1,12 @@
 (() => {
+  const PAGE_SIZE = 25;
+  const state = {
+    adminToken: sessionStorage.getItem("rc_admin_token") || "",
+    offset: 0,
+    episodes: [],
+    hasMore: false,
+  };
+
   const el = (id) => document.getElementById(id);
 
   function escapeHtml(str) {
@@ -11,17 +19,19 @@
     }[ch]));
   }
 
-  function formatDuration(ms) {
-    const secs = Math.round((ms || 0) / 1000);
-    if (secs < 60) return `${secs}s`;
-    const mins = Math.floor(secs / 60);
-    return `${mins}m ${secs % 60}s`;
+  function adminHeaders() {
+    return state.adminToken ? { "X-Admin-Token": state.adminToken } : {};
   }
 
-  function formatBytes(bytes) {
-    if (!bytes) return "0 B";
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  function tokenQuery(prefix = "?") {
+    return state.adminToken ? `${prefix}admin_token=${encodeURIComponent(state.adminToken)}` : "";
+  }
+
+  function updateExportLinks() {
+    el("exportZipAll").href = `/api/export/zip${tokenQuery("?")}`;
+    el("exportZipApproved").href = `/api/export/zip?status=approved${tokenQuery("&")}`;
+    el("exportJsonl").href = `/api/export/jsonl${tokenQuery("?")}`;
+    el("exportCsv").href = `/api/export/csv${tokenQuery("?")}`;
   }
 
   async function init() {
@@ -35,37 +45,61 @@
       } catch {}
     });
 
-    try {
-      const cfg = await (await fetch("/api/config")).json();
-      el("adminCompletionCode").textContent = cfg.completion_code;
-      const taskSelect = el("filterTask");
-      (cfg.tasks || []).forEach((t) => {
-        const opt = document.createElement("option");
-        opt.value = t.id;
-        opt.textContent = t.title;
-        taskSelect.appendChild(opt);
-      });
-    } catch {}
+    el("saveTokenBtn").addEventListener("click", async () => {
+      state.adminToken = el("adminTokenInput").value.trim();
+      sessionStorage.setItem("rc_admin_token", state.adminToken);
+      el("authCard").classList.add("hidden");
+      updateExportLinks();
+      await loadConfigAndEpisodes();
+    });
 
-    el("filterPid").addEventListener("input", loadClips);
-    el("filterStatus").addEventListener("change", loadClips);
-    el("filterTask").addEventListener("change", loadClips);
-    el("refreshBtn").addEventListener("click", loadClips);
+    el("filterPid").addEventListener("input", () => loadEpisodes(true));
+    el("filterStatus").addEventListener("change", () => loadEpisodes(true));
+    el("filterTask").addEventListener("change", () => loadEpisodes(true));
+    el("refreshBtn").addEventListener("click", () => loadEpisodes(true));
+    el("loadMoreBtn").addEventListener("click", () => loadEpisodes(false));
 
-    await loadClips();
+    updateExportLinks();
+    await loadConfigAndEpisodes();
+  }
+
+  async function loadConfigAndEpisodes() {
+    const resp = await fetch("/api/admin/config", { headers: adminHeaders() });
+    if (resp.status === 401) {
+      el("authCard").classList.remove("hidden");
+      return;
+    }
+    const cfg = await resp.json();
+    el("adminCompletionCode").textContent = cfg.completion_code || "—";
+    el("adminBackendBadge").textContent = `Sim: ${cfg.sim_backend}`;
+    const taskSelect = el("filterTask");
+    taskSelect.innerHTML = '<option value="all">All tasks</option>';
+    (cfg.tasks || []).forEach((t) => {
+      const opt = document.createElement("option");
+      opt.value = t.id;
+      opt.textContent = t.title;
+      taskSelect.appendChild(opt);
+    });
+    await loadEpisodes(true);
   }
 
   function renderStats(stats) {
-    el("statTotal").textContent = stats.total_clips ?? 0;
+    el("statTotal").textContent = stats.total_episodes ?? 0;
     el("statParticipants").textContent = stats.unique_participants ?? 0;
-    el("statDuration").textContent = formatDuration(stats.total_duration_ms);
-    el("statPending").textContent = stats.pending_clips ?? 0;
-    el("statApproved").textContent = stats.approved_clips ?? 0;
-    el("statRejected").textContent = stats.rejected_clips ?? 0;
+    el("statSteps").textContent = stats.total_steps ?? 0;
+    el("statCompleted").textContent = stats.completed_episodes ?? 0;
+    el("statApproved").textContent = stats.approved_episodes ?? 0;
+    el("statRejected").textContent = stats.rejected_episodes ?? 0;
   }
 
-  async function loadClips() {
+  async function loadEpisodes(reset = true) {
+    if (reset) {
+      state.offset = 0;
+      state.episodes = [];
+    }
     const params = new URLSearchParams();
+    params.set("limit", String(PAGE_SIZE));
+    params.set("offset", String(state.offset));
     const pid = el("filterPid").value.trim();
     const status = el("filterStatus").value;
     const task = el("filterTask").value;
@@ -73,16 +107,17 @@
     if (status && status !== "all") params.set("status", status);
     if (task && task !== "all") params.set("task_id", task);
 
-    try {
-      const resp = await fetch(`/api/clips?${params.toString()}`);
-      const data = await resp.json();
-      renderStats(data.stats || {});
-      renderClips(data.clips || []);
-    } catch (err) {
-      const alert = el("adminAlert");
-      alert.textContent = "Failed to load clips from server.";
-      alert.classList.remove("hidden");
+    const resp = await fetch(`/api/episodes?${params.toString()}`, { headers: adminHeaders() });
+    if (resp.status === 401) {
+      el("authCard").classList.remove("hidden");
+      return;
     }
+    const data = await resp.json();
+    renderStats(data.stats || {});
+    state.episodes = reset ? data.episodes : state.episodes.concat(data.episodes);
+    state.offset = state.episodes.length;
+    state.hasMore = Boolean(data.has_more);
+    renderEpisodes();
   }
 
   function statusPillClass(status) {
@@ -91,73 +126,92 @@
     return "pill warn";
   }
 
-  function renderClips(clips) {
-    const grid = el("clipGrid");
-    const empty = el("emptyState");
-    grid.innerHTML = "";
+  function frameUrl(episodeId, view, step) {
+    return `/api/episodes/${encodeURIComponent(episodeId)}/frame/${view}?step=${step}${tokenQuery("&")}`;
+  }
 
-    if (!clips.length) {
+  function renderEpisodes() {
+    const list = el("episodeList");
+    const empty = el("emptyState");
+    list.innerHTML = "";
+    el("loadMoreWrap").classList.toggle("hidden", !state.hasMore);
+
+    if (!state.episodes.length) {
       empty.classList.remove("hidden");
       return;
     }
     empty.classList.add("hidden");
 
-    clips.forEach((clip) => {
+    state.episodes.forEach((ep) => {
       const card = document.createElement("article");
-      card.className = "clip-card";
-      const dur = clip.duration_ms ? `${(clip.duration_ms / 1000).toFixed(1)}s` : "—";
-      const res = clip.width && clip.height ? `${clip.width}×${clip.height}` : "—";
-      const ts = clip.recorded_at ? new Date(clip.recorded_at).toLocaleString() : "";
+      card.className = "episode-card";
+      const maxStep = Math.max(0, (ep.num_steps || 1) - 1);
+      const ts = ep.recorded_at ? new Date(ep.recorded_at).toLocaleString() : "";
 
       card.innerHTML = `
-        <video controls preload="metadata" src="${escapeHtml(clip.video_url)}"></video>
-        <div class="clip-body">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <strong>${escapeHtml(clip.object_label || "Unlabeled object")}</strong>
-            <span class="${statusPillClass(clip.review_status)}">${escapeHtml(clip.review_status)}</span>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <div class="btn-row">
+            <strong class="mono">${escapeHtml(ep.episode_id)}</strong>
+            <span class="pill mono">PID: ${escapeHtml(ep.prolific_pid)}</span>
+            <span class="pill">${escapeHtml(ep.task_id)}</span>
+            <span class="pill">${ep.num_steps} steps</span>
+            <span class="pill ${ep.task_complete ? "ok" : "warn"}">${ep.task_complete ? "Task Complete" : "Incomplete"}</span>
+            <span class="${statusPillClass(ep.review_status)}">${escapeHtml(ep.review_status)}</span>
           </div>
-          <div class="clip-meta">
-            <span class="pill mono">PID: ${escapeHtml(clip.prolific_pid)}</span>
-            <span class="pill">${escapeHtml(clip.task_id)}</span>
-            <span class="pill">hand: ${escapeHtml(clip.hand_used)}</span>
-            <span class="pill">${dur}</span>
-            <span class="pill">${res}</span>
-            <span class="pill">${formatBytes(clip.file_size_bytes)}</span>
+          <div class="btn-row">
+            <button class="sm success" data-action="approve">Approve</button>
+            <button class="sm danger" data-action="reject">Reject</button>
+            <button class="sm ghost" data-action="delete">Delete</button>
           </div>
-          <div class="small muted">${escapeHtml(ts)}${clip.notes ? ` · Note: ${escapeHtml(clip.notes)}` : ""}</div>
-          <div class="btn-row" style="margin-top:auto;padding-top:6px;">
-            <button class="sm success" data-action="approve" data-id="${escapeHtml(clip.clip_id)}">Approve</button>
-            <button class="sm danger" data-action="reject" data-id="${escapeHtml(clip.clip_id)}">Reject</button>
-            <button class="sm ghost" data-action="delete" data-id="${escapeHtml(clip.clip_id)}">Delete</button>
-          </div>
+        </div>
+
+        <div class="cam-grid">
+          <div class="cam-frame"><img data-cam="left" src="${frameUrl(ep.episode_id, "left", 0)}" alt="Left" /><span class="cam-caption">Left</span></div>
+          <div class="cam-frame"><img data-cam="wrist" src="${frameUrl(ep.episode_id, "wrist", 0)}" alt="Wrist" /><span class="cam-caption">Wrist</span></div>
+          <div class="cam-frame"><img data-cam="right" src="${frameUrl(ep.episode_id, "right", 0)}" alt="Right" /><span class="cam-caption">Right</span></div>
+        </div>
+
+        <div class="scrubber-row">
+          <span class="small mono" data-step-label>Step 0 / ${maxStep}</span>
+          <input type="range" min="0" max="${maxStep}" value="0" data-scrubber />
+          <span class="small muted">${escapeHtml(ts)}${ep.notes ? ` · ${escapeHtml(ep.notes)}` : ""}</span>
         </div>
       `;
 
-      card.querySelector('[data-action="approve"]').addEventListener("click", () => updateStatus(clip.clip_id, "approved"));
-      card.querySelector('[data-action="reject"]').addEventListener("click", () => updateStatus(clip.clip_id, "rejected"));
-      card.querySelector('[data-action="delete"]').addEventListener("click", () => deleteClip(clip.clip_id));
+      const scrubber = card.querySelector("[data-scrubber]");
+      const stepLabel = card.querySelector("[data-step-label]");
+      scrubber.addEventListener("input", () => {
+        const s = scrubber.value;
+        stepLabel.textContent = `Step ${s} / ${maxStep}`;
+        card.querySelector('[data-cam="left"]').src = frameUrl(ep.episode_id, "left", s);
+        card.querySelector('[data-cam="wrist"]').src = frameUrl(ep.episode_id, "wrist", s);
+        card.querySelector('[data-cam="right"]').src = frameUrl(ep.episode_id, "right", s);
+      });
 
-      grid.appendChild(card);
+      card.querySelector('[data-action="approve"]').addEventListener("click", () => updateStatus(ep.episode_id, "approved"));
+      card.querySelector('[data-action="reject"]').addEventListener("click", () => updateStatus(ep.episode_id, "rejected"));
+      card.querySelector('[data-action="delete"]').addEventListener("click", () => deleteEpisode(ep.episode_id));
+
+      list.appendChild(card);
     });
   }
 
-  async function updateStatus(clipId, reviewStatus) {
-    const resp = await fetch(`/api/clips/${encodeURIComponent(clipId)}`, {
+  async function updateStatus(episodeId, reviewStatus) {
+    const resp = await fetch(`/api/episodes/${encodeURIComponent(episodeId)}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...adminHeaders() },
       body: JSON.stringify({ review_status: reviewStatus }),
     });
-    if (resp.ok) {
-      await loadClips();
-    }
+    if (resp.ok) await loadEpisodes(true);
   }
 
-  async function deleteClip(clipId) {
-    if (!confirm(`Delete clip ${clipId} permanently?`)) return;
-    const resp = await fetch(`/api/clips/${encodeURIComponent(clipId)}`, { method: "DELETE" });
-    if (resp.ok) {
-      await loadClips();
-    }
+  async function deleteEpisode(episodeId) {
+    if (!confirm(`Delete episode ${episodeId} permanently?`)) return;
+    const resp = await fetch(`/api/episodes/${encodeURIComponent(episodeId)}`, {
+      method: "DELETE",
+      headers: adminHeaders(),
+    });
+    if (resp.ok) await loadEpisodes(true);
   }
 
   init();

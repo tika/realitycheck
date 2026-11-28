@@ -1,7 +1,8 @@
-"""SQLite persistence for participant sessions and recorded pickup clips."""
+"""SQLite persistence for participant sessions and simulated 3-camera teleop episodes."""
 
 from __future__ import annotations
 
+import secrets
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -31,41 +32,41 @@ class CollectorDB:
                 """
                 CREATE TABLE IF NOT EXISTS participant_sessions (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    session_token TEXT NOT NULL UNIQUE,
                     prolific_pid TEXT NOT NULL,
                     study_id TEXT NOT NULL DEFAULT '',
                     session_id TEXT NOT NULL DEFAULT '',
                     consent_given INTEGER NOT NULL DEFAULT 0,
-                    camera_label TEXT NOT NULL DEFAULT '',
                     user_agent TEXT NOT NULL DEFAULT '',
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL,
                     UNIQUE(prolific_pid, study_id, session_id)
                 );
 
-                CREATE TABLE IF NOT EXISTS clips (
-                    clip_id TEXT PRIMARY KEY,
+                CREATE TABLE IF NOT EXISTS episodes (
+                    episode_id TEXT PRIMARY KEY,
                     prolific_pid TEXT NOT NULL,
                     study_id TEXT NOT NULL DEFAULT '',
                     session_id TEXT NOT NULL DEFAULT '',
                     task_id TEXT NOT NULL,
-                    task_prompt TEXT NOT NULL DEFAULT '',
-                    object_label TEXT NOT NULL DEFAULT '',
-                    hand_used TEXT NOT NULL DEFAULT 'right',
+                    instruction TEXT NOT NULL DEFAULT '',
+                    sim_backend TEXT NOT NULL DEFAULT 'mock_ur12e',
+                    seed INTEGER NOT NULL DEFAULT 0,
+                    num_steps INTEGER NOT NULL DEFAULT 0,
                     duration_ms INTEGER NOT NULL DEFAULT 0,
-                    width INTEGER NOT NULL DEFAULT 0,
-                    height INTEGER NOT NULL DEFAULT 0,
-                    mime_type TEXT NOT NULL DEFAULT 'video/webm',
-                    file_name TEXT NOT NULL,
-                    file_size_bytes INTEGER NOT NULL DEFAULT 0,
+                    task_complete INTEGER NOT NULL DEFAULT 0,
+                    wrong_part_penalty INTEGER NOT NULL DEFAULT 0,
+                    storage_dir TEXT NOT NULL,
+                    total_bytes INTEGER NOT NULL DEFAULT 0,
                     notes TEXT NOT NULL DEFAULT '',
                     review_status TEXT NOT NULL DEFAULT 'pending',
                     review_note TEXT NOT NULL DEFAULT '',
                     recorded_at TEXT NOT NULL
                 );
 
-                CREATE INDEX IF NOT EXISTS idx_clips_pid ON clips(prolific_pid);
-                CREATE INDEX IF NOT EXISTS idx_clips_status ON clips(review_status);
-                CREATE INDEX IF NOT EXISTS idx_clips_recorded ON clips(recorded_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_episodes_pid ON episodes(prolific_pid);
+                CREATE INDEX IF NOT EXISTS idx_episodes_status ON episodes(review_status);
+                CREATE INDEX IF NOT EXISTS idx_episodes_recorded ON episodes(recorded_at DESC);
                 """
             )
 
@@ -76,91 +77,144 @@ class CollectorDB:
         study_id: str = "",
         session_id: str = "",
         consent_given: bool = True,
-        camera_label: str = "",
         user_agent: str = "",
     ) -> dict[str, Any]:
         now = utc_now_iso()
+        new_token = secrets.token_urlsafe(24)
         with self._connect() as conn:
-            conn.execute(
+            existing = conn.execute(
                 """
-                INSERT INTO participant_sessions (
-                    prolific_pid, study_id, session_id, consent_given,
-                    camera_label, user_agent, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(prolific_pid, study_id, session_id) DO UPDATE SET
-                    consent_given = MAX(consent_given, excluded.consent_given),
-                    camera_label = CASE WHEN excluded.camera_label != '' THEN excluded.camera_label ELSE camera_label END,
-                    user_agent = CASE WHEN excluded.user_agent != '' THEN excluded.user_agent ELSE user_agent END,
-                    updated_at = excluded.updated_at
+                SELECT session_token FROM participant_sessions
+                WHERE prolific_pid = ? AND study_id = ? AND session_id = ?
                 """,
-                (
-                    prolific_pid,
-                    study_id,
-                    session_id,
-                    1 if consent_given else 0,
-                    camera_label,
-                    user_agent,
-                    now,
-                    now,
-                ),
-            )
-            clips = conn.execute(
+                (prolific_pid, study_id, session_id),
+            ).fetchone()
+
+            if existing:
+                token = existing["session_token"]
+                conn.execute(
+                    """
+                    UPDATE participant_sessions
+                    SET consent_given = MAX(consent_given, ?),
+                        user_agent = CASE WHEN ? != '' THEN ? ELSE user_agent END,
+                        updated_at = ?
+                    WHERE session_token = ?
+                    """,
+                    (1 if consent_given else 0, user_agent, user_agent, now, token),
+                )
+            else:
+                token = new_token
+                conn.execute(
+                    """
+                    INSERT INTO participant_sessions (
+                        session_token, prolific_pid, study_id, session_id,
+                        consent_given, user_agent, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        token,
+                        prolific_pid,
+                        study_id,
+                        session_id,
+                        1 if consent_given else 0,
+                        user_agent,
+                        now,
+                        now,
+                    ),
+                )
+
+            episodes = conn.execute(
                 """
-                SELECT clip_id, task_id, object_label, duration_ms, review_status, recorded_at
-                FROM clips
+                SELECT episode_id, task_id, num_steps, task_complete, review_status, recorded_at
+                FROM episodes
                 WHERE prolific_pid = ? AND study_id = ? AND session_id = ?
                 ORDER BY recorded_at ASC
                 """,
                 (prolific_pid, study_id, session_id),
             ).fetchall()
 
-        clip_list = [dict(row) for row in clips]
+        ep_list = [dict(row) for row in episodes]
         return {
+            "session_token": token,
             "prolific_pid": prolific_pid,
             "study_id": study_id,
             "session_id": session_id,
-            "clips_submitted": len(clip_list),
-            "completed_task_ids": [c["task_id"] for c in clip_list],
-            "clips": clip_list,
+            "episodes_submitted": len(ep_list),
+            "completed_task_ids": [e["task_id"] for e in ep_list],
+            "episodes": ep_list,
         }
 
-    def insert_clip(self, clip: dict[str, Any]) -> dict[str, Any]:
+    def get_session_by_token(self, session_token: str) -> dict[str, Any] | None:
+        if not session_token:
+            return None
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM participant_sessions WHERE session_token = ?",
+                (session_token,),
+            ).fetchone()
+        return dict(row) if row else None
+
+    def get_session_progress(self, prolific_pid: str, study_id: str, session_id: str) -> dict[str, Any]:
+        with self._connect() as conn:
+            episodes = conn.execute(
+                """
+                SELECT episode_id, task_id, num_steps, task_complete, review_status, recorded_at
+                FROM episodes
+                WHERE prolific_pid = ? AND study_id = ? AND session_id = ?
+                ORDER BY recorded_at ASC
+                """,
+                (prolific_pid, study_id, session_id),
+            ).fetchall()
+        ep_list = [dict(row) for row in episodes]
+        return {
+            "episodes_submitted": len(ep_list),
+            "completed_task_ids": [e["task_id"] for e in ep_list],
+            "episodes": ep_list,
+        }
+
+    def insert_episode(self, episode: dict[str, Any]) -> dict[str, Any]:
         with self._connect() as conn:
             conn.execute(
                 """
-                INSERT INTO clips (
-                    clip_id, prolific_pid, study_id, session_id,
-                    task_id, task_prompt, object_label, hand_used,
-                    duration_ms, width, height, mime_type,
-                    file_name, file_size_bytes, notes,
+                INSERT INTO episodes (
+                    episode_id, prolific_pid, study_id, session_id,
+                    task_id, instruction, sim_backend, seed,
+                    num_steps, duration_ms, task_complete, wrong_part_penalty,
+                    storage_dir, total_bytes, notes,
                     review_status, review_note, recorded_at
                 ) VALUES (
-                    :clip_id, :prolific_pid, :study_id, :session_id,
-                    :task_id, :task_prompt, :object_label, :hand_used,
-                    :duration_ms, :width, :height, :mime_type,
-                    :file_name, :file_size_bytes, :notes,
+                    :episode_id, :prolific_pid, :study_id, :session_id,
+                    :task_id, :instruction, :sim_backend, :seed,
+                    :num_steps, :duration_ms, :task_complete, :wrong_part_penalty,
+                    :storage_dir, :total_bytes, :notes,
                     :review_status, :review_note, :recorded_at
                 )
                 """,
-                clip,
+                episode,
             )
-            row = conn.execute("SELECT * FROM clips WHERE clip_id = ?", (clip["clip_id"],)).fetchone()
+            row = conn.execute(
+                "SELECT * FROM episodes WHERE episode_id = ?",
+                (episode["episode_id"],),
+            ).fetchone()
         return dict(row)
 
-    def get_clip(self, clip_id: str) -> dict[str, Any] | None:
+    def get_episode(self, episode_id: str) -> dict[str, Any] | None:
         with self._connect() as conn:
-            row = conn.execute("SELECT * FROM clips WHERE clip_id = ?", (clip_id,)).fetchone()
+            row = conn.execute(
+                "SELECT * FROM episodes WHERE episode_id = ?",
+                (episode_id,),
+            ).fetchone()
         return dict(row) if row else None
 
-    def list_clips(
+    def list_episodes(
         self,
         *,
         prolific_pid: str | None = None,
         status: str | None = None,
         task_id: str | None = None,
-        limit: int = 200,
+        limit: int = 50,
         offset: int = 0,
-    ) -> list[dict[str, Any]]:
+    ) -> tuple[list[dict[str, Any]], int]:
         clauses: list[str] = []
         params: list[Any] = []
         if prolific_pid:
@@ -174,20 +228,20 @@ class CollectorDB:
             params.append(task_id)
 
         where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
-        sql = f"SELECT * FROM clips {where_sql} ORDER BY recorded_at DESC LIMIT ? OFFSET ?"
-        params.extend([limit, offset])
+        count_sql = f"SELECT COUNT(*) AS cnt FROM episodes {where_sql}"
+        list_sql = f"SELECT * FROM episodes {where_sql} ORDER BY recorded_at DESC LIMIT ? OFFSET ?"
 
         with self._connect() as conn:
-            rows = conn.execute(sql, params).fetchall()
-        return [dict(r) for r in rows]
+            total = conn.execute(count_sql, params).fetchone()["cnt"]
+            rows = conn.execute(list_sql, [*params, limit, offset]).fetchall()
+        return [dict(r) for r in rows], int(total)
 
-    def update_clip(
+    def update_episode(
         self,
-        clip_id: str,
+        episode_id: str,
         *,
         review_status: str | None = None,
         review_note: str | None = None,
-        object_label: str | None = None,
     ) -> dict[str, Any] | None:
         updates: list[str] = []
         params: list[Any] = []
@@ -197,24 +251,21 @@ class CollectorDB:
         if review_note is not None:
             updates.append("review_note = ?")
             params.append(review_note)
-        if object_label is not None:
-            updates.append("object_label = ?")
-            params.append(object_label)
         if not updates:
-            return self.get_clip(clip_id)
+            return self.get_episode(episode_id)
 
-        params.append(clip_id)
+        params.append(episode_id)
         with self._connect() as conn:
-            conn.execute(f"UPDATE clips SET {', '.join(updates)} WHERE clip_id = ?", params)
-            row = conn.execute("SELECT * FROM clips WHERE clip_id = ?", (clip_id,)).fetchone()
+            conn.execute(f"UPDATE episodes SET {', '.join(updates)} WHERE episode_id = ?", params)
+            row = conn.execute("SELECT * FROM episodes WHERE episode_id = ?", (episode_id,)).fetchone()
         return dict(row) if row else None
 
-    def delete_clip(self, clip_id: str) -> dict[str, Any] | None:
+    def delete_episode(self, episode_id: str) -> dict[str, Any] | None:
         with self._connect() as conn:
-            row = conn.execute("SELECT * FROM clips WHERE clip_id = ?", (clip_id,)).fetchone()
+            row = conn.execute("SELECT * FROM episodes WHERE episode_id = ?", (episode_id,)).fetchone()
             if not row:
                 return None
-            conn.execute("DELETE FROM clips WHERE clip_id = ?", (clip_id,))
+            conn.execute("DELETE FROM episodes WHERE episode_id = ?", (episode_id,))
         return dict(row)
 
     def get_stats(self) -> dict[str, Any]:
@@ -222,22 +273,26 @@ class CollectorDB:
             totals = conn.execute(
                 """
                 SELECT
-                    COUNT(*) AS total_clips,
+                    COUNT(*) AS total_episodes,
                     COUNT(DISTINCT prolific_pid) AS unique_participants,
+                    COALESCE(SUM(num_steps), 0) AS total_steps,
                     COALESCE(SUM(duration_ms), 0) AS total_duration_ms,
-                    COALESCE(SUM(file_size_bytes), 0) AS total_bytes,
-                    SUM(CASE WHEN review_status = 'pending' THEN 1 ELSE 0 END) AS pending_clips,
-                    SUM(CASE WHEN review_status = 'approved' THEN 1 ELSE 0 END) AS approved_clips,
-                    SUM(CASE WHEN review_status = 'rejected' THEN 1 ELSE 0 END) AS rejected_clips
-                FROM clips
+                    COALESCE(SUM(total_bytes), 0) AS total_bytes,
+                    SUM(CASE WHEN task_complete = 1 THEN 1 ELSE 0 END) AS completed_episodes,
+                    SUM(CASE WHEN review_status = 'pending' THEN 1 ELSE 0 END) AS pending_episodes,
+                    SUM(CASE WHEN review_status = 'approved' THEN 1 ELSE 0 END) AS approved_episodes,
+                    SUM(CASE WHEN review_status = 'rejected' THEN 1 ELSE 0 END) AS rejected_episodes
+                FROM episodes
                 """
             ).fetchone()
         return {
-            "total_clips": totals["total_clips"] or 0,
+            "total_episodes": totals["total_episodes"] or 0,
             "unique_participants": totals["unique_participants"] or 0,
+            "total_steps": totals["total_steps"] or 0,
             "total_duration_ms": totals["total_duration_ms"] or 0,
             "total_bytes": totals["total_bytes"] or 0,
-            "pending_clips": totals["pending_clips"] or 0,
-            "approved_clips": totals["approved_clips"] or 0,
-            "rejected_clips": totals["rejected_clips"] or 0,
+            "completed_episodes": totals["completed_episodes"] or 0,
+            "pending_episodes": totals["pending_episodes"] or 0,
+            "approved_episodes": totals["approved_episodes"] or 0,
+            "rejected_episodes": totals["rejected_episodes"] or 0,
         }

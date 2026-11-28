@@ -1,40 +1,51 @@
-"""Starlette web application for Reality Check pickup data collection."""
+"""Starlette web application for Reality Check 3-camera simulated teleoperation."""
 
 from __future__ import annotations
 
+import base64
 import csv
 import io
 import json
 import os
 import re
+import shutil
 import tempfile
-import uuid
+import time
 import zipfile
 from pathlib import Path
 from typing import Any
 
+import anyio
 from starlette.applications import Starlette
 from starlette.background import BackgroundTask
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, PlainTextResponse, Response
-from starlette.routing import Mount, Route
+from starlette.routing import Mount, Route, WebSocketRoute
 from starlette.staticfiles import StaticFiles
+from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from collector.db import CollectorDB, utc_now_iso
-from collector.tasks import get_study_config
+from collector.sim_backend import BaseSimSession, create_sim_session, get_backend_info
+from collector.tasks import get_completion_details, get_public_study_config
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = PACKAGE_DIR / "static"
 VALID_REVIEW_STATUSES = {"pending", "approved", "rejected"}
-VALID_HANDS = {"left", "right", "both"}
-ALLOWED_EXTENSIONS = {".webm", ".mp4", ".mov", ".mkv", ".ogv"}
+VALID_VIEWS = {"left", "right", "wrist"}
 SAFE_ID_RE = re.compile(r"^[A-Za-z0-9._:@-]{1,128}$")
+CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
 
 def _sanitize_text(value: Any, max_len: int = 256) -> str:
     if value is None:
         return ""
     return str(value).strip()[:max_len]
+
+
+def _csv_safe(value: Any) -> Any:
+    if isinstance(value, str) and value and value[0] in CSV_FORMULA_PREFIXES:
+        return "'" + value
+    return value
 
 
 def _parse_int(value: Any, default: int = 0, min_val: int = 0, max_val: int = 10_000_000) -> int:
@@ -45,30 +56,141 @@ def _parse_int(value: Any, default: int = 0, min_val: int = 0, max_val: int = 10
     return max(min_val, min(max_val, parsed))
 
 
-def _extension_for_upload(filename: str, mime_type: str) -> str:
-    suffix = Path(filename or "").suffix.lower()
-    if suffix in ALLOWED_EXTENSIONS:
-        return suffix
-    lower_mime = (mime_type or "").lower()
-    if "mp4" in lower_mime:
-        return ".mp4"
-    if "quicktime" in lower_mime:
-        return ".mov"
-    if "matroska" in lower_mime:
-        return ".mkv"
-    return ".webm"
+def _check_admin_auth(request: Request) -> JSONResponse | None:
+    expected = os.environ.get("RC_ADMIN_TOKEN", "").strip()
+    if not expected:
+        return None
+    supplied = (
+        request.headers.get("x-admin-token")
+        or request.query_params.get("admin_token")
+        or ""
+    ).strip()
+    if supplied != expected:
+        return JSONResponse({"error": "Admin token required"}, status_code=401)
+    return None
+
+
+def _persist_episode_files(
+    episodes_root: Path,
+    *,
+    episode_id: str,
+    goal_images: dict[str, str],
+    trajectory: list[dict[str, Any]],
+) -> int:
+    """Write 3 goal JPEGs, per-step 3-camera JPEGs, and steps.jsonl to disk."""
+    ep_dir = episodes_root / episode_id
+    frames_dir = ep_dir / "frames"
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    total_bytes = 0
+
+    for view, b64_data in goal_images.items():
+        raw = base64.b64decode(b64_data)
+        p = ep_dir / f"goal_{view}.jpg"
+        p.write_bytes(raw)
+        total_bytes += len(raw)
+
+    steps_path = ep_dir / "steps.jsonl"
+    with steps_path.open("w", encoding="utf-8") as fh:
+        for entry in trajectory:
+            obs = entry["observation"]
+            step_idx = int(obs["step"])
+            frame_rel: dict[str, str] = {}
+            for view, b64_data in obs["images"].items():
+                raw = base64.b64decode(b64_data)
+                fname = f"step_{step_idx:04d}_{view}.jpg"
+                (frames_dir / fname).write_bytes(raw)
+                frame_rel[view] = f"frames/{fname}"
+                total_bytes += len(raw)
+
+            step_record = {
+                "schema_version": obs["schema_version"],
+                "episode_id": obs["episode_id"],
+                "step": step_idx,
+                "task_id": obs["task_id"],
+                "instruction": obs["instruction"],
+                "proprio": obs["proprio"],
+                "action": entry["action"],
+                "frames": frame_rel,
+            }
+            line = json.dumps(step_record, ensure_ascii=False) + "\n"
+            fh.write(line)
+            total_bytes += len(line.encode("utf-8"))
+
+    return total_bytes
+
+
+def _build_export_zip(
+    episodes_root: Path,
+    episodes: list[dict[str, Any]],
+    fieldnames: list[str],
+) -> Path:
+    tmp = tempfile.NamedTemporaryFile(suffix=".zip", delete=False)
+    tmp_path = Path(tmp.name)
+    tmp.close()
+
+    try:
+        with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_STORED) as zf:
+            jsonl_body = "\n".join(json.dumps(ep, ensure_ascii=False) for ep in episodes)
+            if jsonl_body:
+                jsonl_body += "\n"
+            zf.writestr("manifest.jsonl", jsonl_body)
+
+            csv_buf = io.StringIO()
+            writer = csv.DictWriter(csv_buf, fieldnames=fieldnames, extrasaction="ignore")
+            writer.writeheader()
+            for ep in episodes:
+                writer.writerow({k: _csv_safe(ep.get(k, "")) for k in fieldnames})
+            zf.writestr("metadata.csv", csv_buf.getvalue())
+
+            for ep in episodes:
+                ep_dir = episodes_root / ep["storage_dir"]
+                if not ep_dir.is_dir():
+                    continue
+                for file_path in sorted(ep_dir.rglob("*")):
+                    if file_path.is_file():
+                        rel = file_path.relative_to(ep_dir)
+                        try:
+                            zf.write(file_path, arcname=f"episodes/{ep['episode_id']}/{rel.as_posix()}")
+                        except FileNotFoundError:
+                            continue
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
+
+    return tmp_path
 
 
 def create_app(data_dir: Path | None = None) -> Starlette:
     resolved_data_dir = Path(
         data_dir or os.environ.get("RC_DATA_DIR") or (PACKAGE_DIR / "data")
     ).resolve()
-    clips_dir = resolved_data_dir / "clips"
-    clips_dir.mkdir(parents=True, exist_ok=True)
+    episodes_dir = resolved_data_dir / "episodes"
+    episodes_dir.mkdir(parents=True, exist_ok=True)
     db = CollectorDB(resolved_data_dir / "collector.db")
 
+    EXPORT_FIELDS = [
+        "episode_id",
+        "prolific_pid",
+        "study_id",
+        "session_id",
+        "task_id",
+        "instruction",
+        "sim_backend",
+        "seed",
+        "num_steps",
+        "duration_ms",
+        "task_complete",
+        "wrong_part_penalty",
+        "total_bytes",
+        "notes",
+        "review_status",
+        "review_note",
+        "recorded_at",
+    ]
+
     async def healthz(_request: Request) -> JSONResponse:
-        return JSONResponse({"ok": True})
+        backend_name, _ = get_backend_info()
+        return JSONResponse({"ok": True, "sim_backend": backend_name})
 
     async def index(_request: Request) -> FileResponse:
         return FileResponse(STATIC_DIR / "index.html")
@@ -77,7 +199,20 @@ def create_app(data_dir: Path | None = None) -> Starlette:
         return FileResponse(STATIC_DIR / "admin.html")
 
     async def api_config(_request: Request) -> JSONResponse:
-        return JSONResponse(get_study_config())
+        backend_name, backend_label = get_backend_info()
+        return JSONResponse(
+            get_public_study_config(backend_name=backend_name, backend_label=backend_label)
+        )
+
+    async def api_admin_config(request: Request) -> JSONResponse:
+        auth_err = _check_admin_auth(request)
+        if auth_err:
+            return auth_err
+        backend_name, backend_label = get_backend_info()
+        cfg = get_public_study_config(backend_name=backend_name, backend_label=backend_label)
+        cfg.update(get_completion_details())
+        cfg["admin_token_enabled"] = bool(os.environ.get("RC_ADMIN_TOKEN", "").strip())
+        return JSONResponse(cfg)
 
     async def api_create_session(request: Request) -> JSONResponse:
         try:
@@ -92,164 +227,224 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                 status_code=400,
             )
 
+        consent_given = bool(body.get("consent_given", False))
+        if not consent_given:
+            return JSONResponse({"error": "Participant consent is required"}, status_code=400)
+
         study_id = _sanitize_text(body.get("study_id"), 128)
         session_id = _sanitize_text(body.get("session_id"), 128)
-        consent_given = bool(body.get("consent_given", True))
-        camera_label = _sanitize_text(body.get("camera_label"), 256)
         user_agent = _sanitize_text(request.headers.get("user-agent", ""), 256)
 
         result = db.upsert_session(
             prolific_pid=prolific_pid,
             study_id=study_id,
             session_id=session_id,
-            consent_given=consent_given,
-            camera_label=camera_label,
+            consent_given=True,
             user_agent=user_agent,
         )
-        config = get_study_config()
-        result["target_clips"] = config["target_clips"]
-        if result["clips_submitted"] >= config["target_clips"]:
-            result["completion_code"] = config["completion_code"]
-            result["prolific_redirect_url"] = config["prolific_redirect_url"]
+        backend_name, backend_label = get_backend_info()
+        cfg = get_public_study_config(backend_name=backend_name, backend_label=backend_label)
+        result["target_episodes"] = cfg["target_episodes"]
+        if result["episodes_submitted"] >= cfg["target_episodes"]:
+            result.update(get_completion_details())
         return JSONResponse(result)
 
-    async def api_upload_clip(request: Request) -> JSONResponse:
-        config = get_study_config()
-        max_bytes = config["max_upload_mb"] * 1024 * 1024
+    async def ws_teleop(websocket: WebSocket) -> None:
+        token = (websocket.query_params.get("token") or "").strip()
+        task_id = (websocket.query_params.get("task_id") or "bolt_to_tray").strip()
+        session_rec = db.get_session_by_token(token)
+        if not session_rec or not session_rec["consent_given"]:
+            await websocket.close(code=4401, reason="Valid participant session token required")
+            return
 
-        form = await request.form(max_part_size=max_bytes)
-        upload = form.get("video")
-        if upload is None or not hasattr(upload, "read"):
-            return JSONResponse({"error": "Missing video file in form field 'video'"}, status_code=400)
+        await websocket.accept()
+        sim: BaseSimSession = create_sim_session()
+        snapshot = sim.reset(task_id)
+        trajectory: list[dict[str, Any]] = [snapshot]
+        ep_start_ts = time.monotonic()
 
-        prolific_pid = _sanitize_text(form.get("prolific_pid"), 128)
-        if not prolific_pid or not SAFE_ID_RE.fullmatch(prolific_pid):
-            return JSONResponse(
-                {"error": "prolific_pid is required and must be URL-safe"},
-                status_code=400,
-            )
+        await websocket.send_json({"type": "state", **snapshot})
 
-        study_id = _sanitize_text(form.get("study_id"), 128)
-        session_id = _sanitize_text(form.get("session_id"), 128)
-        task_id = _sanitize_text(form.get("task_id"), 128) or "pickup_free_choice"
-        task_prompt = _sanitize_text(form.get("task_prompt"), 512)
-        object_label = _sanitize_text(form.get("object_label"), 128)
-        hand_used = _sanitize_text(form.get("hand_used"), 16).lower()
-        if hand_used not in VALID_HANDS:
-            hand_used = "right"
-        duration_ms = _parse_int(form.get("duration_ms"), 0)
-        width = _parse_int(form.get("width"), 0, 0, 10000)
-        height = _parse_int(form.get("height"), 0, 0, 10000)
-        notes = _sanitize_text(form.get("notes"), 512)
-        mime_type = _sanitize_text(
-            form.get("mime_type") or getattr(upload, "content_type", "") or "video/webm",
-            128,
-        )
+        try:
+            while True:
+                msg = await websocket.receive_json()
+                mtype = msg.get("type")
 
-        payload = await upload.read()
-        if not payload:
-            return JSONResponse({"error": "Uploaded video is empty"}, status_code=400)
-        if len(payload) > max_bytes:
-            return JSONResponse(
-                {"error": f"Video exceeds maximum size of {config['max_upload_mb']} MB"},
-                status_code=413,
-            )
+                if mtype == "reset":
+                    next_task = _sanitize_text(msg.get("task_id") or task_id, 128)
+                    task_id = next_task
+                    snapshot = sim.reset(task_id)
+                    trajectory = [snapshot]
+                    ep_start_ts = time.monotonic()
+                    await websocket.send_json({"type": "state", **snapshot})
 
-        clip_id = f"clip_{uuid.uuid4().hex[:12]}"
-        ext = _extension_for_upload(getattr(upload, "filename", ""), mime_type)
-        file_name = f"{clip_id}{ext}"
-        dest = clips_dir / file_name
-        dest.write_bytes(payload)
+                elif mtype == "step":
+                    snapshot = sim.step_cartesian(
+                        dx=float(msg.get("dx", 0.0)),
+                        dy=float(msg.get("dy", 0.0)),
+                        dz=float(msg.get("dz", 0.0)),
+                        dyaw=float(msg.get("dyaw", 0.0)),
+                        gripper=None if msg.get("gripper") is None else float(msg["gripper"]),
+                    )
+                    trajectory.append(snapshot)
+                    await websocket.send_json({"type": "state", **snapshot})
 
-        # Ensure participant session record exists
-        db.upsert_session(
-            prolific_pid=prolific_pid,
-            study_id=study_id,
-            session_id=session_id,
-            consent_given=True,
-            user_agent=_sanitize_text(request.headers.get("user-agent", ""), 256),
-        )
+                elif mtype == "joint_delta":
+                    values = msg.get("values") or [0.0] * 6
+                    gripper = float(msg.get("gripper", 0.0))
+                    snapshot = sim.step_joint_delta(values, gripper)
+                    trajectory.append(snapshot)
+                    await websocket.send_json({"type": "state", **snapshot})
 
-        record = db.insert_clip(
-            {
-                "clip_id": clip_id,
-                "prolific_pid": prolific_pid,
-                "study_id": study_id,
-                "session_id": session_id,
-                "task_id": task_id,
-                "task_prompt": task_prompt,
-                "object_label": object_label,
-                "hand_used": hand_used,
-                "duration_ms": duration_ms,
-                "width": width,
-                "height": height,
-                "mime_type": mime_type,
-                "file_name": file_name,
-                "file_size_bytes": len(payload),
-                "notes": notes,
-                "review_status": "pending",
-                "review_note": "",
-                "recorded_at": utc_now_iso(),
-            }
-        )
+                elif mtype == "save":
+                    if len(trajectory) < 2:
+                        await websocket.send_json(
+                            {"type": "error", "error": "Move the robot before saving an episode."}
+                        )
+                        continue
 
-        progress = db.upsert_session(
-            prolific_pid=prolific_pid,
-            study_id=study_id,
-            session_id=session_id,
-            consent_given=True,
-        )
-        response_data: dict[str, Any] = {
-            "clip": record,
-            "clips_submitted": progress["clips_submitted"],
-            "target_clips": config["target_clips"],
-            "completed_task_ids": progress["completed_task_ids"],
-        }
-        if progress["clips_submitted"] >= config["target_clips"]:
-            response_data["completion_code"] = config["completion_code"]
-            response_data["prolific_redirect_url"] = config["prolific_redirect_url"]
-        return JSONResponse(response_data, status_code=201)
+                    obs0 = trajectory[0]["observation"]
+                    last_status = trajectory[-1]["status"]
+                    ep_id = obs0["episode_id"]
+                    notes = _sanitize_text(msg.get("notes"), 512)
+                    duration_ms = max(0, int((time.monotonic() - ep_start_ts) * 1000))
 
-    async def api_list_clips(request: Request) -> JSONResponse:
+                    total_bytes = await anyio.to_thread.run_sync(
+                        lambda: _persist_episode_files(
+                            episodes_dir,
+                            episode_id=ep_id,
+                            goal_images=obs0["goal"],
+                            trajectory=trajectory,
+                        )
+                    )
+
+                    record = db.insert_episode(
+                        {
+                            "episode_id": ep_id,
+                            "prolific_pid": session_rec["prolific_pid"],
+                            "study_id": session_rec["study_id"],
+                            "session_id": session_rec["session_id"],
+                            "task_id": obs0["task_id"],
+                            "instruction": obs0["instruction"],
+                            "sim_backend": last_status["backend"],
+                            "seed": getattr(sim, "seed", 0),
+                            "num_steps": len(trajectory),
+                            "duration_ms": duration_ms,
+                            "task_complete": 1 if last_status["task_complete"] else 0,
+                            "wrong_part_penalty": 1 if last_status.get("wrong_part_penalty") else 0,
+                            "storage_dir": ep_id,
+                            "total_bytes": total_bytes,
+                            "notes": notes,
+                            "review_status": "pending",
+                            "review_note": "",
+                            "recorded_at": utc_now_iso(),
+                        }
+                    )
+
+                    progress = db.get_session_progress(
+                        session_rec["prolific_pid"],
+                        session_rec["study_id"],
+                        session_rec["session_id"],
+                    )
+                    backend_name, backend_label = get_backend_info()
+                    cfg = get_public_study_config(
+                        backend_name=backend_name, backend_label=backend_label
+                    )
+                    payload: dict[str, Any] = {
+                        "type": "saved",
+                        "episode": record,
+                        "episodes_submitted": progress["episodes_submitted"],
+                        "target_episodes": cfg["target_episodes"],
+                        "completed_task_ids": progress["completed_task_ids"],
+                    }
+                    if progress["episodes_submitted"] >= cfg["target_episodes"]:
+                        payload.update(get_completion_details())
+                    await websocket.send_json(payload)
+
+                    # Auto-reset for the next episode
+                    snapshot = sim.reset(task_id)
+                    trajectory = [snapshot]
+                    ep_start_ts = time.monotonic()
+                    await websocket.send_json({"type": "state", **snapshot})
+
+        except WebSocketDisconnect:
+            return
+
+    async def api_list_episodes(request: Request) -> JSONResponse:
+        auth_err = _check_admin_auth(request)
+        if auth_err:
+            return auth_err
         params = request.query_params
         prolific_pid = params.get("prolific_pid") or None
         status = params.get("status") or None
         task_id = params.get("task_id") or None
-        limit = _parse_int(params.get("limit"), 200, 1, 1000)
+        limit = _parse_int(params.get("limit"), 50, 1, 500)
         offset = _parse_int(params.get("offset"), 0, 0, 1_000_000)
 
-        clips = db.list_clips(
+        episodes, total_matching = db.list_episodes(
             prolific_pid=prolific_pid,
             status=status,
             task_id=task_id,
             limit=limit,
             offset=offset,
         )
-        for clip in clips:
-            clip["video_url"] = f"/api/clips/{clip['clip_id']}/video"
-        return JSONResponse({"clips": clips, "stats": db.get_stats()})
+        return JSONResponse(
+            {
+                "episodes": episodes,
+                "total_matching": total_matching,
+                "limit": limit,
+                "offset": offset,
+                "has_more": (offset + len(episodes)) < total_matching,
+                "stats": db.get_stats(),
+            }
+        )
 
-    async def api_get_clip(request: Request) -> JSONResponse:
-        clip_id = request.path_params["clip_id"]
-        clip = db.get_clip(clip_id)
-        if not clip:
-            return JSONResponse({"error": "Clip not found"}, status_code=404)
-        clip["video_url"] = f"/api/clips/{clip['clip_id']}/video"
-        return JSONResponse(clip)
+    async def api_get_episode(request: Request) -> JSONResponse:
+        auth_err = _check_admin_auth(request)
+        if auth_err:
+            return auth_err
+        episode_id = request.path_params["episode_id"]
+        ep = db.get_episode(episode_id)
+        if not ep:
+            return JSONResponse({"error": "Episode not found"}, status_code=404)
 
-    async def api_get_clip_video(request: Request) -> Response:
-        clip_id = request.path_params["clip_id"]
-        clip = db.get_clip(clip_id)
-        if not clip:
-            return JSONResponse({"error": "Clip not found"}, status_code=404)
-        file_path = clips_dir / clip["file_name"]
-        if not file_path.is_file():
-            return JSONResponse({"error": "Video file missing on disk"}, status_code=404)
-        media_type = clip["mime_type"].split(";")[0].strip() or "video/webm"
-        return FileResponse(file_path, media_type=media_type, filename=clip["file_name"])
+        steps_path = episodes_dir / ep["storage_dir"] / "steps.jsonl"
+        steps: list[dict[str, Any]] = []
+        if steps_path.is_file():
+            for line in steps_path.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    steps.append(json.loads(line))
+        return JSONResponse({"episode": ep, "steps": steps})
 
-    async def api_update_clip(request: Request) -> JSONResponse:
-        clip_id = request.path_params["clip_id"]
+    async def api_get_episode_frame(request: Request) -> Response:
+        auth_err = _check_admin_auth(request)
+        if auth_err:
+            return auth_err
+        episode_id = request.path_params["episode_id"]
+        view = request.path_params["view"]
+        if view not in VALID_VIEWS:
+            return JSONResponse({"error": "Invalid camera view"}, status_code=400)
+
+        ep = db.get_episode(episode_id)
+        if not ep:
+            return JSONResponse({"error": "Episode not found"}, status_code=404)
+
+        ep_dir = episodes_dir / ep["storage_dir"]
+        if request.query_params.get("goal") == "1":
+            img_path = ep_dir / f"goal_{view}.jpg"
+        else:
+            step = _parse_int(request.query_params.get("step"), 0, 0, 100_000)
+            img_path = ep_dir / "frames" / f"step_{step:04d}_{view}.jpg"
+
+        if not img_path.is_file():
+            return JSONResponse({"error": "Frame not found"}, status_code=404)
+        return FileResponse(img_path, media_type="image/jpeg")
+
+    async def api_update_episode(request: Request) -> JSONResponse:
+        auth_err = _check_admin_auth(request)
+        if auth_err:
+            return auth_err
+        episode_id = request.path_params["episode_id"]
         try:
             body = await request.json()
         except Exception:
@@ -263,39 +458,31 @@ def create_app(data_dir: Path | None = None) -> Starlette:
             )
 
         review_note = _sanitize_text(body.get("review_note"), 512) if "review_note" in body else None
-        object_label = _sanitize_text(body.get("object_label"), 128) if "object_label" in body else None
-
-        updated = db.update_clip(
-            clip_id,
-            review_status=review_status,
-            review_note=review_note,
-            object_label=object_label,
-        )
+        updated = db.update_episode(episode_id, review_status=review_status, review_note=review_note)
         if not updated:
-            return JSONResponse({"error": "Clip not found"}, status_code=404)
-        updated["video_url"] = f"/api/clips/{updated['clip_id']}/video"
-        return JSONResponse({"clip": updated, "stats": db.get_stats()})
+            return JSONResponse({"error": "Episode not found"}, status_code=404)
+        return JSONResponse({"episode": updated, "stats": db.get_stats()})
 
-    async def api_delete_clip(request: Request) -> JSONResponse:
-        clip_id = request.path_params["clip_id"]
-        deleted = db.delete_clip(clip_id)
+    async def api_delete_episode(request: Request) -> JSONResponse:
+        auth_err = _check_admin_auth(request)
+        if auth_err:
+            return auth_err
+        episode_id = request.path_params["episode_id"]
+        deleted = db.delete_episode(episode_id)
         if not deleted:
-            return JSONResponse({"error": "Clip not found"}, status_code=404)
-        file_path = clips_dir / deleted["file_name"]
-        if file_path.is_file():
-            file_path.unlink(missing_ok=True)
-        return JSONResponse({"deleted": clip_id, "stats": db.get_stats()})
+            return JSONResponse({"error": "Episode not found"}, status_code=404)
+        ep_dir = episodes_dir / deleted["storage_dir"]
+        if ep_dir.is_dir():
+            shutil.rmtree(ep_dir, ignore_errors=True)
+        return JSONResponse({"deleted": episode_id, "stats": db.get_stats()})
 
-    def _export_rows(status: str | None) -> list[dict[str, Any]]:
-        clips = db.list_clips(status=status, limit=100_000, offset=0)
-        for clip in clips:
-            clip["relative_path"] = f"clips/{clip['file_name']}"
-        return clips
-
-    async def api_export_jsonl(request: Request) -> PlainTextResponse:
+    async def api_export_jsonl(request: Request) -> Response:
+        auth_err = _check_admin_auth(request)
+        if auth_err:
+            return auth_err
         status = request.query_params.get("status") or None
-        clips = _export_rows(status)
-        lines = "\n".join(json.dumps(c, ensure_ascii=False) for c in clips)
+        episodes, _ = db.list_episodes(status=status, limit=100_000, offset=0)
+        lines = "\n".join(json.dumps(ep, ensure_ascii=False) for ep in episodes)
         if lines:
             lines += "\n"
         return PlainTextResponse(
@@ -304,92 +491,37 @@ def create_app(data_dir: Path | None = None) -> Starlette:
             headers={"Content-Disposition": 'attachment; filename="manifest.jsonl"'},
         )
 
-    async def api_export_csv(request: Request) -> PlainTextResponse:
+    async def api_export_csv(request: Request) -> Response:
+        auth_err = _check_admin_auth(request)
+        if auth_err:
+            return auth_err
         status = request.query_params.get("status") or None
-        clips = _export_rows(status)
-        fieldnames = [
-            "clip_id",
-            "prolific_pid",
-            "study_id",
-            "session_id",
-            "task_id",
-            "task_prompt",
-            "object_label",
-            "hand_used",
-            "duration_ms",
-            "width",
-            "height",
-            "mime_type",
-            "file_name",
-            "relative_path",
-            "file_size_bytes",
-            "notes",
-            "review_status",
-            "review_note",
-            "recorded_at",
-        ]
+        episodes, _ = db.list_episodes(status=status, limit=100_000, offset=0)
         buf = io.StringIO()
-        writer = csv.DictWriter(buf, fieldnames=fieldnames, extrasaction="ignore")
+        writer = csv.DictWriter(buf, fieldnames=EXPORT_FIELDS, extrasaction="ignore")
         writer.writeheader()
-        for clip in clips:
-            writer.writerow(clip)
+        for ep in episodes:
+            writer.writerow({k: _csv_safe(ep.get(k, "")) for k in EXPORT_FIELDS})
         return PlainTextResponse(
             buf.getvalue(),
             media_type="text/csv",
             headers={"Content-Disposition": 'attachment; filename="metadata.csv"'},
         )
 
-    async def api_export_zip(request: Request) -> FileResponse:
+    async def api_export_zip(request: Request) -> Response:
+        auth_err = _check_admin_auth(request)
+        if auth_err:
+            return auth_err
         status = request.query_params.get("status") or None
-        clips = _export_rows(status)
-        tmp = tempfile.NamedTemporaryFile(suffix=".zip", delete=False)
-        tmp_path = Path(tmp.name)
-        tmp.close()
-
-        with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_STORED) as zf:
-            jsonl_body = "\n".join(json.dumps(c, ensure_ascii=False) for c in clips)
-            if jsonl_body:
-                jsonl_body += "\n"
-            zf.writestr("manifest.jsonl", jsonl_body)
-
-            fieldnames = [
-                "clip_id",
-                "prolific_pid",
-                "study_id",
-                "session_id",
-                "task_id",
-                "task_prompt",
-                "object_label",
-                "hand_used",
-                "duration_ms",
-                "width",
-                "height",
-                "mime_type",
-                "file_name",
-                "relative_path",
-                "file_size_bytes",
-                "notes",
-                "review_status",
-                "review_note",
-                "recorded_at",
-            ]
-            csv_buf = io.StringIO()
-            writer = csv.DictWriter(csv_buf, fieldnames=fieldnames, extrasaction="ignore")
-            writer.writeheader()
-            for clip in clips:
-                writer.writerow(clip)
-            zf.writestr("metadata.csv", csv_buf.getvalue())
-
-            for clip in clips:
-                file_path = clips_dir / clip["file_name"]
-                if file_path.is_file():
-                    zf.write(file_path, arcname=f"clips/{clip['file_name']}")
-
+        episodes, _ = db.list_episodes(status=status, limit=100_000, offset=0)
+        tmp_path = await anyio.to_thread.run_sync(
+            _build_export_zip, episodes_dir, episodes, EXPORT_FIELDS
+        )
         suffix = f"-{status}" if status and status != "all" else ""
         return FileResponse(
             tmp_path,
             media_type="application/zip",
-            filename=f"realitycheck-pickup-dataset{suffix}.zip",
+            filename=f"realitycheck-sim-dataset{suffix}.zip",
             background=BackgroundTask(lambda: tmp_path.unlink(missing_ok=True)),
         )
 
@@ -398,19 +530,17 @@ def create_app(data_dir: Path | None = None) -> Starlette:
         Route("/", index),
         Route("/admin", admin_page),
         Route("/api/config", api_config, methods=["GET"]),
+        Route("/api/admin/config", api_admin_config, methods=["GET"]),
         Route("/api/sessions", api_create_session, methods=["POST"]),
-        Route("/api/clips", api_upload_clip, methods=["POST"]),
-        Route("/api/clips", api_list_clips, methods=["GET"]),
-        Route("/api/clips/{clip_id}", api_get_clip, methods=["GET"]),
-        Route("/api/clips/{clip_id}/video", api_get_clip_video, methods=["GET"]),
-        Route("/api/clips/{clip_id}", api_update_clip, methods=["PATCH"]),
-        Route("/api/clips/{clip_id}", api_delete_clip, methods=["DELETE"]),
+        WebSocketRoute("/ws/teleop", ws_teleop),
+        Route("/api/episodes", api_list_episodes, methods=["GET"]),
+        Route("/api/episodes/{episode_id}", api_get_episode, methods=["GET"]),
+        Route("/api/episodes/{episode_id}/frame/{view}", api_get_episode_frame, methods=["GET"]),
+        Route("/api/episodes/{episode_id}", api_update_episode, methods=["PATCH"]),
+        Route("/api/episodes/{episode_id}", api_delete_episode, methods=["DELETE"]),
         Route("/api/export/jsonl", api_export_jsonl, methods=["GET"]),
         Route("/api/export/csv", api_export_csv, methods=["GET"]),
         Route("/api/export/zip", api_export_zip, methods=["GET"]),
         Mount("/static", app=StaticFiles(directory=str(STATIC_DIR)), name="static"),
     ]
     return Starlette(routes=routes)
-
-
-app = create_app()

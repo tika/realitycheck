@@ -1,10 +1,13 @@
-"""End-to-end HTTP tests for the pickup data collection web platform."""
+"""End-to-end tests for the 3-camera simulation teleop collection platform."""
 
 from __future__ import annotations
 
+import asyncio
 import io
 import json
+import os
 import socket
+import sys
 import tempfile
 import threading
 import time
@@ -14,9 +17,17 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+import aiohttp
 import uvicorn
 
-from collector.app import create_app
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+if str(REPO_ROOT / "rc_sdk") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "rc_sdk"))
+
+from rc_sdk.contract import observation_error  # noqa: E402
+
+from collector.app import create_app  # noqa: E402
+from collector.sim_backend import MockRealityCheckSession  # noqa: E402
 
 
 def _free_port() -> int:
@@ -25,21 +36,38 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
-def _encode_multipart(fields: dict[str, str], file_field: str, filename: str, content: bytes, content_type: str) -> tuple[bytes, str]:
-    boundary = "----RealityCheckTestBoundary7MA4YWxkTrZu0gW"
-    lines: list[bytes] = []
-    for k, v in fields.items():
-        lines.append(f"--{boundary}\r\n".encode())
-        lines.append(f'Content-Disposition: form-data; name="{k}"\r\n\r\n'.encode())
-        lines.append(f"{v}\r\n".encode())
-    lines.append(f"--{boundary}\r\n".encode())
-    lines.append(
-        f'Content-Disposition: form-data; name="{file_field}"; filename="{filename}"\r\n'.encode()
-    )
-    lines.append(f"Content-Type: {content_type}\r\n\r\n".encode())
-    lines.append(content + b"\r\n")
-    lines.append(f"--{boundary}--\r\n".encode())
-    return b"".join(lines), f"multipart/form-data; boundary={boundary}"
+class SimContractTest(unittest.TestCase):
+    def test_mock_sim_matches_rc_sdk_contract(self) -> None:
+        sim = MockRealityCheckSession()
+        snap0 = sim.reset("bolt_to_tray", seed=42)
+        self.assertIsNone(observation_error(snap0["observation"]))
+        self.assertEqual(snap0["status"]["step"], 0)
+
+        snap1 = sim.step_cartesian(dx=0.02, dy=0.01, dz=-0.02, gripper=0.0)
+        self.assertIsNone(observation_error(snap1["observation"]))
+        self.assertEqual(snap1["status"]["step"], 1)
+        self.assertEqual(snap1["action"]["type"], "joint_delta")
+        self.assertEqual(len(snap1["action"]["values"]), 6)
+        self.assertTrue(all(abs(v) <= 0.05 + 1e-9 for v in snap1["action"]["values"]))
+
+        # Drive directly to the bolt, grasp it, carry to tray, release
+        bolt = sim.parts[0]
+        for _ in range(30):
+            dx = max(-0.02, min(0.02, bolt["pos"][0] - sim.ee_pos[0]))
+            dy = max(-0.02, min(0.02, bolt["pos"][1] - sim.ee_pos[1]))
+            dz = max(-0.02, min(0.02, 0.04 - sim.ee_pos[2]))
+            sim.step_cartesian(dx=dx, dy=dy, dz=dz, gripper=0.0)
+        snap_grasp = sim.step_cartesian(gripper=1.0)
+        self.assertEqual(snap_grasp["status"]["held_part_id"], bolt["id"])
+
+        for _ in range(30):
+            dx = max(-0.02, min(0.02, 0.10 - sim.ee_pos[0]))
+            dy = max(-0.02, min(0.02, 0.0 - sim.ee_pos[1]))
+            dz = max(-0.02, min(0.02, 0.06 - sim.ee_pos[2]))
+            sim.step_cartesian(dx=dx, dy=dy, dz=dz, gripper=1.0)
+        snap_done = sim.step_cartesian(gripper=0.0)
+        self.assertIsNone(observation_error(snap_done["observation"]))
+        self.assertTrue(snap_done["status"]["task_complete"])
 
 
 class CollectorServerTest(unittest.TestCase):
@@ -49,6 +77,9 @@ class CollectorServerTest(unittest.TestCase):
         cls.data_dir = Path(cls.tmpdir.name)
         cls.port = _free_port()
         cls.base_url = f"http://127.0.0.1:{cls.port}"
+        cls.ws_url = f"ws://127.0.0.1:{cls.port}"
+        cls._prev_target = os.environ.get("RC_TARGET_EPISODES")
+        os.environ["RC_TARGET_EPISODES"] = "1"
 
         app = create_app(data_dir=cls.data_dir)
         config = uvicorn.Config(app, host="127.0.0.1", port=cls.port, log_level="error")
@@ -70,6 +101,10 @@ class CollectorServerTest(unittest.TestCase):
         cls.server.should_exit = True
         cls.thread.join(timeout=5)
         cls.tmpdir.cleanup()
+        if cls._prev_target is None:
+            os.environ.pop("RC_TARGET_EPISODES", None)
+        else:
+            os.environ["RC_TARGET_EPISODES"] = cls._prev_target
 
     def _get_json(self, path: str) -> dict:
         with urllib.request.urlopen(f"{self.base_url}{path}", timeout=5) as resp:
@@ -88,97 +123,83 @@ class CollectorServerTest(unittest.TestCase):
         except urllib.error.HTTPError as exc:
             return exc.code, json.loads(exc.read().decode("utf-8"))
 
-    def test_pages_and_config(self) -> None:
+    def test_public_config_hides_completion_code(self) -> None:
         for path in ("/", "/admin", "/static/styles.css", "/static/app.js", "/static/admin.js"):
             with urllib.request.urlopen(f"{self.base_url}{path}", timeout=5) as resp:
                 self.assertEqual(resp.status, 200)
-                self.assertGreater(len(resp.read()), 50)
 
         cfg = self._get_json("/api/config")
-        self.assertGreaterEqual(cfg["target_clips"], 1)
-        self.assertTrue(cfg["completion_code"])
+        self.assertNotIn("completion_code", cfg)
+        self.assertNotIn("prolific_redirect_url", cfg)
+        self.assertEqual(cfg["sim_backend"], "mock_ur12e")
         self.assertGreaterEqual(len(cfg["tasks"]), 3)
 
-    def test_full_prolific_upload_review_and_export_flow(self) -> None:
-        # 1. Register participant session
-        status, sess = self._request_json(
+    def test_websocket_teleop_save_replay_and_export(self) -> None:
+        # Consent is required
+        code, _ = self._request_json(
+            "POST",
+            "/api/sessions",
+            {"prolific_pid": "pid_no_consent", "consent_given": False},
+        )
+        self.assertEqual(code, 400)
+
+        # Register valid session
+        code, sess = self._request_json(
             "POST",
             "/api/sessions",
             {
                 "prolific_pid": "65f1a2b3c4d5e6f7a8b9c0d1",
-                "study_id": "study_001",
-                "session_id": "sess_001",
+                "study_id": "study_sim_01",
+                "session_id": "sess_sim_01",
                 "consent_given": True,
             },
         )
-        self.assertEqual(status, 200)
-        self.assertEqual(sess["clips_submitted"], 0)
+        self.assertEqual(code, 200)
+        token = sess["session_token"]
+        self.assertTrue(token)
+        self.assertNotIn("completion_code", sess)
 
-        # 2. Upload a pickup clip
-        fake_webm = b"\x1a\x45\xdf\xa3" + b"\x00" * 512
-        body, content_type = _encode_multipart(
-            fields={
-                "prolific_pid": "65f1a2b3c4d5e6f7a8b9c0d1",
-                "study_id": "study_001",
-                "session_id": "sess_001",
-                "task_id": "pickup_cup",
-                "task_prompt": "Pick up a cup",
-                "object_label": "ceramic mug",
-                "hand_used": "right",
-                "duration_ms": "4200",
-                "width": "1280",
-                "height": "720",
-                "mime_type": "video/webm",
-                "notes": "clean grasp",
-            },
-            file_field="video",
-            filename="pickup_cup.webm",
-            content=fake_webm,
-            content_type="video/webm",
-        )
-        req = urllib.request.Request(
-            f"{self.base_url}/api/clips",
-            data=body,
-            headers={"Content-Type": content_type},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=5) as resp:
-            self.assertEqual(resp.status, 201)
-            uploaded = json.loads(resp.read().decode("utf-8"))
+        async def _drive_ws() -> dict:
+            async with aiohttp.ClientSession() as client:
+                async with client.ws_connect(
+                    f"{self.ws_url}/ws/teleop?token={token}&task_id=bolt_to_tray"
+                ) as ws:
+                    init_msg = await ws.receive_json()
+                    self.assertEqual(init_msg["type"], "state")
+                    self.assertIsNone(observation_error(init_msg["observation"]))
 
-        clip_id = uploaded["clip"]["clip_id"]
-        self.assertEqual(uploaded["clips_submitted"], 1)
-        self.assertEqual(uploaded["clip"]["object_label"], "ceramic mug")
+                    await ws.send_json({"type": "step", "dx": 0.01, "dy": 0.01, "dz": -0.01})
+                    step1 = await ws.receive_json()
+                    self.assertEqual(step1["status"]["step"], 1)
+                    self.assertIsNone(observation_error(step1["observation"]))
 
-        # 3. Stream video back
-        with urllib.request.urlopen(f"{self.base_url}/api/clips/{clip_id}/video", timeout=5) as resp:
+                    await ws.send_json({"type": "save", "notes": "=CMD() formula test"})
+                    saved = await ws.receive_json()
+                    self.assertEqual(saved["type"], "saved")
+                    return saved
+
+        saved = asyncio.run(_drive_ws())
+        ep_id = saved["episode"]["episode_id"]
+        self.assertEqual(saved["episodes_submitted"], 1)
+        self.assertIn("completion_code", saved)
+
+        # Verify frame retrieval and episode detail
+        detail = self._get_json(f"/api/episodes/{ep_id}")
+        self.assertEqual(len(detail["steps"]), 2)
+        with urllib.request.urlopen(f"{self.base_url}/api/episodes/{ep_id}/frame/wrist?step=1", timeout=5) as resp:
             self.assertEqual(resp.status, 200)
-            self.assertEqual(resp.read(), fake_webm)
+            self.assertTrue(resp.read().startswith(b"\xff\xd8"))
 
-        # 4. List clips and approve
-        listed = self._get_json("/api/clips?prolific_pid=65f1a2b3")
-        self.assertEqual(len(listed["clips"]), 1)
-        self.assertEqual(listed["stats"]["pending_clips"], 1)
-
-        status, updated = self._request_json(
-            "PATCH",
-            f"/api/clips/{clip_id}",
-            {"review_status": "approved", "review_note": "good framing"},
+        # Approve and verify CSV formula escaping + ZIP export
+        code, updated = self._request_json(
+            "PATCH", f"/api/episodes/{ep_id}", {"review_status": "approved"}
         )
-        self.assertEqual(status, 200)
-        self.assertEqual(updated["clip"]["review_status"], "approved")
-        self.assertEqual(updated["stats"]["approved_clips"], 1)
-
-        # 5. Export JSONL, CSV, and ZIP
-        with urllib.request.urlopen(f"{self.base_url}/api/export/jsonl?status=approved", timeout=5) as resp:
-            lines = [json.loads(line) for line in resp.read().decode("utf-8").splitlines() if line.strip()]
-            self.assertEqual(len(lines), 1)
-            self.assertEqual(lines[0]["clip_id"], clip_id)
+        self.assertEqual(code, 200)
+        self.assertEqual(updated["episode"]["review_status"], "approved")
 
         with urllib.request.urlopen(f"{self.base_url}/api/export/csv?status=approved", timeout=5) as resp:
             csv_text = resp.read().decode("utf-8")
-            self.assertIn("ceramic mug", csv_text)
-            self.assertIn("65f1a2b3c4d5e6f7a8b9c0d1", csv_text)
+            self.assertIn("'=CMD() formula test", csv_text)
 
         with urllib.request.urlopen(f"{self.base_url}/api/export/zip?status=approved", timeout=5) as resp:
             zf_bytes = resp.read()
@@ -186,13 +207,15 @@ class CollectorServerTest(unittest.TestCase):
             names = set(zf.namelist())
             self.assertIn("manifest.jsonl", names)
             self.assertIn("metadata.csv", names)
-            self.assertIn(f"clips/{clip_id}.webm", names)
+            self.assertIn(f"episodes/{ep_id}/steps.jsonl", names)
+            self.assertIn(f"episodes/{ep_id}/goal_wrist.jpg", names)
+            self.assertIn(f"episodes/{ep_id}/frames/step_0001_wrist.jpg", names)
 
-        # 6. Delete clip
-        del_req = urllib.request.Request(f"{self.base_url}/api/clips/{clip_id}", method="DELETE")
+        # Delete episode
+        del_req = urllib.request.Request(f"{self.base_url}/api/episodes/{ep_id}", method="DELETE")
         with urllib.request.urlopen(del_req, timeout=5) as resp:
             self.assertEqual(resp.status, 200)
-        self.assertEqual(len(self._get_json("/api/clips")["clips"]), 0)
+        self.assertEqual(self._get_json("/api/episodes")["total_matching"], 0)
 
 
 if __name__ == "__main__":

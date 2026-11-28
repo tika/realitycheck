@@ -1,4 +1,4 @@
-"""Run the Reality Check pickup data collection web server."""
+"""Run the Reality Check 3-camera simulation teleop collection server."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from collector.app import create_app
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Reality Check pickup data collection server")
+    parser = argparse.ArgumentParser(description="Reality Check 3-camera teleop collection server")
     parser.add_argument("--host", default=os.environ.get("RC_COLLECTOR_HOST", "0.0.0.0"))
     parser.add_argument("--port", type=int, default=int(os.environ.get("RC_COLLECTOR_PORT", "8080")))
     parser.add_argument("--data-dir", default=os.environ.get("RC_DATA_DIR", ""))

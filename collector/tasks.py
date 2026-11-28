@@ -1,4 +1,4 @@
-"""Study configuration and default pickup task prompts."""
+"""Study configuration and Reality Check simulated manipulation tasks."""
 
 from __future__ import annotations
 
@@ -9,44 +9,42 @@ from typing import Any
 
 DEFAULT_TASKS: list[dict[str, Any]] = [
     {
-        "id": "pickup_cup",
-        "title": "Pick up a cup or mug",
-        "prompt": "Place a cup or mug on the table, reach in with one hand, pick it up cleanly, and set it down slightly to the right.",
-        "suggested_objects": ["mug", "cup", "glass"],
-        "min_duration_s": 2,
-        "max_duration_s": 20,
+        "id": "bolt_to_tray",
+        "title": "Bolt to Tray (Public Task 1)",
+        "instruction": "Pick up the M24 bolt from the table and place it into the blue fixture tray.",
+        "parts": [
+            {"id": "bolt_m24", "kind": "bolt", "size": "M24", "pos": [0.16, -0.09, 0.0], "target_seat": "tray"},
+        ],
+        "max_steps": 400,
     },
     {
-        "id": "pickup_small_item",
-        "title": "Pick up a small object",
-        "prompt": "Place a small everyday item (pen, keys, charger, or bolt) on the table, grasp it, lift it clearly above the surface, and place it down.",
-        "suggested_objects": ["pen", "keys", "bolt", "eraser", "coin"],
-        "min_duration_s": 2,
-        "max_duration_s": 20,
+        "id": "bolt_and_nut_to_fixture",
+        "title": "Bolt & Nut to Fixture (Public Task 2)",
+        "instruction": "Insert the M24 bolt into the center bolt hole and place the M30 nut into the center hex pocket.",
+        "parts": [
+            {"id": "bolt_m24", "kind": "bolt", "size": "M24", "pos": [-0.16, -0.08, 0.0], "target_seat": "hole_m24"},
+            {"id": "nut_m30", "kind": "nut", "size": "M30", "pos": [0.17, 0.09, 0.0], "target_seat": "hex_m30"},
+        ],
+        "max_steps": 600,
     },
     {
-        "id": "pickup_bottle",
-        "title": "Pick up a bottle or can",
-        "prompt": "Place a water bottle or can in view, reach in, pick it up, move it across the table, and release it.",
-        "suggested_objects": ["water bottle", "soda can", "thermos"],
-        "min_duration_s": 2,
-        "max_duration_s": 20,
+        "id": "m30_bolt_with_clutter",
+        "title": "M30 Bolt to Hole (with Decoy Clutter)",
+        "instruction": "Pick up only the large M30 bolt (ignore the small M16 decoy) and insert it into the large bolt hole.",
+        "parts": [
+            {"id": "bolt_m30", "kind": "bolt", "size": "M30", "pos": [-0.17, 0.07, 0.0], "target_seat": "hole_m30"},
+            {"id": "bolt_m16_decoy", "kind": "bolt", "size": "M16", "pos": [0.16, -0.10, 0.0], "target_seat": None},
+        ],
+        "max_steps": 500,
     },
     {
-        "id": "pickup_box_or_container",
-        "title": "Pick up a small box or container",
-        "prompt": "Place a small box, bowl, or container on the table, pick it up, and set it down in a new spot.",
-        "suggested_objects": ["bowl", "box", "case", "container"],
-        "min_duration_s": 2,
-        "max_duration_s": 20,
-    },
-    {
-        "id": "pickup_free_choice",
-        "title": "Pick up any object of your choice",
-        "prompt": "Choose any safe household object on your desk, pick it up naturally, and place it back down.",
-        "suggested_objects": ["phone", "mouse", "apple", "headphones", "tape"],
-        "min_duration_s": 2,
-        "max_duration_s": 20,
+        "id": "nut_to_tray",
+        "title": "Hex Nut to Tray",
+        "instruction": "Pick up the M36 hex nut from the table and place it cleanly into the cyan fixture tray.",
+        "parts": [
+            {"id": "nut_m36", "kind": "nut", "size": "M36", "pos": [-0.15, -0.10, 0.0], "target_seat": "tray"},
+        ],
+        "max_steps": 400,
     },
 ]
 
@@ -63,21 +61,37 @@ def load_tasks() -> list[dict[str, Any]]:
     return DEFAULT_TASKS
 
 
-def get_study_config() -> dict[str, Any]:
+def get_task_by_id(task_id: str) -> dict[str, Any]:
+    tasks = load_tasks()
+    for task in tasks:
+        if task["id"] == task_id:
+            return task
+    return tasks[0]
+
+
+def get_public_study_config(*, backend_name: str, backend_label: str) -> dict[str, Any]:
+    """Return public study configuration (never includes the Prolific completion code)."""
     tasks = load_tasks()
     default_target = min(3, len(tasks))
-    raw_target = os.environ.get("RC_TARGET_CLIPS", str(default_target))
+    raw_target = os.environ.get("RC_TARGET_EPISODES", os.environ.get("RC_TARGET_CLIPS", str(default_target)))
     try:
-        target_clips = max(1, int(raw_target))
+        target_episodes = max(1, int(raw_target))
     except ValueError:
-        target_clips = default_target
+        target_episodes = default_target
 
-    completion_code = os.environ.get("PROLIFIC_COMPLETION_CODE", "RC-PICKUP-2026").strip() or "RC-PICKUP-2026"
     return {
-        "study_title": os.environ.get("RC_STUDY_TITLE", "Reality Check — Object Pickup Data Collection"),
-        "target_clips": target_clips,
-        "completion_code": completion_code,
-        "prolific_redirect_url": f"https://app.prolific.com/submissions/complete?cc={completion_code}",
-        "max_upload_mb": int(os.environ.get("RC_MAX_UPLOAD_MB", "150")),
+        "study_title": os.environ.get("RC_STUDY_TITLE", "Reality Check — 3-Camera Robot Teleop"),
+        "target_episodes": target_episodes,
+        "sim_backend": backend_name,
+        "sim_backend_label": backend_label,
         "tasks": tasks,
+    }
+
+
+def get_completion_details() -> dict[str, str]:
+    """Return Prolific completion code and redirect URL (only sent after target episodes are submitted)."""
+    code = os.environ.get("PROLIFIC_COMPLETION_CODE", "RC-SIM-2026").strip() or "RC-SIM-2026"
+    return {
+        "completion_code": code,
+        "prolific_redirect_url": f"https://app.prolific.com/submissions/complete?cc={code}",
     }
