@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import shutil
@@ -43,7 +44,9 @@ KINDS = (                    # (label, pattern on the command line): what a loca
 
 def number(value: object) -> float | None:
     """A value from someone's results file as a real number, or None."""
-    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value) if math.isfinite(value) else None       # NaN or infinity would break the page
 
 
 def sh(command: list[str], timeout: int = 20) -> str:
@@ -175,22 +178,93 @@ def runs(root: Path, live: Path) -> list[dict]:
 
 
 RUN_LINE = re.compile(r"\[([a-z]{2,24})->[a-z]+\] status: RUN (\{.*\})\s*$")
+MACHINE_LINE = re.compile(r"\[([a-z]{2,24})->[a-z]+\] status: MACHINE (\{.*\})\s*$")
+MACHINE_STALE_SECONDS = 600  # a machine not heard from for this long leaves the page
+MAX_REMOTE_MACHINES = 40
+MAX_MACHINE_TEXT = 120
 
 
-def remote_runs(root: Path, repo: Path) -> list[dict]:
+def bus_log(repo: Path) -> str:
+    """The last few minutes of the team bus, read once per loop and shared by remote_runs and remote_machines."""
+    return sh(["sh", str(repo / "coord" / "hm"), "claude", "log", "--since", "8m"], timeout=40)
+
+
+def unescape(text: str) -> str:
+    """Undo the escaping the bus log applies (coord/bus.py clean), in one pass so "&amp;lt;" comes back as "&lt;"."""
+    return re.sub(r"&(lt|gt|amp|quot);", lambda match: {"lt": "<", "gt": ">", "amp": "&", "quot": '"'}[match.group(1)], text)
+
+
+def clamped(value: object, low: float, high: float) -> float | None:
+    """A finite number pulled into [low, high], or None when it is not a number at all."""
+    real = number(value)
+    return min(high, max(low, real)) if real is not None and math.isfinite(real) else None
+
+
+def parse_machines(text: str, now: float, known: dict | None = None) -> dict:
+    """Bus log text plus the earlier store, as a new store {owner/name: machine}. Pure: no files, no clock.
+
+    Every field comes from someone else's machine, so only checked names, clamped numbers and short text get out.
+    """
+    store = {key: entry for key, entry in (known or {}).items()
+             if isinstance(key, str) and isinstance(entry, dict) and number(entry.get("updated")) is not None}
+    for line in text.splitlines():
+        match = MACHINE_LINE.search(line)
+        if not match:
+            continue
+        try:
+            body = json.loads(unescape(match.group(2)))
+        except ValueError:
+            continue
+        if not isinstance(body, dict):
+            continue
+        name, owner = body.get("name"), body.get("owner")
+        if not isinstance(name, str) or not isinstance(owner, str) or not SAFE_NAME.fullmatch(name) or not SAFE_NAME.fullmatch(owner):
+            continue
+        owner = match.group(1)       # the sender is checked by the bus server; the body's own claim is not trusted
+        cpus, load = clamped(body.get("cpus"), 1, 4096), clamped(body.get("load_1m"), 0, 10000)
+        memory, available = clamped(body.get("memory_gb"), 0, 100000), clamped(body.get("memory_available_gb"), 0, 100000)
+        at = clamped(body.get("at"), 0, now)          # a clock ahead of ours counts as now, so it still ages out
+        if None in (cpus, load, memory, available, at):
+            continue
+        entry = {"name": f"{owner}: {name}", "cpus": int(cpus), "load_1m": round(load, 1), "memory_gb": round(memory, 1),
+                 "memory_available_gb": round(available, 1), "swap_used_gb": None, "gpus": str(body.get("gpus") or "")[:MAX_MACHINE_TEXT],
+                 "note": str(body.get("note") or "")[:MAX_MACHINE_TEXT], "updated": at, "processes": []}
+        if at >= (store.get(f"{owner}/{name}") or {}).get("updated", 0):
+            store[f"{owner}/{name}"] = entry
+    fresh = sorted(((key, entry) for key, entry in store.items() if now - entry["updated"] <= MACHINE_STALE_SECONDS), key=lambda item: -item[1]["updated"])
+    return dict(fresh[:MAX_REMOTE_MACHINES])
+
+
+def machine_rows(store: dict) -> list[dict]:
+    """The store as the list the page shows: most recently heard first."""
+    return sorted((dict(entry) for entry in store.values()), key=lambda row: -row["updated"])
+
+
+def remote_machines(root: Path, text: str, now: float | None = None) -> list[dict]:
+    """Teammates' machines, from the one-line report their agents send on the bus (coord/share_run.py --machine)."""
+    path = root / "remote-machines.json"
+    try:
+        known = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    except (OSError, ValueError):
+        known = {}
+    store = parse_machines(text, time.time() if now is None else now, known if isinstance(known, dict) else {})
+    path.write_text(json.dumps(store), encoding="utf-8")
+    return machine_rows(store)
+
+
+def remote_runs(root: Path, text: str) -> list[dict]:
     """Runs on other machines, from the one-line status their agents send on the bus (coord/share_run.py)."""
     store = root / "remote-status.json"
     try:
         known = json.loads(store.read_text(encoding="utf-8")) if store.is_file() else {}
     except ValueError:
         known = {}
-    text = sh(["sh", str(repo / "coord" / "hm"), "claude", "log", "--since", "8m"], timeout=40)
     for line in text.splitlines():
         match = RUN_LINE.search(line)
         if not match:
             continue
         try:
-            body = json.loads(match.group(2).replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&").replace("&quot;", '"'))
+            body = json.loads(unescape(match.group(2)))
         except ValueError:
             continue
         sender, name = match.group(1), str(body.get("run", ""))
@@ -344,8 +418,9 @@ def main() -> None:
                 publish(root, repo, args.push)
             except (OSError, subprocess.SubprocessError) as error:
                 print("publish failed:", repr(error)[:200], flush=True)
-        status = {"at": time.time(), "machines": [{**machine(), "processes": local_processes()}], "modal": modal_apps(),
-                  "runs": runs(root, out / "live") + remote_runs(root, repo), "submission": submission(root)}
+        bus = bus_log(repo)          # one read of the bus serves both the remote runs and the remote machines
+        status = {"at": time.time(), "machines": [{**machine(), "processes": local_processes()}] + remote_machines(root, bus), "modal": modal_apps(),
+                  "runs": runs(root, out / "live") + remote_runs(root, bus), "submission": submission(root)}
         temporary = out / "status.json.tmp"
         temporary.write_text(json.dumps(status), encoding="utf-8")
         temporary.replace(out / "status.json")

@@ -127,7 +127,7 @@ tr:last-child td { border-bottom: none; }
 
   <div class="section-head">
     <h2>Machines &amp; local processes</h2>
-    <span class="sub">Covers Keanu's Mac and Keanu's Modal workspace. Other machines appear via coord/share_run.py.</span>
+    <span class="sub">Covers Keanu's Mac and Keanu's Modal workspace. Other machines appear when a teammate runs python3 coord/share_run.py --machine --every 60.</span>
   </div>
   <div id="machines"><div class="empty">Loading machine status...</div></div>
 
@@ -228,15 +228,20 @@ async function load() {
     const procs = Array.isArray(m.processes) ? m.processes : [];
     const rows = procs.map(p =>
       `<tr><td>${esc(p.kind)}</td><td>${esc(p.detail)}</td><td class="n">${esc(p.elapsed)}</td><td class="n">${p.memory_mb ? (p.memory_mb >= 1024 ? (Number(p.memory_mb) / 1024).toFixed(1) + " GB" : Number(p.memory_mb) + " MB") : "--"}</td></tr>`
-    ).join("") || '<tr><td colspan="4" class="sub">No tracked processes running.</td></tr>';
+    ).join("");
+    const remote = m.updated != null;   // a teammate's machine, reported over the bus by coord/share_run.py --machine
+    const heard = remote ? ` · last heard ${esc(span(Date.now() / 1000 - Number(m.updated)))} ago` : "";
+    const swap = remote && m.swap_used_gb == null ? "" : ` · swap ${esc(m.swap_used_gb ?? "n/a")} GB`;
+    const extra = [m.gpus ? "Graphics: " + esc(m.gpus) : "", m.note ? "Note: " + esc(m.note) : ""].filter(Boolean)
+      .map(t => `<div class="sub" style="margin-top:6px">${t}</div>`).join("");
     return `<div class="card" style="margin-bottom:10px">
       <div class="run-head">
         <b>${esc(m.name)}</b>
-        <span class="sub">${Number(m.cpus)} cores · load ${esc(m.load_1m)} · memory ${esc(m.memory_available_gb)} of ${esc(m.memory_gb)} GB free · swap ${esc(m.swap_used_gb ?? "n/a")} GB</span>
-      </div>
-      <div class="table-wrap" style="margin-top:8px">
+        <span class="sub">${Number(m.cpus)} cores · load ${esc(m.load_1m)} · memory ${esc(m.memory_available_gb)} of ${esc(m.memory_gb)} GB free${swap}${heard}</span>
+      </div>${extra}
+      ${rows ? `<div class="table-wrap" style="margin-top:8px">
         <table><tr><th>Process</th><th>Detail</th><th class="n">Running for</th><th class="n">Memory</th></tr>${rows}</table>
-      </div>
+      </div>` : ""}
     </div>`;
   }).join("") || '<div class="empty">No machines reporting.</div>';
 
