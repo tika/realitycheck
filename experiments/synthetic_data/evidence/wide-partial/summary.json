@@ -1,0 +1,77 @@
+{
+  "pack": "60b22acaa2deda6b93b18d8af04e178f62a7c561",
+  "split": "heldout-wide",
+  "safety": "enforce",
+  "generator_sha256": "bbcd27077b1fc8c28e890fb4abceb3393aad73ce6538e436695c39cf6fb9f62d",
+  "episodes": 48,
+  "seconds_per_episode_mean": 15.63644375,
+  "seconds_per_episode_median": 6.82285,
+  "frames": 0,
+  "bytes": 79410,
+  "bytes_per_episode": 1654.375,
+  "families": {
+    "tray": {
+      "starts": 7,
+      "attempts": 7,
+      "successes": 0,
+      "mean_score": 0.0,
+      "protective_stops": {
+        "speed:tcp": 7
+      }
+    },
+    "bore": {
+      "starts": 7,
+      "attempts": 7,
+      "successes": 0,
+      "mean_score": 0.002055118281683129,
+      "protective_stops": {
+        "speed:tcp": 7
+      }
+    },
+    "pocket": {
+      "starts": 7,
+      "attempts": 7,
+      "successes": 0,
+      "mean_score": 0.0,
+      "protective_stops": {
+        "speed:tcp": 7
+      }
+    },
+    "pair": {
+      "starts": 7,
+      "attempts": 7,
+      "successes": 0,
+      "mean_score": 0.0,
+      "protective_stops": {
+        "speed:tcp": 7
+      }
+    },
+    "stand": {
+      "starts": 7,
+      "attempts": 0,
+      "successes": 0,
+      "mean_score": null,
+      "protective_stops": {}
+    },
+    "ring": {
+      "starts": 7,
+      "attempts": 0,
+      "successes": 0,
+      "mean_score": null,
+      "protective_stops": {}
+    },
+    "stack": {
+      "starts": 6,
+      "attempts": 0,
+      "successes": 0,
+      "mean_score": null,
+      "protective_stops": {}
+    }
+  },
+  "target_start_classes": {
+    "lying": 32,
+    "leaning": 12,
+    "standing": 14,
+    "on_edge": 10
+  }
+}

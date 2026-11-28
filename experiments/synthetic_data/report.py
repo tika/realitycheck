@@ -49,7 +49,7 @@ def report(root, expected, output):
     with (output / "seeds.csv").open("w", newline="") as f:
         fields = ["index", "seed", "family", "task", "expert", "success", "score", "steps",
                   "protective_stop", "images", "image_bytes", "seconds"]
-        writer = csv.DictWriter(f, fields, extrasaction="ignore")
+        writer = csv.DictWriter(f, fields, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
         for r in rows:
             writer.writerow(dict(r, protective_stop=(r["protective_stop"] or {}).get("limit", "")))

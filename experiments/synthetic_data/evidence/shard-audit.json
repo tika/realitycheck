@@ -1,0 +1,12 @@
+{
+  "episodes": 3,
+  "frames": 6,
+  "splits": {
+    "heldout-public": 3
+  },
+  "target_states": {
+    "lying": 3
+  },
+  "pack": "60b22acaa2deda6b93b18d8af04e178f62a7c561",
+  "generator": "3b1d444e53b0924812e8e1a86cc7839e94c3a45aafe08ec7f595240750ff2b35"
+}

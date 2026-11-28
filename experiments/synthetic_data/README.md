@@ -50,9 +50,9 @@ Set `RC_ENGINE_DIR` and `RC_KEYPOINT_SOURCE` as above. Use the credited workspac
 
 ```sh
 modal profile list
-modal run "$src/modal_fanout.py" --profile "$TEAM_MODAL_PROFILE" --split train --count 50 --shard-size 50
+MODAL_PROFILE="$TEAM_MODAL_PROFILE" modal run "$src/modal_fanout.py" --split train --count 50 --shard-size 50
 # After sizing the pilot, generate the production shards in the selected workspace.
-modal run "$src/modal_fanout.py" --profile "$TEAM_MODAL_PROFILE" --split train --count 25000 --shard-size 128
+MODAL_PROFILE="$TEAM_MODAL_PROFILE" modal run "$src/modal_fanout.py" --split train --count 25000 --shard-size 128
 modal volume ls joon-synthetic-starts --profile "$TEAM_MODAL_PROFILE"
 ```
 
