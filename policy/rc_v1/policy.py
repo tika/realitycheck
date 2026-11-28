@@ -113,6 +113,8 @@ PICTURE_PICK_RADIUS = 0.06   # metres: among several candidates, the one this cl
 POSE_SHIM = os.environ.get("RC_POSE_SHIM", "0") == "1"
 # After the wrist refine, an align stage over the refined pinch at hover height before the descent (RC_ALIGN_HOVER=0 off).
 ALIGN_HOVER = os.environ.get("RC_ALIGN_HOVER", "1") == "1"
+ALIGN_MIN_SHIFT = 0.015   # metres of refine before the align stage is used
+ALIGN_MIN_TURN = 0.17     # radians (10 deg) of jaw turn before it is used
 
 
 def weights_dir() -> Path:
@@ -688,11 +690,15 @@ class NataliePolicyV1(Policy):
             else:
                 full = pick_stages(self.kin, q, *self._pinch(goal, st.target))
                 stages = full[1:]
-                if ALIGN_HOVER:
-                    # The refine may have moved the pinch (20-53 mm) or turned the jaws: go over it at hover height
-                    # first, then straight down (descending from the old hover dove diagonally while twisting,
-                    # stack_30-2). Ends at once when the refine moved nothing.
+                self.kin.set_joints(q)
+                moved = float(np.linalg.norm(self.kin.grip_point(opening)[:2] - np.asarray(full[0].target, float)[:2]))
+                turned = float(np.arccos(np.clip(0.5 * (np.trace(self.kin.rotation().T @ full[0].rotation) - 1.0), -1.0, 1.0)))
+                if ALIGN_HOVER and (moved > ALIGN_MIN_SHIFT or turned > ALIGN_MIN_TURN):
+                    # The refine moved the pinch (20-53 mm) or turned the jaws: go over it at hover height first,
+                    # then straight down (descending from the old hover dove diagonally while twisting, stack_30-2).
+                    # Small corrections go straight down as before (an align there cost 5-12 steps a pick on tray).
                     align = [Stage("align", full[0].target, full[0].rotation, 1.0, full[0].limit, "reached")]
+                    st.notes.append(f"goal {st.gi}: align over the refined pinch ({moved * 1000:.0f} mm, {np.degrees(turned):.0f} deg)")
             st.grasp_rot = np.asarray(stages[0].rotation, float)
             st.grasp_point = np.asarray(stages[0].target, float)
             stages = align + stages
