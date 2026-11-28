@@ -62,3 +62,16 @@ The first eight starts exposed two bolt force stops in the initial M30 entry. Th
 `experiments.astra_act_pocket.combined:CombinedPolicy` runs the M30 public fixture controller, explicit M36 pocket controller and washer-on-bolt ACT student under one manifest. It shares the base detector between the nut controllers. The public washer-to-tray path releases with open fingers at 0.14 m. Final idle commands can be sent in groups of 16 once the controller has finished a task. The rest of the frozen team controller continues to use per-step feedback.
 
 The bundle splits `code/` from `weights/`. Keep the two `rc_v1` detector files, both nut checkpoints and the six ring/tray student files. The contestant SDK local self-test is `python scripts/selftest.py --weights /path/to/weights` from `code/`. The offline benchmark entry point in the experiment checkout is `python -m experiments.astra_act_pocket.panel combined 20800 4`. The task files come from the team's synthetic practice suite. The package contains the deployed policy and its dependencies on team code.
+
+## Combined policy evaluation
+
+Both policies ran from the same starts, with force stops enforced on organizer pack `b19c5a62`. Each panel used four repetitions per task. We used the competition weighting. The two public tasks contribute 25% together. Four locally authored stand-ins contribute the other 75%.
+
+| Panel | Weighted mean, team → combined | Completions | Protective stops | Policy calls |
+| --- | ---: | ---: | ---: | ---: |
+| Diagnostic | 20.31 → 45.72 | 5/24 → 13/24 | 4 → 1 | 20,094 → 9,862 |
+| Confirmation | 38.35 → 65.00 | 10/24 → 18/24 | 3 → 0 | 18,038 → 10,556 |
+
+The diagnostic panel (seeds 20800–20803) informed the washer release height. Confirmation used seeds 21020–21023, an M30 bolt for the washer and pair tasks, an M16 standing task and M30 stacking task. The packaged entry point passed ten local SDK checks. This evaluation exercised the actual camera-to-action policy and engine scoring in process. Organizer-only tasks and the official HTTP timing budget remain unmeasured.
+
+[Scores by family](combined-results.json) · [Per-episode measurements](combined-rollouts.jsonl)

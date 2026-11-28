@@ -1,0 +1,210 @@
+{
+  "engine": "b19c5a62",
+  "base_commit": "07c6646bf644ac14b48c8fea501fb747302f73b3",
+  "panels": {
+    "diagnostic": {
+      "team": {
+        "weighted_score": 20.309,
+        "complete": 5,
+        "stops": 4,
+        "calls": 20094,
+        "tasks": {
+          "bolt_and_nut_to_fixture": {
+            "mean_score": 26.4929,
+            "complete": 1,
+            "stops": 0,
+            "runs": 4,
+            "calls": 4095
+          },
+          "pair_24_36_any": {
+            "mean_score": 7.0991,
+            "complete": 0,
+            "stops": 1,
+            "runs": 4,
+            "calls": 3651
+          },
+          "ring_24": {
+            "mean_score": 36.7561,
+            "complete": 2,
+            "stops": 0,
+            "runs": 4,
+            "calls": 2680
+          },
+          "bolt_to_tray": {
+            "mean_score": 27.52,
+            "complete": 1,
+            "stops": 2,
+            "runs": 4,
+            "calls": 1728
+          },
+          "stand_24": {
+            "mean_score": 23.2986,
+            "complete": 1,
+            "stops": 0,
+            "runs": 4,
+            "calls": 3940
+          },
+          "stack_24": {
+            "mean_score": 5.1522,
+            "complete": 0,
+            "stops": 1,
+            "runs": 4,
+            "calls": 4000
+          }
+        }
+      },
+      "combined": {
+        "weighted_score": 45.7159,
+        "complete": 13,
+        "stops": 1,
+        "calls": 9862,
+        "tasks": {
+          "bolt_and_nut_to_fixture": {
+            "mean_score": 58.805,
+            "complete": 3,
+            "stops": 0,
+            "runs": 4,
+            "calls": 2980
+          },
+          "pair_24_36_any": {
+            "mean_score": 41.5482,
+            "complete": 2,
+            "stops": 0,
+            "runs": 4,
+            "calls": 2656
+          },
+          "ring_24": {
+            "mean_score": 83.4828,
+            "complete": 4,
+            "stops": 0,
+            "runs": 4,
+            "calls": 169
+          },
+          "bolt_to_tray": {
+            "mean_score": 76.6993,
+            "complete": 3,
+            "stops": 0,
+            "runs": 4,
+            "calls": 1021
+          },
+          "stand_24": {
+            "mean_score": 23.2986,
+            "complete": 1,
+            "stops": 0,
+            "runs": 4,
+            "calls": 850
+          },
+          "stack_24": {
+            "mean_score": 5.1522,
+            "complete": 0,
+            "stops": 1,
+            "runs": 4,
+            "calls": 2186
+          }
+        }
+      }
+    },
+    "confirmation": {
+      "team": {
+        "weighted_score": 38.354,
+        "complete": 10,
+        "stops": 3,
+        "calls": 18038,
+        "tasks": {
+          "bolt_and_nut_to_fixture": {
+            "mean_score": 42.0203,
+            "complete": 2,
+            "stops": 1,
+            "runs": 4,
+            "calls": 3045
+          },
+          "pair_30_36_any": {
+            "mean_score": 26.1246,
+            "complete": 1,
+            "stops": 0,
+            "runs": 4,
+            "calls": 4264
+          },
+          "ring_30": {
+            "mean_score": 44.5432,
+            "complete": 2,
+            "stops": 0,
+            "runs": 4,
+            "calls": 2713
+          },
+          "bolt_to_tray": {
+            "mean_score": 53.3846,
+            "complete": 2,
+            "stops": 2,
+            "runs": 4,
+            "calls": 714
+          },
+          "stand_16": {
+            "mean_score": 47.1214,
+            "complete": 2,
+            "stops": 0,
+            "runs": 4,
+            "calls": 3033
+          },
+          "stack_30": {
+            "mean_score": 23.162,
+            "complete": 1,
+            "stops": 0,
+            "runs": 4,
+            "calls": 4269
+          }
+        }
+      },
+      "combined": {
+        "weighted_score": 64.9964,
+        "complete": 18,
+        "stops": 0,
+        "calls": 10556,
+        "tasks": {
+          "bolt_and_nut_to_fixture": {
+            "mean_score": 76.2049,
+            "complete": 4,
+            "stops": 0,
+            "runs": 4,
+            "calls": 3126
+          },
+          "pair_30_36_any": {
+            "mean_score": 57.5376,
+            "complete": 3,
+            "stops": 0,
+            "runs": 4,
+            "calls": 3232
+          },
+          "ring_30": {
+            "mean_score": 99.9011,
+            "complete": 4,
+            "stops": 0,
+            "runs": 4,
+            "calls": 166
+          },
+          "bolt_to_tray": {
+            "mean_score": 102.1831,
+            "complete": 4,
+            "stops": 0,
+            "runs": 4,
+            "calls": 732
+          },
+          "stand_16": {
+            "mean_score": 47.1214,
+            "complete": 2,
+            "stops": 0,
+            "runs": 4,
+            "calls": 912
+          },
+          "stack_30": {
+            "mean_score": 23.162,
+            "complete": 1,
+            "stops": 0,
+            "runs": 4,
+            "calls": 2388
+          }
+        }
+      }
+    }
+  }
+}
