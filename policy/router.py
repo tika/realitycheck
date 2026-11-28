@@ -4,7 +4,7 @@ at its task family, decided from the instruction text only (rc_v1's parse_goals;
   family  instruction (parse_goals)                                         owners (ROUTES, measured below)
   ring    one goal: a washer onto / around a bolt (on == "bolt")            ring_act
   stand   one goal: a bolt standing on its head in the tray                 rc_v1
-  stack   a washer over a bore, then a bolt through it                      rc_v1
+  stack   a washer over a bore, then a bolt through it                      lean_stack
   m36     any goal puts an M36 nut in its pocket (pocket_36, pair_*_36)     rc_v1 (pocket_act ready)
   pair    a bolt into its bore and a nut into its pocket, both named by size  rc_v1
   tray    every goal is a part into the tray (no pose, no stack)            rc_v1
@@ -17,6 +17,8 @@ skipped, its families fall to the next owner):
   ring_act    jooncodex's ring ACT, policy/ring_act (c3d42e5); takes only what its own is_ring() accepts
   pocket_act  jooncodex's M36 pocket specialist, policy/pocket_act (661671d); takes only M36-nut goals
   stack_act   jooncodex's washer-then-bolt stack specialist, policy/stack_act (stack-83e402b)
+  stack_goal  its goal-view successor, policy/stack_goal (goal-stack-f215cd0)
+  lean_stack  its successor with leaning-bolt face scan, policy/lean_stack (lean-stack-da1ca2d)
 RC_ROUTER_TABLE="ring=ring_act>tika_v3,stack=tika_v3" overrides rows (testing only).
 
 Every delegate runs behind SafetyFilter (rc_v1 itself already moves through Mover): it may return a joint_delta
@@ -32,6 +34,7 @@ Weights (RC_WEIGHTS_DIR, /weights when judged):
   ring_act/{ring_act.pt, act.pt, wrist.pt, landmarks.npz, size.npz, inference.json}    ring_act
   pocket_act/m36_pose.pt                                                    pocket_act
   stack_act/stack_pose.npz                                                  stack_act
+  lean_stack/{m36_pose.pt, m30_pose.pt, stack_pose.npz, stack_goal.npz, face_scan.npz}   lean_stack
 VisionIKPolicyV3 uses the same 14-class YOLO11s-seg as rc_v1/part_seg.pt (sha256 891b8b1b), so it shares
 rc_v1's loaded model instead of a second copy.
 """
@@ -66,8 +69,9 @@ CATCHUP_MAX_STEPS = 60     # at most this many catch-up steps in a row (contact 
 #          24.9 / 59.0 (and 5.2 overall for rc_v1 3c5d42f): rc_v1 now, pocket_act kept as a ready delegate
 #   stand  tika_v3 cc68846 4/24 = 16.3, stack 0/8 = 1.7, pair 0/16 = 1.9: below rc_v1, so V3 owns nothing
 #   tray   tika_v3 92.2 vs rc_v1 3c5d42f 84.1 (900:920), level with rc_v1 cand-2048 (90.2): rc_v1
-#   stack  stack_act 1/16 = 9.9 on stack_24/30 0:8 vs rc_v1 3/16 = 14.4 (cand-2048 11.9): rc_v1
-ROUTES = {"ring": ("ring_act",), "stand": ("rc_v1",), "stack": ("rc_v1",), "tray": ("rc_v1",),
+#   stack  lean_stack (da1ca2d) 9/16 = 44.1 on stack_24/30 0:8 vs rc_v1 final-2048 13dd9b3 1/16 = 7.8 on the same
+#          starts, 0 stops (stack_act 83e402b: 1/16 = 9.9)
+ROUTES = {"ring": ("ring_act",), "stand": ("rc_v1",), "stack": ("lean_stack",), "tray": ("rc_v1",),
           "m36": ("rc_v1",), "pair": ("rc_v1",), "other": ("rc_v1",)}
 
 
