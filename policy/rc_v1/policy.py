@@ -86,6 +86,7 @@ BOLT_RELOOK_IDS = ("bolt_m16x50",)
 # keeps the position. RC_SURVEY=0 turns the whole layer off (the plain d1677d1 behaviour).
 SURVEY = os.environ.get("RC_SURVEY", "1") == "1"
 SURVEY_TILT_OBLIQUE = np.radians(24)   # extra tilt when the side camera cannot see the bolt
+SURVEY_RING = os.environ.get("RC_SURVEY_RING", "0") == "1"   # survey the washer of a ring goal too (off: speed)
 # After the wrist refine, an align stage over the refined pinch at hover height before the descent (RC_ALIGN_HOVER=0
 # off): natalie/audit-fixes 38b776f's fix, here so the survey's refined pinch is not reached by a diagonal dive.
 ALIGN_HOVER = os.environ.get("RC_ALIGN_HOVER", "1") == "1"
@@ -506,6 +507,10 @@ class NataliePolicyV1(Policy):
                 away = float(np.linalg.norm(self.kin.grip_point(opening) - self.home_point))
                 if left < SURVEY_MIN_STEPS_LEFT:   # a survey costs ~50-100 steps: not when the episode is nearly out
                     st.notes.append(f"goal {st.gi}: no survey ({left} steps left)")
+                elif goal["shape"] == "washer" and goal.get("on") == "bolt" and not SURVEY_RING:
+                    # ring_24/ring_30 0:8: the washer survey and its return home cost ~100 steps and ~20 points of
+                    # speed score on every success (105 -> 83), and the ring plan already lands 13 of 16.
+                    st.notes.append(f"goal {st.gi}: no survey (washer onto a standing bolt)")
                 elif away > 0.03:
                     # The return to the look pose timed out (public 926: then the survey and the next return timed
                     # out too, 600 steps): from an odd configuration act on the look estimate as before.
