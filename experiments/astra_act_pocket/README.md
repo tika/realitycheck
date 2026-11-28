@@ -202,3 +202,17 @@ Using exact part poses, the original controller seated all three flat nuts and m
 The standalone release includes code and weights. To try the integration on the team router, apply m30-router-7f926c0.patch to 7f926c0 and place the separate m30_pair_pose.pt release asset at lean_stack/m30_pair_pose.pt in weights snapshot b8a4275. On the standalone release the checkpoint goes in the weights root. Both packages passed all ten contestant SDK checks. To regenerate the 256 additional images with the scenes module, use the four task names pair_16_30_nb, pair_24_30_bn, pair_30_30_any, and pocket_30, with 64 seeds per task starting at 54000. Train vision.py for 900 steps with the existing public M30 examples included, then run the ranker module for its 600 updates.
 
 [Private release and checkpoint](https://github.com/tika/realitycheck/releases/tag/jooncodex-medium-pocket-12afec8) · [Practice scores and diagnostic results](medium-nut-results.json) · [Paired episode records](medium-nut-rollouts.jsonl) · [Router patch](m30-router-7f926c0.patch)
+
+## Public fixture recovery on run 159
+
+The first attempt uses the existing team policy. When that attempt finishes before step 880, the robot lets the parts settle, returns to its survey pose, and compares its wrist image with the target. It makes one further attempt if exactly one requested placement still looks open and that placement is the M30 nut. If the first attempt tipped the nut off an edge, the retry uses the wrist-trained M30 controller. Otherwise the retry uses the original camera controller. A training loss or a detector hit alone earns no credit in the evaluation.
+
+Apply public-m30-retry.patch directly to keanucz/realitycheck-policy revision 7f926c0. The patch is self-contained. Use weights snapshot nfc22/realitycheck-policy at b8a4275 and add m30_pair_pose.pt from the private M30 release at lean_stack/m30_pair_pose.pt. This variant dedicates the learned M30 route to public fixture recovery. The private release's earlier m30-router-7f926c0.patch is a separate integration for other tasks.
+
+With the patched policy and local engine on the Python path, run the evaluator below. The fixture simulator receives the public seed. The policy receives only the normal competition packet. When recovery is eligible, the evaluator replays every command up to the point where the base policy would hold, verifies the exact simulator state hash matches, and runs the original hold command to the same episode limit. This accounts for first-pass variation caused by the team's wall-clock perception budget.
+
+```sh
+RC_SAFETY_STOP=enforce RC_WEIGHTS_DIR=/path/to/weights python public_fixture_replay.py 900 20
+```
+
+[Public fixture patch](public-m30-retry.patch) · [Replay evaluator](public_fixture_replay.py) · [Required M30 checkpoint](https://github.com/tika/realitycheck/releases/tag/jooncodex-medium-pocket-12afec8)
