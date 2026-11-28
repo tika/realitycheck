@@ -56,3 +56,9 @@ The M30 vision model located the nut centre to a median 0.55 mm and the pocket t
 | Fresh | 25.76 mean, 1/4 complete, 0 stops | — | 42.52 mean, 2/4 complete, 0 stops |
 
 The first eight starts exposed two bolt force stops in the initial M30 entry. The gentle variant was selected on those starts. Seeds 19800–19803 were reserved for its separate matched comparison. [Per-start scores](public-rollouts.jsonl) include completion, steps and the protective-stop readings.
+
+## Combined candidate
+
+`experiments.astra_act_pocket.combined:CombinedPolicy` runs the M30 public fixture controller, explicit M36 pocket controller and washer-on-bolt ACT student under one manifest. It shares the base detector between the nut controllers. The public washer-to-tray path releases with open fingers at 0.14 m. Final idle commands can be sent in groups of 16 once the controller has finished a task. The rest of the frozen team controller continues to use per-step feedback.
+
+The bundle splits `code/` from `weights/`. Keep the two `rc_v1` detector files, both nut checkpoints and the six ring/tray student files. The contestant SDK local self-test is `python scripts/selftest.py --weights /path/to/weights` from `code/`. The offline benchmark entry point in the experiment checkout is `python -m experiments.astra_act_pocket.panel combined 20800 4`. The task files come from the team's synthetic practice suite. The package contains the deployed policy and its dependencies on team code.

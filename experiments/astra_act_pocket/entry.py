@@ -45,9 +45,12 @@ class PocketPolicy(NataliePolicyV1):
             return super().act(obs)
 
     def _act(self, st, obs):
-        action = self._run_goal(st, obs)
+        return self._pocket_step(st, obs, type(self), self.prototype)
+
+    def _pocket_step(self, st, obs, settings, prototype):
+        action = self._run_goal(st, obs, settings.matches_goal, prototype)
         if (
-            (not self.limit_first_bolt and not hasattr(st, "pocket"))
+            (not settings.limit_first_bolt and not hasattr(st, "pocket"))
             or st.phase in ("pocket_seating", "hold")
             or st.gi >= len(st.goals)
             or st.goals[st.gi]["shape"] != "bolt"
@@ -58,7 +61,7 @@ class PocketPolicy(NataliePolicyV1):
             getattr(st.target, "pose", None) != "lying"
             or mover is None
             or mover.done
-            or mover.stages[mover.i].name not in self.limited_stages
+            or mover.stages[mover.i].name not in settings.limited_stages
         ):
             return action
         # Limit the lead between commanded and measured joint positions near the fixture.
@@ -72,27 +75,27 @@ class PocketPolicy(NataliePolicyV1):
             self.kin.model, self.kin.data, jac, None, self.kin.model.body("tool0").id
         )
         speed = np.linalg.norm(jac[:, :6] @ (target - q)) / 0.05
-        if speed > self.max_lead_speed:
-            delta = q + (target - q) * self.max_lead_speed / speed - st.q_cmd
+        if speed > settings.max_lead_speed:
+            delta = q + (target - q) * settings.max_lead_speed / speed - st.q_cmd
             return {**action, "values": np.clip(delta, -0.05, 0.05).tolist()}
         return action
 
-    def _run_goal(self, st, obs):
+    def _run_goal(self, st, obs, matches_goal, prototype):
         if st.phase == "plan":
             goals = [g for g in parse_goals(obs.get("instruction", "")) if supported(g)]
-            if any(self.matches_goal(g) for g in goals):
+            if any(matches_goal(g) for g in goals):
                 if not any(g.get("ordered") for g in goals):
-                    goals.sort(key=lambda g: not self.matches_goal(g))
+                    goals.sort(key=lambda g: not matches_goal(g))
                 st.goals = goals
                 st.mover = Mover(self.kin)
                 st.phase = "look"
-        if st.phase in ("look", "go_look") and self.matches_goal(st.goals[st.gi]):
+        if st.phase in ("look", "go_look") and matches_goal(st.goals[st.gi]):
             q = np.asarray(obs["proprio"]["joint_pos"])
             if st.phase == "go_look":
                 action = st.mover.action(q, obs["proprio"]["gripper"], st.q_cmd)
                 if action is not None:
                     return self._out(action)
-            st.pocket = copy.copy(self.prototype)
+            st.pocket = copy.copy(prototype)
             st.pocket.reset()
             st.pocket.command = st.q_cmd.copy()
             st.phase = "pocket_seating"
