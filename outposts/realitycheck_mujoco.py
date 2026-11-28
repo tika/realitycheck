@@ -13,8 +13,8 @@ from modal_devin import Worker
 # CPU sandboxes render with OSMesa. Set OUTPOST_SESSION_GPU (e.g. "L4") at deploy time
 # to reserve a GPU per session for MUJOCO_GL=egl rendering.
 SESSION_GPU = os.environ.get("OUTPOST_SESSION_GPU") or None
-if SESSION_GPU and not re.fullmatch(r"[A-Za-z0-9-]+(:[1-9][0-9]*)?", SESSION_GPU):
-    raise ValueError(f"Invalid OUTPOST_SESSION_GPU={SESSION_GPU!r}; expected e.g. 'L4' or 'H100:2'")
+if SESSION_GPU and not re.fullmatch(r"[A-Za-z0-9-]+!?(:[1-9][0-9]*)?", SESSION_GPU):
+    raise ValueError(f"Invalid OUTPOST_SESSION_GPU={SESSION_GPU!r}; expected e.g. 'L4', 'H100!' or 'H100:2'")
 # Forward the deploy-time value: the hosted function re-imports this module without the deploy shell env.
 session_env = {"OUTPOST_SESSION_GPU": SESSION_GPU} if SESSION_GPU else None
 
