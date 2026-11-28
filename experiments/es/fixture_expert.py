@@ -27,6 +27,7 @@ PARAMS = {
     "lean_along": (0.012, 0.01),
     "lay_dist": (0.12, 0.02),
     "lay_z": (0.03, 0.01),
+    "nut_lay_z": (0.045, 0.01),
 }
 NAMES = list(PARAMS)
 INIT = np.array([v[0] for v in PARAMS.values()])
@@ -150,8 +151,37 @@ class FixtureExpert:
         yield from arm.move(up - 0.10 * r, R1, 1.0, tol=0.01, timeout=80)
 
     # ----------------------------------------------------------------- nut
+    def _nut_lay_down(self):
+        """Nut on its edge: pinch across its thickness, roll the hand so the nut is flat, set it down clear of the fixture."""
+        env, arm, p = self.env, self.arm, self.p
+        self.stage = "nut_regrasp"
+        pos, rot = env.part_pose("nut")
+        c0 = arm.nearest_close(unit(np.array([rot[0, 2], rot[1, 2], 0.0])))
+        gz = max(pos[2] + p["nut_z"], MIN_TIP_Z) + OPEN_TIP_DEPTH
+        hover = np.r_[pos[:2], gz + p["hover"]]
+        for c in (c0, -c0):
+            R0 = down_frame(c)
+            yield from turn(arm, hover, R0, 1.0, n=int(p["turn_n"]))
+            yield from arm.move(hover, R0, 1.0, timeout=60)
+            if np.linalg.norm(arm.pos - hover) < 0.02:
+                break
+        yield from arm.move(np.r_[pos[:2], gz], R0, 1.0)
+        yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, p["close_steps"])
+        yield from arm.move(np.r_[pos[:2], p["lift"]], R0, 0.0)
+        fx = np.mean([np.array(st.xy, dtype=float) for st in env.seats.values()], axis=0)
+        drop = pos[:2] + p["lay_dist"] * unit(np.r_[pos[:2] - fx, 0.0])[:2]
+        r = unit(np.r_[drop - self.base_xy, 0.0])
+        Rv = frame(np.cross(UP, r), UP)  # fingers close vertically, approach horizontal and outward
+        yield from turn(arm, np.r_[drop, p["lift"]], Rv, 0.0, n=int(p["turn_n"]))
+        yield from arm.move(np.r_[drop, p["nut_lay_z"]], Rv, 0.0, tol=0.006, timeout=120)
+        yield from arm.hold(arm.pos, Rv, 1.0, p["release_steps"])
+        yield from arm.move(arm.pos - 0.08 * r, Rv, 1.0, tol=0.01, timeout=60)
+        yield from arm.move(np.r_[arm.pos[:2], p["lift"]], Rv, 1.0, tol=0.01, timeout=80)
+
     def _nut(self):
         env, arm, p = self.env, self.arm, self.p
+        if abs(env.part_pose("nut")[1][2, 2]) < 0.5:
+            yield from self._nut_lay_down()
         self.stage = "nut_grasp"
         pos, rot = env.part_pose("nut")
         flat = unit(np.array([rot[0, 0], rot[1, 0], 0.0]))  # body x is a flat normal
