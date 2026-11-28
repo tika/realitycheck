@@ -1,0 +1,691 @@
+{
+  "previous_private_release": "b1c6158",
+  "router": "7f926c0",
+  "router_weights": "b8a4275",
+  "safety": "enforce",
+  "training": {
+    "public_fixture": 320,
+    "mixed_additional": 256,
+    "total": 576
+  },
+  "standalone_sha256": "b804633144fec648077ed1cb7e9116df9d110ea86c2a1d2cca272b57faba0574",
+  "checkpoint_sha256": "04310e940e948c7bf27d03f254002f7084bb9e9559eab7d4ac05ee8a8c471e83",
+  "tips_with_true_pose": {
+    "diagnose-oracle": {
+      "n": 6,
+      "completed": 3,
+      "stops": 0,
+      "mean": 41.3796
+    },
+    "tip-high": {
+      "n": 6,
+      "completed": 4,
+      "stops": 0,
+      "mean": 53.9973
+    },
+    "tip-high_stand_off": {
+      "n": 6,
+      "completed": 6,
+      "stops": 0,
+      "mean": 80.5565
+    },
+    "tip-short": {
+      "n": 6,
+      "completed": 3,
+      "stops": 0,
+      "mean": 41.3139
+    },
+    "tip-stand_off": {
+      "n": 6,
+      "completed": 6,
+      "stops": 0,
+      "mean": 81.6212
+    }
+  },
+  "practice_scores": {
+    "development": {
+      "all": {
+        "previous": {
+          "n": 16,
+          "completed": 4,
+          "stops": 1,
+          "mean": 25.2586
+        },
+        "candidate": {
+          "n": 16,
+          "completed": 12,
+          "stops": 0,
+          "mean": 59.2963
+        }
+      },
+      "pair_16_30_nb": {
+        "previous": {
+          "n": 4,
+          "completed": 0,
+          "stops": 0,
+          "mean": 5.3148
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 1,
+          "stops": 0,
+          "mean": 25.4673
+        }
+      },
+      "pair_24_30_bn": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 1,
+          "mean": 23.341
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 55.8948
+        }
+      },
+      "pair_30_30_any": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 0,
+          "mean": 25.315
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 4,
+          "stops": 0,
+          "mean": 73.6068
+        }
+      },
+      "pocket_30": {
+        "previous": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 47.0636
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 4,
+          "stops": 0,
+          "mean": 82.2164
+        }
+      }
+    },
+    "development_base_wrist": {
+      "all": {
+        "previous": {
+          "n": 16,
+          "completed": 4,
+          "stops": 1,
+          "mean": 25.2586
+        },
+        "candidate": {
+          "n": 16,
+          "completed": 9,
+          "stops": 0,
+          "mean": 44.7399
+        }
+      },
+      "pair_16_30_nb": {
+        "previous": {
+          "n": 4,
+          "completed": 0,
+          "stops": 0,
+          "mean": 5.3148
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 1,
+          "stops": 0,
+          "mean": 25.1888
+        }
+      },
+      "pair_24_30_bn": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 1,
+          "mean": 23.341
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 55.671
+        }
+      },
+      "pair_30_30_any": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 0,
+          "mean": 25.315
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 57.2079
+        }
+      },
+      "pocket_30": {
+        "previous": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 47.0636
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 40.8918
+        }
+      }
+    },
+    "development_offset_only": {
+      "all": {
+        "previous": {
+          "n": 16,
+          "completed": 9,
+          "stops": 0,
+          "mean": 44.7399
+        },
+        "candidate": {
+          "n": 16,
+          "completed": 8,
+          "stops": 0,
+          "mean": 40.7913
+        }
+      },
+      "pair_16_30_nb": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 0,
+          "mean": 25.1888
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 1,
+          "stops": 0,
+          "mean": 25.4942
+        }
+      },
+      "pair_24_30_bn": {
+        "previous": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 55.671
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 40.0843
+        }
+      },
+      "pair_30_30_any": {
+        "previous": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 57.2079
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 56.728
+        }
+      },
+      "pocket_30": {
+        "previous": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 40.8918
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 40.8587
+        }
+      }
+    },
+    "development_extra_push": {
+      "all": {
+        "previous": {
+          "n": 16,
+          "completed": 9,
+          "stops": 0,
+          "mean": 44.7399
+        },
+        "candidate": {
+          "n": 16,
+          "completed": 9,
+          "stops": 0,
+          "mean": 44.7515
+        }
+      },
+      "pair_16_30_nb": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 0,
+          "mean": 25.1888
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 1,
+          "stops": 0,
+          "mean": 25.1888
+        }
+      },
+      "pair_24_30_bn": {
+        "previous": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 55.671
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 55.671
+        }
+      },
+      "pair_30_30_any": {
+        "previous": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 57.2079
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 57.2079
+        }
+      },
+      "pocket_30": {
+        "previous": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 40.8918
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 40.9385
+        }
+      }
+    },
+    "standalone_holdout": {
+      "all": {
+        "previous": {
+          "n": 24,
+          "completed": 6,
+          "stops": 0,
+          "mean": 24.6177
+        },
+        "candidate": {
+          "n": 24,
+          "completed": 12,
+          "stops": 0,
+          "mean": 41.8871
+        }
+      },
+      "pair_16_30_any": {
+        "previous": {
+          "n": 6,
+          "completed": 1,
+          "stops": 0,
+          "mean": 17.8444
+        },
+        "candidate": {
+          "n": 6,
+          "completed": 2,
+          "stops": 0,
+          "mean": 30.7136
+        }
+      },
+      "pair_24_30_nb": {
+        "previous": {
+          "n": 6,
+          "completed": 1,
+          "stops": 0,
+          "mean": 16.6399
+        },
+        "candidate": {
+          "n": 6,
+          "completed": 2,
+          "stops": 0,
+          "mean": 30.594
+        }
+      },
+      "pair_30_30_bn": {
+        "previous": {
+          "n": 6,
+          "completed": 0,
+          "stops": 0,
+          "mean": 4.1965
+        },
+        "candidate": {
+          "n": 6,
+          "completed": 2,
+          "stops": 0,
+          "mean": 25.4729
+        }
+      },
+      "pocket_30": {
+        "previous": {
+          "n": 6,
+          "completed": 4,
+          "stops": 0,
+          "mean": 59.7901
+        },
+        "candidate": {
+          "n": 6,
+          "completed": 6,
+          "stops": 0,
+          "mean": 80.7679
+        }
+      }
+    },
+    "standalone_holdout_base_wrist": {
+      "all": {
+        "previous": {
+          "n": 24,
+          "completed": 6,
+          "stops": 0,
+          "mean": 24.6177
+        },
+        "candidate": {
+          "n": 24,
+          "completed": 12,
+          "stops": 1,
+          "mean": 42.6177
+        }
+      },
+      "pair_16_30_any": {
+        "previous": {
+          "n": 6,
+          "completed": 1,
+          "stops": 0,
+          "mean": 17.8444
+        },
+        "candidate": {
+          "n": 6,
+          "completed": 3,
+          "stops": 0,
+          "mean": 41.8737
+        }
+      },
+      "pair_24_30_nb": {
+        "previous": {
+          "n": 6,
+          "completed": 1,
+          "stops": 0,
+          "mean": 16.6399
+        },
+        "candidate": {
+          "n": 6,
+          "completed": 2,
+          "stops": 0,
+          "mean": 30.7654
+        }
+      },
+      "pair_30_30_bn": {
+        "previous": {
+          "n": 6,
+          "completed": 0,
+          "stops": 0,
+          "mean": 4.1965
+        },
+        "candidate": {
+          "n": 6,
+          "completed": 2,
+          "stops": 1,
+          "mean": 25.7495
+        }
+      },
+      "pocket_30": {
+        "previous": {
+          "n": 6,
+          "completed": 4,
+          "stops": 0,
+          "mean": 59.7901
+        },
+        "candidate": {
+          "n": 6,
+          "completed": 5,
+          "stops": 0,
+          "mean": 72.0823
+        }
+      }
+    },
+    "router_fresh": {
+      "all": {
+        "previous": {
+          "n": 16,
+          "completed": 8,
+          "stops": 0,
+          "mean": 41.1795
+        },
+        "candidate": {
+          "n": 16,
+          "completed": 10,
+          "stops": 0,
+          "mean": 50.7859
+        }
+      },
+      "pair_16_30_nb": {
+        "previous": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 40.1916
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 42.5128
+        }
+      },
+      "pair_24_30_any": {
+        "previous": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 58.4459
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 41.995
+        }
+      },
+      "pair_30_30_bn": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 0,
+          "mean": 23.5711
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 55.1122
+        }
+      },
+      "pocket_30": {
+        "previous": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 42.5096
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 63.5236
+        }
+      }
+    },
+    "router_fresh_base_wrist": {
+      "all": {
+        "previous": {
+          "n": 16,
+          "completed": 8,
+          "stops": 0,
+          "mean": 41.1795
+        },
+        "candidate": {
+          "n": 16,
+          "completed": 6,
+          "stops": 0,
+          "mean": 31.5058
+        }
+      },
+      "pair_16_30_nb": {
+        "previous": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 40.1916
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 1,
+          "stops": 0,
+          "mean": 23.4893
+        }
+      },
+      "pair_24_30_any": {
+        "previous": {
+          "n": 4,
+          "completed": 3,
+          "stops": 0,
+          "mean": 58.4459
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 41.9766
+        }
+      },
+      "pair_30_30_bn": {
+        "previous": {
+          "n": 4,
+          "completed": 1,
+          "stops": 0,
+          "mean": 23.5711
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 39.1261
+        }
+      },
+      "pocket_30": {
+        "previous": {
+          "n": 4,
+          "completed": 2,
+          "stops": 0,
+          "mean": 42.5096
+        },
+        "candidate": {
+          "n": 4,
+          "completed": 1,
+          "stops": 0,
+          "mean": 21.4311
+        }
+      }
+    },
+    "router_pair_16_30": {
+      "all": {
+        "previous": {
+          "n": 8,
+          "completed": 2,
+          "stops": 0,
+          "mean": 23.4154
+        },
+        "candidate": {
+          "n": 8,
+          "completed": 2,
+          "stops": 0,
+          "mean": 24.177
+        }
+      },
+      "pair_16_30_any": {
+        "previous": {
+          "n": 8,
+          "completed": 2,
+          "stops": 0,
+          "mean": 23.4154
+        },
+        "candidate": {
+          "n": 8,
+          "completed": 2,
+          "stops": 0,
+          "mean": 24.177
+        }
+      }
+    }
+  },
+  "vision_checks": {
+    "base": [
+      {
+        "set": "m30-check",
+        "n": 32,
+        "pick_median_mm": 1.29,
+        "seat_median_mm": 2.83,
+        "pick_within_5mm": 28,
+        "seat_within_5mm": 30
+      },
+      {
+        "set": "check",
+        "n": 48,
+        "pick_median_mm": 0.55,
+        "seat_median_mm": 1.9,
+        "pick_within_5mm": 48,
+        "seat_within_5mm": 44
+      }
+    ],
+    "new": [
+      {
+        "set": "m30-check",
+        "n": 32,
+        "pick_median_mm": 0.69,
+        "seat_median_mm": 2.49,
+        "pick_within_5mm": 32,
+        "seat_within_5mm": 26
+      },
+      {
+        "set": "check",
+        "n": 48,
+        "pick_median_mm": 0.65,
+        "seat_median_mm": 2.25,
+        "pick_within_5mm": 48,
+        "seat_within_5mm": 41
+      }
+    ]
+  }
+}

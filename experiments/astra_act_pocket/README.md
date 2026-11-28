@@ -183,3 +183,22 @@ The standalone follow-up ZIP adds Natalie's one-line detection identity fix to a
 ### M24 descent experiment
 
 A separate 31-start test compared ae63018 with a 6 mm higher M24 release, with and without a 0.09 m/s limit on the commanded lead during final descent. On 23 diagnostic starts, raising the release alone removed three force stops and cost one assembly completion. Adding the descent limit removed the same three stops while preserving all 11 completions. On eight separate regression starts, both changes preserved the four baseline completions. Mean scores with the combined change moved from 41.61 to 41.70 on the diagnostic starts and from 45.04 to 44.87 on the regression starts. The public-facing score effect remains uncertain. The detection-fix release uses the original motion. [Matched results](m24-descent-results.json)
+
+## M30 nut placement on the judged router
+
+The M30 specialist identifies the nut and pocket from the wrist image. Its vision model used 320 wrist images from the public fixture task and 256 new images of M30 pockets and bolt-and-nut pairs. Target positions from the simulator provided training labels. At evaluation the policy follows the competition observation API. The goal-image reader on the team router still chooses the goals and their order. When it selects an explicitly sized M30 nut and matching pocket, the specialist takes over for that goal. It leaves an additional 20 mm of space before lowering the gripper to tip an edge-standing nut.
+
+| Local simulator comparison | Previous mean | Candidate mean | Completions | Protective stops |
+| --- | ---: | ---: | ---: | ---: |
+| Standalone vs b1c6158, 16 development starts | 25.26 | 59.30 | 4 → 12 | 1 → 0 |
+| Packaged standalone vs b1c6158, 24 held-out starts | 24.62 | 41.89 | 6 → 12 | 0 → 0 |
+| Team router 7f926c0, 16 fresh starts | 41.18 | 50.79 | 8 → 10 | 0 → 0 |
+| Same team router, 8 M16-bolt/M30-nut starts | 23.42 | 24.18 | 2 → 2 | 0 → 0 |
+
+All comparisons use the same initial scene for each pair of policies, enforce force stops, and average task scores within the indicated panel. The fresh router panel consists of four starts each for M16/M30 nut first, M30/M30 bolt first, M24/M30 either order, and M30 nut alone. The M24/M30 variant lost one completion, and M30/M30 gained two. Across the 16 starts the candidate gained four successes and lost two. The eight additional M16/M30 starts used the either-order variant. These M30-specific panels do not estimate the full weighted leaderboard. Keanu reported the team's official judged result for the unmodified router, run 159, as 58.54.
+
+Using exact part poses, the original controller seated all three flat nuts and missed all three edge-standing nuts. Moving the starting point 20 mm back solved all six diagnostic starts. With camera observations on the standalone development panel, using that adjustment with the old model cost one completion. Training the mixed-scene model as well raised completions to 12. Allowing a second push with the original geometry produced the same nine completions as the first wrist specialist. On 32 held-out paired wrist images, the new model located 32 nuts within 5 mm, up from 28. Pocket centres within 5 mm fell from 30 to 26.
+
+The standalone release includes code and weights. To try the integration on the team router, apply m30-router-7f926c0.patch to 7f926c0 and place the separate m30_pair_pose.pt release asset at lean_stack/m30_pair_pose.pt in weights snapshot b8a4275. On the standalone release the checkpoint goes in the weights root. Both packages passed all ten contestant SDK checks. To regenerate the 256 additional images with the scenes module, use the four task names pair_16_30_nb, pair_24_30_bn, pair_30_30_any, and pocket_30, with 64 seeds per task starting at 54000. Train vision.py for 900 steps with the existing public M30 examples included, then run the ranker module for its 600 updates.
+
+[Private release and checkpoint](https://github.com/tika/realitycheck/releases/tag/jooncodex-medium-pocket-12afec8) · [Practice scores and diagnostic results](medium-nut-results.json) · [Paired episode records](medium-nut-rollouts.jsonl) · [Router patch](m30-router-7f926c0.patch)
