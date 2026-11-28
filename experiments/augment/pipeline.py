@@ -59,9 +59,13 @@ class Job:
             raise ValueError("Variants must be positive and seeds nonnegative")
         if self.preset is not None and self.preset not in PRESETS:
             raise ValueError(f"Unknown preset: {self.preset}")
+        if self.preset is not None and self.variant != 1:
+            raise ValueError("Fixed presets support only one variant per episode")
 
 
 def jobs(episodes, variants, seed, preset=None, shake=False):
+    if variants is None:
+        variants = 1 if preset is not None else 3
     if variants < 1 or not episodes or len(set(episodes)) != len(episodes):
         raise ValueError("Request unique training episode IDs and at least one variant")
     return [Job(episode, variant, seed, preset, shake) for episode in episodes for variant in range(1, variants + 1)]
@@ -415,7 +419,7 @@ def main():
     parser.add_argument("--source", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--episodes", type=int, nargs="+", required=True)
-    parser.add_argument("--variants", type=int, default=3)
+    parser.add_argument("--variants", type=int, help="Variants per episode (default: 3, or 1 with a preset)")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--preset", choices=PRESETS)

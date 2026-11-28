@@ -1,10 +1,12 @@
 import base64
 from contextlib import redirect_stderr, redirect_stdout
+import fcntl
 import hashlib
 import io
 import json
 import os
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -66,6 +68,8 @@ class FluxEditTests(unittest.TestCase):
             uploaded = []
 
             def request(url, **kwargs):
+                if url == "https://example.invalid/result.jpg":
+                    return io.BytesIO(sample_image())
                 if url.full_url == flux3_edit.ENDPOINT:
                     body = json.loads(url.data)
                     uploaded.append(base64.b64decode(body["images"][0]))
@@ -89,7 +93,6 @@ class FluxEditTests(unittest.TestCase):
             with (
                 patch.dict(os.environ, {"BFL_API_KEY": "test-only"}),
                 patch.object(flux3_edit.urllib.request, "build_opener") as opener,
-                patch.object(flux3_edit.urllib.request, "urlopen", side_effect=lambda *a, **kw: io.BytesIO(sample_image())),
                 patch.object(flux3_edit.time, "sleep"),
                 redirect_stdout(io.StringIO()),
             ):
@@ -101,6 +104,9 @@ class FluxEditTests(unittest.TestCase):
                 self.assertNotEqual(first["job_id"], second["job_id"])
                 sources[0].write_bytes(uploaded[0])
                 run("0")
+                self.assertEqual(len(uploaded), 2)
+                run("0", "--source-license", "Corrected provenance")
+                self.assertEqual({row["source_license"] for row in labels()}, {"Corrected provenance"})
                 self.assertEqual(len(uploaded), 2)
                 with self.assertRaisesRegex(SystemExit, "exceeds --max-usd"):
                     run("0", "--resolution", "1k")
@@ -126,13 +132,26 @@ class FluxEditTests(unittest.TestCase):
         with patch.object(flux3_edit.urllib.request, "build_opener") as opener:
             for url in ("http://api.bfl.ai/poll", "https://api.bfl.ai.example.invalid/poll", "https://example.invalid/poll"):
                 with self.subTest(url=url):
-                    with self.assertRaisesRegex(ValueError, "HTTPS API allowlist"):
+                    with self.assertRaisesRegex(ValueError, "HTTPS"):
                         flux3_edit.call(url, "test-only")
-                    with self.assertRaisesRegex(ValueError, "HTTPS API allowlist"):
+                    with self.assertRaisesRegex(ValueError, "HTTPS"):
                         handler.redirect_request(request, None, 302, "Found", {}, url)
             opener.assert_not_called()
         safe = handler.redirect_request(request, None, 302, "Found", {}, "https://api.eu1.bfl.ai/poll")
         self.assertEqual(safe.get_header("X-key"), "test-only")
+
+    def test_download_redirects_must_stay_https(self):
+        original = "https://example.invalid/image"
+        with patch.object(flux3_edit.urllib.request, "build_opener") as opener:
+            opener.return_value.open.return_value = io.BytesIO(sample_image())
+            flux3_edit.download_image(original)
+            handler, = opener.call_args.args
+            request = flux3_edit.urllib.request.Request(original)
+            with self.assertRaisesRegex(ValueError, "HTTPS"):
+                handler.redirect_request(request, None, 302, "Found", {}, "http://example.invalid/image")
+            redirect = handler.redirect_request(request, None, 302, "Found", {}, "https://cdn.example.invalid/image")
+            self.assertFalse(redirect.has_header("X-key"))
+            opener.return_value.open.assert_called_once_with(original, timeout=60)
 
     def test_invalid_download_resumes_accepted_task_without_resubmitting(self):
         with TemporaryDirectory() as temp:
@@ -151,7 +170,7 @@ class FluxEditTests(unittest.TestCase):
             ):
                 with self.assertRaisesRegex(ValueError, "decodable"):
                     flux3_edit.main(args)
-                state, = out.iterdir()
+                state, = out.glob("*.task.json")
                 self.assertEqual(json.loads(state.read_text()), task)
                 flux3_edit.main([*args, "--max-usd", "0"])
                 submit.assert_called_once()
@@ -160,6 +179,52 @@ class FluxEditTests(unittest.TestCase):
             self.assertEqual(row["task_id"], "accepted")
             self.assertFalse(state.exists())
             self.assertTrue((out / row["file"]).is_file())
+
+    def test_terminal_failure_requires_an_explicit_budgeted_retry(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "input.jpg"
+            source.write_bytes(b"mock source")
+            out = root / "output"
+            args = [str(source), "--out", str(out), "--run", "--loose", "1", "--seated", "0", "--holes", "3"]
+            poll_url = "https://api.us1.bfl.ai/poll"
+            submitted = []
+
+            def call(url, key, body=None):
+                if url == flux3_edit.ENDPOINT:
+                    with (out / ".flux-edit.lock").open("a") as second_lock:
+                        with self.assertRaises(BlockingIOError):
+                            fcntl.flock(second_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    submitted.append(len(submitted) + 1)
+                    return {"id": str(submitted[-1]), "polling_url": poll_url}
+                self.assertEqual(url, poll_url)
+                if len(submitted) == 1:
+                    return {"status": "Error"}
+                return {"status": "Ready", "result": {"sample": "https://example.invalid/image"}}
+
+            with (
+                patch.dict(os.environ, {"BFL_API_KEY": "test-only"}),
+                patch.object(flux3_edit, "call", side_effect=call),
+                patch.object(flux3_edit, "download_image", return_value=sample_image()),
+                patch.object(flux3_edit.time, "sleep"),
+                redirect_stdout(io.StringIO()),
+            ):
+                with patch.dict(sys.modules, {"PIL": None}):
+                    with self.assertRaises(ImportError):
+                        flux3_edit.main(args)
+                self.assertEqual(submitted, [])
+                with self.assertRaises(flux3_edit.TerminalFailure):
+                    flux3_edit.main(args)
+                failed, = out.glob("*.failed.json")
+                self.assertEqual(json.loads(failed.read_text()), {"id": "1", "status": "Error"})
+                flux3_edit.main(args)
+                with self.assertRaisesRegex(SystemExit, "exceeds --max-usd"):
+                    flux3_edit.main([*args, "--retry-failed", "--max-usd", "0"])
+                self.assertEqual(submitted, [1])
+                flux3_edit.main([*args, "--retry-failed", "--max-usd", "0.05"])
+                self.assertEqual(submitted, [1, 2])
+                row, = flux3_edit.read_rows(out / "labels.jsonl")
+                self.assertEqual(row["task_id"], "2")
 
     def test_bundle_loader_rejects_tampered_images(self):
         with TemporaryDirectory() as temp:

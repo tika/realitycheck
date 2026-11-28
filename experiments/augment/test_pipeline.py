@@ -15,6 +15,14 @@ from experiments.augment.verify_pilot import check_video
 
 
 class AugmentationTests(unittest.TestCase):
+    def test_fixed_presets_default_to_one_and_reject_extra_variants(self):
+        self.assertEqual([job.variant for job in jobs([3], None, 42)], [1, 2, 3])
+        self.assertEqual([job.variant for job in jobs([3], None, 42, preset="fixture_tint")], [1])
+        with self.assertRaisesRegex(ValueError, "only one variant"):
+            jobs([3], 2, 42, preset="light_bright")
+        with self.assertRaisesRegex(ValueError, "only one variant"):
+            Job(3, 2, preset="light_dark")
+
     def test_verifier_checks_each_presentation_timestamp(self):
         report = {
             "streams": [{"width": WIDTH, "height": HEIGHT, "avg_frame_rate": "20/1", "start_time": "0", "time_base": "1/1000"}],

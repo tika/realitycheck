@@ -51,7 +51,7 @@ def run_job(spec):
 
 
 @app.local_entrypoint()
-def main(episodes: str, output_dir: str, variants: int = 3, seed: int = 0, preset: str = "", shake: bool = False):
+def main(episodes: str, output_dir: str, variants: int | None = None, seed: int = 0, preset: str = "", shake: bool = False):
     planned = plan(episodes, variants, seed, preset or None, shake)
     workers = set()
     for path, worker in run_job.map((asdict(job), output_dir) for job in planned):
@@ -63,7 +63,7 @@ def main(episodes: str, output_dir: str, variants: int = 3, seed: int = 0, prese
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--episodes", required=True)
-    parser.add_argument("--variants", type=int, default=3)
+    parser.add_argument("--variants", type=int, help="Variants per episode (default: 3, or 1 with a preset)")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--preset", choices=PRESETS)
     parser.add_argument("--shake", action="store_true")
