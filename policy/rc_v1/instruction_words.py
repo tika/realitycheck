@@ -279,6 +279,10 @@ _MM_SIZE_RE = re.compile(
     r"\b(\d{2})(?:\s*|-)(?:mm|millimetres?|millimeters?)\b",
     re.IGNORECASE,
 )
+_MM_SIZE_LEGACY_RE = re.compile(          # before the '24-millimetre' fix (normalise(legacy=True))
+    r"\b(\d{2})\s*(?:mm|millimetres?|millimeters?)\b",
+    re.IGNORECASE,
+)
 _POST_SEAT_SIZE_RE = re.compile(
     r"\b(?:(?:circular|round|hex|hexagonal)\s+)?(bore|hole|pocket)\s+for\s+(?:(?:an?|the)\s+)?([mM]\d{2})\b",
     re.IGNORECASE,
@@ -462,7 +466,7 @@ def _strip_polite(text: str) -> str:
     return text
 
 
-def _normalise_metric_sizes(text: str) -> str:
+def _normalise_metric_sizes(text: str, legacy: bool = False) -> str:
     def _fix_mx(m: re.Match[str]) -> str:
         size = int(m.group(2))
         if size not in VALID_KIT_SIZES:
@@ -476,7 +480,7 @@ def _normalise_metric_sizes(text: str) -> str:
         return f"M{size}"
 
     text = _SPACED_MX_RE.sub(_fix_mx, text)
-    return _MM_SIZE_RE.sub(_fix_mm, text)
+    return (_MM_SIZE_LEGACY_RE if legacy else _MM_SIZE_RE).sub(_fix_mm, text)
 
 
 def _normalise_vocab(text: str) -> str:
@@ -655,23 +659,23 @@ def _fix_typos(text: str) -> str:
     return _WORD_RE.sub(repl, text)
 
 
-def normalise(text: str) -> str:
+def normalise(text: str, legacy: bool = False) -> str:
     """Rewrite an instruction into phrasing ref/instructions.py understands.
 
     Instructions already in ref/instructions.py's vocabulary and structure
     (including every 'source': 'pack' case in out/cases.json) are returned
-    byte-for-byte unchanged.
+    byte-for-byte unchanged. legacy=True: as before the typo and '24-millimetre' fixes.
     """
     if not text or not text.strip():
         return text
 
-    if TYPO_FIX:
+    if TYPO_FIX and not legacy:
         text = _fix_typos(text)
     out = _strip_negations(text)
     if not out:
         return out
     out = _strip_polite(out)
-    out = _normalise_metric_sizes(out)
+    out = _normalise_metric_sizes(out, legacy)
     out = _normalise_vocab(out)
     out = _normalise_pose_and_stack(out)
     out = _rewrite_passive(out)

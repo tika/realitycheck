@@ -40,6 +40,24 @@ def _shape(word: str) -> str:
 # clear conflict (a nut, a tray or a pocket named for a stack; a bore named for a ring) blocks it.
 # RC_PARSE_CANONICAL=0 turns this off (the clause parse only, as before).
 CANONICAL = os.environ.get("RC_PARSE_CANONICAL", "1") == "1"
+# RC_PARSE_STACK_EVIDENCE=0: a wording that names a washer, a bolt and a bore (any synonym) is parsed exactly as
+# before all of this (48f4640: no stack evidence, no typo or '24-millimetre' fix, no through-the-washer seat, no
+# side-note fallback), so every stack wording keeps its old goals and its old owner and inner plan in lean_stack.
+STACK_EVIDENCE = os.environ.get("RC_PARSE_STACK_EVIDENCE", "0") == "1"
+_STACK_WORDS_RE = (re.compile(r"\b(?:washers?|rings?|spacers?|shims?)\b"),
+                   re.compile(r"\b(?:bolts?|screws?|fasteners?|studs?)\b"),
+                   re.compile(r"\b(?:bores?|holes?|openings?|sockets?|boreholes?)\b"))
+
+
+def stack_like(text: str) -> bool:
+    """The words (typos read as their word) name a washer, a bolt and a bore: the stack's vocabulary."""
+    try:
+        from .instruction_words import _fix_typos
+        text = _fix_typos(text)
+    except Exception:
+        pass
+    t = text.lower()
+    return all(p.search(t) for p in _STACK_WORDS_RE)
 
 _SIDE_NOTE_RE = re.compile(
     r"(?:(?:[,;]\s*|\s+(?:and|but|while)\s+|^|(?<=[.!?])\s*)(?:(?:please|kindly|and|but|while)\s+)?"
@@ -199,13 +217,14 @@ def parse_goals(text: str) -> list[dict]:
     except ImportError:  # run as a plain file (tools that load this module by path)
         normalise = None
     raw = text
+    legacy = not STACK_EVIDENCE and stack_like(raw)
     if normalise is not None:
         try:
-            text = normalise(text)
+            text = normalise(text, legacy=True) if legacy else normalise(text)
         except Exception:
             pass
-    goals = _parse_clauses(text)
-    if CANONICAL:
+    goals = _parse_clauses(text, legacy)
+    if CANONICAL and not legacy:
         try:
             found = canonical(raw)
         except Exception:
@@ -232,7 +251,7 @@ def parse_goals(text: str) -> list[dict]:
     return goals
 
 
-def _parse_clauses(text: str) -> list[dict]:
+def _parse_clauses(text: str, legacy: bool = False) -> list[dict]:
     t = " " + text.lower().replace(",", " ,") + " "
     ordered = bool(re.search(r"\bthen\b|\bfirst\b|\bbefore\b|\bafter\b", t))
     # Spatial conditions name the tray or the robot, which are not targets: pull them out first.
@@ -292,7 +311,7 @@ def _parse_clauses(text: str) -> list[dict]:
             prev = goals[i - 1]
             if prev["shape"] == "washer" and prev["seat"] == "hole":
                 g.update(seat="hole", on="washer", seat_mm=prev.get("seat_mm"))
-        if i and g["seat"] is None and g["on"] == "washer" and g["shape"] == "bolt":
+        if not legacy and i and g["seat"] is None and g["on"] == "washer" and g["shape"] == "bolt":
             prev = goals[i - 1]   # "...then thread the M24 bolt through the washer": the washer's bore
             if prev["shape"] == "washer" and prev["seat"] == "hole":
                 g.update(seat="hole", seat_mm=g.get("seat_mm") or prev.get("seat_mm"))
