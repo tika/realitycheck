@@ -1,0 +1,37 @@
+{
+  "task": "bolt_to_tray",
+  "seed": 2,
+  "mode": "astra",
+  "steps": 102,
+  "seconds": 5.1,
+  "success": true,
+  "score": 110.56393348524385,
+  "quality": 1.0,
+  "goals": {
+    "bolt": {
+      "seat": "tray",
+      "met": true,
+      "pose_ok": true,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    }
+  },
+  "violations": [],
+  "pixels": {
+    "bolt": {
+      "camera": "right",
+      "uv": [
+        121,
+        261
+      ]
+    }
+  },
+  "selected_world": {
+    "bolt": [
+      0.6276264035908558,
+      -0.3942581205890898,
+      0.01960259890363744
+    ]
+  }
+}

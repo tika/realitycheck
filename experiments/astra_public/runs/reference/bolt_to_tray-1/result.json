@@ -1,0 +1,23 @@
+{
+  "task": "bolt_to_tray",
+  "seed": 1,
+  "mode": "reference",
+  "steps": 104,
+  "seconds": 5.2,
+  "success": true,
+  "score": 110.28378972354788,
+  "quality": 1.0,
+  "goals": {
+    "washer": {
+      "seat": "tray",
+      "met": true,
+      "pose_ok": true,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    }
+  },
+  "violations": [],
+  "pixels": {},
+  "selected_world": {}
+}
