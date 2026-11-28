@@ -29,4 +29,4 @@ Authorized teammates who need the reviewed images (8 edits, with the two wrist e
 python experiments/flux_edit/flux3_edit.py right.jpg wrist.jpg --loose 1 2 --seated 0 1 --holes 3
 ```
 
-This prints the plan without reading the images or contacting BFL. A paid run requires `--run`, `BFL_API_KEY` in the execution environment, and permission to send the inputs. Generated labels are unverified until reviewed; the archived labels record the exact prompts and verified layouts from the pilot.
+This prints an upper-bound estimate without reading the images or contacting BFL. A paid run requires `--run`, `BFL_API_KEY` in the execution environment, and permission to send the inputs. It applies `--max-usd` only to jobs without a matching generated label and image in the output folder. Generated labels are unverified until reviewed; the archived labels record the exact prompts and verified layouts from the pilot.
