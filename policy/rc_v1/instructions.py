@@ -49,6 +49,12 @@ _SIDE_NOTE_RE = re.compile(
     r"(?!\s+(?:it|them)\b)[^.;!?,]*")
 _DECOY_SENTENCE_RE = re.compile(r"(?:^|(?<=[.;!?]))[^.;!?]*\b(?:is|are)\s+(?:a|an|the|just)?\s*(?:decoys?|distractors?)\b"
                                 r"[^.;!?]*")
+# "...; the washer stays on the table", "while the M16 bolt remains where it is": a part that is to stay put
+_STAYS_RE = re.compile(r"(?:[,;]\s*|\s+(?:and|but|while|whereas)\s+|^|(?<=[.!?])\s*)"
+                       r"(?:(?:the|a|all|every|other|small|smaller|large|larger|m\d{2}(?:x\d+)?)\s+){0,4}"
+                       r"(?:bolts?|nuts?|washers?|parts?|rest|clutter|everything(?: else)?|others?)\s+"
+                       r"(?:stays?|remains?|must stay|should stay|is to stay|are to stay)\s+(?:on the table|where (?:it|they) "
+                       r"(?:is|are|lies|lie)|put|untouched|still|in place|on the bench)\b[^.;!?,]*")
 _HOLE = r"\b(?:bores?|holes?)\b"
 _STACK_THROUGH_RE = re.compile(r"\bthrough\b")
 _ONTO_RE = re.compile(r"\b(?:around|round|onto|over|on|atop|on top of|encircl\w*|down)\b")
@@ -67,6 +73,7 @@ def _evidence_text(text: str) -> str:
     """Lower-case, normalised words with the decoy side notes cut."""
     t = " ".join(text.lower().split())
     t = _DECOY_SENTENCE_RE.sub(" ", t)
+    t = _STAYS_RE.sub(" ", t)
     t = _SIDE_NOTE_RE.sub(" ", t)
     return " " + " ".join(t.split()) + " "
 
@@ -105,7 +112,14 @@ def canonical(text: str) -> tuple[str, str] | None:
     if washer and bolt and hole and not (nut or tray or pocket):
         together = has(r"\b(?:bolt and (?:the )?washer|washer and (?:the )?bolt)\b.*\b(?:together|stack\w*|assembl\w*)\b"
                        r"|\b(?:together|stack\w*|assembl\w*)\b.*\b(?:bolt and (?:the )?washer|washer and (?:the )?bolt)\b")
-        if _STACK_THROUGH_RE.search(t) or together:
+        # the washer is put on the bore ("washer ... over / on / atop ... the M24 bore", "cover the bore with
+        # the washer"), and the bolt goes through the washer ("through it / the washer / its centre / the middle")
+        washer_on_bore = has(r"\bwashers?\b[^.;,]*?\b(?:over|on|onto|atop|above|across|on top of|upon|concentric\w*)"
+                             r"\b[^.;,]*?\b(?:bores?|holes?)\b"
+                             r"|\b(?:bores?|holes?)\b[^.;,]*?\bwith (?:the |a )?washer\b")
+        through_washer = has(r"\bthrough\s+(?:the\s+|a\s+)?(?:washers?\b|it\b|its\b|middle\b|cent(?:re|er)\b|"
+                             r"hole in the washer\b|washer's\b)")
+        if (washer_on_bore and through_washer) or together:
             sizes = _sizes(t, r"(?:hex\s+)?(?:bores?|holes?)\b") or _sizes(t, r"(?:hex\s+)?bolts?\b")
             sizes = [s for s in sizes if s != 33]
             if sizes and len(set(sizes)) == 1:

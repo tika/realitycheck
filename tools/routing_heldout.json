@@ -1,72 +1,314 @@
 [
- ["stack", "Place the washer on the M24 bore and push the M24 bolt through it."],
- ["stack", "Put the washer over the M30 hole, then slide the M30 bolt down through the washer into the hole."],
- ["stack", "Lay the M33 washer flat on top of the M24 bore. Afterwards, insert the M24 bolt so it passes through the washer."],
- ["stack", "Center the washer on the 30 mm bore and then drop the 30 mm bolt through the washer's centre hole."],
- ["stack", "First, position the washer above the M24 bore. Second, guide the M24 bolt through the washer into the bore."],
- ["stack", "Assemble the stack: washer over the M30 bore first, then the M30 bolt through it."],
- ["stack", "Seat the washer over the matching bore and pass the bolt through it into the bore."],
- ["stack", "Stack the washer on the M24 bore and insert the bolt through it."],
- ["stack", "Put the washer on the bore, then put the bolt through the washer."],
- ["stack", "The washer goes over the M30 bore, and the M30 bolt goes through the washer."],
- ["stack", "Cover the M24 bore with the washer, then insert the M24 bolt through the washer."],
- ["stack", "Centre the washer over the M24 bore, then insert the M24 bolt through it, leaving the M16 bolt where it is."],
- ["stack", "Centre the washer over the M30 bore, then insert the M30 bolt through it. Do not touch the M16 bolt."],
- ["stack", "Centre the washer over the M24 bore, then insert the standing M24 bolt through it."],
- ["stack", "Centre the washer over the M30 bore, then insert the upright M30 bolt through it."],
- ["stack", "Centre the washer over the M24 bore, then insert the M24 bolt, which is lying on the table, through it."],
- ["stack", "Centre the washer over the M30 bore, then pick up the leaning M30 bolt and insert it through the washer."],
- ["stack", "Centre the washer over the M24 bore, then insert the M24 bolt through it so that the bolt stands upright."],
- ["stack", "Place the washer over the M24 bore; then pick up the M24 bolt and lower it through the washer into the bore."],
- ["stack", "Pick up the washer and centre it over the M30 bore. Then pick up the M30 bolt and insert it through the washer."],
- ["stack", "Centre the ring over the M24 bore, then insert the M24 bolt through it."],
- ["stack", "Centre the spacer over the M30 bore, then insert the M30 bolt through it."],
- ["stack", "Center the washer over the bore sized for the M24 bolt, then push that bolt through it."],
- ["stack", "Put the M33 washer over the bore that matches the M30 bolt, then insert the M30 bolt through the washer."],
- ["stack", "Lay the washer over the M24 bore, then insert the M24 bolt head-up through it."],
- ["stack", "With the washer centred over the M30 bore, insert the M30 bolt through it."],
- ["stack", "Insert the M24 bolt through the washer, with the washer centred over the M24 bore."],
- ["stack", "Thread the M30 bolt through the washer after you have centred the washer over the M30 bore."],
- ["stack", "Get the washer onto the M24 bore and the M24 bolt through it."],
- ["stack", "Washer over the M30 bore, then the M30 bolt through it."],
- ["stack", "Centre the washer over the M24 bore and insert the bolt through it, keeping the bolt vertical."],
- ["stack", "Centre the washer over the M24 bore, then insert the M24 bolt through it; all other parts stay put."],
- ["stack", "Centre the washer over the M30 bore, then insert the M30 bolt through it, but not the M16 bolt."],
- ["stack", "Centre the washer over the M24 bore, then insert the M24 bolt through it while the M16 bolt stays on the table."],
- ["stack", "Centre the washer over the M30 bore then insert the M30 bolt through it"],
- ["stack", "centre the washer over the m24 bore, then insert the m24 bolt through it."],
- ["stack", "CENTRE THE WASHER OVER THE M30 BORE, THEN INSERT THE M30 BOLT THROUGH IT."],
- ["stack", "Centre the washer over the M24 bore, and then insert the M24 bolt through the washer and into the bore."],
- ["stack", "Place the washer concentrically over the M30 bore, then insert the M30 bolt through it."],
- ["stack", "Centre the washer over the M24 bore, then insert the M24 bolt through it. Each part must end up in the fixture."],
- ["ring", "Slide the washer down over the standing M24 bolt."],
- ["ring", "Put the M33 washer onto the upright M30 bolt so it rests on the bolt head."],
- ["ring", "Place the washer around the M24 bolt that is standing on its head."],
- ["ring", "Drop the washer over the vertical M30 bolt, leaving the M16 bolt alone."],
- ["ring", "Thread the M33 washer onto the standing M24 bolt."],
- ["ring", "Lower the washer around the standing M30 bolt until it sits on the head."],
- ["ring", "Fit the washer over the M24 bolt, which is standing upright."],
- ["ring", "Encircle the standing M30 bolt with the M33 washer."],
- ["ring", "Place the M33 washer around the standing M24 bolt. Do not move the M16 bolt."],
- ["ring", "Place the M33 washer around the standing M30 bolt without knocking it over."],
- ["stand", "Stand the M16 bolt upright on its head in the tray."],
- ["stand", "Place the M24 bolt in the tray so that it stands on its head."],
- ["stand", "Put the M30 bolt into the tray, head down, standing upright."],
- ["stand", "Set the M16 bolt on its head inside the tray."],
- ["stand", "Make the M24 bolt stand on its head inside the tray."],
- ["stand", "Inside the tray, stand the M30 bolt on its head."],
- ["stand", "Stand the M16 bolt on its head inside the tray, leaving the other bolts alone."],
- ["stand", "Stand the M24 bolt on its head inside the tray. Do not touch the M30 bolt."],
- ["tray", "Put the standing M16 bolt in the tray."],
- ["tray", "Move the M24 bolt that is standing up into the tray."],
- ["tray", "Place the leaning M30 bolt in the tray."],
- ["tray", "Place the nut m24, which is on its edge, in the tray."],
- ["tray", "Pick up the washer and drop it in the tray."],
- ["tray", "Put the M33 washer in the tray, leaving the M24 bolt standing."],
- ["pair", "Insert the M16 bolt into its bore, then seat the M24 nut in its pocket, leaving the washer alone."],
- ["pair", "Seat the M30 nut in its pocket and insert the M24 bolt into its bore."],
- ["bore", "Insert the M24 bolt into its matching bore; the washer stays on the table."],
- ["bore", "Insert the M30 bolt through the opening into its matching bore."],
- ["pocket", "Seat the M24 nut in its matching pocket, leaving the washer and bolts alone."],
- ["other", "Do not put the washer over the M24 bore."]
+[
+"stack",
+"Place the washer on the M24 bore and push the M24 bolt through it."
+],
+[
+"stack",
+"Put the washer over the M30 hole, then slide the M30 bolt down through the washer into the hole."
+],
+[
+"stack",
+"Lay the M33 washer flat on top of the M24 bore. Afterwards, insert the M24 bolt so it passes through the washer."
+],
+[
+"stack",
+"Center the washer on the 30 mm bore and then drop the 30 mm bolt through the washer's centre hole."
+],
+[
+"stack",
+"First, position the washer above the M24 bore. Second, guide the M24 bolt through the washer into the bore."
+],
+[
+"stack",
+"Assemble the stack: washer over the M30 bore first, then the M30 bolt through it."
+],
+[
+"stack",
+"Seat the washer over the matching bore and pass the bolt through it into the bore."
+],
+[
+"stack",
+"Stack the washer on the M24 bore and insert the bolt through it."
+],
+[
+"stack",
+"Put the washer on the bore, then put the bolt through the washer."
+],
+[
+"stack",
+"The washer goes over the M30 bore, and the M30 bolt goes through the washer."
+],
+[
+"stack",
+"Cover the M24 bore with the washer, then insert the M24 bolt through the washer."
+],
+[
+"stack",
+"Centre the washer over the M24 bore, then insert the M24 bolt through it, leaving the M16 bolt where it is."
+],
+[
+"stack",
+"Centre the washer over the M30 bore, then insert the M30 bolt through it. Do not touch the M16 bolt."
+],
+[
+"stack",
+"Centre the washer over the M24 bore, then insert the standing M24 bolt through it."
+],
+[
+"stack",
+"Centre the washer over the M30 bore, then insert the upright M30 bolt through it."
+],
+[
+"stack",
+"Centre the washer over the M24 bore, then insert the M24 bolt, which is lying on the table, through it."
+],
+[
+"stack",
+"Centre the washer over the M30 bore, then pick up the leaning M30 bolt and insert it through the washer."
+],
+[
+"stack",
+"Centre the washer over the M24 bore, then insert the M24 bolt through it so that the bolt stands upright."
+],
+[
+"stack",
+"Place the washer over the M24 bore; then pick up the M24 bolt and lower it through the washer into the bore."
+],
+[
+"stack",
+"Pick up the washer and centre it over the M30 bore. Then pick up the M30 bolt and insert it through the washer."
+],
+[
+"stack",
+"Centre the ring over the M24 bore, then insert the M24 bolt through it."
+],
+[
+"stack",
+"Centre the spacer over the M30 bore, then insert the M30 bolt through it."
+],
+[
+"stack",
+"Center the washer over the bore sized for the M24 bolt, then push that bolt through it."
+],
+[
+"stack",
+"Put the M33 washer over the bore that matches the M30 bolt, then insert the M30 bolt through the washer."
+],
+[
+"stack",
+"Lay the washer over the M24 bore, then insert the M24 bolt head-up through it."
+],
+[
+"stack",
+"With the washer centred over the M30 bore, insert the M30 bolt through it."
+],
+[
+"stack",
+"Insert the M24 bolt through the washer, with the washer centred over the M24 bore."
+],
+[
+"stack",
+"Thread the M30 bolt through the washer after you have centred the washer over the M30 bore."
+],
+[
+"stack",
+"Get the washer onto the M24 bore and the M24 bolt through it."
+],
+[
+"stack",
+"Washer over the M30 bore, then the M30 bolt through it."
+],
+[
+"stack",
+"Centre the washer over the M24 bore and insert the bolt through it, keeping the bolt vertical."
+],
+[
+"stack",
+"Centre the washer over the M24 bore, then insert the M24 bolt through it; all other parts stay put."
+],
+[
+"stack",
+"Centre the washer over the M30 bore, then insert the M30 bolt through it, but not the M16 bolt."
+],
+[
+"stack",
+"Centre the washer over the M24 bore, then insert the M24 bolt through it while the M16 bolt stays on the table."
+],
+[
+"stack",
+"Centre the washer over the M30 bore then insert the M30 bolt through it"
+],
+[
+"stack",
+"centre the washer over the m24 bore, then insert the m24 bolt through it."
+],
+[
+"stack",
+"CENTRE THE WASHER OVER THE M30 BORE, THEN INSERT THE M30 BOLT THROUGH IT."
+],
+[
+"stack",
+"Centre the washer over the M24 bore, and then insert the M24 bolt through the washer and into the bore."
+],
+[
+"stack",
+"Place the washer concentrically over the M30 bore, then insert the M30 bolt through it."
+],
+[
+"stack",
+"Centre the washer over the M24 bore, then insert the M24 bolt through it. Each part must end up in the fixture."
+],
+[
+"ring",
+"Slide the washer down over the standing M24 bolt."
+],
+[
+"ring",
+"Put the M33 washer onto the upright M30 bolt so it rests on the bolt head."
+],
+[
+"ring",
+"Place the washer around the M24 bolt that is standing on its head."
+],
+[
+"ring",
+"Drop the washer over the vertical M30 bolt, leaving the M16 bolt alone."
+],
+[
+"ring",
+"Thread the M33 washer onto the standing M24 bolt."
+],
+[
+"ring",
+"Lower the washer around the standing M30 bolt until it sits on the head."
+],
+[
+"ring",
+"Fit the washer over the M24 bolt, which is standing upright."
+],
+[
+"ring",
+"Encircle the standing M30 bolt with the M33 washer."
+],
+[
+"ring",
+"Place the M33 washer around the standing M24 bolt. Do not move the M16 bolt."
+],
+[
+"ring",
+"Place the M33 washer around the standing M30 bolt without knocking it over."
+],
+[
+"stand",
+"Stand the M16 bolt upright on its head in the tray."
+],
+[
+"stand",
+"Place the M24 bolt in the tray so that it stands on its head."
+],
+[
+"stand",
+"Put the M30 bolt into the tray, head down, standing upright."
+],
+[
+"stand",
+"Set the M16 bolt on its head inside the tray."
+],
+[
+"stand",
+"Make the M24 bolt stand on its head inside the tray."
+],
+[
+"stand",
+"Inside the tray, stand the M30 bolt on its head."
+],
+[
+"stand",
+"Stand the M16 bolt on its head inside the tray, leaving the other bolts alone."
+],
+[
+"stand",
+"Stand the M24 bolt on its head inside the tray. Do not touch the M30 bolt."
+],
+[
+"tray",
+"Put the standing M16 bolt in the tray."
+],
+[
+"tray",
+"Move the M24 bolt that is standing up into the tray."
+],
+[
+"tray",
+"Place the leaning M30 bolt in the tray."
+],
+[
+"tray",
+"Place the nut m24, which is on its edge, in the tray."
+],
+[
+"tray",
+"Pick up the washer and drop it in the tray."
+],
+[
+"tray",
+"Put the M33 washer in the tray, leaving the M24 bolt standing."
+],
+[
+"pair",
+"Insert the M16 bolt into its bore, then seat the M24 nut in its pocket, leaving the washer alone."
+],
+[
+"pair",
+"Seat the M30 nut in its pocket and insert the M24 bolt into its bore."
+],
+[
+"bore",
+"Insert the M24 bolt into its matching bore; the washer stays on the table."
+],
+[
+"bore",
+"Insert the M30 bolt through the opening into its matching bore."
+],
+[
+"pocket",
+"Seat the M24 nut in its matching pocket, leaving the washer and bolts alone."
+],
+[
+"other",
+"Do not put the washer over the M24 bore."
+],
+[
+"bore",
+"Insert the M24 bolt through the opening into its bore; the washer stays on the table."
+],
+[
+"bore",
+"Push the M30 bolt through the hole in the block into its matching bore, leaving the washer alone."
+],
+[
+"other",
+"Put the washer in the tray, then push the M24 bolt into its bore."
+],
+[
+"ring",
+"Slide the washer over the standing M24 bolt; do not put it in the bore."
+],
+[
+"bore",
+"Do not put the washer over the M24 bore; insert the M24 bolt into its bore."
+],
+[
+"tray",
+"Drop the washer in the bin and leave the M24 bolt standing in its bore."
+],
+[
+"pair",
+"Insert the M24 bolt into its bore and seat the M30 nut in its pocket; the washer stays on the table."
+],
+[
+"stand",
+"Stand the M24 bolt on its head in the tray, not through the washer."
+]
 ]
