@@ -99,6 +99,7 @@ def _seat_world_center(seat_id: str, fixture_pose: FixturePose2D) -> np.ndarray 
 
 
 class VLAPolicy(Policy):
+    USE_OVERLAYS = True
     """Offline schema v3 Point-VLA + pi0.7 policy with GoalGraph and IK stall fallback."""
 
     def __init__(self) -> None:
@@ -500,7 +501,7 @@ class VLAPolicy(Policy):
             GoalItem(
                 part_cls=node.part_cls,
                 seat_id=node.seat_id or "tray",
-                hint_xy=node.part_hint_xy,
+                part_hint_xy=node.part_hint_xy,
             )
         ]
         fb.goal_idx = 0
@@ -622,7 +623,7 @@ class VLAPolicy(Policy):
             red_boxes=red_boxes,
             green_boxes=green_boxes,
             jitter=False,
-            drop_overlay=False,
+            drop_overlay=not self.USE_OVERLAYS,
         )
 
         # Build optimal-conditioning pi0.7 prompt
@@ -699,3 +700,9 @@ class VLAPolicy(Policy):
         self._last_step_key = key
         self._last_action = out
         return out
+
+
+class VLAPolicyNoOverlay(VLAPolicy):
+    """Ablation: same policy without Point-VLA red/green boxes on the live views."""
+
+    USE_OVERLAYS = False

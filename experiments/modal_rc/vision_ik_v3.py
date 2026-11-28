@@ -268,6 +268,7 @@ class VisionIKPolicyV3(Policy):
         place_pad_pos: np.ndarray,
         q_cur: np.ndarray,
         x_up: bool = True,
+        relaxed: bool = False,
     ) -> tuple[np.ndarray, np.ndarray, float, np.ndarray] | None:
         """Solve collision-free horizontal-approach IK pair (hover & place) for a vertical bolt.
 
@@ -279,7 +280,8 @@ class VisionIKPolicyV3(Policy):
         best_res: tuple[np.ndarray, np.ndarray, float, np.ndarray] | None = None
         best_cost = 1e9
 
-        for deg in range(-180, 180, 20):
+        pe_tol, re_tol, wz_min = (0.022, 0.18, 0.065) if relaxed else (0.012, 0.10, 0.090)
+        for deg in range(-180, 180, 10 if relaxed else 20):
             yaw = math.radians(deg)
             R = _horizontal_bolt_rot(yaw, x_up=x_up)
             z_dir = R[:, 2]
@@ -291,15 +293,15 @@ class VisionIKPolicyV3(Policy):
                 q_h2, pe_h2, re_h2 = self._solve_ik_bounded(ee_hover, R, HOME_Q, q_pref=q_cur, max_iters=70)
                 if pe_h2 + 0.1 * re_h2 < pe_h + 0.1 * re_h:
                     q_h, pe_h, re_h = q_h2, pe_h2, re_h2
-            if pe_h > 0.012 or re_h > 0.10:
+            if pe_h > pe_tol or re_h > re_tol:
                 continue
 
             q_p, pe_p, re_p = self._solve_ik_bounded(ee_place, R, q_h, q_pref=q_h, max_iters=70)
-            if pe_p > 0.012 or re_p > 0.10:
+            if pe_p > pe_tol or re_p > re_tol:
                 continue
 
             min_wz = min(self.kin.min_wrist_height(q_h), self.kin.min_wrist_height(q_p))
-            if min_wz < TABLE_Z + 0.090:
+            if min_wz < TABLE_Z + wz_min:
                 continue
 
             dist = float(np.linalg.norm(q_h - q_cur))
@@ -778,12 +780,19 @@ class VisionIKPolicyV3(Policy):
                 place_pad_z = TABLE_Z + FIXTURE_TRAY_FLOOR_Z + dist_to_head_bottom + 0.004
                 hover_pad_z = place_pad_z + 0.095
 
-                res = self._solve_horizontal_bolt_pair(
-                    np.array([sx, sy, hover_pad_z], dtype=np.float64),
-                    np.array([sx, sy, place_pad_z], dtype=np.float64),
-                    q_cur,
-                    x_up=x_up_for_head_down,
-                )
+                res = None
+                for relaxed in (False, True):
+                    res = self._solve_horizontal_bolt_pair(
+                        np.array([sx, sy, hover_pad_z], dtype=np.float64),
+                        np.array([sx, sy, place_pad_z], dtype=np.float64),
+                        q_cur,
+                        x_up=x_up_for_head_down,
+                        relaxed=relaxed,
+                    )
+                    if res is not None:
+                        break
+                if res is None:
+                    print(f"[v3] stand-in-tray: no horizontal IK at tray ({sx:.3f},{sy:.3f}) x_up={x_up_for_head_down}", flush=True)
                 if res is not None:
                     q_h, q_p, _, R_horiz = res
                     ee_place = np.array([sx, sy, place_pad_z], dtype=np.float64) - CLOSED_PAD_OFFSET * R_horiz[:, 2]

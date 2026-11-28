@@ -11,6 +11,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+import modal
+
 from modal_rc.common import HF_SECRET, WORKSPACE_DIR, app, image, volume
 
 BENCH_DIR = Path(WORKSPACE_DIR) / "benchmarks"
@@ -26,7 +28,7 @@ def _encode_jpeg_b64(rgb, quality: int = 90) -> str:
 
 @app.function(
     image=image,
-    gpu="L4",
+    gpu=["L4", "A10G", "L40S"],
     volumes={WORKSPACE_DIR: volume},
     secrets=[HF_SECRET],
     timeout=1800,
@@ -226,6 +228,44 @@ def run_six_task_benchmark(
     return summary
 
 
+JUDGED_IMAGE_REF = (
+    "ghcr.io/lucasucal/rc-policy@sha256:"
+    "2f1c2229eb45fd94bba7bdaf0bee623246d96f2664f24396ff41adc872842f99"
+)
+_ROOT = Path(__file__).resolve().parent.parent
+vla_bench_image = (
+    modal.Image.from_registry(JUDGED_IMAGE_REF)
+    .dockerfile_commands("USER root")
+    .entrypoint([])
+    .env(
+        {
+            "MUJOCO_GL": "egl",
+            "NVIDIA_DRIVER_CAPABILITIES": "all",
+            "HF_HOME": f"{WORKSPACE_DIR}/hf-cache",
+            "YOLO_CONFIG_DIR": "/tmp/ultralytics",
+            "PYTHONPATH": "/opt/rc:/root",
+            "PYTHONUNBUFFERED": "1",
+            "TOKENIZERS_PARALLELISM": "false",
+        }
+    )
+    .add_local_dir(str(_ROOT / "engine" / "rc_engine"), remote_path="/opt/rc/rc_engine")
+    .add_local_dir(str(_ROOT / "starter" / "rc_sdk" / "rc_sdk"), remote_path="/opt/rc/rc_sdk")
+    .add_local_dir(str(_ROOT / "modal_rc"), remote_path="/opt/rc/modal_rc")
+)
+
+
+@app.function(
+    image=vla_bench_image,
+    gpu=["L40S", "A100-40GB", "L4"],
+    volumes={WORKSPACE_DIR: volume},
+    secrets=[HF_SECRET],
+    timeout=3600,
+)
+def run_six_task_benchmark_vla(**kwargs: Any) -> dict[str, Any]:
+    """Same benchmark on the judged image (torch + lerobot) for VLA policies."""
+    return run_six_task_benchmark.local(**kwargs)
+
+
 @app.local_entrypoint()
 def bench6_main(
     run_name: str = "natalie_v1_bench6",
@@ -236,9 +276,11 @@ def bench6_main(
     git_repo: str = "https://github.com/snowcodeer/realitycheck-policy.git",
     git_rev: str = "2fcc0893164f693313305f42f430bf84da1f877b",
     seeds: str = "200,201,202,203",
+    vla: bool = False,
 ) -> None:
     seed_list = [int(s.strip()) for s in seeds.split(",") if s.strip()]
-    res = run_six_task_benchmark.remote(
+    fn = run_six_task_benchmark_vla if vla else run_six_task_benchmark
+    res = fn.remote(
         run_name=run_name,
         entry_point=entry_point,
         weights_dir=weights_dir,

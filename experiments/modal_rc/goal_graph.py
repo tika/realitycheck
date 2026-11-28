@@ -594,12 +594,23 @@ def build_goal_graph(
         nodes.sort(key=_stack_sort_key)
 
     # 4. Instruction-based fallback if goal views were occluded/empty
+    # The instruction is authoritative for washer-onto-bolt: goal-view 3D of an elevated washer is unreliable.
+    onto_bolt_missing = hints["mentions_onto_bolt"] and not any(n.on_part_cls and not n.seat_id for n in nodes)
+    if onto_bolt_missing:
+        nodes = []
     if not nodes:
         off_parts = [
             p for p in (movable_cur or cur_parts)
             if p.cls_name in TASK_PART_CLASSES and not _is_on_fixture(fixture_pose, p.pos[:2], margin=0.015)
         ]
         off_bolts = [p for p in off_parts if PART_SPECS[p.cls_name]["kind"] == "bolt"]
+        if onto_bolt_missing:
+            off_bolts = [
+                p for p in cur_parts
+                if PART_SPECS.get(p.cls_name, {}).get("kind") == "bolt"
+                and not _is_on_fixture(fixture_pose, p.pos[:2], margin=0.015)
+            ]
+            off_bolts.sort(key=lambda p: (not p.standing, -float(p.pos[2])))
         off_nuts = [p for p in off_parts if PART_SPECS[p.cls_name]["kind"] == "nut"]
         off_washers = [p for p in off_parts if PART_SPECS[p.cls_name]["kind"] == "washer"]
 

@@ -71,7 +71,7 @@ def _write_mp4(frames: list[Any], out_path: Path, fps: int = 20) -> None:
     container.close()
 
 
-@app.function(image=image, gpu="L4", volumes={WORKSPACE_DIR: volume}, timeout=1800)
+@app.function(image=image, gpu=["L4", "A10G", "L40S"], volumes={WORKSPACE_DIR: volume}, timeout=1800)
 def eval_policy_run(
     run_name: str,
     entry_point: str,
