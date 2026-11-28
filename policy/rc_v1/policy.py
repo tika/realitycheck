@@ -28,6 +28,7 @@ from . import hidden_ring as hr
 from . import hidden_stack as hk
 from . import hidden_stand as hs
 from . import insert_plan as ip
+from . import lay_flat as lf
 from .fixture import (bolt_insert_stages, bolt_pinch, nut_grasp_axis, nut_place_stages, seat_for,
                       washer_over_hole_stages)
 from .geometry import CELL, fixture_to_world, keypoint_local3, seat_local
@@ -45,6 +46,10 @@ CLASSICAL_FALLBACK = True   # no network detection of the wanted part: use the c
 # The classical detector may overrule the network's size label. Off: with the metric size check it dropped
 # correct detections (fixture 932: the M16 bolt vetoed, 72.3 -> 7.5). RC_CLASSICAL_VETO=1 turns it on.
 CLASSICAL_VETO = os.environ.get("RC_CLASSICAL_VETO", "0") == "1"
+# Lay-flat regrasp (lay_flat.py): a leaning/standing bolt whose hidden-pattern plan declines (stand it on its head,
+# put it through the washer) is first laid flat on a clear table spot, then looked at again and re-planned lying.
+# RC_LAY_FLAT=0 turns it off.
+LAY_FLAT = os.environ.get("RC_LAY_FLAT", "1") != "0"
 
 
 def weights_dir() -> Path:
@@ -94,6 +99,8 @@ class EpisodeState:
         self.notes: list[str] = []
         self.q_cmd = None  # the engine's commanded target: HOME + every delta we have sent
         self.done_goals: list[str] = []
+        self.laid: set[int] = set()   # goals whose bolt was laid flat once (lay-flat regrasp: never twice)
+        self.relook = False           # the plan running is a lay-flat: when it ends, look again for the same goal
 
 
 class NataliePolicyV1(Policy):
@@ -288,6 +295,22 @@ class NataliePolicyV1(Policy):
                         stages = hk.plan_bolt_through_washer(self.kin, q, tgt, seat, st.fixture)
                         what = f"bolt-through-washer into {seat_name}"
                 except (ValueError, KeyError, TypeError) as exc:
+                    # ---- lay-flat regrasp (lay_flat.py): lay a leaning/standing bolt down, then look again ----
+                    if LAY_FLAT and tgt.pose in (bs.LEANING, bs.STANDING) and st.gi not in st.laid:
+                        st.laid.add(st.gi)
+                        try:
+                            stages, spot = lf.plan_lay_flat(self.kin, q, tgt, st.fixture, self._others(views, cams, tgt))
+                        except (ValueError, KeyError, TypeError) as exc2:
+                            st.notes.append(f"goal {st.gi}: plan declined ({exc}); lay-flat declined ({exc2}), skipping")
+                            self._next_goal(st)
+                            return self._hold()
+                        st.target, st.relook = tgt, True
+                        st.mover.load(stages)
+                        st.notes.append(f"goal {st.gi}: plan declined ({exc}); laying the {tgt.pose} {tgt.part_id} "
+                                        f"flat at ({spot[0]:.2f}, {spot[1]:.2f}) to re-look")
+                        st.phase = "place"
+                        return self._act(st, obs)
+                    # ---- end lay-flat regrasp ----
                     st.notes.append(f"goal {st.gi}: plan declined ({exc}), skipping")
                     self._next_goal(st)
                     return self._hold()
@@ -392,11 +415,31 @@ class NataliePolicyV1(Policy):
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
                 return self._out(a)
+            if st.relook:   # lay-flat regrasp done: back to the look pose, look again for the same goal
+                st.relook = False
+                st.mover.load([Stage("home", self.home_point, self.home_rot, 1.0, 220, "reached")])
+                st.phase = "go_look"
+                return self._act(st, obs)
             st.done_goals.append(st.target.part_id)
             self._next_goal(st)
             if st.phase == "go_look":
                 return self._act(st, obs)
         return self._hold()
+
+    def _others(self, views, cams, target) -> list[np.ndarray]:
+        """World xy of every part seen except `target` (lay-flat regrasp keeps its spot clear of them)."""
+        near = [np.asarray(target.xy, float)[:2]] + [np.asarray(p, float)[:2] for p in
+                                                     (getattr(target, "head_xyz", None), getattr(target, "tip_xyz", None))
+                                                     if p is not None]
+        out = []
+        for cam_name, img in views.items():
+            if cam_name not in cams:
+                continue
+            for inst in self.perc.detect_parts(img, cam_name):
+                loc = self.perc.locate(inst, cams[cam_name])
+                if loc is not None and min(np.linalg.norm(loc[0] - n) for n in near) > 0.06:
+                    out.append(np.asarray(loc[0], float))
+        return out
 
     def _pinch(self, goal: dict, part) -> tuple[np.ndarray, np.ndarray]:
         """Where to close the fingers and the axis to close across."""
