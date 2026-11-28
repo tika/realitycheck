@@ -52,7 +52,7 @@ NUT_EDGE_LOOK = os.environ.get("RC_NUT_EDGE_LOOK", "1") == "1"
 # (RC_BOLT_RELOOK=0 turns it off).
 BOLT_RELOOK = os.environ.get("RC_BOLT_RELOOK", "1") == "1"
 BOLT_RELOOK_Z = 0.20       # grip-point height of the look over the bolt
-BOLT_RELOOK_MAX = 0.06     # metres: a wrist estimate further than this from the side one is another part
+BOLT_RELOOK_MAX = 0.08     # metres: a wrist estimate further than this from the side one is another part
 
 
 def weights_dir() -> Path:
@@ -405,7 +405,12 @@ class NataliePolicyV1(Policy):
             return self._act(st, obs)
 
         if st.phase == "approach":
-            a = st.mover.action(q, opening, st.q_cmd)
+            try:
+                a = st.mover.action(q, opening, st.q_cmd)
+            except ValueError as exc:   # a routed approach found no safe path from here: the plain one
+                st.notes.append(f"goal {st.gi}: {exc}; plain approach instead")
+                st.mover.load(pick_stages(self.kin, q, *self._pinch(st.goals[st.gi], st.target))[:1])
+                a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
                 return self._out(a)
             goal = st.goals[st.gi]
