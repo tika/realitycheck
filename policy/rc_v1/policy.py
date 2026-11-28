@@ -29,6 +29,7 @@ from . import hidden_ring as hr
 from . import hidden_stack as hk
 from . import hidden_stand as hs
 from . import insert_plan as ip
+from . import ring_look as rl
 from .fixture import (LARGE_NUTS, bolt_insert_stages, bolt_pinch, nut_approach_stages, nut_grasp_axis,
                       nut_lay_flat_stages, nut_pick_stages, nut_place_stages, seat_for,
                       washer_over_hole_stages)
@@ -57,6 +58,11 @@ CLASSICAL_FALLBACK = True   # the network's parts cannot satisfy the goal: add t
 FIXTURE_REFINE = os.environ.get("RC_FIXTURE_REFINE", "1") == "1"
 CLASSICAL_VETO = os.environ.get("RC_CLASSICAL_VETO", "0") == "1"
 CLASSICAL_POSE = True       # a bolt the classical detector found keeps its fitted pose and 3D head and tip
+# Pose fix (P1): a bolt the network found also takes pose, head and tip from the silhouette fit of the same bolt.
+SILHOUETTE_POSE = os.environ.get("RC_SILHOUETTE_POSE", "1") == "1"
+# P3 (a separate change from the pose fix): a part already seated on the fixture (a bolt head in a bore, a nut
+# in a pocket) is not offered as a candidate for a new pick. RC_SEATED_EXCLUDE=0 turns it off.
+SEATED_EXCLUDE = os.environ.get("RC_SEATED_EXCLUDE", "1") == "1"
 
 
 def bolt_posed(part, fixture):
@@ -66,6 +72,9 @@ def bolt_posed(part, fixture):
     if (CLASSICAL_POSE and getattr(part, "detector", "network") == "classical" and part.pose is not None
             and part.head_xyz is not None and part.tip_xyz is not None):
         return part
+    if (getattr(part, "pose_source", "mask") == "silhouette" and part.pose is not None
+            and part.head_xyz is not None and part.tip_xyz is not None):
+        return part   # pose fix (P1): the silhouette fit already gave this network bolt its pose
     return bs.with_pose(part, bs.classify_bolt_pose(part.camera, part.head_px, part.tip_px, part.part_id, fixture))
 
 # A large nut's pose is checked from above before the pick (RC_NUT_EDGE_LOOK=0 turns it off).
@@ -105,6 +114,15 @@ WORDS_WIN = frozenset((
     "seat the nut in its hex pocket and the smaller bolt in its hole",
     "seat the smaller bolt in its matching hole and the nut in its matching hex pocket",
 ))
+# Hidden-2 fix, each part switchable (see experiments/analysis/hidden2_regression.md):
+# (a) the goal reader gets the refined right camera (the look phase's own calibrate_right), not the nominal one.
+READER_RIGHT_REFINE = os.environ.get("RC_READER_RIGHT_REFINE", "0") == "1"
+# (b) the pictures may replace parsed goals only when the words leave something open (a size rule, "nearer",
+#     no seat). "1": for one-goal instructions; "all": for any number of goals; "0": as before.
+KEEP_SPECIFIC_WORDS = os.environ.get("RC_KEEP_SPECIFIC_WORDS", "0")
+# (c) off by default: a fully worded "stand the bolt in the tray" goal runs as in 58fc8df (no goal reader,
+#     pose from the mask rule), the code that completed 4 of 4 on judged hidden 2.
+STAND_PLAIN = os.environ.get("RC_STAND_PLAIN", "0") == "1"
 PICTURE_PICK_RADIUS = 0.06   # metres: among several candidates, the one this close to where the pictures saw the part move from
 
 
@@ -145,6 +163,19 @@ def known_wording(text: str) -> bool:
     return " ".join(text.lower().split()).rstrip(".") in WORDS_WIN
 
 
+def words_specific(parsed: list[dict]) -> bool:
+    """Do the words name every goal without leaving a choice open (no size rule, no "nearer", a seat)?"""
+    if KEEP_SPECIFIC_WORDS not in ("1", "all") or not parsed or (KEEP_SPECIFIC_WORDS == "1" and len(parsed) != 1):
+        return False
+    return all(g.get("shape") and g.get("seat") and not g.get("size") and not g.get("near") for g in parsed)
+
+
+def plain_stand(parsed: list[dict]) -> bool:
+    return (STAND_PLAIN and len(parsed) == 1 and parsed[0].get("shape") == "bolt" and parsed[0].get("pose") == "standing"
+            and parsed[0].get("seat") == "tray" and not parsed[0].get("on") and not parsed[0].get("size")
+            and not parsed[0].get("near"))
+
+
 def _fits(word: dict, picture: dict) -> bool:
     """Does a goal read from the pictures say the same as a parsed one, wherever the words say anything?"""
     return (word["shape"] == picture["shape"] and word["seat"] == picture["seat"]
@@ -181,6 +212,8 @@ def merge_goals(parsed: list[dict], read: list, text: str) -> tuple[list[dict], 
     words = [(g["shape"], g.get("size_mm") or g["size"], g["seat"], g.get("pose"), g.get("on")) for g in parsed]
     if known_wording(text):
         return parsed, f"goal images disagree with the instruction: words {words}, pictures {seen}; keeping the words (known wording)"
+    if words_specific(parsed):
+        return parsed, f"goal images disagree with the instruction: words {words}, pictures {seen}; keeping the words (the words leave nothing open)"
     return pictures, f"goal images disagree with the instruction: words {words}, pictures {seen}; following the pictures"
 
 
@@ -270,8 +303,10 @@ class NataliePolicyV1(Policy):
                             ests[next(i for i, o in enumerate(ests) if o is same[0])] = e  # identity: == on arrays raises
         finally:
             self.perc.detect_parts = raw_dp
+        ests, seated_notes = self._without_seated(ests, views, cams, fixture)   # P3
         self.classical_notes = []   # what the classical detector changed in this choice (the look logs them)
         ests = self._with_classical(goal, pids, ests, views, cams, fixture)
+        self.classical_notes = seated_notes + list(self.classical_notes)
         if not ests:
             return None
         spot = goal.get("now_xy") if GOAL_IMAGES else None
@@ -294,6 +329,23 @@ class NataliePolicyV1(Policy):
         if goal["size"] == "large":
             return max(ests, key=lambda e: (SIZE[e.part_id], e.conf))
         return max(ests, key=lambda e: e.conf)
+
+    def _without_seated(self, ests: list, views, cams, fixture) -> tuple[list, list]:
+        """P3: the candidates without those already seated on the fixture, and a note for each one left out."""
+        if not SEATED_EXCLUDE or fixture is None:
+            return ests, []
+        kept, notes = [], []
+        for e in ests:
+            try:
+                seat = self.perc.seated_on(e, views[e.source], cams[e.source], fixture)
+            except Exception as exc:   # a check only: a failure keeps the candidate
+                seat = None
+                notes.append(f"seated check failed for {e.part_id} ({type(exc).__name__}: {exc})")
+            if seat is None:
+                kept.append(e)
+            else:
+                notes.append(f"{e.part_id} seen by {e.source} is already seated on {seat}: not a pick candidate")
+        return kept, notes
 
     def _with_classical(self, goal: dict, pids, ests: list, views, cams, fixture) -> list:
         """Network and classical parts as one candidate set. The classical detector (bright metal on the dark
@@ -344,6 +396,15 @@ class NataliePolicyV1(Policy):
                     delta_mm = 1000 * np.linalg.norm(np.asarray(st.fixture[:2]) - pose[:2])
                     st.notes.append(f"fixture refined by {delta_mm:.2f} mm")
         cams = self.perc.calibrate_sides(kps, st.fixture, nominal)
+        if (READER_RIGHT_REFINE and self.fixture_refiner is not None and st.right_camera is None
+                and st.fixture is not None and not getattr(st, "right_tried", False)):
+            # Fix (a): the same right-camera refinement the look phase does, before the pictures are read.
+            # Done once per episode: the look phase reuses the result (the side camera does not move).
+            st.right_tried = True
+            camera = self.fixture_refiner.calibrate_right(views.get("right"), nominal["right"], st.fixture, cams["right"])
+            if camera is not cams["right"]:
+                st.right_camera = camera
+                st.notes.append("right camera refined from cyan silhouette (before the goal images)")
         if st.right_camera is not None:
             cams["right"] = st.right_camera
         return views, cams
@@ -407,7 +468,8 @@ class NataliePolicyV1(Policy):
 
         if st.phase == "plan":
             st.goals = [g for g in parse_goals(obs.get("instruction", "")) if supported(g)]
-            if GOAL_IMAGES:
+            st.plain_stand = plain_stand(st.goals)
+            if GOAL_IMAGES and not st.plain_stand:
                 st.goals = self._goals_from_pictures(st, obs, q, st.goals)
             st.notes.append(f"goals: {[(g['shape'], g['size'], g['near'], g['seat']) for g in st.goals]}")
             if not st.goals:
@@ -415,6 +477,12 @@ class NataliePolicyV1(Policy):
                 return self._hold()
             st.mover = Mover(self.kin)
             st.phase = "look"
+            if GOAL_IMAGES and time.monotonic() > self._deadline - 0.6 * self.ACT_SOFT_BUDGET_S:
+                # Reading the goal pictures used most of this call's budget. Looking for the parts in the same
+                # call would start with the deadline already gone (the classical detector then fits one blob and
+                # stops: "look failed"). Hold one step; the look gets its own call and its own budget.
+                st.notes.append("goal pictures read; first look on the next call")
+                return self._hold()
 
         if st.phase == "go_look":
             a = st.mover.action(q, opening, st.q_cmd)
@@ -442,7 +510,8 @@ class NataliePolicyV1(Policy):
                             delta_mm = 1000 * np.linalg.norm(np.asarray(st.fixture[:2]) - pose[:2])
                             st.notes.append(f"fixture refined by {delta_mm:.2f} mm")
                 cams = self.perc.calibrate_sides(kps, st.fixture, nominal)
-                if self.fixture_refiner is not None and st.right_camera is None and st.fixture is not None:
+                if (self.fixture_refiner is not None and st.right_camera is None and st.fixture is not None
+                        and not getattr(st, "right_tried", False)):
                     camera = self.fixture_refiner.calibrate_right(
                         views.get("right"), nominal["right"], st.fixture, cams["right"])
                     if camera is not cams["right"]:
@@ -454,6 +523,12 @@ class NataliePolicyV1(Policy):
                     self._recheck(st, obs, views, cams)
                 st.target = self._choose(goal, views, cams, st.fixture)
                 st.notes.extend(f"goal {st.gi}: {msg}" for msg in self.classical_notes)
+            if (SILHOUETTE_POSE and not getattr(st, "plain_stand", False) and st.target is not None
+                    and st.target.part_id.startswith("bolt")):
+                st.target = self._silhouette_posed(st, st.target, views, cams)
+            if rl.RING_LOOK and goal["shape"] == "washer" and goal.get("on") == "bolt":
+                # Washer around a standing bolt, wherever the parts are: wrist search, bolt top, then the pick.
+                return rl.begin(self, st, obs, q, views, cams)
             skip = None
             if st.fixture is None or st.target is None:
                 skip = f"look failed (fixture={st.fixture is not None}, target={st.target is not None})"
@@ -588,6 +663,9 @@ class NataliePolicyV1(Policy):
                 st.mover.load(pick_stages(self.kin, q, *self._pinch(goal, st.target))[:1])
             st.phase = "approach"
 
+        if st.phase in ("ring_search", "ring_top"):
+            return rl.step(self, st, obs, q, opening)
+
         if st.phase == "nut_relook":
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
@@ -687,13 +765,17 @@ class NataliePolicyV1(Policy):
             if goal["seat"] == "pocket" and st.target.part_id in LARGE_NUTS and not bs.holding(opening):
                 self._next_goal(st)
                 return self._hold()
-            if goal["seat"] == "tray":
+            if goal.get("ring_axis") is not None:   # washer around a standing bolt (ring_look)
+                stages = rl.after_pick(self, st, q, opening)
+                if stages is None:
+                    return self._act(st, obs) if st.phase == "approach" else self._hold()
+            elif goal["seat"] == "tray":
                 x, y, yaw = st.fixture
                 tray = fixture_to_world(keypoint_local3("tray"), x, y, yaw)[:2]
                 ax_local = seat_local("bore_m24") - seat_local("bore_m30")
                 c, s = np.cos(yaw), np.sin(yaw)
                 tray_axis = np.array([c * ax_local[0] - s * ax_local[1], s * ax_local[0] + c * ax_local[1]])
-                stages = place_in_tray_stages(self.kin, q, st.grasp_rot, tray, tray_axis)
+                stages = place_in_tray_stages(self.kin, q, st.grasp_rot, tray, tray_axis, held_opening=opening)
             elif goal["seat"] == "pocket":
                 stages = nut_place_stages(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture,
                                           goal_seat(goal, st.target.part_id))
@@ -716,10 +798,28 @@ class NataliePolicyV1(Policy):
                 return self._act(st, obs)
         return self._hold()
 
+    def _silhouette_posed(self, st: EpisodeState, part, views, cams):
+        """Pose fix (P1): the bolt with pose, head and tip from the classical silhouette fit of the same bolt,
+        noted in the log; unchanged (the mask rule then decides, as before) when no confident fit matches."""
+        if getattr(part, "detector", "network") == "classical" or getattr(part, "pose_source", "mask") == "silhouette":
+            return part
+        try:
+            fits, notes = self.perc.silhouette_fits(views, cams, st.fixture)
+            posed, note = self.perc.silhouette_pose(part, fits, st.fixture)
+        except Exception as exc:   # an improvement only: never let it cost the goal
+            st.notes.append(f"goal {st.gi}: silhouette pose failed ({type(exc).__name__}: {exc}); mask rule used")
+            return part
+        st.notes.extend(f"goal {st.gi}: {n}" for n in notes)
+        st.notes.append(f"goal {st.gi}: {note}" if note else
+                        f"goal {st.gi}: no confident silhouette fit for {part.part_id}; pose from the mask rule")
+        return posed
+
     @staticmethod
     def _side_pose(st: EpisodeState):
         """The pose the earlier (side camera) estimate gives the target bolt, or None when unclear."""
         tgt = st.target
+        if getattr(tgt, "pose_source", "mask") == "silhouette":
+            return tgt.pose   # pose fix (P1): the silhouette fit's pose decides whether a wrist re-look is safe
         if tgt.head_px is None or tgt.camera is None:
             return None
         try:
@@ -749,6 +849,8 @@ class NataliePolicyV1(Policy):
 
     def _pinch(self, goal: dict, part) -> tuple[np.ndarray, np.ndarray]:
         """Where to close the fingers and the axis to close across."""
+        if goal.get("ring_axis") is not None:
+            return rl.pinch(part, goal["ring_axis"])
         if goal["seat"] == "pocket" and part.part_id.startswith("nut"):
             return np.asarray(part.xy), nut_grasp_axis(part)
         if goal["seat"] == "hole" and part.part_id.startswith("bolt"):
