@@ -98,6 +98,12 @@ def bolt_insert_stages(kin, q, part, grasp_rot, grasp_point, fixture) -> list[St
     radial = _unit(np.r_[hole[:2], 0.0] * [1, 1, 0])   # robot base at the world xy origin
     y_new = _unit(np.cross(radial, UP))
     rot = np.column_stack([UP, y_new, np.cross(UP, y_new)]) @ np.column_stack([a_h, e_y, np.cross(a_h, e_y)]).T
+    # The tool must point outward, away from the robot base: then the wrist (about 0.35 m behind the
+    # grasp with the tool level) stays on the robot's side, inside the safety box. Turning 180 deg about
+    # vertical keeps the bolt head-up and flips that direction.
+    if rot[:, 2] @ radial < 0:
+        rz = np.array([[-1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, 1.0]])
+        rot = rz @ rot
 
     def gp_for_tip(dz):
         return np.r_[hole[:2], hole[2] + dz] - rot @ t_tool
