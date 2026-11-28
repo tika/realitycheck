@@ -1,0 +1,102 @@
+{
+  "bolt_to_tray-0": {
+    "bolt": {
+      "camera": "right",
+      "uv": [
+        245,
+        222
+      ]
+    }
+  },
+  "bolt_to_tray-1": {
+    "washer": {
+      "camera": "right",
+      "uv": [
+        185,
+        278
+      ]
+    }
+  },
+  "bolt_to_tray-2": {
+    "bolt": {
+      "camera": "right",
+      "uv": [
+        205,
+        222
+      ]
+    }
+  },
+  "bolt_to_tray-3": {
+    "washer": {
+      "camera": "right",
+      "uv": [
+        125,
+        283
+      ]
+    }
+  },
+  "bolt_and_nut_to_fixture-0": {
+    "small_bolt": {
+      "camera": "right",
+      "uv": [
+        265,
+        317
+      ]
+    },
+    "nut": {
+      "camera": "right",
+      "uv": [
+        265,
+        323
+      ]
+    }
+  },
+  "bolt_and_nut_to_fixture-1": {
+    "small_bolt": {
+      "camera": "right",
+      "uv": [
+        255,
+        328
+      ]
+    },
+    "nut": {
+      "camera": "right",
+      "uv": [
+        255,
+        328
+      ]
+    }
+  },
+  "bolt_and_nut_to_fixture-2": {
+    "small_bolt": {
+      "camera": "right",
+      "uv": [
+        225,
+        300
+      ]
+    },
+    "nut": {
+      "camera": "right",
+      "uv": [
+        225,
+        300
+      ]
+    }
+  },
+  "bolt_and_nut_to_fixture-3": {
+    "small_bolt": {
+      "camera": "right",
+      "uv": [
+        215,
+        328
+      ]
+    },
+    "nut": {
+      "camera": "right",
+      "uv": [
+        225,
+        323
+      ]
+    }
+  }
+}

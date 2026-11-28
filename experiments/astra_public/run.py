@@ -81,13 +81,15 @@ def episode(task, seed, out, picks, mode):
         if res.done:
             break
     assert res.done, "Engine did not reach a terminal result"
-    assert not observed.picks, f"Unused selections: {observed.picks}"
     result = dict(task=task, seed=seed, mode=mode, steps=env.step_count, seconds=env.step_count/20,
                   success=bool(res.success), score=float(res.score), quality=float(res.quality),
                   goals={g.goal.part: dict(seat=g.goal.seat, met=bool(g.met), pose_ok=bool(g.pose_ok),
                         released=bool(g.released), at_rest=bool(g.at_rest), wrong_seat=g.wrong_seat)
                         for g in evaluation.goals}, violations=evaluation.violations,
                   pixels=supplied, selected_world=observed.used)
+    if observed.picks:
+        assert not res.success, f"Successful run omitted selections: {observed.picks}"
+        result["unreached_picks"] = sorted(observed.picks)
     folder = out/mode/f"{task}-{seed}"
     folder.mkdir(parents=True,exist_ok=True)
     (folder/"result.json").write_text(json.dumps(result,indent=2)+"\n")

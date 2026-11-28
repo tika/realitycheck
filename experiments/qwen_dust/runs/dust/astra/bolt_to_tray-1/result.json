@@ -1,0 +1,39 @@
+{
+  "task": "bolt_to_tray",
+  "seed": 1,
+  "steps": 1200,
+  "seconds": 60.0,
+  "success": false,
+  "score": 0.3629645203945313,
+  "quality": 0.0,
+  "goals": {
+    "washer": {
+      "seat": "tray",
+      "met": false,
+      "pose_ok": false,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    }
+  },
+  "violations": [],
+  "pixels": {
+    "washer": {
+      "camera": "right",
+      "uv": [
+        185,
+        278
+      ]
+    }
+  },
+  "selected_world": {
+    "washer": [
+      0.6791511636718349,
+      -0.28080065841232615,
+      0.002495904770509464
+    ]
+  },
+  "controller_mode": "astra",
+  "mode": "qwen_dust",
+  "selector": "Qwen3-VL 2B + Dust"
+}

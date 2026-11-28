@@ -57,7 +57,7 @@ def render(folder):
                 img.paste(front,(0,34)); img.paste(side,(480,34))
                 draw=ImageDraw.Draw(img)
                 draw.text((10,4),f"{title}   /   seed {seed}",font=a,fill="white")
-                mode="Astra-selected points" if i<40 and picks else "Wrist camera"
+                mode=result.get("selector", "Astra") + " selections" if i<40 and picks else "Wrist camera"
                 draw.text((490,6),mode,font=b,fill="white")
                 phase,goals,score=timeline[i-1] if i else ("start",0,0)
                 if isinstance(phase,int):

@@ -1,0 +1,38 @@
+{
+  "base": {
+    "mean_px": 74.77927608386862,
+    "median_px": 85.59898284819482,
+    "errors_px": {
+      "bolt_to_tray-0/bolt": 30.492536536442806,
+      "bolt_to_tray-1/washer": 57.04930999322177,
+      "bolt_to_tray-2/bolt": 108.59361833275368,
+      "bolt_to_tray-3/washer": 38.86348164781863,
+      "bolt_and_nut_to_fixture-0/small_bolt": 93.62595898047601,
+      "bolt_and_nut_to_fixture-0/nut": 153.93574229376202,
+      "bolt_and_nut_to_fixture-1/small_bolt": 111.13802018236379,
+      "bolt_and_nut_to_fixture-1/nut": 28.411930414989957,
+      "bolt_and_nut_to_fixture-2/small_bolt": 85.98141491333075,
+      "bolt_and_nut_to_fixture-2/nut": 85.21655078305888,
+      "bolt_and_nut_to_fixture-3/small_bolt": 93.4159747092676,
+      "bolt_and_nut_to_fixture-3/nut": 10.626774218937442
+    }
+  },
+  "dust": {
+    "mean_px": 48.22457460281972,
+    "median_px": 27.397956388762505,
+    "errors_px": {
+      "bolt_to_tray-0/bolt": 36.381622428377746,
+      "bolt_to_tray-1/washer": 17.00218878236896,
+      "bolt_to_tray-2/bolt": 87.87811748082866,
+      "bolt_to_tray-3/washer": 10.944491909804423,
+      "bolt_and_nut_to_fixture-0/small_bolt": 90.2333046923659,
+      "bolt_and_nut_to_fixture-0/nut": 8.524722239522797,
+      "bolt_and_nut_to_fixture-1/small_bolt": 111.13802018236379,
+      "bolt_and_nut_to_fixture-1/nut": 18.414290349147265,
+      "bolt_and_nut_to_fixture-2/small_bolt": 81.37562982434537,
+      "bolt_and_nut_to_fixture-2/nut": 7.22417304159372,
+      "bolt_and_nut_to_fixture-3/small_bolt": 98.95156008418068,
+      "bolt_and_nut_to_fixture-3/nut": 10.626774218937442
+    }
+  }
+}
