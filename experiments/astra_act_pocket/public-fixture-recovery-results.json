@@ -1,0 +1,327 @@
+{
+  "baseline_code": "7f926c0",
+  "baseline_weights": "b8a4275",
+  "safety": "enforce",
+  "task": "bolt_and_nut_to_fixture",
+  "comparisons": {
+    "replace_first_attempt": {
+      "baseline": {
+        "starts": 28,
+        "completions": 20,
+        "protective_stops": 0,
+        "mean_score": 58.2243
+      },
+      "candidate": {
+        "starts": 28,
+        "completions": 20,
+        "protective_stops": 0,
+        "mean_score": 57.6522
+      },
+      "gained": [
+        905,
+        61204
+      ],
+      "lost": [
+        916,
+        918
+      ]
+    },
+    "native_retry": {
+      "baseline": {
+        "starts": 28,
+        "completions": 20,
+        "protective_stops": 0,
+        "mean_score": 58.2243
+      },
+      "candidate": {
+        "starts": 28,
+        "completions": 22,
+        "protective_stops": 0,
+        "mean_score": 62.8797
+      },
+      "gained": [
+        908,
+        912
+      ],
+      "lost": []
+    },
+    "m30_retry": {
+      "baseline": {
+        "starts": 28,
+        "completions": 20,
+        "protective_stops": 0,
+        "mean_score": 58.2243
+      },
+      "candidate": {
+        "starts": 28,
+        "completions": 22,
+        "protective_stops": 0,
+        "mean_score": 62.7034
+      },
+      "gained": [
+        908,
+        61204
+      ],
+      "lost": []
+    },
+    "edge_first_diagnostic": {
+      "baseline": {
+        "starts": 7,
+        "completions": 4,
+        "protective_stops": 0,
+        "mean_score": 47.6251
+      },
+      "candidate": {
+        "starts": 7,
+        "completions": 4,
+        "protective_stops": 0,
+        "mean_score": 46.9028
+      },
+      "gained": [
+        61204
+      ],
+      "lost": [
+        916
+      ]
+    },
+    "m30_diagnostic_replay": {
+      "baseline": {
+        "starts": 7,
+        "completions": 3,
+        "protective_stops": 0,
+        "mean_score": 37.7108
+      },
+      "candidate": {
+        "starts": 7,
+        "completions": 4,
+        "protective_stops": 0,
+        "mean_score": 47.1975
+      },
+      "gained": [
+        61204
+      ],
+      "lost": [],
+      "hash_matched": [
+        61204,
+        905,
+        906,
+        904,
+        918
+      ],
+      "attempted": [
+        61204
+      ]
+    },
+    "m30_fresh_replay": {
+      "baseline": {
+        "starts": 12,
+        "completions": 8,
+        "protective_stops": 0,
+        "mean_score": 53.4483
+      },
+      "candidate": {
+        "starts": 12,
+        "completions": 8,
+        "protective_stops": 0,
+        "mean_score": 53.4483
+      },
+      "gained": [],
+      "lost": [],
+      "hash_matched": [
+        63403,
+        63405,
+        63408,
+        63410
+      ],
+      "attempted": []
+    },
+    "m30_extra_fresh_replay": {
+      "baseline": {
+        "starts": 24,
+        "completions": 15,
+        "protective_stops": 0,
+        "mean_score": 51.593
+      },
+      "candidate": {
+        "starts": 24,
+        "completions": 16,
+        "protective_stops": 0,
+        "mean_score": 54.3909
+      },
+      "gained": [
+        65605
+      ],
+      "lost": [],
+      "hash_matched": [
+        65600,
+        65602,
+        65605,
+        65607,
+        65610,
+        65612,
+        65614,
+        65617,
+        65618
+      ],
+      "attempted": [
+        65605
+      ]
+    },
+    "pose_diagnostic_replay": {
+      "baseline": {
+        "starts": 4,
+        "completions": 0,
+        "protective_stops": 0,
+        "mean_score": 8.1398
+      },
+      "candidate": {
+        "starts": 4,
+        "completions": 3,
+        "protective_stops": 0,
+        "mean_score": 57.7557
+      },
+      "gained": [
+        912,
+        917,
+        61204
+      ],
+      "lost": [],
+      "hash_matched": [
+        912,
+        61204,
+        917,
+        905
+      ],
+      "attempted": [
+        912,
+        61204,
+        917
+      ]
+    },
+    "pose_fresh_replay": {
+      "baseline": {
+        "starts": 16,
+        "completions": 12,
+        "protective_stops": 1,
+        "mean_score": 59.3396
+      },
+      "candidate": {
+        "starts": 16,
+        "completions": 12,
+        "protective_stops": 1,
+        "mean_score": 59.3396
+      },
+      "gained": [],
+      "lost": [],
+      "hash_matched": [
+        67809,
+        67811,
+        67814
+      ],
+      "attempted": []
+    },
+    "release_practice_900": {
+      "baseline": {
+        "starts": 20,
+        "completions": 15,
+        "protective_stops": 0,
+        "mean_score": 60.4881
+      },
+      "candidate": {
+        "starts": 20,
+        "completions": 16,
+        "protective_stops": 0,
+        "mean_score": 63.8178
+      },
+      "gained": [
+        912
+      ],
+      "lost": [],
+      "hash_matched": [
+        904,
+        905,
+        906,
+        911,
+        912,
+        918
+      ],
+      "attempted": [
+        912
+      ]
+    },
+    "release_practice_61200": {
+      "baseline": {
+        "starts": 8,
+        "completions": 6,
+        "protective_stops": 0,
+        "mean_score": 60.8108
+      },
+      "candidate": {
+        "starts": 8,
+        "completions": 7,
+        "protective_stops": 0,
+        "mean_score": 69.1116
+      },
+      "gained": [
+        61204
+      ],
+      "lost": [],
+      "hash_matched": [
+        61204,
+        61206
+      ],
+      "attempted": [
+        61204
+      ]
+    },
+    "release_probe": {
+      "baseline": {
+        "starts": 2,
+        "completions": 0,
+        "protective_stops": 0,
+        "mean_score": 7.582
+      },
+      "candidate": {
+        "starts": 2,
+        "completions": 2,
+        "protective_stops": 0,
+        "mean_score": 74.0831
+      },
+      "gained": [
+        912,
+        61204
+      ],
+      "lost": [],
+      "hash_matched": [
+        912,
+        61204
+      ],
+      "attempted": [
+        912,
+        61204
+      ]
+    },
+    "release_fresh": {
+      "baseline": {
+        "starts": 12,
+        "completions": 9,
+        "protective_stops": 0,
+        "mean_score": 60.4069
+      },
+      "candidate": {
+        "starts": 12,
+        "completions": 9,
+        "protective_stops": 0,
+        "mean_score": 60.4069
+      },
+      "gained": [],
+      "lost": [],
+      "hash_matched": [
+        69902,
+        69907,
+        69909
+      ],
+      "attempted": []
+    }
+  }
+}

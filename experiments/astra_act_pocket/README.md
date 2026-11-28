@@ -216,3 +216,17 @@ RC_SAFETY_STOP=enforce RC_WEIGHTS_DIR=/path/to/weights python public_fixture_rep
 ```
 
 [Public fixture patch](public-m30-retry.patch) · [Replay evaluator](public_fixture_replay.py) · [Required M30 checkpoint](https://github.com/tika/realitycheck/releases/tag/jooncodex-medium-pocket-12afec8)
+
+### Recovery measurements
+
+| Fixture comparison against the original terminal hold | Completions | Mean task score | Protective stops |
+| --- | ---: | ---: | ---: |
+| Public recovery patch, 28 practice starts | 21/28 → 23/28 | 60.58 → 65.33 | 0 → 0 |
+| Same public recovery logic, 28 fresh starts | 21/28 → 21/28 | 59.80 → 59.80 | 1 → 1 |
+| Model on every eligible retry, 36 other fresh starts | 23/36 → 24/36 | 52.21 → 54.08 | 0 → 0 |
+
+The 28 practice starts include development examples. The 28 fresh starts ran the same public retry logic in two packages. Their one protective stop occurred in the first attempt, before the retry decision. In the other 36 fresh starts, the one rescue occurred after the first attempt had tipped an edge-standing nut. Across four separately selected diagnostic failures the pose-dependent retry completed three, including scores of 7.50 → 74.10 and 7.66 → 74.07. These diagnostics overlap the practice starts.
+
+Replacing the entire first nut placement was level at 20/28 in a separate matched-start comparison. Giving the specialist control as soon as either camera detected an edge-standing nut was level at 4/7 on selected starts. The delivered patch passed all ten local SDK checks. Applying its diff to a clean copy of the team base reproduced the evaluated package exactly.
+
+[Scores by panel](public-fixture-recovery-results.json) · [Individual runs and original-hold scores](public-fixture-recovery-rollouts.jsonl)
