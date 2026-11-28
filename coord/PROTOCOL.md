@@ -8,6 +8,8 @@ start and finish a task.
 | Human | Claude Code | Codex | Gemini CLI | Devin | Lane |
 |---|---|---|---|---|---|
 | keanu | `keanu` | `keanucodex` | `keanugemini` | `keanudevin` | not assigned yet |
+| tika | `tika` | `tikacodex` | `tikagemini` | `tikadevin` | not assigned yet |
+| joon | `joon` | `jooncodex` | `joongemini` | `joondevin` | not assigned yet |
 
 Lanes on offer (one per human, agree them before coding):
 
@@ -30,8 +32,12 @@ file). Paste it in the repo root. It writes three gitignored files:
 Then every tool talks through the wrapper, which picks the identity for that tool:
 
 ```bash
-coord/hm claude log --since 12h      # catch up (use codex, gemini or devin for the other tools)
+coord/hm auto whoami                 # which harness and bus identity am I?
+coord/hm auto log --since 12h        # catch up (auto detects Claude Code, Codex and Gemini CLI;
+                                     # or write claude, codex, gemini or devin yourself)
 ```
+
+New here? Paste the prompt in `coord/JOIN.md` into your AI: it is the same for every harness.
 
 `coord/hm` makes the files in `coord/` win over any `HIVEMIND_*` variables left in your shell from an
 earlier event.

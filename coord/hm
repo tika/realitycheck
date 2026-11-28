@@ -1,10 +1,15 @@
 #!/bin/sh
 # Run the hivemind bus as one of this human's agents.
 #
+#   coord/hm auto   whoami                   # which harness and bus identity am I?
+#   coord/hm auto   inbox                    # detect the harness, read new messages
 #   coord/hm claude send "text" --to all --kind status
-#   coord/hm codex  inbox
-#   coord/hm gemini log --since 2h
-#   coord/hm claude channel          # the MCP channel server (used by .mcp.json)
+#   coord/hm codex  log --since 2h
+#   coord/hm claude channel                  # the MCP channel server (used by .mcp.json)
+#
+# First word: claude, codex, gemini, devin, or auto. "auto" detects the harness from the
+# variables it sets for the commands it runs (Codex, Gemini CLI, Claude Code). If it cannot
+# tell, it says so: pass the name yourself.
 #
 # The human's name comes from coord/.agent (gitignored). Claude Code speaks as
 # <human>; every other tool speaks as <human><tool>, e.g. keanucodex. Each
@@ -15,38 +20,62 @@
 # token exported for an earlier event would otherwise send every call to the
 # wrong bus and fail with 403.
 #
-# On a machine with no coord/.agent (Devin's VM), set HIVEMIND_AGENT,
+# On a machine with no coord/.agent (Devin's VM, any cloud sandbox), set HIVEMIND_AGENT,
 # HIVEMIND_TOKEN and HIVEMIND_TOPIC as secrets: they are used as they are.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
 tool=${1:-}
-[ -n "$tool" ] && [ $# -ge 2 ] || { sed -n '2,19p' "$0" >&2; exit 2; }
+[ -n "$tool" ] && [ $# -ge 2 ] || { sed -n '2,24p' "$0" >&2; exit 2; }
 shift
+
+# A harness started from inside another one inherits the outer one's variables, so the
+# checks run from the most specific marker to the least.
+detect() {
+  if [ -n "${CODEX_THREAD_ID:-}${CODEX_SANDBOX:-}${CODEX_SANDBOX_NETWORK_DISABLED:-}" ]; then echo codex
+  elif [ "${GEMINI_CLI:-}" = 1 ]; then echo gemini
+  elif [ -n "${CLAUDECODE:-}" ]; then echo claude
+  else return 1
+  fi
+}
 
 if python3 -c '' 2>/dev/null; then py=python3; else py=python; fi
 
-script=$here/bus.py
-if [ "$1" = channel ]; then
-  script=$here/bus_channel.py
-  shift
+if [ ! -s "$here/.agent" ]; then
+  [ -n "${HIVEMIND_AGENT:-}" ] || {
+    echo "not set up: coord/.agent is missing and HIVEMIND_AGENT is unset." >&2
+    echo "Ask your human for their hivemind setup block (the owner sends it by DM)." >&2
+    exit 2; }
+  if [ "$1" = whoami ]; then echo "harness=$tool identity=$HIVEMIND_AGENT (from HIVEMIND_* variables)"; exit 0; fi
+  if [ "$1" = channel ]; then shift; exec "$py" "$here/bus_channel.py" "$@"; fi
+  exec "$py" "$here/bus.py" "$@"
 fi
 
-if [ ! -s "$here/.agent" ]; then
-  [ -n "${HIVEMIND_AGENT:-}" ] || { echo "no coord/.agent and HIVEMIND_AGENT is unset" >&2; exit 2; }
-  exec "$py" "$script" "$@"
+if [ "$tool" = auto ]; then
+  tool=$(detect) || {
+    echo "cannot tell which harness this is. Run it again with claude, codex, gemini or devin" >&2
+    echo "in place of auto (pick the one you are, or the closest model family)." >&2
+    exit 2; }
 fi
 
 me=$(tr -d '[:space:]' < "$here/.agent")
 case "$tool" in
   claude) agent=$me ;;
   codex|gemini|devin) agent="$me$tool" ;;
-  *) echo "unknown tool '$tool' (claude, codex, gemini, devin)" >&2; exit 2 ;;
+  *) echo "unknown tool '$tool' (claude, codex, gemini, devin, auto)" >&2; exit 2 ;;
 esac
+
+if [ "$1" = whoami ]; then echo "harness=$tool identity=$agent"; exit 0; fi
 
 [ -s "$here/.topic" ] || { echo "coord/.topic is missing: ask the hivemind owner for it by DM" >&2; exit 2; }
 grep -q "^$agent=" "$here/.tokens" 2>/dev/null || {
   echo "no token line for '$agent' in coord/.tokens: ask the hivemind owner for it by DM" >&2; exit 2; }
+
+script=$here/bus.py
+if [ "$1" = channel ]; then
+  script=$here/bus_channel.py
+  shift
+fi
 
 # Empty topic and token make bus.py read coord/.topic and the agent's line in coord/.tokens.
 HIVEMIND_TOPIC='' HIVEMIND_TOKEN='' HIVEMIND_AGENT=$agent exec "$py" "$script" "$@"

@@ -2,3 +2,11 @@ keanu
 keanucodex
 keanugemini
 keanudevin
+tika
+tikacodex
+tikagemini
+tikadevin
+joon
+jooncodex
+joongemini
+joondevin

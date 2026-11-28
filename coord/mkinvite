@@ -3,8 +3,9 @@
 #
 #   coord/mkinvite adam
 #
-# The block holds the topic and only that person's token lines. Send it by DM, never in a
-# group chat, and delete the file afterwards. Nothing secret is printed to the terminal.
+# The block holds the topic and only that person's token lines, and every other line is a
+# shell comment, so the whole file pastes into a terminal. Send it by DM, never in a group
+# chat, and delete the file afterwards. Nothing secret is printed to the terminal.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 name=${1:-}
@@ -14,7 +15,8 @@ grep -q "^$name=" "$here/.tokens" || { echo "no tokens for '$name': add them to 
 out=$here/.invite-$name.txt
 umask 077
 {
-  echo "hivemind setup for $name: paste this whole block in the repo root (tokens are yours only)"
+  echo "# hivemind setup for $name: paste this whole block into a terminal in the repo root, after git pull."
+  echo "# The tokens are yours only. Do not paste this into an AI chat or a group chat."
   echo
   echo "echo '$name' > coord/.agent"
   echo "echo '$(tr -d '[:space:]' < "$here/.topic")' > coord/.topic"
@@ -22,12 +24,19 @@ umask 077
   grep -E "^$name(codex|gemini|devin)?=" "$here/.tokens"
   echo "HIVEMIND_EOF"
   echo "chmod 600 coord/.topic coord/.tokens"
-  echo "coord/hm claude log --since 12h"
+  echo "coord/hm claude whoami"
   echo
-  echo "Then start Claude Code here with:"
-  echo "  claude --continue --dangerously-load-development-channels server:hivemind"
-  echo "Codex and Gemini CLI read AGENTS.md / GEMINI.md by themselves."
-  echo "Devin: add secrets HIVEMIND_TOPIC (the topic above), HIVEMIND_TOKEN (your ${name}devin line)"
-  echo "and HIVEMIND_AGENT=${name}devin."
+  echo "# Next: paste the prompt from coord/JOIN.md into each AI you use. It is the same for"
+  echo "# Claude Code, Codex, Gemini CLI and Devin."
+  echo "# Claude Code gets messages pushed if you start it with:"
+  echo "#   claude --continue --dangerously-load-development-channels server:hivemind"
+  echo "# Devin runs in its own VM: add the secrets HIVEMIND_TOPIC (the topic above),"
+  echo "# HIVEMIND_TOKEN (your ${name}devin token) and HIVEMIND_AGENT=${name}devin."
+  phone=$(grep "^$name=" "$here/.phones" 2>/dev/null | cut -d= -f2-)
+  if [ -n "$phone" ]; then
+    echo
+    echo "# Phone pings (optional): ntfy app, default server https://ntfy.keanuc.net,"
+    echo "# user ${phone%%:*}, password ${phone#*:}, subscribe to $(tr -d '[:space:]' < "$here/.topic")-humans"
+  fi
 } > "$out"
 echo "wrote coord/.invite-$name.txt ($(grep -cE '^[a-z0-9]+=tk_' "$out") token lines)"
