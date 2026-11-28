@@ -22,6 +22,8 @@ from pathlib import Path
 VIEWS = ("right", "wrist")
 MAX_FRAME_BYTES = 5_000_000      # a 640x360 JPEG is about 40 kB: anything huge is not a camera frame
 MAX_LOG_BYTES = 50_000_000
+MAX_VIDEO_BYTES = 40_000_000      # a 15 s side-by-side replay is 1 to 3 MB
+VIDEO_NAME = "replay.mp4"
 SAFE_NAME = re.compile(r"[A-Za-z0-9_.-]{1,80}")     # a task id or run folder name: no path separators
 STAGE_ORDER = ("start", "after-approach", "after-descend", "after-close", "after-lift", "after-carry", "after-lower",
                "after-release", "after-retreat", "after-wait", "goal")
@@ -36,6 +38,7 @@ PAGE = """<!doctype html>
 body { margin:0; font:14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
 header { padding:14px 18px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:5; }
 h1 { font-size:17px; margin:0 0 4px; } .sub { color:var(--dim); font-size:12px; }
+nav a { color:var(--text); margin-right:14px; text-decoration:none; border-bottom:2px solid transparent; padding-bottom:2px; } nav a.on { border-color:#338ced; }
 .bar { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
 button, select { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:5px 10px; font:inherit; cursor:pointer; }
 button.on { border-color:var(--text); }
@@ -53,15 +56,17 @@ dialog::backdrop { background:rgba(0,0,0,.7); }
 .dh { padding:10px 14px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:12px; align-items:start; position:sticky; top:0; background:var(--bg); }
 .frames { padding:12px 14px; display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:10px; }
 .frames figure { margin:0; } .frames img { width:100%; border-radius:6px; display:block; } .frames figcaption { font-size:12px; color:var(--dim); padding-top:2px; }
+.video { padding:12px 14px 0; } .video video { width:100%; border-radius:6px; background:#000; display:block; }
 pre { margin:0 14px 14px; padding:10px; background:var(--card); border-radius:6px; font-size:12px; white-space:pre-wrap; word-break:break-word; }
 </style></head><body>
 <header><h1>robot go brrrr: run gallery</h1>
-<div class="sub">Built __BUILT__. __COUNT__ episodes in __RUNS__ runs. Simulator frames, right and wrist cameras. Team only: do not share the link.</div>
+<nav><a class="on" href="index.html">Run gallery</a><a href="benchmark.html">Benchmark</a><a href="runs.html">Live runs</a></nav>
+<div class="sub">Built __BUILT__. __COUNT__ episodes in __RUNS__ runs. Simulator frames, right and wrist cameras; runs marked with a play sign have a sped-up video. Team only: do not share the link.</div>
 <div class="bar"><select id="run"></select>
 <button data-f="all" class="on">All</button><button data-f="ok">Success</button><button data-f="bad">Failed</button><button data-f="stop">Protective stop</button>
 <select id="order"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="seed">By seed</option></select></div></header>
 <main id="main"></main>
-<dialog id="dlg"><div class="dh"><div id="dt"></div><button id="close">Close</button></div><div class="frames" id="df"></div><pre id="dj"></pre></dialog>
+<dialog id="dlg"><div class="dh"><div id="dt"></div><button id="close">Close</button></div><div class="video" id="dv"></div><div class="frames" id="df"></div><pre id="dj"></pre></dialog>
 <script>
 const DATA = __DATA__;
 let filter = "all", run = "all", order = "new";
@@ -80,7 +85,7 @@ function draw() {
     const grid = el("div", "grid");
     for (const e of eps) {
       const card = el("div", "ep");
-      card.innerHTML = `<img loading="lazy" src="${esc(e.thumb)}" alt=""><div class="meta">${tag(e)} seed ${esc(e.seed)} · ${esc(e.kind || e.task)}${e.steps ? " · " + esc(e.steps) + " steps" : ""}<div class="why">${esc(e.why)}</div><div class="when">${esc(e.when)}</div></div>`;
+      card.innerHTML = `<img loading="lazy" src="${esc(e.thumb)}" alt=""><div class="meta">${tag(e)} seed ${esc(e.seed)} · ${esc(e.kind || e.task)}${e.steps ? " · " + esc(e.steps) + " steps" : ""}<div class="why">${esc(e.why)}</div><div class="when">${e.video ? "&#9654; video · " : ""}${esc(e.when)}</div></div>`;
       card.onclick = () => open(r, e); grid.append(card);
     }
     box.append(grid); main.append(box);
@@ -89,11 +94,15 @@ function draw() {
 function open(r, e) {
   document.getElementById("dt").innerHTML = `<b>${esc(r.name)} · seed ${esc(e.seed)}</b> ${tag(e)}<div class="sub">${esc(e.when)} · ${esc(e.instruction)}</div><div class="sub">${esc(e.why)}</div>`;
   const f = document.getElementById("df"); f.innerHTML = "";
+  const v = document.getElementById("dv"); v.innerHTML = "";
+  if (e.video) { v.innerHTML = `<video src="${esc(e.video)}" controls autoplay muted loop playsinline></video><div class="sub">Right camera and wrist camera, 4 times real speed. Use the player menu for other speeds.</div>`; }
   for (const [label, src] of e.frames) { const fig = el("figure"); fig.innerHTML = `<img loading="lazy" src="${esc(src)}" alt=""><figcaption>${esc(label)}</figcaption>`; f.append(fig); }
   document.getElementById("dj").textContent = JSON.stringify(e.row, null, 1);
   document.getElementById("dlg").showModal();
 }
-document.getElementById("close").onclick = () => document.getElementById("dlg").close();
+const closeDialog = () => { document.getElementById("dv").innerHTML = ""; document.getElementById("dlg").close(); };
+document.getElementById("close").onclick = closeDialog;
+document.getElementById("dlg").addEventListener("cancel", () => { document.getElementById("dv").innerHTML = ""; });
 const sel = document.getElementById("run"); sel.innerHTML = '<option value="all">All runs</option>' + DATA.map(r => `<option>${esc(r.name)}</option>`).join("");
 sel.onchange = () => { run = sel.value; draw(); };
 const ord = document.getElementById("order"); ord.onchange = () => { order = ord.value; draw(); };
@@ -129,7 +138,7 @@ def read_log(path: Path) -> str | None:
         return handle.read(MAX_LOG_BYTES).decode("utf-8", errors="replace")
 
 
-def copy_frame(source: Path, target: Path) -> float | None:
+def copy_frame(source: Path, target: Path, limit: int = 0) -> float | None:
     """Copy one frame without following a link at the last step; returns its modification time, or None if refused."""
     try:
         descriptor = os.open(source, os.O_RDONLY | os.O_NOFOLLOW)
@@ -137,7 +146,7 @@ def copy_frame(source: Path, target: Path) -> float | None:
         return None
     with os.fdopen(descriptor, "rb") as handle:
         info = os.fstat(handle.fileno())
-        if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_FRAME_BYTES:
+        if not stat.S_ISREG(info.st_mode) or info.st_size > (limit or MAX_FRAME_BYTES):
             return None
         with open(target, "wb") as out:
             shutil.copyfileobj(handle, out)
@@ -162,13 +171,19 @@ def episode(row: dict, source: Path, target: Path, prefix: str, runs: Path) -> d
             frames.append([f"{path.stem.rsplit('-', 1)[0]} · {view}", f"{prefix}/{path.name}"])
     if not frames:
         return None
+    video = None
+    clip = source / VIDEO_NAME
+    if not clip.is_symlink() and clip.exists() and clip.resolve().is_relative_to(runs):
+        modified = copy_frame(clip, target / VIDEO_NAME, MAX_VIDEO_BYTES)
+        if modified is not None:
+            video, newest = f"{prefix}/{VIDEO_NAME}", max(newest, modified)
     right = [src for label, src in frames if label.endswith("right")]
     stop = row.get("protective_stop") or ("protective" in str(row.get("message", "")).lower() and "stop" in str(row.get("message", "")).lower())
     why = row.get("message") or row.get("failed_stage") or ""
     return {"seed": number(row.get("seed"), int), "task": str(row.get("task")), "kind": row.get("start_kind") or row.get("kind") or row.get("grasp"),
             "success": bool(row.get("success")), "score": number(row.get("score"), float), "steps": number(row.get("steps"), int), "stop": bool(stop),
             "instruction": row.get("instruction", ""), "why": str(why)[:240], "thumb": right[-1] if right else frames[-1][1],
-            "frames": frames, "at": newest, "when": time.strftime("%d %b %H:%M:%S", time.localtime(newest)),
+            "frames": frames, "video": video, "at": newest, "when": time.strftime("%d %b %H:%M:%S", time.localtime(newest)),
             "row": {k: v for k, v in row.items() if k != "choice"}}
 
 
