@@ -166,18 +166,32 @@ def load_size_classifier(part_weights: str, device: str | None = None):
 
 
 def classified_sizes(cls, insts: list, img: np.ndarray, cam: Camera) -> list:
-    """Relabel kit-part instances the classifier confidently puts in another class (one batch per frame)."""
+    """Relabel kit-part instances the classifier confidently puts in another class (one batch per frame).
+    One look asks for several part ids in the same frame: probabilities are memoised per frame object."""
+    cache = cls.__dict__.setdefault("_frames", [])
+    memo = next((m for f, m in cache if f is img), None)
+    if memo is None:
+        memo = {}
+        cache.append((img, memo))
+        del cache[:-4]
     todo, crops = [], []
     for inst in insts:
         if inst.part_id.split("_")[0] not in SIZE_CLS_SHAPES:
             continue
-        c = cls.crop(img, inst.mask, cam)
-        if c is not None:
-            todo.append(inst)
-            crops.append(c)
-    if not todo:
-        return insts
-    for inst, p in zip(todo, cls.probs(crops)):
+        key = (inst.camera, inst.px, round(float(inst.centroid[0]), 2), round(float(inst.centroid[1]), 2))
+        if key not in memo:
+            c = cls.crop(img, inst.mask, cam)
+            memo[key] = None
+            if c is not None:
+                todo.append(key)
+                crops.append(c)
+    for key, p in zip(todo, cls.probs(crops)):
+        memo[key] = p
+    for inst in insts:
+        key = (inst.camera, inst.px, round(float(inst.centroid[0]), 2), round(float(inst.centroid[1]), 2))
+        p = memo.get(key)
+        if p is None or inst.part_id.split("_")[0] not in SIZE_CLS_SHAPES:
+            continue
         k = int(np.argmax(p))
         inst.size_p = float(p[k])
         if cls.classes[k] != inst.part_id and p[k] >= SIZE_CLS_MIN_P:
