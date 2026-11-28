@@ -10,6 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from PIL import Image
 
@@ -225,6 +226,68 @@ class FluxEditTests(unittest.TestCase):
                 self.assertEqual(submitted, [1, 2])
                 row, = flux3_edit.read_rows(out / "labels.jsonl")
                 self.assertEqual(row["task_id"], "2")
+
+    def test_polling_http_responses_control_replacement_without_losing_checkpoints(self):
+        for code, payload, terminal in (
+            (200, b'{"status":"Task not found"}', "Task not found"),
+            (503, b'{"status":"Error"}', "Error"),
+            (503, b'{"status":"Task not found"}', "Task not found"),
+            (503, b'{"status":"Generating"}', None),
+            (503, b'{"status":[]}', None),
+            (503, b"service unavailable", None),
+        ):
+            with self.subTest(code=code, payload=payload), TemporaryDirectory() as temp:
+                source = Path(temp) / "input.jpg"
+                source.write_bytes(b"mock source")
+                out = Path(temp) / "out"
+                args = [
+                    str(source), "--out", str(out), "--run",
+                    "--loose", "1", "--seated", "0", "--holes", "3",
+                ]
+                poll_url = "https://api.us1.bfl.ai/poll"
+                submitted = []
+                polls = []
+
+                def request(req, **kwargs):
+                    if req.full_url == flux3_edit.ENDPOINT:
+                        task = {"id": str(len(submitted) + 1), "polling_url": poll_url}
+                        submitted.append(task)
+                        return io.BytesIO(json.dumps(task).encode())
+                    self.assertEqual(req.full_url, poll_url)
+                    polls.append(req)
+                    if len(polls) == 1:
+                        if code == 503:
+                            raise HTTPError(poll_url, code, "Unavailable", {}, io.BytesIO(payload))
+                        return io.BytesIO(payload)
+                    return io.BytesIO(b'{"status":"Ready","result":{"sample":"https://example.invalid/image"}}')
+
+                with (
+                    patch.dict(os.environ, {"BFL_API_KEY": "test-only"}),
+                    patch.object(flux3_edit.urllib.request, "build_opener") as opener,
+                    patch.object(flux3_edit, "download_image", return_value=sample_image()),
+                    patch.object(flux3_edit.time, "sleep"),
+                    redirect_stdout(io.StringIO()),
+                ):
+                    opener.return_value.open.side_effect = request
+                    with self.assertRaises(flux3_edit.TerminalFailure if terminal else HTTPError):
+                        flux3_edit.main(args)
+                    state, = out.glob("*.task.json")
+                    self.assertEqual(json.loads(state.read_text()), submitted[0])
+                    if terminal:
+                        failure, = out.glob("*.failed.json")
+                        self.assertEqual(json.loads(failure.read_text()), {"id": "1", "status": terminal})
+                        flux3_edit.main([*args, "--max-usd", "0"])
+                        with self.assertRaisesRegex(SystemExit, "exceeds --max-usd"):
+                            flux3_edit.main([*args, "--retry-failed", "--max-usd", "0"])
+                        self.assertEqual((len(submitted), len(polls)), (1, 1))
+                        flux3_edit.main([*args, "--retry-failed", "--max-usd", "0.05"])
+                        self.assertEqual((len(submitted), len(polls)), (2, 2))
+                    else:
+                        self.assertEqual(list(out.glob("*.failed.json")), [])
+                        flux3_edit.main([*args, "--max-usd", "0"])
+                        self.assertEqual((len(submitted), len(polls)), (1, 2))
+                    row, = flux3_edit.read_rows(out / "labels.jsonl")
+                    self.assertEqual(row["task_id"], submitted[-1]["id"])
 
     def test_bundle_loader_rejects_tampered_images(self):
         with TemporaryDirectory() as temp:

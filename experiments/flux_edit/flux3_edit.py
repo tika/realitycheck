@@ -17,6 +17,7 @@ import math
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
@@ -29,7 +30,9 @@ MODEL = "flux-3-image"
 PRICE_USD = {"768sq": 0.041, "1k": 0.048}
 WORDS = ["no", "one", "two", "three", "four", "five"]
 TRAINING_NOTE = "Training eligibility requires a recorded BFL training-data licence."
-TERMINAL_FAILURES = frozenset({"Error", "Failed", "Request Moderated", "Content Moderated", "Cancelled", "Canceled"})
+TERMINAL_FAILURES = frozenset({
+    "Error", "Failed", "Request Moderated", "Content Moderated", "Cancelled", "Canceled", "Task not found",
+})
 
 
 def bolts(n):
@@ -159,7 +162,20 @@ class TerminalFailure(RuntimeError):
 def poll(key, task):
     for _ in range(300):
         time.sleep(1.5)
-        res = call(task["polling_url"], key)
+        try:
+            res = call(task["polling_url"], key)
+        except urllib.error.HTTPError as error:
+            if error.code != 503:
+                raise
+            with error:
+                try:
+                    payload = json.load(error)
+                except ValueError:
+                    payload = None
+            status = payload.get("status") if isinstance(payload, dict) else None
+            if isinstance(status, str) and status in TERMINAL_FAILURES:
+                raise TerminalFailure(task["id"], status) from error
+            raise
         status = res.get("status")
         if status == "Ready":
             return res
