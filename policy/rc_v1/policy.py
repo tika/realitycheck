@@ -24,7 +24,8 @@ except ImportError:  # pragma: no cover
     Policy = object
 
 from . import bolt_strategies as bs
-from .fixture import bolt_insert_stages, bolt_pinch, nut_grasp_axis, nut_place_stages, seat_for
+from .fixture import (bolt_insert_stages, bolt_pinch, nut_grasp_axis, nut_place_stages, seat_for,
+                      washer_over_hole_stages)
 from .geometry import CELL, fixture_to_world, keypoint_local3, seat_local
 from .instructions import parse_goals
 from .kinematics import Kinematics
@@ -52,7 +53,18 @@ def supported(goal: dict) -> bool:
     if goal.get("pose") or goal.get("on") or goal["shape"] is None:
         return False
     return (goal["seat"] == "tray" or (goal["seat"] == "pocket" and goal["shape"] == "nut")
-            or (goal["seat"] == "hole" and goal["shape"] == "bolt"))
+            or (goal["seat"] == "hole" and goal["shape"] in ("bolt", "washer")))
+
+
+def goal_seat(goal: dict, part_id: str) -> str | None:
+    """The seat a goal names: an explicit size ("the M24 bore") wins, else the part's matching seat."""
+    if goal["seat"] == "hole" and goal.get("seat_mm"):
+        return f"bore_m{goal['seat_mm']}"
+    if goal["seat"] == "pocket" and goal.get("seat_mm"):
+        return f"hex_m{goal['seat_mm']}"
+    if goal["seat"] == "hole" and part_id.startswith("washer"):
+        return "bore_m30"  # an M33 washer lies over the M30 bore's mouth
+    return seat_for(part_id)
 
 
 class EpisodeState:
@@ -102,7 +114,10 @@ class NataliePolicyV1(Policy):
         return {"type": "joint_delta", "values": [round(float(v), 6) for v in dq], "gripper": float(g)}
 
     def _choose(self, goal: dict, views, cams, fixture):
-        ests = [e for pid in KIT_TARGETS[goal["shape"]] for e in self.perc.find_all(pid, views, cams)]
+        pids = KIT_TARGETS[goal["shape"]]
+        if goal.get("size_mm"):  # "the M24 bolt": only that size will do
+            pids = tuple(p for p in pids if f"_m{goal['size_mm']}" in p) or pids
+        ests = [e for pid in pids for e in self.perc.find_all(pid, views, cams)]
         if not ests:
             return None
         if goal.get("near") == "tray" and fixture is not None:
@@ -180,7 +195,8 @@ class NataliePolicyV1(Policy):
             skip = None
             if st.fixture is None or st.target is None:
                 skip = f"look failed (fixture={st.fixture is not None}, target={st.target is not None})"
-            elif goal["seat"] == "hole" and (seat_for(st.target.part_id) is None or not st.target.head_known):
+            elif goal["shape"] == "bolt" and goal["seat"] == "hole" and (goal_seat(goal, st.target.part_id) is None
+                                                                         or not st.target.head_known):
                 skip = "bolt head direction unknown"
             if skip:
                 st.notes.append(f"goal {st.gi}: {skip}, skipping")
@@ -242,9 +258,14 @@ class NataliePolicyV1(Policy):
                 tray_axis = np.array([c * ax_local[0] - s * ax_local[1], s * ax_local[0] + c * ax_local[1]])
                 stages = place_in_tray_stages(self.kin, q, st.grasp_rot, tray, tray_axis)
             elif goal["seat"] == "pocket":
-                stages = nut_place_stages(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture)
+                stages = nut_place_stages(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture,
+                                          goal_seat(goal, st.target.part_id))
+            elif goal["shape"] == "washer":
+                stages = washer_over_hole_stages(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture,
+                                                 goal_seat(goal, st.target.part_id))
             else:
-                stages = bolt_insert_stages(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture)
+                stages = bolt_insert_stages(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture,
+                                            goal_seat(goal, st.target.part_id))
             st.mover.load(stages)
             st.phase = "place"
 
