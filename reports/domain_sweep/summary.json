@@ -3739,6 +3739,38 @@
    "n": 30,
    "of": 30,
    "points_lost": 14.995,
+   "seeds": [
+    20242,
+    20268,
+    20135,
+    20282,
+    20290,
+    20003,
+    20150,
+    20157,
+    20009,
+    20164,
+    20325,
+    20175,
+    20176,
+    20181,
+    20349,
+    20192,
+    20358,
+    20197,
+    20227,
+    20229,
+    20031,
+    20237,
+    20238,
+    20045,
+    20079,
+    20086,
+    20092,
+    20102,
+    20258,
+    20295
+   ],
    "lifts": [],
    "examples": [
     {
@@ -3829,6 +3861,28 @@
    "n": 20,
    "of": 30,
    "points_lost": 8.981,
+   "seeds": [
+    20240,
+    20250,
+    20265,
+    20148,
+    20013,
+    20159,
+    20039,
+    20334,
+    20234,
+    20236,
+    20339,
+    20180,
+    20062,
+    20114,
+    20271,
+    20337,
+    20212,
+    20103,
+    20262,
+    20128
+   ],
    "lifts": [
     {
      "lift": 1.5,
@@ -3944,6 +3998,25 @@
    "n": 17,
    "of": 30,
    "points_lost": 7.209,
+   "seeds": [
+    20253,
+    20348,
+    20028,
+    20096,
+    20004,
+    20044,
+    20272,
+    20286,
+    20144,
+    20293,
+    20329,
+    20021,
+    20204,
+    20222,
+    20083,
+    20109,
+    20113
+   ],
    "lifts": [
     {
      "lift": 1.76,
@@ -4060,132 +4133,26 @@
    ]
   },
   {
-   "family": "bore",
-   "category": "seat_test_failed",
-   "n": 12,
-   "of": 30,
-   "points_lost": 6.135,
-   "lifts": [
-    {
-     "lift": 1.67,
-     "factor": "zone_eff",
-     "level": "near_fixture",
-     "count": 2
-    },
-    {
-     "lift": 1.67,
-     "factor": "zone_class",
-     "level": "edge",
-     "count": 2
-    },
-    {
-     "lift": 1.59,
-     "factor": "cam_real",
-     "level": "2-4cm",
-     "count": 7
-    },
-    {
-     "lift": 1.56,
-     "factor": "fix_xy",
-     "level": "mid",
-     "count": 5
-    },
-    {
-     "lift": 1.56,
-     "factor": "camera",
-     "level": "mid",
-     "count": 5
-    }
-   ],
-   "examples": [
-    {
-     "task_id": "ds_0276",
-     "idx": 276,
-     "seed": 20276,
-     "score": 0.0,
-     "steps": 229,
-     "zone": "near_fixture",
-     "pose": "standing",
-     "size": 30,
-     "camera": "cap",
-     "fix": [
-      0.0569,
-      -0.0535,
-      -22.56
-     ],
-     "clutter": 2,
-     "instruction": "Insert the M30 bolt into its matching bore.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: standing bolt_m30x100 insertion plan into bore_m30",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0000",
-     "idx": 0,
-     "seed": 20000,
-     "score": 0.0,
-     "steps": 219,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 30,
-     "camera": "public",
-     "fix": [
-      0.0006,
-      -0.0003,
-      -1.62
-     ],
-     "clutter": 3,
-     "instruction": "Slide the 30 mm hex bolt into the corresponding opening.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: leaning bolt_m30x100 insertion plan into bore_m30",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0010",
-     "idx": 10,
-     "seed": 20010,
-     "score": 0.0,
-     "steps": 210,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 16,
-     "camera": "mid",
-     "fix": [
-      -0.0223,
-      0.0101,
-      20.34
-     ],
-     "clutter": 3,
-     "instruction": "Insert the M16 bolt into its matching bore.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 insertion plan into bore_m16",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0353",
-     "idx": 353,
-     "seed": 20353,
-     "score": 0.0,
-     "steps": 401,
-     "zone": "corner_far",
-     "pose": "standing",
-     "size": 30,
-     "camera": "mid",
-     "fix": [
-      -0.0067,
-      -0.0047,
-      2.03
-     ],
-     "clutter": 4,
-     "instruction": "Insert the M30 bolt into its matching bore.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m30x100 insertion plan into bore_m30",
-     "gif": null
-    }
-   ]
-  },
-  {
    "family": "pair_bn",
    "category": "part_not_found",
    "n": 13,
    "of": 30,
    "points_lost": 5.906,
+   "seeds": [
+    20274,
+    20196,
+    20091,
+    20225,
+    20095,
+    20121,
+    20189,
+    20055,
+    20066,
+    20100,
+    20002,
+    20098,
+    20106
+   ],
    "lifts": [
     {
      "lift": 2.31,
@@ -4307,6 +4274,20 @@
    "n": 12,
    "of": 30,
    "points_lost": 5.816,
+   "seeds": [
+    20244,
+    20294,
+    20156,
+    20015,
+    20194,
+    20077,
+    20048,
+    20141,
+    20014,
+    20359,
+    20104,
+    20052
+   ],
    "lifts": [
     {
      "lift": 2.5,
@@ -4423,122 +4404,133 @@
    ]
   },
   {
-   "family": "stand",
-   "category": "seat_test_failed",
-   "n": 8,
+   "family": "bore",
+   "category": "pose_misread",
+   "n": 9,
    "of": 30,
-   "points_lost": 4.788,
+   "points_lost": 4.576,
+   "seeds": [
+    20010,
+    20353,
+    20011,
+    20041,
+    20340,
+    20071,
+    20231,
+    20201,
+    20118
+   ],
    "lifts": [
     {
-     "lift": 2.81,
-     "factor": "zone_eff",
-     "level": "near_fixture",
-     "count": 3
+     "lift": 2.08,
+     "factor": "fix_xy",
+     "level": "mid",
+     "count": 5
     },
     {
-     "lift": 2.81,
-     "factor": "zone_class",
-     "level": "edge",
-     "count": 3
-    },
-    {
-     "lift": 2.5,
+     "lift": 1.67,
      "factor": "zone_eff",
-     "level": "corner_near",
+     "level": "right_edge",
      "count": 2
     },
     {
-     "lift": 2.25,
+     "lift": 1.67,
      "factor": "pose",
      "level": "standing",
-     "count": 6
+     "count": 5
     },
     {
-     "lift": 2.14,
-     "factor": "clutter",
-     "level": "1",
+     "lift": 1.67,
+     "factor": "camera",
+     "level": "mid",
      "count": 4
+    },
+    {
+     "lift": 1.52,
+     "factor": "cam_real",
+     "level": "2-4cm",
+     "count": 5
     }
    ],
    "examples": [
     {
-     "task_id": "ds_0122",
-     "idx": 122,
-     "seed": 20122,
-     "score": 0.0,
-     "steps": 210,
-     "zone": "right_edge",
-     "pose": "standing",
-     "size": 24,
-     "camera": "mid",
-     "fix": [
-      0.0072,
-      0.003,
-      8.83
-     ],
-     "clutter": 1,
-     "instruction": "Kindly stand the M24x70 bolt vertically in the catch tray.",
-     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m24x70 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m24x70 stand-in-tray plan",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0130",
-     "idx": 130,
-     "seed": 20130,
-     "score": 0.0,
-     "steps": 302,
-     "zone": "corner_near",
-     "pose": "standing",
-     "size": 16,
-     "camera": "public",
-     "fix": [
-      -0.0122,
-      -0.036,
-      -8.41
-     ],
-     "clutter": 1,
-     "instruction": "Stand the M16 bolt on its head inside the tray.",
-     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m16x50 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 stand-in-tray plan",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0153",
-     "idx": 153,
-     "seed": 20153,
+     "task_id": "ds_0010",
+     "idx": 10,
+     "seed": 20010,
      "score": 0.0,
      "steps": 210,
      "zone": "lean_face",
      "pose": "leaning",
      "size": 16,
-     "camera": "cap",
+     "camera": "mid",
      "fix": [
-      0.0119,
-      0.0153,
-      18.2
+      -0.0223,
+      0.0101,
+      20.34
      ],
-     "clutter": 1,
-     "instruction": "Stand the M16 bolt on its head inside the tray.",
-     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m16x50 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 stand-in-tray plan",
+     "clutter": 3,
+     "instruction": "Insert the M16 bolt into its matching bore.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 insertion plan into bore_m16",
      "gif": null
     },
     {
-     "task_id": "ds_0316",
-     "idx": 316,
-     "seed": 20316,
+     "task_id": "ds_0353",
+     "idx": 353,
+     "seed": 20353,
      "score": 0.0,
-     "steps": 302,
-     "zone": "corner_near",
+     "steps": 401,
+     "zone": "corner_far",
      "pose": "standing",
-     "size": 16,
+     "size": 30,
      "camera": "mid",
      "fix": [
-      0.0589,
-      0.0315,
-      -27.62
+      -0.0067,
+      -0.0047,
+      2.03
      ],
-     "clutter": 2,
-     "instruction": "The 16 millimetre bolt must be stood upright in the tray.",
-     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m16x50 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 stand-in-tray plan",
+     "clutter": 4,
+     "instruction": "Insert the M30 bolt into its matching bore.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m30x100 insertion plan into bore_m30",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0011",
+     "idx": 11,
+     "seed": 20011,
+     "score": 3.1,
+     "steps": 371,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 30,
+     "camera": "public",
+     "fix": [
+      0.0162,
+      0.0086,
+      16.41
+     ],
+     "clutter": 0,
+     "instruction": "Insert the M30 bolt into its matching bore.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m30x100 insertion plan into bore_m30",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0041",
+     "idx": 41,
+     "seed": 20041,
+     "score": 3.1,
+     "steps": 380,
+     "zone": "near_robot",
+     "pose": "standing",
+     "size": 30,
+     "camera": "mid",
+     "fix": [
+      -0.0023,
+      -0.0557,
+      3.17
+     ],
+     "clutter": 4,
+     "instruction": "Insert the M30 bolt into its matching bore.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m30x100 insertion plan into bore_m30",
      "gif": null
     }
    ]
@@ -4549,6 +4541,21 @@
    "n": 13,
    "of": 30,
    "points_lost": 3.98,
+   "seeds": [
+    20292,
+    20315,
+    20347,
+    20190,
+    20115,
+    20054,
+    20287,
+    20336,
+    20205,
+    20036,
+    20076,
+    20089,
+    20108
+   ],
    "lifts": [
     {
      "lift": 2.31,
@@ -4670,6 +4677,15 @@
    "n": 7,
    "of": 30,
    "points_lost": 3.849,
+   "seeds": [
+    20275,
+    20147,
+    20149,
+    20328,
+    20327,
+    20018,
+    20342
+   ],
    "lifts": [
     {
      "lift": 2.86,
@@ -4791,6 +4807,14 @@
    "n": 6,
    "of": 30,
    "points_lost": 3.708,
+   "seeds": [
+    20278,
+    20143,
+    20299,
+    20168,
+    20218,
+    20029
+   ],
    "lifts": [
     {
      "lift": 3.75,
@@ -4912,6 +4936,14 @@
    "n": 6,
    "of": 30,
    "points_lost": 3.654,
+   "seeds": [
+    20140,
+    20214,
+    20210,
+    20230,
+    20038,
+    20059
+   ],
    "lifts": [
     {
      "lift": 2.86,
@@ -5028,229 +5060,18 @@
    ]
   },
   {
-   "family": "pair_nb",
-   "category": "seat_test_failed",
-   "n": 8,
-   "of": 30,
-   "points_lost": 3.624,
-   "lifts": [
-    {
-     "lift": 3.75,
-     "factor": "size",
-     "level": "b24_n24",
-     "count": 3
-    },
-    {
-     "lift": 2.5,
-     "factor": "size",
-     "level": "b24_n36",
-     "count": 2
-    },
-    {
-     "lift": 1.67,
-     "factor": "clutter",
-     "level": "1",
-     "count": 4
-    },
-    {
-     "lift": 1.5,
-     "factor": "zone_eff",
-     "level": "lean_face",
-     "count": 4
-    },
-    {
-     "lift": 1.5,
-     "factor": "pose",
-     "level": "leaning",
-     "count": 4
-    }
-   ],
-   "examples": [
-    {
-     "task_id": "ds_0311",
-     "idx": 311,
-     "seed": 20311,
-     "score": 0.0,
-     "steps": 843,
-     "zone": "corner_far",
-     "pose": "standing",
-     "size": "b30_n36",
-     "camera": "public",
-     "fix": [
-      -0.0496,
-      0.05,
-      -12.75
-     ],
-     "clutter": 1,
-     "instruction": "After placing the M36 nut in its seat, slot the M30 bolt into its opening.",
-     "notes": "route: m36 -> rc_v1 | goals from goal images: nut_m36 -> hex_m36; bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: classical detector supplied nut_m36 | goal 0: nut on edge, tipping it flat | goal 0: classical detector supplied nut_m36 | goal 0: refined by 6 mm | goal 1: lying bolt_m30x100 insertion plan into bore_m30",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0263",
-     "idx": 263,
-     "seed": 20263,
-     "score": 3.3,
-     "steps": 760,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": "b24_n36",
-     "camera": "public",
-     "fix": [
-      -0.0548,
-      -0.0561,
-      -0.96
-     ],
-     "clutter": 1,
-     "instruction": "The M36 hex nut is to be placed in its pocket first; afterwards, the M24 screw is to be fitted into its hole.",
-     "notes": "route: m36 -> rc_v1 | goals from goal images: nut_m36 -> hex_m36; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in) | goal 1: classical detector supplied bolt_m24x70 | goal 1: leaning bolt_m24x70 insertion plan into bore_m24",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0120",
-     "idx": 120,
-     "seed": 20120,
-     "score": 7.5,
-     "steps": 470,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": "b24_n24",
-     "camera": "cap",
-     "fix": [
-      -0.039,
-      0.0528,
-      4.15
-     ],
-     "clutter": 3,
-     "instruction": "Seat the M24 nut in its pocket, then insert the M24 bolt into its bore.",
-     "notes": "route: pair -> rc_v1 | goals from goal images: nut_m24 -> hex_m24; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in) | goal 0: refined by 3 mm | goal 1: lying bolt_m24x70 insertion plan into bore_m24",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0257",
-     "idx": 257,
-     "seed": 20257,
-     "score": 7.5,
-     "steps": 671,
-     "zone": "fixture_front",
-     "pose": "lying",
-     "size": "b16_n30",
-     "camera": "cap",
-     "fix": [
-      0.0071,
-      0.0011,
-      -0.35
-     ],
-     "clutter": 4,
-     "instruction": "Insert the M16 bolt into its hole after seating the M30 nut in its hex recess.",
-     "notes": "route: pair -> rc_v1 | goals from goal images: nut_m30 -> hex_m30; bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in) | goal 0: classical detector supplied nut_m30 | goal 0: nut on edge, tipping it flat | goal 0: classical detector supplied nut_m30 | goal 0: wrist classical refine | goal 0: refined by 4 mm | goal 1: bolt re-looked by wrist (classical), moved 10 mm | goal 1: lying bolt_m16x50 inser",
-     "gif": null
-    }
-   ]
-  },
-  {
-   "family": "pub_fixture",
-   "category": "seat_test_failed",
-   "n": 11,
-   "of": 30,
-   "points_lost": 3.24,
-   "lifts": [
-    {
-     "lift": 1.64,
-     "factor": "clutter",
-     "level": "2",
-     "count": 6
-    }
-   ],
-   "examples": [
-    {
-     "task_id": "ds_0058",
-     "idx": 58,
-     "seed": 20058,
-     "score": 0.0,
-     "steps": 683,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 16,
-     "camera": "mid",
-     "fix": [
-      0.0022,
-      0.0012,
-      11.38
-     ],
-     "clutter": 2,
-     "instruction": "Insert the smaller bolt into the hole that matches its size, then seat the nut in the hex pocket that matches its size.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction) | goal 0: bolt re-looked by wrist (network), moved 10 mm | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: classical detector supplied nut_m30 | goal 1: classical detector supplied nut_m30 | goal 1: nut on edge, tipping it flat | goal 1: refined by 1 mm",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0075",
-     "idx": 75,
-     "seed": 20075,
-     "score": 0.0,
-     "steps": 731,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 16,
-     "camera": "public",
-     "fix": [
-      -0.0388,
-      0.0532,
-      9.96
-     ],
-     "clutter": 2,
-     "instruction": "Insert the smaller bolt into its hole and seat the nut in its hex pocket.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction) | goal 0: bolt re-looked by wrist (network), moved 23 mm | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: classical detector supplied nut_m30 | goal 1: nut on edge, tipping it flat | goal 1: refined by 1 mm",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0307",
-     "idx": 307,
-     "seed": 20307,
-     "score": 1.0,
-     "steps": 493,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 16,
-     "camera": "public",
-     "fix": [
-      0.0064,
-      -0.0012,
-      10.87
-     ],
-     "clutter": 1,
-     "instruction": "Insert the shorter bolt into the hole that matches its size, then seat the nut in the hex pocket that matches its size.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction) | goal 0: bolt re-looked by wrist (network), moved 12 mm | goal 0: lying bolt_m16x50 insertion plan into bore_m16",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0269",
-     "idx": 269,
-     "seed": 20269,
-     "score": 7.5,
-     "steps": 525,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 16,
-     "camera": "mid",
-     "fix": [
-      -0.0325,
-      -0.0099,
-      31.28
-     ],
-     "clutter": 2,
-     "instruction": "Once the smaller bolt is fitted into its socket, place the nut in its matching hexagonal recess.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction; sizes filled in) | goal 0: bolt re-looked by wrist (network), moved 18 mm | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: refined by 10 mm",
-     "gif": null
-    }
-   ]
-  },
-  {
    "family": "tray_bolt",
    "category": "seat_test_failed",
    "n": 5,
    "of": 30,
    "points_lost": 3.068,
+   "seeds": [
+    20123,
+    20228,
+    20060,
+    20063,
+    20182
+   ],
    "lifts": [
     {
      "lift": 3.0,
@@ -5372,6 +5193,13 @@
    "n": 5,
    "of": 30,
    "points_lost": 3.045,
+   "seeds": [
+    20249,
+    20284,
+    20171,
+    20046,
+    20099
+   ],
    "lifts": [
     {
      "lift": 4.0,
@@ -5493,6 +5321,13 @@
    "n": 5,
    "of": 30,
    "points_lost": 2.993,
+   "seeds": [
+    20247,
+    20291,
+    20298,
+    20177,
+    20208
+   ],
    "lifts": [
     {
      "lift": 4.8,
@@ -5609,243 +5444,258 @@
    ]
   },
   {
-   "family": "pair_any",
-   "category": "seat_test_failed",
-   "n": 7,
+   "family": "stand",
+   "category": "pose_misread",
+   "n": 5,
    "of": 30,
-   "points_lost": 2.833,
+   "points_lost": 2.993,
+   "seeds": [
+    20122,
+    20130,
+    20153,
+    20316,
+    20027
+   ],
    "lifts": [
     {
-     "lift": 2.86,
-     "factor": "size",
-     "level": "b30_n30",
+     "lift": 4.0,
+     "factor": "zone_eff",
+     "level": "corner_near",
      "count": 2
     },
     {
-     "lift": 2.86,
-     "factor": "size",
-     "level": "b24_n36",
+     "lift": 2.57,
+     "factor": "clutter",
+     "level": "1",
+     "count": 3
+    },
+    {
+     "lift": 2.0,
+     "factor": "clutter",
+     "level": "2",
      "count": 2
     },
     {
-     "lift": 2.68,
-     "factor": "camera",
-     "level": "cap",
-     "count": 5
-    },
-    {
-     "lift": 2.45,
+     "lift": 2.0,
      "factor": "cam_real",
-     "level": ">=4cm",
+     "level": "2-4cm",
      "count": 4
     },
     {
-     "lift": 2.14,
-     "factor": "zone_eff",
-     "level": "lean_face",
-     "count": 5
+     "lift": 1.8,
+     "factor": "size",
+     "level": "16",
+     "count": 3
     }
    ],
    "examples": [
     {
-     "task_id": "ds_0351",
-     "idx": 351,
-     "seed": 20351,
-     "score": 4.2,
-     "steps": 666,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": "b16_n36",
-     "camera": "cap",
-     "fix": [
-      0.0002,
-      -0.0104,
-      -1.13
-     ],
-     "clutter": 2,
-     "instruction": "Seat the M36 nut in its pocket. Insert the M16 bolt into its bore.",
-     "notes": "route: m36 -> rc_v1 | goals from goal images: nut_m36 -> hex_m36; bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in) | goal 1: leaning bolt_m16x50 insertion plan into bore_m16",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0207",
-     "idx": 207,
-     "seed": 20207,
-     "score": 7.5,
-     "steps": 520,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": "b16_n36",
-     "camera": "cap",
-     "fix": [
-      -0.0161,
-      0.0497,
-      3.86
-     ],
-     "clutter": 1,
-     "instruction": "Insert the M16 bolt into its bore and seat the M36 nut in its pocket.",
-     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: refined by 2 mm",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0239",
-     "idx": 239,
-     "seed": 20239,
-     "score": 8.5,
-     "steps": 882,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": "b24_n36",
-     "camera": "cap",
-     "fix": [
-      0.0592,
-      0.0354,
-      -11.57
-     ],
-     "clutter": 4,
-     "instruction": "Insert the M24 bolt into its bore and seat the M36 nut in its pocket.",
-     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m24x70 -> bore_m24; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: leaning bolt_m24x70 insertion plan into bore_m24 | goal 1: classical detector supplied nut_m36 | goal 1: nut on edge, tipping it flat | goal 1: refined by 3 mm",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0346",
-     "idx": 346,
-     "seed": 20346,
-     "score": 8.9,
-     "steps": 642,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": "b30_n30",
+     "task_id": "ds_0122",
+     "idx": 122,
+     "seed": 20122,
+     "score": 0.0,
+     "steps": 210,
+     "zone": "right_edge",
+     "pose": "standing",
+     "size": 24,
      "camera": "mid",
      "fix": [
-      -0.0272,
-      -0.0036,
-      -14.98
+      0.0072,
+      0.003,
+      8.83
      ],
-     "clutter": 3,
-     "instruction": "Seat the M30 nut in its pocket. Insert the M30 bolt into its bore.",
-     "notes": "route: pair -> rc_v1 | goals from goal images: nut_m30 -> hex_m30; bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: wrist classical refine | goal 0: refined by 22 mm | goal 1: leaning bolt_m30x100 insertion plan into bore_m30",
+     "clutter": 1,
+     "instruction": "Kindly stand the M24x70 bolt vertically in the catch tray.",
+     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m24x70 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m24x70 stand-in-tray plan",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0130",
+     "idx": 130,
+     "seed": 20130,
+     "score": 0.0,
+     "steps": 302,
+     "zone": "corner_near",
+     "pose": "standing",
+     "size": 16,
+     "camera": "public",
+     "fix": [
+      -0.0122,
+      -0.036,
+      -8.41
+     ],
+     "clutter": 1,
+     "instruction": "Stand the M16 bolt on its head inside the tray.",
+     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m16x50 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 stand-in-tray plan",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0153",
+     "idx": 153,
+     "seed": 20153,
+     "score": 0.0,
+     "steps": 210,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 16,
+     "camera": "cap",
+     "fix": [
+      0.0119,
+      0.0153,
+      18.2
+     ],
+     "clutter": 1,
+     "instruction": "Stand the M16 bolt on its head inside the tray.",
+     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m16x50 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 stand-in-tray plan",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0316",
+     "idx": 316,
+     "seed": 20316,
+     "score": 0.0,
+     "steps": 302,
+     "zone": "corner_near",
+     "pose": "standing",
+     "size": 16,
+     "camera": "mid",
+     "fix": [
+      0.0589,
+      0.0315,
+      -27.62
+     ],
+     "clutter": 2,
+     "instruction": "The 16 millimetre bolt must be stood upright in the tray.",
+     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m16x50 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 stand-in-tray plan",
      "gif": null
     }
    ]
   },
   {
-   "family": "pair_bn",
-   "category": "seat_test_failed",
+   "family": "pair_nb",
+   "category": "pose_misread",
    "n": 6,
    "of": 30,
-   "points_lost": 2.695,
+   "points_lost": 2.75,
+   "seeds": [
+    20311,
+    20198,
+    20120,
+    20178,
+    20302,
+    20323
+   ],
    "lifts": [
     {
      "lift": 3.33,
-     "factor": "zone_eff",
-     "level": "near_robot",
+     "factor": "size",
+     "level": "b24_n36",
      "count": 2
     },
     {
      "lift": 3.33,
      "factor": "size",
-     "level": "b30_n36",
+     "level": "b24_n24",
      "count": 2
     },
     {
-     "lift": 2.5,
-     "factor": "size",
-     "level": "b16_n36",
-     "count": 2
+     "lift": 2.0,
+     "factor": "zone_eff",
+     "level": "lean_face",
+     "count": 4
     },
     {
-     "lift": 1.67,
+     "lift": 2.0,
+     "factor": "pose",
+     "level": "leaning",
+     "count": 4
+    },
+    {
+     "lift": 2.0,
      "factor": "fix_xy",
      "level": "edge",
-     "count": 2
-    },
-    {
-     "lift": 1.67,
-     "factor": "clutter",
-     "level": "0",
-     "count": 2
+     "count": 4
     }
    ],
    "examples": [
     {
-     "task_id": "ds_0050",
-     "idx": 50,
-     "seed": 20050,
-     "score": 2.1,
-     "steps": 703,
+     "task_id": "ds_0311",
+     "idx": 311,
+     "seed": 20311,
+     "score": 0.0,
+     "steps": 843,
+     "zone": "corner_far",
+     "pose": "standing",
+     "size": "b30_n36",
+     "camera": "public",
+     "fix": [
+      -0.0496,
+      0.05,
+      -12.75
+     ],
+     "clutter": 1,
+     "instruction": "After placing the M36 nut in its seat, slot the M30 bolt into its opening.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: nut_m36 -> hex_m36; bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: classical detector supplied nut_m36 | goal 0: nut on edge, tipping it flat | goal 0: classical detector supplied nut_m36 | goal 0: refined by 6 mm | goal 1: lying bolt_m30x100 insertion plan into bore_m30",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0198",
+     "idx": 198,
+     "seed": 20198,
+     "score": 0.0,
+     "steps": 576,
      "zone": "lean_face",
      "pose": "leaning",
      "size": "b24_n30",
-     "camera": "mid",
-     "fix": [
-      -0.0012,
-      -0.0038,
-      -9.61
-     ],
-     "clutter": 0,
-     "instruction": "Before seating the M30 nut in its recess, insert the M24 hex bolt into its matching hole.",
-     "notes": "route: pair -> rc_v1 | goals from goal images: bolt_m24x70 -> bore_m24; nut_m30 -> hex_m30 (agrees with the instruction; sizes filled in) | goal 0: classical detector supplied bolt_m24x70 | goal 0: leaning bolt_m24x70 insertion plan into bore_m24 | goal 1: classical detector supplied nut_m30 | goal 1: nut on edge, tipping it flat | goal 1: classical detector supplied nut_m30 | goal 1: wrist classical refine | goal 1:",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0255",
-     "idx": 255,
-     "seed": 20255,
-     "score": 3.0,
-     "steps": 703,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": "b30_n36",
-     "camera": "cap",
-     "fix": [
-      0.0203,
-      -0.0101,
-      0.28
-     ],
-     "clutter": 1,
-     "instruction": "Insert the M30 bolt into its bore, then seat the M36 nut in its pocket.",
-     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: leaning bolt_m30x100 insertion plan into bore_m30 | goal 1: refined by 2 mm",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0313",
-     "idx": 313,
-     "seed": 20313,
-     "score": 3.5,
-     "steps": 776,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": "b16_n36",
      "camera": "public",
      "fix": [
-      0.0349,
-      0.0054,
-      14.47
+      0.0501,
+      -0.0182,
+      -3.11
      ],
-     "clutter": 3,
-     "instruction": "First fit the M16 screw into its socket, then place the M36 hex nut into its recess.",
-     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: leaning bolt_m16x50 insertion plan into bore_m16 | goal 1: refined by 3 mm",
+     "clutter": 0,
+     "instruction": "Seat the M30 nut in its pocket, then insert the M24 bolt into its bore.",
+     "notes": "route: pair -> rc_v1 | goals from goal images: nut_m30 -> hex_m30; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in) | goal 0: classical detector supplied nut_m30 | goal 0: nut on edge, tipping it flat | goal 0: refined by 1 mm | goal 0: grasp missed (opening 1.00) | goal 1: lying bolt_m24x70 insertion plan into bore_m24",
      "gif": null
     },
     {
-     "task_id": "ds_0169",
-     "idx": 169,
-     "seed": 20169,
-     "score": 3.8,
-     "steps": 1038,
-     "zone": "near_robot",
-     "pose": "standing",
-     "size": "b30_n36",
-     "camera": "mid",
+     "task_id": "ds_0120",
+     "idx": 120,
+     "seed": 20120,
+     "score": 7.5,
+     "steps": 470,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b24_n24",
+     "camera": "cap",
      "fix": [
-      -0.0023,
-      -0.0019,
-      1.64
+      -0.039,
+      0.0528,
+      4.15
      ],
-     "clutter": 2,
-     "instruction": "Before seating the M36 nut in its recess, insert the M30 hex bolt into its matching hole.",
-     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m30x100 insertion plan into bore_m30 | goal 1: classical detector supplied nut_m36 | goal 1: nut on edge, tipping it flat | goal 1: classical detector supplied nut_m36 | goal 1: wrist classical refine | goal 1: refined by 24 mm",
+     "clutter": 3,
+     "instruction": "Seat the M24 nut in its pocket, then insert the M24 bolt into its bore.",
+     "notes": "route: pair -> rc_v1 | goals from goal images: nut_m24 -> hex_m24; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in) | goal 0: refined by 3 mm | goal 1: lying bolt_m24x70 insertion plan into bore_m24",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0178",
+     "idx": 178,
+     "seed": 20178,
+     "score": 7.5,
+     "steps": 618,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b24_n36",
+     "camera": "public",
+     "fix": [
+      -0.0016,
+      0.0037,
+      8.57
+     ],
+     "clutter": 1,
+     "instruction": "Before inserting the M24 bolt into its bore, seat the M36 nut in its hex pocket.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: nut_m36 -> hex_m36; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in) | goal 0: nut on edge, tipping it flat | goal 0: refined by 2 mm | goal 1: lying bolt_m24x70 insertion plan into bore_m24",
      "gif": null
     }
    ]
@@ -5856,6 +5706,13 @@
    "n": 5,
    "of": 30,
    "points_lost": 2.626,
+   "seeds": [
+    20133,
+    20308,
+    20017,
+    20043,
+    20084
+   ],
    "lifts": [
     {
      "lift": 6.0,
@@ -5977,6 +5834,12 @@
    "n": 4,
    "of": 30,
    "points_lost": 2.394,
+   "seeds": [
+    20241,
+    20172,
+    20215,
+    20111
+   ],
    "lifts": [
     {
      "lift": 2.5,
@@ -6098,6 +5961,12 @@
    "n": 4,
    "of": 30,
    "points_lost": 2.394,
+   "seeds": [
+    20288,
+    20306,
+    20310,
+    20085
+   ],
    "lifts": [
     {
      "lift": 2.5,
@@ -6219,6 +6088,12 @@
    "n": 4,
    "of": 30,
    "points_lost": 2.394,
+   "seeds": [
+    20321,
+    20174,
+    20191,
+    20064
+   ],
    "lifts": [
     {
      "lift": 3.33,
@@ -6340,6 +6215,12 @@
    "n": 4,
    "of": 30,
    "points_lost": 2.215,
+   "seeds": [
+    20187,
+    20219,
+    20078,
+    20110
+   ],
    "lifts": [
     {
      "lift": 2.5,
@@ -6461,6 +6342,12 @@
    "n": 4,
    "of": 30,
    "points_lost": 2.211,
+   "seeds": [
+    20270,
+    20324,
+    20097,
+    20047
+   ],
    "lifts": [
     {
      "lift": 7.5,
@@ -6577,11 +6464,258 @@
    ]
   },
   {
+   "family": "pair_any",
+   "category": "pose_misread",
+   "n": 5,
+   "of": 30,
+   "points_lost": 2.052,
+   "seeds": [
+    20069,
+    20207,
+    20221,
+    20320,
+    20248
+   ],
+   "lifts": [
+    {
+     "lift": 4.0,
+     "factor": "size",
+     "level": "b24_n36",
+     "count": 2
+    },
+    {
+     "lift": 2.0,
+     "factor": "pose2",
+     "level": "lying",
+     "count": 5
+    },
+    {
+     "lift": 2.0,
+     "factor": "clutter",
+     "level": "3",
+     "count": 2
+    },
+    {
+     "lift": 1.8,
+     "factor": "zone_eff",
+     "level": "lean_face",
+     "count": 3
+    },
+    {
+     "lift": 1.8,
+     "factor": "pose",
+     "level": "leaning",
+     "count": 3
+    }
+   ],
+   "examples": [
+    {
+     "task_id": "ds_0069",
+     "idx": 69,
+     "seed": 20069,
+     "score": 1.5,
+     "steps": 244,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b24_n36",
+     "camera": "mid",
+     "fix": [
+      -0.002,
+      -0.0045,
+      -21.38
+     ],
+     "clutter": 4,
+     "instruction": "Insert the M24 bolt into its bore and seat the M36 nut in its pocket.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m24x70 -> bore_m24; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m24x70 insertion plan into bore_m24 | step 184: ValueError: large-bolt grasp leaves insufficient insertion clearance [at insert_plan.py:650 <- strategy.py:140 <- policy.py:710 <- policy.py:389]",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0207",
+     "idx": 207,
+     "seed": 20207,
+     "score": 7.5,
+     "steps": 520,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b16_n36",
+     "camera": "cap",
+     "fix": [
+      -0.0161,
+      0.0497,
+      3.86
+     ],
+     "clutter": 1,
+     "instruction": "Insert the M16 bolt into its bore and seat the M36 nut in its pocket.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: refined by 2 mm",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0221",
+     "idx": 221,
+     "seed": 20221,
+     "score": 8.8,
+     "steps": 863,
+     "zone": "fixture_front",
+     "pose": "standing",
+     "size": "b30_n36",
+     "camera": "mid",
+     "fix": [
+      0.0197,
+      -0.0245,
+      -26.32
+     ],
+     "clutter": 3,
+     "instruction": "Insert the M30 bolt into its bore and seat the M36 nut in its pocket.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m30x100 insertion plan into bore_m30 | goal 1: no safe nut-approach path; plain approach instead | goal 1: wrist classical refine | goal 1: refined by 15 mm",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0320",
+     "idx": 320,
+     "seed": 20320,
+     "score": 9.0,
+     "steps": 672,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b24_n30",
+     "camera": "cap",
+     "fix": [
+      -0.0354,
+      0.0017,
+      34.23
+     ],
+     "clutter": 3,
+     "instruction": "Please place the 24 millimetre bolt in its bore and the 30 millimetre hex nut in its pocket.",
+     "notes": "route: pair -> rc_v1 | goals from goal images: bolt_m24x70 -> bore_m24; nut_m30 -> hex_m30 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m24x70 insertion plan into bore_m24 | goal 1: classical detector supplied nut_m30 | goal 1: refined by 9 mm",
+     "gif": null
+    }
+   ]
+  },
+  {
+   "family": "pub_fixture",
+   "category": "seat_test_failed",
+   "n": 7,
+   "of": 30,
+   "points_lost": 1.997,
+   "seeds": [
+    20145,
+    20151,
+    20319,
+    20354,
+    20251,
+    20259,
+    20082
+   ],
+   "lifts": [
+    {
+     "lift": 2.14,
+     "factor": "cam_real",
+     "level": ">=4cm",
+     "count": 3
+    },
+    {
+     "lift": 1.9,
+     "factor": "clutter",
+     "level": "3",
+     "count": 4
+    }
+   ],
+   "examples": [
+    {
+     "task_id": "ds_0145",
+     "idx": 145,
+     "seed": 20145,
+     "score": 7.5,
+     "steps": 929,
+     "zone": "nominal",
+     "pose": "lying",
+     "size": 16,
+     "camera": "public",
+     "fix": [
+      -0.0177,
+      -0.0537,
+      13.17
+     ],
+     "clutter": 3,
+     "instruction": "Insert the smaller bolt into the hole that matches its size, then seat the nut in the hex pocket that matches its size.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction) | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: nut on edge, tipping it flat | goal 1: refined by 0 mm",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0151",
+     "idx": 151,
+     "seed": 20151,
+     "score": 7.5,
+     "steps": 615,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 16,
+     "camera": "cap",
+     "fix": [
+      -0.0585,
+      0.0281,
+      14.41
+     ],
+     "clutter": 3,
+     "instruction": "Seat the smaller bolt in its matching hole and the nut in its matching hex pocket.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction) | goal 0: bolt re-looked by wrist (network), moved 23 mm | goal 0: leaning bolt_m16x50 insertion plan into bore_m16",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0319",
+     "idx": 319,
+     "seed": 20319,
+     "score": 7.5,
+     "steps": 706,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 16,
+     "camera": "public",
+     "fix": [
+      0.0327,
+      0.0185,
+      -9.4
+     ],
+     "clutter": 2,
+     "instruction": "Could you seat the nut in its hex pocket first and then insert the shorter screw into its socket?",
+     "notes": "route: other -> rc_v1 | goals from goal images: nut_m30 -> hex_m30; bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in) | goal 0: classical detector supplied nut_m30 | goal 0: nut on edge, tipping it flat | goal 0: classical detector supplied nut_m30 | goal 0: wrist classical refine | goal 0: refined by 6 mm | goal 1: classical detector supplied bolt_m16x50 | goal 1: leaning bolt_m16x50 insertion p",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0354",
+     "idx": 354,
+     "seed": 20354,
+     "score": 7.5,
+     "steps": 475,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 16,
+     "camera": "mid",
+     "fix": [
+      -0.0544,
+      -0.0557,
+      4.95
+     ],
+     "clutter": 3,
+     "instruction": "Could you seat the nut in its hex pocket first and then insert the shorter screw into its socket?",
+     "notes": "route: other -> rc_v1 | goals from goal images: nut_m30 -> hex_m30; bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in) | goal 0: refined by 19 mm | goal 1: classical detector supplied bolt_m16x50 | goal 1: leaning bolt_m16x50 insertion plan into bore_m16",
+     "gif": null
+    }
+   ]
+  },
+  {
    "family": "pub_tray",
    "category": "part_not_found",
    "n": 5,
    "of": 30,
    "points_lost": 1.994,
+   "seeds": [
+    20137,
+    20304,
+    20317,
+    20199,
+    20206
+   ],
    "lifts": [
     {
      "lift": 6.0,
@@ -6696,34 +6830,136 @@
      "gif": null
     }
    ]
+  },
+  {
+   "family": "pair_bn",
+   "category": "pose_misread",
+   "n": 4,
+   "of": 30,
+   "points_lost": 1.831,
+   "seeds": [
+    20322,
+    20127,
+    20169,
+    20023
+   ],
+   "lifts": [
+    {
+     "lift": 5.0,
+     "factor": "zone_eff",
+     "level": "near_robot",
+     "count": 2
+    },
+    {
+     "lift": 2.14,
+     "factor": "cam_real",
+     "level": "<2cm",
+     "count": 2
+    },
+    {
+     "lift": 1.88,
+     "factor": "fix_xy",
+     "level": "centre",
+     "count": 3
+    },
+    {
+     "lift": 1.88,
+     "factor": "camera",
+     "level": "public",
+     "count": 2
+    },
+    {
+     "lift": 1.67,
+     "factor": "clutter",
+     "level": "1",
+     "count": 2
+    }
+   ],
+   "examples": [
+    {
+     "task_id": "ds_0322",
+     "idx": 322,
+     "seed": 20322,
+     "score": 1.4,
+     "steps": 243,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b24_n36",
+     "camera": "public",
+     "fix": [
+      0.0027,
+      -0.0016,
+      -4.89
+     ],
+     "clutter": 0,
+     "instruction": "Insert the M24 bolt into its bore, then seat the M36 nut in its pocket.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m24x70 -> bore_m24; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m24x70 insertion plan into bore_m24 | step 183: ValueError: large-bolt grasp leaves insufficient insertion clearance [at insert_plan.py:650 <- strategy.py:140 <- policy.py:710 <- policy.py:389]",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0127",
+     "idx": 127,
+     "seed": 20127,
+     "score": 1.5,
+     "steps": 243,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b24_n24",
+     "camera": "cap",
+     "fix": [
+      0.0,
+      0.0003,
+      -13.44
+     ],
+     "clutter": 1,
+     "instruction": "First fit the M24 screw into its socket, then place the M24 hex nut into its recess.",
+     "notes": "route: pair -> rc_v1 | goals from goal images: bolt_m24x70 -> bore_m24; nut_m24 -> hex_m24 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m24x70 insertion plan into bore_m24 | step 183: ValueError: large-bolt grasp leaves insufficient insertion clearance [at insert_plan.py:650 <- strategy.py:140 <- policy.py:710 <- policy.py:389]",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0169",
+     "idx": 169,
+     "seed": 20169,
+     "score": 3.8,
+     "steps": 1038,
+     "zone": "near_robot",
+     "pose": "standing",
+     "size": "b30_n36",
+     "camera": "mid",
+     "fix": [
+      -0.0023,
+      -0.0019,
+      1.64
+     ],
+     "clutter": 2,
+     "instruction": "Before seating the M36 nut in its recess, insert the M30 hex bolt into its matching hole.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m30x100 insertion plan into bore_m30 | goal 1: classical detector supplied nut_m36 | goal 1: nut on edge, tipping it flat | goal 1: classical detector supplied nut_m36 | goal 1: wrist classical refine | goal 1: refined by 24 mm",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0023",
+     "idx": 23,
+     "seed": 20023,
+     "score": 4.0,
+     "steps": 784,
+     "zone": "near_robot",
+     "pose": "standing",
+     "size": "b16_n36",
+     "camera": "public",
+     "fix": [
+      -0.0567,
+      0.0286,
+      1.53
+     ],
+     "clutter": 1,
+     "instruction": "Insert the M16 bolt into its bore, then seat the M36 nut in its pocket.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: refined by 2 mm",
+     "gif": null
+    }
+   ]
   }
  ],
  "categories": [
-  {
-   "category": "seat_test_failed",
-   "n": 90,
-   "points_lost": 42.867,
-   "families": {
-    "stack": 20,
-    "bore": 12,
-    "pub_fixture": 11,
-    "pair_nb": 8,
-    "stand": 8,
-    "pair_any": 7,
-    "pocket": 7,
-    "pair_bn": 6,
-    "tray_nut": 6,
-    "tray_bolt": 5
-   },
-   "lifts": [
-    {
-     "lift": 1.6,
-     "factor": "pose",
-     "level": "standing",
-     "count": 30
-    }
-   ]
-  },
   {
    "category": "part_not_found",
    "n": 84,
@@ -6762,6 +6998,24 @@
    ]
   },
   {
+   "category": "seat_test_failed",
+   "n": 63,
+   "points_lost": 30.131,
+   "families": {
+    "stack": 20,
+    "pub_fixture": 7,
+    "pocket": 7,
+    "tray_nut": 6,
+    "tray_bolt": 5,
+    "pair_bn": 4,
+    "pair_nb": 4,
+    "pair_any": 4,
+    "bore": 3,
+    "stand": 3
+   },
+   "lifts": []
+  },
+  {
    "category": "timeout",
    "n": 31,
    "points_lost": 15.466,
@@ -6798,6 +7052,51 @@
      "lift": 1.61,
      "factor": "zone_eff",
      "level": "nominal",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "category": "pose_misread",
+   "n": 33,
+   "points_lost": 15.443,
+   "families": {
+    "bore": 9,
+    "pair_nb": 6,
+    "pair_any": 5,
+    "stand": 5,
+    "pair_bn": 4,
+    "pub_fixture": 4
+   },
+   "lifts": [
+    {
+     "lift": 2.18,
+     "factor": "zone_eff",
+     "level": "lean_face",
+     "count": 18
+    },
+    {
+     "lift": 2.18,
+     "factor": "pose",
+     "level": "leaning",
+     "count": 18
+    },
+    {
+     "lift": 2.04,
+     "factor": "pose",
+     "level": "standing",
+     "count": 14
+    },
+    {
+     "lift": 1.82,
+     "factor": "clutter",
+     "level": "1",
+     "count": 12
+    },
+    {
+     "lift": 1.56,
+     "factor": "zone_eff",
+     "level": "right_edge",
      "count": 5
     }
    ]
@@ -6849,43 +7148,43 @@
   },
   {
    "category": "grasp_missed",
-   "n": 12,
-   "points_lost": 6.456,
+   "n": 11,
+   "points_lost": 5.963,
    "families": {
     "pocket": 4,
     "tray_bolt": 2,
-    "pair_nb": 2,
     "tray_nut": 2,
     "pub_tray": 1,
-    "pair_bn": 1
+    "pair_bn": 1,
+    "pair_nb": 1
    },
    "lifts": [
     {
-     "lift": 4.62,
+     "lift": 5.03,
      "factor": "zone_eff",
      "level": "near_fixture",
      "count": 6
     },
     {
-     "lift": 2.4,
+     "lift": 2.62,
      "factor": "zone_eff",
      "level": "fixture_front",
      "count": 2
     },
     {
-     "lift": 2.0,
+     "lift": 2.18,
      "factor": "pose",
      "level": "on_edge",
      "count": 2
     },
     {
-     "lift": 2.0,
+     "lift": 2.18,
      "factor": "camera",
      "level": "mid",
      "count": 8
     },
     {
-     "lift": 1.97,
+     "lift": 2.15,
      "factor": "cam_real",
      "level": "2-4cm",
      "count": 8
@@ -6894,46 +7193,46 @@
   },
   {
    "category": "plan_declined",
-   "n": 13,
-   "points_lost": 6.041,
+   "n": 12,
+   "points_lost": 5.64,
    "families": {
     "stand": 4,
-    "pair_any": 3,
     "pub_fixture": 3,
+    "pair_any": 2,
     "pair_nb": 1,
     "bore": 1,
     "pocket": 1
    },
    "lifts": [
     {
-     "lift": 2.46,
+     "lift": 2.67,
      "factor": "zone_eff",
      "level": "lean_face",
      "count": 8
     },
     {
-     "lift": 2.46,
+     "lift": 2.67,
      "factor": "pose",
      "level": "leaning",
      "count": 8
     },
     {
-     "lift": 2.08,
+     "lift": 2.25,
      "factor": "fix_yaw",
      "level": "small",
      "count": 9
     },
     {
-     "lift": 1.62,
-     "factor": "fix_xy",
-     "level": "mid",
-     "count": 7
+     "lift": 1.67,
+     "factor": "zone_eff",
+     "level": "nominal",
+     "count": 2
     },
     {
-     "lift": 1.62,
-     "factor": "camera",
-     "level": "mid",
-     "count": 7
+     "lift": 1.67,
+     "factor": "clutter",
+     "level": "4",
+     "count": 4
     }
    ]
   },
@@ -7026,45 +7325,12 @@
   },
   {
    "category": "policy_exception",
-   "n": 5,
-   "points_lost": 2.288,
+   "n": 1,
+   "points_lost": 0.474,
    "families": {
-    "pair_bn": 3,
-    "pair_nb": 1,
-    "pair_any": 1
+    "pair_bn": 1
    },
-   "lifts": [
-    {
-     "lift": 3.2,
-     "factor": "zone_eff",
-     "level": "lean_face",
-     "count": 4
-    },
-    {
-     "lift": 3.2,
-     "factor": "pose",
-     "level": "leaning",
-     "count": 4
-    },
-    {
-     "lift": 3.0,
-     "factor": "fix_xy",
-     "level": "centre",
-     "count": 5
-    },
-    {
-     "lift": 2.0,
-     "factor": "clutter",
-     "level": "3",
-     "count": 2
-    },
-    {
-     "lift": 1.8,
-     "factor": "fix_yaw",
-     "level": "public",
-     "count": 3
-    }
-   ]
+   "lifts": []
   }
  ],
  "clusters_judge_plausible_zones": [
@@ -7074,6 +7340,16 @@
    "n": 8,
    "of": 8,
    "points_lost": 14.986,
+   "seeds": [
+    20003,
+    20157,
+    20325,
+    20192,
+    20197,
+    20229,
+    20237,
+    20295
+   ],
    "lifts": [],
    "examples": [
     {
@@ -7159,108 +7435,21 @@
    ]
   },
   {
-   "family": "bore",
-   "category": "seat_test_failed",
-   "n": 10,
-   "of": 18,
-   "points_lost": 8.507,
-   "lifts": [
-    {
-     "lift": 1.5,
-     "factor": "cam_real",
-     "level": "2-4cm",
-     "count": 5
-    }
-   ],
-   "examples": [
-    {
-     "task_id": "ds_0276",
-     "idx": 276,
-     "seed": 20276,
-     "score": 0.0,
-     "steps": 229,
-     "zone": "near_fixture",
-     "pose": "standing",
-     "size": 30,
-     "camera": "cap",
-     "fix": [
-      0.0569,
-      -0.0535,
-      -22.56
-     ],
-     "clutter": 2,
-     "instruction": "Insert the M30 bolt into its matching bore.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: standing bolt_m30x100 insertion plan into bore_m30",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0000",
-     "idx": 0,
-     "seed": 20000,
-     "score": 0.0,
-     "steps": 219,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 30,
-     "camera": "public",
-     "fix": [
-      0.0006,
-      -0.0003,
-      -1.62
-     ],
-     "clutter": 3,
-     "instruction": "Slide the 30 mm hex bolt into the corresponding opening.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: leaning bolt_m30x100 insertion plan into bore_m30",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0010",
-     "idx": 10,
-     "seed": 20010,
-     "score": 0.0,
-     "steps": 210,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 16,
-     "camera": "mid",
-     "fix": [
-      -0.0223,
-      0.0101,
-      20.34
-     ],
-     "clutter": 3,
-     "instruction": "Insert the M16 bolt into its matching bore.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 insertion plan into bore_m16",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0333",
-     "idx": 333,
-     "seed": 20333,
-     "score": 2.6,
-     "steps": 361,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 16,
-     "camera": "mid",
-     "fix": [
-      -0.0002,
-      -0.0002,
-      -15.25
-     ],
-     "clutter": 3,
-     "instruction": "Drop the 16 millimetre bolt into its round hole.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in) | goal 0: leaning bolt_m16x50 insertion plan into bore_m16",
-     "gif": null
-    }
-   ]
-  },
-  {
    "family": "stack",
    "category": "seat_test_failed",
    "n": 8,
    "of": 14,
    "points_lost": 7.721,
+   "seeds": [
+    20250,
+    20013,
+    20159,
+    20039,
+    20062,
+    20114,
+    20212,
+    20262
+   ],
    "lifts": [
     {
      "lift": 1.75,
@@ -7353,225 +7542,119 @@
    ]
   },
   {
-   "family": "pair_any",
-   "category": "seat_test_failed",
+   "family": "bore",
+   "category": "pose_misread",
    "n": 7,
-   "of": 13,
-   "points_lost": 6.537,
+   "of": 18,
+   "points_lost": 5.908,
+   "seeds": [
+    20010,
+    20011,
+    20340,
+    20071,
+    20231,
+    20201,
+    20118
+   ],
    "lifts": [
     {
-     "lift": 1.86,
-     "factor": "fix_xy",
-     "level": "edge",
-     "count": 2
-    },
-    {
-     "lift": 1.86,
+     "lift": 1.93,
      "factor": "clutter",
      "level": "1",
-     "count": 2
+     "count": 3
     },
     {
-     "lift": 1.86,
-     "factor": "camera",
-     "level": "cap",
+     "lift": 1.61,
+     "factor": "fix_xy",
+     "level": "mid",
      "count": 5
     },
     {
-     "lift": 1.86,
-     "factor": "cam_real",
-     "level": ">=4cm",
-     "count": 4
+     "lift": 1.54,
+     "factor": "pose",
+     "level": "standing",
+     "count": 3
     }
    ],
    "examples": [
     {
-     "task_id": "ds_0351",
-     "idx": 351,
-     "seed": 20351,
-     "score": 4.2,
-     "steps": 666,
+     "task_id": "ds_0010",
+     "idx": 10,
+     "seed": 20010,
+     "score": 0.0,
+     "steps": 210,
      "zone": "lean_face",
      "pose": "leaning",
-     "size": "b16_n36",
-     "camera": "cap",
-     "fix": [
-      0.0002,
-      -0.0104,
-      -1.13
-     ],
-     "clutter": 2,
-     "instruction": "Seat the M36 nut in its pocket. Insert the M16 bolt into its bore.",
-     "notes": "route: m36 -> rc_v1 | goals from goal images: nut_m36 -> hex_m36; bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in) | goal 1: leaning bolt_m16x50 insertion plan into bore_m16",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0207",
-     "idx": 207,
-     "seed": 20207,
-     "score": 7.5,
-     "steps": 520,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": "b16_n36",
-     "camera": "cap",
-     "fix": [
-      -0.0161,
-      0.0497,
-      3.86
-     ],
-     "clutter": 1,
-     "instruction": "Insert the M16 bolt into its bore and seat the M36 nut in its pocket.",
-     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: refined by 2 mm",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0239",
-     "idx": 239,
-     "seed": 20239,
-     "score": 8.5,
-     "steps": 882,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": "b24_n36",
-     "camera": "cap",
-     "fix": [
-      0.0592,
-      0.0354,
-      -11.57
-     ],
-     "clutter": 4,
-     "instruction": "Insert the M24 bolt into its bore and seat the M36 nut in its pocket.",
-     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m24x70 -> bore_m24; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: leaning bolt_m24x70 insertion plan into bore_m24 | goal 1: classical detector supplied nut_m36 | goal 1: nut on edge, tipping it flat | goal 1: refined by 3 mm",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0346",
-     "idx": 346,
-     "seed": 20346,
-     "score": 8.9,
-     "steps": 642,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": "b30_n30",
+     "size": 16,
      "camera": "mid",
      "fix": [
-      -0.0272,
-      -0.0036,
-      -14.98
+      -0.0223,
+      0.0101,
+      20.34
      ],
      "clutter": 3,
-     "instruction": "Seat the M30 nut in its pocket. Insert the M30 bolt into its bore.",
-     "notes": "route: pair -> rc_v1 | goals from goal images: nut_m30 -> hex_m30; bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: wrist classical refine | goal 0: refined by 22 mm | goal 1: leaning bolt_m30x100 insertion plan into bore_m30",
+     "instruction": "Insert the M16 bolt into its matching bore.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 insertion plan into bore_m16",
      "gif": null
-    }
-   ]
-  },
-  {
-   "family": "pair_nb",
-   "category": "seat_test_failed",
-   "n": 6,
-   "of": 14,
-   "points_lost": 5.752,
-   "lifts": [
-    {
-     "lift": 2.33,
-     "factor": "size",
-     "level": "b24_n24",
-     "count": 3
     },
     {
-     "lift": 1.75,
-     "factor": "clutter",
-     "level": "1",
-     "count": 3
-    },
-    {
-     "lift": 1.56,
-     "factor": "size",
-     "level": "b24_n36",
-     "count": 2
-    }
-   ],
-   "examples": [
-    {
-     "task_id": "ds_0263",
-     "idx": 263,
-     "seed": 20263,
-     "score": 3.3,
-     "steps": 760,
+     "task_id": "ds_0011",
+     "idx": 11,
+     "seed": 20011,
+     "score": 3.1,
+     "steps": 371,
      "zone": "lean_face",
      "pose": "leaning",
-     "size": "b24_n36",
+     "size": 30,
      "camera": "public",
      "fix": [
-      -0.0548,
-      -0.0561,
-      -0.96
+      0.0162,
+      0.0086,
+      16.41
      ],
-     "clutter": 1,
-     "instruction": "The M36 hex nut is to be placed in its pocket first; afterwards, the M24 screw is to be fitted into its hole.",
-     "notes": "route: m36 -> rc_v1 | goals from goal images: nut_m36 -> hex_m36; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in) | goal 1: classical detector supplied bolt_m24x70 | goal 1: leaning bolt_m24x70 insertion plan into bore_m24",
+     "clutter": 0,
+     "instruction": "Insert the M30 bolt into its matching bore.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m30x100 insertion plan into bore_m30",
      "gif": null
     },
     {
-     "task_id": "ds_0120",
-     "idx": 120,
-     "seed": 20120,
-     "score": 7.5,
-     "steps": 470,
+     "task_id": "ds_0340",
+     "idx": 340,
+     "seed": 20340,
+     "score": 3.2,
+     "steps": 389,
      "zone": "lean_face",
      "pose": "leaning",
-     "size": "b24_n24",
+     "size": 30,
      "camera": "cap",
      "fix": [
-      -0.039,
-      0.0528,
-      4.15
-     ],
-     "clutter": 3,
-     "instruction": "Seat the M24 nut in its pocket, then insert the M24 bolt into its bore.",
-     "notes": "route: pair -> rc_v1 | goals from goal images: nut_m24 -> hex_m24; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in) | goal 0: refined by 3 mm | goal 1: lying bolt_m24x70 insertion plan into bore_m24",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0178",
-     "idx": 178,
-     "seed": 20178,
-     "score": 7.5,
-     "steps": 618,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": "b24_n36",
-     "camera": "public",
-     "fix": [
-      -0.0016,
-      0.0037,
-      8.57
+      0.0536,
+      -0.0102,
+      30.78
      ],
      "clutter": 1,
-     "instruction": "Before inserting the M24 bolt into its bore, seat the M36 nut in its hex pocket.",
-     "notes": "route: m36 -> rc_v1 | goals from goal images: nut_m36 -> hex_m36; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in) | goal 0: nut on edge, tipping it flat | goal 0: refined by 2 mm | goal 1: lying bolt_m24x70 insertion plan into bore_m24",
+     "instruction": "Into its matching opening, insert the M30 bolt.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m30x100 insertion plan into bore_m30",
      "gif": null
     },
     {
-     "task_id": "ds_0217",
-     "idx": 217,
-     "seed": 20217,
-     "score": 7.5,
-     "steps": 456,
+     "task_id": "ds_0071",
+     "idx": 71,
+     "seed": 20071,
+     "score": 3.4,
+     "steps": 360,
      "zone": "near_fixture",
      "pose": "lying",
-     "size": "b24_n24",
+     "size": 16,
      "camera": "cap",
      "fix": [
-      0.0093,
-      0.0025,
-      -2.23
+      0.0,
+      0.0,
+      0.0
      ],
-     "clutter": 1,
-     "instruction": "Seat the M24 nut in its pocket, then insert the M24 bolt into its bore.",
-     "notes": "route: pair -> rc_v1 | goals from goal images: nut_m24 -> hex_m24; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in) | goal 0: refined by 2 mm | goal 1: lying bolt_m24x70 insertion plan into bore_m24",
+     "clutter": 3,
+     "instruction": "Insert the M16 bolt into its matching bore.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in) | goal 0: classical detector supplied bolt_m16x50 | goal 0: bolt re-looked by wrist (classical), moved 5 mm | goal 0: leaning bolt_m16x50 insertion plan into bore_m16",
      "gif": null
     }
    ]
@@ -7582,6 +7665,11 @@
    "n": 3,
    "of": 9,
    "points_lost": 5.526,
+   "seeds": [
+    20270,
+    20324,
+    20047
+   ],
    "lifts": [
     {
      "lift": 3.0,
@@ -7678,219 +7766,117 @@
    ]
   },
   {
-   "family": "stand",
-   "category": "seat_test_failed",
-   "n": 6,
-   "of": 20,
-   "points_lost": 5.386,
+   "family": "pair_nb",
+   "category": "pose_misread",
+   "n": 5,
+   "of": 14,
+   "points_lost": 4.836,
+   "seeds": [
+    20198,
+    20120,
+    20178,
+    20302,
+    20323
+   ],
    "lifts": [
     {
-     "lift": 2.5,
-     "factor": "zone_eff",
-     "level": "near_fixture",
-     "count": 3
+     "lift": 2.8,
+     "factor": "fix_yaw",
+     "level": "public",
+     "count": 2
     },
     {
-     "lift": 2.5,
-     "factor": "zone_class",
-     "level": "edge",
-     "count": 3
+     "lift": 1.87,
+     "factor": "size",
+     "level": "b24_n36",
+     "count": 2
     },
     {
-     "lift": 2.22,
-     "factor": "pose",
-     "level": "standing",
-     "count": 4
-    },
-    {
-     "lift": 1.67,
-     "factor": "clutter",
-     "level": "1",
-     "count": 3
-    },
-    {
-     "lift": 1.67,
-     "factor": "clutter",
-     "level": "0",
+     "lift": 1.87,
+     "factor": "size",
+     "level": "b24_n24",
      "count": 2
     }
    ],
    "examples": [
     {
-     "task_id": "ds_0122",
-     "idx": 122,
-     "seed": 20122,
+     "task_id": "ds_0198",
+     "idx": 198,
+     "seed": 20198,
      "score": 0.0,
-     "steps": 210,
-     "zone": "right_edge",
-     "pose": "standing",
-     "size": 24,
-     "camera": "mid",
+     "steps": 576,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b24_n30",
+     "camera": "public",
      "fix": [
-      0.0072,
-      0.003,
-      8.83
+      0.0501,
+      -0.0182,
+      -3.11
      ],
-     "clutter": 1,
-     "instruction": "Kindly stand the M24x70 bolt vertically in the catch tray.",
-     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m24x70 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m24x70 stand-in-tray plan",
+     "clutter": 0,
+     "instruction": "Seat the M30 nut in its pocket, then insert the M24 bolt into its bore.",
+     "notes": "route: pair -> rc_v1 | goals from goal images: nut_m30 -> hex_m30; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in) | goal 0: classical detector supplied nut_m30 | goal 0: nut on edge, tipping it flat | goal 0: refined by 1 mm | goal 0: grasp missed (opening 1.00) | goal 1: lying bolt_m24x70 insertion plan into bore_m24",
      "gif": null
     },
     {
-     "task_id": "ds_0153",
-     "idx": 153,
-     "seed": 20153,
-     "score": 0.0,
-     "steps": 210,
+     "task_id": "ds_0120",
+     "idx": 120,
+     "seed": 20120,
+     "score": 7.5,
+     "steps": 470,
      "zone": "lean_face",
      "pose": "leaning",
-     "size": 16,
+     "size": "b24_n24",
      "camera": "cap",
      "fix": [
-      0.0119,
-      0.0153,
-      18.2
+      -0.039,
+      0.0528,
+      4.15
      ],
-     "clutter": 1,
-     "instruction": "Stand the M16 bolt on its head inside the tray.",
-     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m16x50 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 stand-in-tray plan",
+     "clutter": 3,
+     "instruction": "Seat the M24 nut in its pocket, then insert the M24 bolt into its bore.",
+     "notes": "route: pair -> rc_v1 | goals from goal images: nut_m24 -> hex_m24; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in) | goal 0: refined by 3 mm | goal 1: lying bolt_m24x70 insertion plan into bore_m24",
      "gif": null
     },
     {
-     "task_id": "ds_0019",
-     "idx": 19,
-     "seed": 20019,
-     "score": 0.0,
-     "steps": 201,
-     "zone": "near_fixture",
-     "pose": "standing",
-     "size": 24,
-     "camera": "public",
-     "fix": [
-      -0.0069,
-      0.0027,
-      -12.25
-     ],
-     "clutter": 1,
-     "instruction": "Please stand the 24 millimeter bolt on its head inside the bin.",
-     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m24x70 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: standing bolt_m24x70 stand-in-tray plan",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0027",
-     "idx": 27,
-     "seed": 20027,
-     "score": 0.0,
-     "steps": 210,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 30,
-     "camera": "mid",
-     "fix": [
-      -0.0261,
-      0.0084,
-      -4.54
-     ],
-     "clutter": 2,
-     "instruction": "Place the M30 bolt upright in the bin.",
-     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m30x100 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m30x100 stand-in-tray plan",
-     "gif": null
-    }
-   ]
-  },
-  {
-   "family": "pub_fixture",
-   "category": "seat_test_failed",
-   "n": 10,
-   "of": 19,
-   "points_lost": 4.67,
-   "lifts": [
-    {
-     "lift": 1.52,
-     "factor": "fix_xy",
-     "level": "edge",
-     "count": 4
-    }
-   ],
-   "examples": [
-    {
-     "task_id": "ds_0058",
-     "idx": 58,
-     "seed": 20058,
-     "score": 0.0,
-     "steps": 683,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 16,
-     "camera": "mid",
-     "fix": [
-      0.0022,
-      0.0012,
-      11.38
-     ],
-     "clutter": 2,
-     "instruction": "Insert the smaller bolt into the hole that matches its size, then seat the nut in the hex pocket that matches its size.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction) | goal 0: bolt re-looked by wrist (network), moved 10 mm | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: classical detector supplied nut_m30 | goal 1: classical detector supplied nut_m30 | goal 1: nut on edge, tipping it flat | goal 1: refined by 1 mm",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0075",
-     "idx": 75,
-     "seed": 20075,
-     "score": 0.0,
-     "steps": 731,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 16,
-     "camera": "public",
-     "fix": [
-      -0.0388,
-      0.0532,
-      9.96
-     ],
-     "clutter": 2,
-     "instruction": "Insert the smaller bolt into its hole and seat the nut in its hex pocket.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction) | goal 0: bolt re-looked by wrist (network), moved 23 mm | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: classical detector supplied nut_m30 | goal 1: nut on edge, tipping it flat | goal 1: refined by 1 mm",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0307",
-     "idx": 307,
-     "seed": 20307,
-     "score": 1.0,
-     "steps": 493,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 16,
-     "camera": "public",
-     "fix": [
-      0.0064,
-      -0.0012,
-      10.87
-     ],
-     "clutter": 1,
-     "instruction": "Insert the shorter bolt into the hole that matches its size, then seat the nut in the hex pocket that matches its size.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction) | goal 0: bolt re-looked by wrist (network), moved 12 mm | goal 0: lying bolt_m16x50 insertion plan into bore_m16",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0269",
-     "idx": 269,
-     "seed": 20269,
+     "task_id": "ds_0178",
+     "idx": 178,
+     "seed": 20178,
      "score": 7.5,
-     "steps": 525,
+     "steps": 618,
      "zone": "lean_face",
      "pose": "leaning",
-     "size": 16,
+     "size": "b24_n36",
+     "camera": "public",
+     "fix": [
+      -0.0016,
+      0.0037,
+      8.57
+     ],
+     "clutter": 1,
+     "instruction": "Before inserting the M24 bolt into its bore, seat the M36 nut in its hex pocket.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: nut_m36 -> hex_m36; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in) | goal 0: nut on edge, tipping it flat | goal 0: refined by 2 mm | goal 1: lying bolt_m24x70 insertion plan into bore_m24",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0302",
+     "idx": 302,
+     "seed": 20302,
+     "score": 9.0,
+     "steps": 473,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b24_n36",
      "camera": "mid",
      "fix": [
-      -0.0325,
-      -0.0099,
-      31.28
+      0.0008,
+      0.0004,
+      1.31
      ],
-     "clutter": 2,
-     "instruction": "Once the smaller bolt is fitted into its socket, place the nut in its matching hexagonal recess.",
-     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction; sizes filled in) | goal 0: bolt re-looked by wrist (network), moved 18 mm | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: refined by 10 mm",
+     "clutter": 3,
+     "instruction": "Seat the M36 nut in its pocket, then insert the M24 bolt into its bore.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: nut_m36 -> hex_m36; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in) | goal 0: wrist classical refine | goal 0: refined by 1 mm | goal 1: lying bolt_m24x70 insertion plan into bore_m24 | step 423: ValueError: large-bolt grasp leaves insufficient insertion clearance [at insert_plan.py:650 <- strategy.py:140 <- policy.py:710 <- policy.py:389]",
      "gif": null
     }
    ]
@@ -7901,6 +7887,12 @@
    "n": 4,
    "of": 14,
    "points_lost": 4.09,
+   "seeds": [
+    20015,
+    20048,
+    20359,
+    20052
+   ],
    "lifts": [
     {
      "lift": 3.5,
@@ -8022,6 +8014,12 @@
    "n": 4,
    "of": 14,
    "points_lost": 3.959,
+   "seeds": [
+    20091,
+    20095,
+    20189,
+    20055
+   ],
    "lifts": [
     {
      "lift": 2.33,
@@ -8138,11 +8136,265 @@
    ]
   },
   {
+   "family": "pair_any",
+   "category": "pose_misread",
+   "n": 4,
+   "of": 13,
+   "points_lost": 3.811,
+   "seeds": [
+    20069,
+    20207,
+    20320,
+    20248
+   ],
+   "lifts": [
+    {
+     "lift": 2.17,
+     "factor": "size",
+     "level": "b24_n36",
+     "count": 2
+    },
+    {
+     "lift": 1.86,
+     "factor": "pose2",
+     "level": "lying",
+     "count": 4
+    },
+    {
+     "lift": 1.62,
+     "factor": "light",
+     "level": "public",
+     "count": 2
+    },
+    {
+     "lift": 1.62,
+     "factor": "fix_yaw",
+     "level": "wide",
+     "count": 2
+    }
+   ],
+   "examples": [
+    {
+     "task_id": "ds_0069",
+     "idx": 69,
+     "seed": 20069,
+     "score": 1.5,
+     "steps": 244,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b24_n36",
+     "camera": "mid",
+     "fix": [
+      -0.002,
+      -0.0045,
+      -21.38
+     ],
+     "clutter": 4,
+     "instruction": "Insert the M24 bolt into its bore and seat the M36 nut in its pocket.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m24x70 -> bore_m24; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m24x70 insertion plan into bore_m24 | step 184: ValueError: large-bolt grasp leaves insufficient insertion clearance [at insert_plan.py:650 <- strategy.py:140 <- policy.py:710 <- policy.py:389]",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0207",
+     "idx": 207,
+     "seed": 20207,
+     "score": 7.5,
+     "steps": 520,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b16_n36",
+     "camera": "cap",
+     "fix": [
+      -0.0161,
+      0.0497,
+      3.86
+     ],
+     "clutter": 1,
+     "instruction": "Insert the M16 bolt into its bore and seat the M36 nut in its pocket.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: refined by 2 mm",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0320",
+     "idx": 320,
+     "seed": 20320,
+     "score": 9.0,
+     "steps": 672,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b24_n30",
+     "camera": "cap",
+     "fix": [
+      -0.0354,
+      0.0017,
+      34.23
+     ],
+     "clutter": 3,
+     "instruction": "Please place the 24 millimetre bolt in its bore and the 30 millimetre hex nut in its pocket.",
+     "notes": "route: pair -> rc_v1 | goals from goal images: bolt_m24x70 -> bore_m24; nut_m30 -> hex_m30 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m24x70 insertion plan into bore_m24 | goal 1: classical detector supplied nut_m30 | goal 1: refined by 9 mm",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0248",
+     "idx": 248,
+     "seed": 20248,
+     "score": 9.4,
+     "steps": 766,
+     "zone": "right_edge",
+     "pose": "standing",
+     "size": "b24_n36",
+     "camera": "mid",
+     "fix": [
+      0.0003,
+      0.0305,
+      0.2
+     ],
+     "clutter": 2,
+     "instruction": "Insert the M24 bolt into its bore and seat the M36 nut in its pocket.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m24x70 -> bore_m24; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m24x70 insertion plan into bore_m24 | goal 1: wrist classical refine | goal 1: refined by 4 mm",
+     "gif": null
+    }
+   ]
+  },
+  {
+   "family": "pair_any",
+   "category": "seat_test_failed",
+   "n": 4,
+   "of": 13,
+   "points_lost": 3.756,
+   "seeds": [
+    20351,
+    20239,
+    20346,
+    20101
+   ],
+   "lifts": [
+    {
+     "lift": 2.44,
+     "factor": "cam_real",
+     "level": ">=4cm",
+     "count": 3
+    },
+    {
+     "lift": 2.17,
+     "factor": "size",
+     "level": "b30_n30",
+     "count": 2
+    },
+    {
+     "lift": 2.17,
+     "factor": "fix_yaw",
+     "level": "public",
+     "count": 2
+    },
+    {
+     "lift": 1.95,
+     "factor": "camera",
+     "level": "cap",
+     "count": 3
+    },
+    {
+     "lift": 1.62,
+     "factor": "pose2",
+     "level": "on_edge",
+     "count": 3
+    }
+   ],
+   "examples": [
+    {
+     "task_id": "ds_0351",
+     "idx": 351,
+     "seed": 20351,
+     "score": 4.2,
+     "steps": 666,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b16_n36",
+     "camera": "cap",
+     "fix": [
+      0.0002,
+      -0.0104,
+      -1.13
+     ],
+     "clutter": 2,
+     "instruction": "Seat the M36 nut in its pocket. Insert the M16 bolt into its bore.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: nut_m36 -> hex_m36; bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in) | goal 1: leaning bolt_m16x50 insertion plan into bore_m16",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0239",
+     "idx": 239,
+     "seed": 20239,
+     "score": 8.5,
+     "steps": 882,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b24_n36",
+     "camera": "cap",
+     "fix": [
+      0.0592,
+      0.0354,
+      -11.57
+     ],
+     "clutter": 4,
+     "instruction": "Insert the M24 bolt into its bore and seat the M36 nut in its pocket.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: bolt_m24x70 -> bore_m24; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in) | goal 0: leaning bolt_m24x70 insertion plan into bore_m24 | goal 1: classical detector supplied nut_m36 | goal 1: nut on edge, tipping it flat | goal 1: refined by 3 mm",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0346",
+     "idx": 346,
+     "seed": 20346,
+     "score": 8.9,
+     "steps": 642,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b30_n30",
+     "camera": "mid",
+     "fix": [
+      -0.0272,
+      -0.0036,
+      -14.98
+     ],
+     "clutter": 3,
+     "instruction": "Seat the M30 nut in its pocket. Insert the M30 bolt into its bore.",
+     "notes": "route: pair -> rc_v1 | goals from goal images: nut_m30 -> hex_m30; bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: wrist classical refine | goal 0: refined by 22 mm | goal 1: leaning bolt_m30x100 insertion plan into bore_m30",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0101",
+     "idx": 101,
+     "seed": 20101,
+     "score": 9.6,
+     "steps": 900,
+     "zone": "nominal",
+     "pose": "lying",
+     "size": "b30_n30",
+     "camera": "cap",
+     "fix": [
+      -0.0065,
+      0.005,
+      -1.14
+     ],
+     "clutter": 1,
+     "instruction": "Slide the m30 bolt into the M30 hole and drop the m30 nut into the M30 pocket.",
+     "notes": "route: pair -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30; nut_m30 -> hex_m30 (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m30x100 insertion plan into bore_m30 | goal 1: classical detector supplied nut_m30 | goal 1: nut on edge, tipping it flat | goal 1: classical detector supplied nut_m30 | goal 1: wrist classical refine | goal 1: refined by 5 mm",
+     "gif": null
+    }
+   ]
+  },
+  {
    "family": "stand",
    "category": "plan_declined",
    "n": 4,
    "of": 20,
    "points_lost": 3.591,
+   "seeds": [
+    20321,
+    20174,
+    20191,
+    20064
+   ],
    "lifts": [
     {
      "lift": 2.86,
@@ -8264,6 +8516,12 @@
    "n": 4,
    "of": 21,
    "points_lost": 3.531,
+   "seeds": [
+    20123,
+    20228,
+    20060,
+    20063
+   ],
    "lifts": [
     {
      "lift": 2.62,
@@ -8385,6 +8643,11 @@
    "n": 3,
    "of": 13,
    "points_lost": 3.046,
+   "seeds": [
+    20028,
+    20096,
+    20083
+   ],
    "lifts": [
     {
      "lift": 2.17,
@@ -8468,6 +8731,11 @@
    "n": 3,
    "of": 14,
    "points_lost": 2.934,
+   "seeds": [
+    20050,
+    20255,
+    20313
+   ],
    "lifts": [
     {
      "lift": 2.33,
@@ -8564,11 +8832,109 @@
    ]
   },
   {
+   "family": "pair_nb",
+   "category": "seat_test_failed",
+   "n": 3,
+   "of": 14,
+   "points_lost": 2.909,
+   "seeds": [
+    20263,
+    20217,
+    20053
+   ],
+   "lifts": [
+    {
+     "lift": 2.33,
+     "factor": "clutter",
+     "level": "1",
+     "count": 2
+    },
+    {
+     "lift": 1.75,
+     "factor": "fix_yaw",
+     "level": "small",
+     "count": 3
+    },
+    {
+     "lift": 1.56,
+     "factor": "pose2",
+     "level": "on_edge",
+     "count": 2
+    }
+   ],
+   "examples": [
+    {
+     "task_id": "ds_0263",
+     "idx": 263,
+     "seed": 20263,
+     "score": 3.3,
+     "steps": 760,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b24_n36",
+     "camera": "public",
+     "fix": [
+      -0.0548,
+      -0.0561,
+      -0.96
+     ],
+     "clutter": 1,
+     "instruction": "The M36 hex nut is to be placed in its pocket first; afterwards, the M24 screw is to be fitted into its hole.",
+     "notes": "route: m36 -> rc_v1 | goals from goal images: nut_m36 -> hex_m36; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in) | goal 1: classical detector supplied bolt_m24x70 | goal 1: leaning bolt_m24x70 insertion plan into bore_m24",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0217",
+     "idx": 217,
+     "seed": 20217,
+     "score": 7.5,
+     "steps": 456,
+     "zone": "near_fixture",
+     "pose": "lying",
+     "size": "b24_n24",
+     "camera": "cap",
+     "fix": [
+      0.0093,
+      0.0025,
+      -2.23
+     ],
+     "clutter": 1,
+     "instruction": "Seat the M24 nut in its pocket, then insert the M24 bolt into its bore.",
+     "notes": "route: pair -> rc_v1 | goals from goal images: nut_m24 -> hex_m24; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in) | goal 0: refined by 2 mm | goal 1: lying bolt_m24x70 insertion plan into bore_m24",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0053",
+     "idx": 53,
+     "seed": 20053,
+     "score": 8.7,
+     "steps": 843,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": "b30_n30",
+     "camera": "mid",
+     "fix": [
+      0.0171,
+      0.0153,
+      -2.77
+     ],
+     "clutter": 0,
+     "instruction": "Seat the M30 nut in its pocket, then insert the M30 bolt into its bore.",
+     "notes": "route: pair -> rc_v1 | goals from goal images: nut_m30 -> hex_m30; bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: classical detector supplied nut_m30 | goal 0: nut on edge, tipping it flat | goal 0: classical detector supplied nut_m30 | goal 0: wrist classical refine | goal 0: refined by 10 mm | goal 1: leaning bolt_m30x100 insertion plan into bore_m30",
+     "gif": null
+    }
+   ]
+  },
+  {
    "family": "tray_nut",
    "category": "wrong_part",
    "n": 2,
    "of": 13,
    "points_lost": 2.811,
+   "seeds": [
+    20273,
+    20080
+   ],
    "lifts": [
     {
      "lift": 2.6,
@@ -8639,11 +9005,251 @@
    ]
   },
   {
+   "family": "pub_fixture",
+   "category": "seat_test_failed",
+   "n": 6,
+   "of": 19,
+   "points_lost": 2.708,
+   "seeds": [
+    20145,
+    20151,
+    20319,
+    20354,
+    20251,
+    20082
+   ],
+   "lifts": [
+    {
+     "lift": 2.38,
+     "factor": "cam_real",
+     "level": ">=4cm",
+     "count": 3
+    },
+    {
+     "lift": 2.11,
+     "factor": "camera",
+     "level": "cap",
+     "count": 2
+    },
+    {
+     "lift": 1.9,
+     "factor": "fix_xy",
+     "level": "edge",
+     "count": 3
+    },
+    {
+     "lift": 1.58,
+     "factor": "touching",
+     "level": "False",
+     "count": 4
+    },
+    {
+     "lift": 1.58,
+     "factor": "pose",
+     "level": "lying",
+     "count": 2
+    }
+   ],
+   "examples": [
+    {
+     "task_id": "ds_0145",
+     "idx": 145,
+     "seed": 20145,
+     "score": 7.5,
+     "steps": 929,
+     "zone": "nominal",
+     "pose": "lying",
+     "size": 16,
+     "camera": "public",
+     "fix": [
+      -0.0177,
+      -0.0537,
+      13.17
+     ],
+     "clutter": 3,
+     "instruction": "Insert the smaller bolt into the hole that matches its size, then seat the nut in the hex pocket that matches its size.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction) | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: nut on edge, tipping it flat | goal 1: refined by 0 mm",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0151",
+     "idx": 151,
+     "seed": 20151,
+     "score": 7.5,
+     "steps": 615,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 16,
+     "camera": "cap",
+     "fix": [
+      -0.0585,
+      0.0281,
+      14.41
+     ],
+     "clutter": 3,
+     "instruction": "Seat the smaller bolt in its matching hole and the nut in its matching hex pocket.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction) | goal 0: bolt re-looked by wrist (network), moved 23 mm | goal 0: leaning bolt_m16x50 insertion plan into bore_m16",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0319",
+     "idx": 319,
+     "seed": 20319,
+     "score": 7.5,
+     "steps": 706,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 16,
+     "camera": "public",
+     "fix": [
+      0.0327,
+      0.0185,
+      -9.4
+     ],
+     "clutter": 2,
+     "instruction": "Could you seat the nut in its hex pocket first and then insert the shorter screw into its socket?",
+     "notes": "route: other -> rc_v1 | goals from goal images: nut_m30 -> hex_m30; bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in) | goal 0: classical detector supplied nut_m30 | goal 0: nut on edge, tipping it flat | goal 0: classical detector supplied nut_m30 | goal 0: wrist classical refine | goal 0: refined by 6 mm | goal 1: classical detector supplied bolt_m16x50 | goal 1: leaning bolt_m16x50 insertion p",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0354",
+     "idx": 354,
+     "seed": 20354,
+     "score": 7.5,
+     "steps": 475,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 16,
+     "camera": "mid",
+     "fix": [
+      -0.0544,
+      -0.0557,
+      4.95
+     ],
+     "clutter": 3,
+     "instruction": "Could you seat the nut in its hex pocket first and then insert the shorter screw into its socket?",
+     "notes": "route: other -> rc_v1 | goals from goal images: nut_m30 -> hex_m30; bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in) | goal 0: refined by 19 mm | goal 1: classical detector supplied bolt_m16x50 | goal 1: leaning bolt_m16x50 insertion plan into bore_m16",
+     "gif": null
+    }
+   ]
+  },
+  {
+   "family": "stand",
+   "category": "pose_misread",
+   "n": 3,
+   "of": 20,
+   "points_lost": 2.693,
+   "seeds": [
+    20122,
+    20153,
+    20027
+   ],
+   "lifts": [
+    {
+     "lift": 2.22,
+     "factor": "fix_xy",
+     "level": "mid",
+     "count": 2
+    },
+    {
+     "lift": 2.22,
+     "factor": "clutter",
+     "level": "1",
+     "count": 2
+    },
+    {
+     "lift": 1.67,
+     "factor": "touching",
+     "level": "True",
+     "count": 3
+    },
+    {
+     "lift": 1.67,
+     "factor": "light",
+     "level": "public",
+     "count": 2
+    },
+    {
+     "lift": 1.67,
+     "factor": "cam_real",
+     "level": "2-4cm",
+     "count": 2
+    }
+   ],
+   "examples": [
+    {
+     "task_id": "ds_0122",
+     "idx": 122,
+     "seed": 20122,
+     "score": 0.0,
+     "steps": 210,
+     "zone": "right_edge",
+     "pose": "standing",
+     "size": 24,
+     "camera": "mid",
+     "fix": [
+      0.0072,
+      0.003,
+      8.83
+     ],
+     "clutter": 1,
+     "instruction": "Kindly stand the M24x70 bolt vertically in the catch tray.",
+     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m24x70 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m24x70 stand-in-tray plan",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0153",
+     "idx": 153,
+     "seed": 20153,
+     "score": 0.0,
+     "steps": 210,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 16,
+     "camera": "cap",
+     "fix": [
+      0.0119,
+      0.0153,
+      18.2
+     ],
+     "clutter": 1,
+     "instruction": "Stand the M16 bolt on its head inside the tray.",
+     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m16x50 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m16x50 stand-in-tray plan",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0027",
+     "idx": 27,
+     "seed": 20027,
+     "score": 0.0,
+     "steps": 210,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 30,
+     "camera": "mid",
+     "fix": [
+      -0.0261,
+      0.0084,
+      -4.54
+     ],
+     "clutter": 2,
+     "instruction": "Place the M30 bolt upright in the bin.",
+     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m30x100 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: lying bolt_m30x100 stand-in-tray plan",
+     "gif": null
+    }
+   ]
+  },
+  {
    "family": "stand",
    "category": "pose_unclear",
    "n": 3,
    "of": 20,
    "points_lost": 2.693,
+   "seeds": [
+    20288,
+    20306,
+    20310
+   ],
    "lifts": [
     {
      "lift": 3.33,
@@ -8740,11 +9346,224 @@
    ]
   },
   {
+   "family": "stand",
+   "category": "seat_test_failed",
+   "n": 3,
+   "of": 20,
+   "points_lost": 2.693,
+   "seeds": [
+    20019,
+    20226,
+    20035
+   ],
+   "lifts": [
+    {
+     "lift": 5.0,
+     "factor": "zone_eff",
+     "level": "near_fixture",
+     "count": 3
+    },
+    {
+     "lift": 5.0,
+     "factor": "zone_class",
+     "level": "edge",
+     "count": 3
+    },
+    {
+     "lift": 3.33,
+     "factor": "pose",
+     "level": "standing",
+     "count": 3
+    },
+    {
+     "lift": 3.33,
+     "factor": "clutter",
+     "level": "0",
+     "count": 2
+    },
+    {
+     "lift": 1.9,
+     "factor": "phrasing_used",
+     "level": "canonical",
+     "count": 2
+    }
+   ],
+   "examples": [
+    {
+     "task_id": "ds_0019",
+     "idx": 19,
+     "seed": 20019,
+     "score": 0.0,
+     "steps": 201,
+     "zone": "near_fixture",
+     "pose": "standing",
+     "size": 24,
+     "camera": "public",
+     "fix": [
+      -0.0069,
+      0.0027,
+      -12.25
+     ],
+     "clutter": 1,
+     "instruction": "Please stand the 24 millimeter bolt on its head inside the bin.",
+     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m24x70 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: standing bolt_m24x70 stand-in-tray plan",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0226",
+     "idx": 226,
+     "seed": 20226,
+     "score": 0.0,
+     "steps": 201,
+     "zone": "near_fixture",
+     "pose": "standing",
+     "size": 24,
+     "camera": "mid",
+     "fix": [
+      -0.0536,
+      -0.0154,
+      -33.06
+     ],
+     "clutter": 0,
+     "instruction": "Stand the M24 bolt on its head inside the tray.",
+     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m24x70 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: standing bolt_m24x70 stand-in-tray plan",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0035",
+     "idx": 35,
+     "seed": 20035,
+     "score": 0.0,
+     "steps": 201,
+     "zone": "near_fixture",
+     "pose": "standing",
+     "size": 16,
+     "camera": "mid",
+     "fix": [
+      -0.0063,
+      0.0038,
+      -27.34
+     ],
+     "clutter": 0,
+     "instruction": "Stand the M16 bolt on its head inside the tray.",
+     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m16x50 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: classical detector supplied bolt_m16x50 | goal 0: standing bolt_m16x50 stand-in-tray plan",
+     "gif": null
+    }
+   ]
+  },
+  {
+   "family": "bore",
+   "category": "seat_test_failed",
+   "n": 3,
+   "of": 18,
+   "points_lost": 2.599,
+   "seeds": [
+    20276,
+    20000,
+    20333
+   ],
+   "lifts": [
+    {
+     "lift": 3.0,
+     "factor": "fix_xy",
+     "level": "centre",
+     "count": 2
+    },
+    {
+     "lift": 2.0,
+     "factor": "clutter",
+     "level": "3",
+     "count": 2
+    },
+    {
+     "lift": 2.0,
+     "factor": "cam_real",
+     "level": "2-4cm",
+     "count": 2
+    },
+    {
+     "lift": 1.71,
+     "factor": "size",
+     "level": "30",
+     "count": 2
+    }
+   ],
+   "examples": [
+    {
+     "task_id": "ds_0276",
+     "idx": 276,
+     "seed": 20276,
+     "score": 0.0,
+     "steps": 229,
+     "zone": "near_fixture",
+     "pose": "standing",
+     "size": 30,
+     "camera": "cap",
+     "fix": [
+      0.0569,
+      -0.0535,
+      -22.56
+     ],
+     "clutter": 2,
+     "instruction": "Insert the M30 bolt into its matching bore.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: standing bolt_m30x100 insertion plan into bore_m30",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0000",
+     "idx": 0,
+     "seed": 20000,
+     "score": 0.0,
+     "steps": 219,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 30,
+     "camera": "public",
+     "fix": [
+      0.0006,
+      -0.0003,
+      -1.62
+     ],
+     "clutter": 3,
+     "instruction": "Slide the 30 mm hex bolt into the corresponding opening.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in) | goal 0: leaning bolt_m30x100 insertion plan into bore_m30",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0333",
+     "idx": 333,
+     "seed": 20333,
+     "score": 2.6,
+     "steps": 361,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 16,
+     "camera": "mid",
+     "fix": [
+      -0.0002,
+      -0.0002,
+      -15.25
+     ],
+     "clutter": 3,
+     "instruction": "Drop the 16 millimetre bolt into its round hole.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in) | goal 0: leaning bolt_m16x50 insertion plan into bore_m16",
+     "gif": null
+    }
+   ]
+  },
+  {
    "family": "pub_fixture",
    "category": "part_not_found",
    "n": 5,
    "of": 19,
    "points_lost": 2.406,
+   "seeds": [
+    20347,
+    20054,
+    20336,
+    20205,
+    20108
+   ],
    "lifts": [
     {
      "lift": 2.28,
@@ -8844,10 +9663,14 @@
   },
   {
    "family": "pair_bn",
-   "category": "policy_exception",
+   "category": "pose_misread",
    "n": 2,
    "of": 14,
    "points_lost": 1.994,
+   "seeds": [
+    20322,
+    20127
+   ],
    "lifts": [
     {
      "lift": 2.8,
@@ -8912,11 +9735,124 @@
    ]
   },
   {
+   "family": "pub_fixture",
+   "category": "pose_misread",
+   "n": 4,
+   "of": 19,
+   "points_lost": 1.962,
+   "seeds": [
+    20058,
+    20075,
+    20307,
+    20269
+   ],
+   "lifts": [
+    {
+     "lift": 2.04,
+     "factor": "clutter",
+     "level": "2",
+     "count": 3
+    },
+    {
+     "lift": 1.58,
+     "factor": "fix_yaw",
+     "level": "public",
+     "count": 3
+    }
+   ],
+   "examples": [
+    {
+     "task_id": "ds_0058",
+     "idx": 58,
+     "seed": 20058,
+     "score": 0.0,
+     "steps": 683,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 16,
+     "camera": "mid",
+     "fix": [
+      0.0022,
+      0.0012,
+      11.38
+     ],
+     "clutter": 2,
+     "instruction": "Insert the smaller bolt into the hole that matches its size, then seat the nut in the hex pocket that matches its size.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction) | goal 0: bolt re-looked by wrist (network), moved 10 mm | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: classical detector supplied nut_m30 | goal 1: classical detector supplied nut_m30 | goal 1: nut on edge, tipping it flat | goal 1: refined by 1 mm",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0075",
+     "idx": 75,
+     "seed": 20075,
+     "score": 0.0,
+     "steps": 731,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 16,
+     "camera": "public",
+     "fix": [
+      -0.0388,
+      0.0532,
+      9.96
+     ],
+     "clutter": 2,
+     "instruction": "Insert the smaller bolt into its hole and seat the nut in its hex pocket.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction) | goal 0: bolt re-looked by wrist (network), moved 23 mm | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: classical detector supplied nut_m30 | goal 1: nut on edge, tipping it flat | goal 1: refined by 1 mm",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0307",
+     "idx": 307,
+     "seed": 20307,
+     "score": 1.0,
+     "steps": 493,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 16,
+     "camera": "public",
+     "fix": [
+      0.0064,
+      -0.0012,
+      10.87
+     ],
+     "clutter": 1,
+     "instruction": "Insert the shorter bolt into the hole that matches its size, then seat the nut in the hex pocket that matches its size.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction) | goal 0: bolt re-looked by wrist (network), moved 12 mm | goal 0: lying bolt_m16x50 insertion plan into bore_m16",
+     "gif": null
+    },
+    {
+     "task_id": "ds_0269",
+     "idx": 269,
+     "seed": 20269,
+     "score": 7.5,
+     "steps": 525,
+     "zone": "lean_face",
+     "pose": "leaning",
+     "size": 16,
+     "camera": "mid",
+     "fix": [
+      -0.0325,
+      -0.0099,
+      31.28
+     ],
+     "clutter": 2,
+     "instruction": "Once the smaller bolt is fitted into its socket, place the nut in its matching hexagonal recess.",
+     "notes": "route: other -> rc_v1 | goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction; sizes filled in) | goal 0: bolt re-looked by wrist (network), moved 18 mm | goal 0: lying bolt_m16x50 insertion plan into bore_m16 | goal 1: refined by 10 mm",
+     "gif": null
+    }
+   ]
+  },
+  {
    "family": "pair_bn",
    "category": "pose_unclear",
    "n": 2,
    "of": 14,
    "points_lost": 1.935,
+   "seeds": [
+    20007,
+    20300
+   ],
    "lifts": [
     {
      "lift": 3.5,
@@ -8998,6 +9934,10 @@
    "n": 2,
    "of": 13,
    "points_lost": 1.856,
+   "seeds": [
+    20026,
+    20246
+   ],
    "lifts": [
     {
      "lift": 3.25,
@@ -9054,315 +9994,63 @@
      "gif": null
     }
    ]
-  },
-  {
-   "family": "pocket",
-   "category": "seat_test_failed",
-   "n": 1,
-   "of": 9,
-   "points_lost": 1.846,
-   "lifts": [],
-   "examples": [
-    {
-     "task_id": "ds_0147",
-     "idx": 147,
-     "seed": 20147,
-     "score": 0.0,
-     "steps": 322,
-     "zone": "nominal",
-     "pose": "on_edge",
-     "size": 24,
-     "camera": "cap",
-     "fix": [
-      -0.0569,
-      -0.0349,
-      32.0
-     ],
-     "clutter": 3,
-     "instruction": "Seat the M24 nut in its matching pocket.",
-     "notes": "route: other -> rc_v1 | goal images: no goal read",
-     "gif": null
-    }
-   ]
-  },
-  {
-   "family": "pocket",
-   "category": "plan_declined",
-   "n": 1,
-   "of": 9,
-   "points_lost": 1.846,
-   "lifts": [],
-   "examples": [
-    {
-     "task_id": "ds_0203",
-     "idx": 203,
-     "seed": 20203,
-     "score": 0.0,
-     "steps": 358,
-     "zone": "nominal",
-     "pose": "on_edge",
-     "size": 24,
-     "camera": "public",
-     "fix": [
-      -0.0354,
-      -0.0036,
-      11.78
-     ],
-     "clutter": 4,
-     "instruction": "Lay the M24 nut flat in the smallest pocket.",
-     "notes": "route: other -> rc_v1 | goals from goal images: nut_m24 -> hex_m24 (agrees with the instruction; sizes filled in) | goal 0: no safe nut-approach path; plain approach instead | goal 0: grasp missed (opening 1.00)",
-     "gif": null
-    }
-   ]
-  },
-  {
-   "family": "stand",
-   "category": "part_not_found",
-   "n": 2,
-   "of": 20,
-   "points_lost": 1.796,
-   "lifts": [
-    {
-     "lift": 5.0,
-     "factor": "pose",
-     "level": "lying",
-     "count": 2
-    },
-    {
-     "lift": 5.0,
-     "factor": "clutter",
-     "level": "4",
-     "count": 2
-    },
-    {
-     "lift": 1.67,
-     "factor": "touching",
-     "level": "True",
-     "count": 2
-    }
-   ],
-   "examples": [
-    {
-     "task_id": "ds_0241",
-     "idx": 241,
-     "seed": 20241,
-     "score": 0.0,
-     "steps": 60,
-     "zone": "near_fixture",
-     "pose": "lying",
-     "size": 16,
-     "camera": "public",
-     "fix": [
-      0.0065,
-      -0.0105,
-      4.86
-     ],
-     "clutter": 4,
-     "instruction": "Stand the M16 bolt on its head inside the tray.",
-     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m16x50 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: look failed (fixture=True, target=False), skipping",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0172",
-     "idx": 172,
-     "seed": 20172,
-     "score": 0.0,
-     "steps": 60,
-     "zone": "right_edge",
-     "pose": "lying",
-     "size": 24,
-     "camera": "cap",
-     "fix": [
-      -0.002,
-      -0.0014,
-      2.79
-     ],
-     "clutter": 4,
-     "instruction": "Stand the M24 bolt in the tray.",
-     "notes": "route: stand -> rc_v1 | goals from goal images: bolt_m24x70 -> tray standing (agrees with the instruction; sizes filled in) | goal 0: look failed (fixture=True, target=False), skipping",
-     "gif": null
-    }
-   ]
-  },
-  {
-   "family": "tray_bolt",
-   "category": "part_not_found",
-   "n": 2,
-   "of": 21,
-   "points_lost": 1.766,
-   "lifts": [
-    {
-     "lift": 3.5,
-     "factor": "camera",
-     "level": "public",
-     "count": 2
-    },
-    {
-     "lift": 2.1,
-     "factor": "zone_eff",
-     "level": "lean_face",
-     "count": 2
-    },
-    {
-     "lift": 2.1,
-     "factor": "pose",
-     "level": "leaning",
-     "count": 2
-    },
-    {
-     "lift": 1.91,
-     "factor": "phrasing_used",
-     "level": "paraphrase",
-     "count": 2
-    },
-    {
-     "lift": 1.91,
-     "factor": "light",
-     "level": "wide",
-     "count": 2
-    }
-   ],
-   "examples": [
-    {
-     "task_id": "ds_0299",
-     "idx": 299,
-     "seed": 20299,
-     "score": 0.0,
-     "steps": 430,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 30,
-     "camera": "public",
-     "fix": [
-      -0.001,
-      0.0087,
-      -1.06
-     ],
-     "clutter": 3,
-     "instruction": "Lay the M30x100 bolt flat in the tray.",
-     "notes": "route: tray -> rc_v1 | goal images disagree with the instruction: words [('bolt', 30, 'tray', None, None)], pictures bolt_m30x100 -> tray; nut_m30 -> tray; following the pictures | goal 0: look failed (fixture=True, target=False), skipping | goal 1: classical detector supplied nut_m30 | goal 1: classical detector supplied nut_m30 | goal 1: grasp missed (opening 1.00)",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0218",
-     "idx": 218,
-     "seed": 20218,
-     "score": 0.0,
-     "steps": 60,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 16,
-     "camera": "public",
-     "fix": [
-      0.022,
-      -0.0181,
-      -4.75
-     ],
-     "clutter": 2,
-     "instruction": "Lay the M16x50 bolt flat in the tray.",
-     "notes": "route: tray -> rc_v1 | goals from goal images: bolt_m16x50 -> tray (agrees with the instruction; sizes filled in) | goal 0: look failed (fixture=True, target=False), skipping",
-     "gif": null
-    }
-   ]
-  },
-  {
-   "family": "tray_bolt",
-   "category": "grasp_missed",
-   "n": 2,
-   "of": 21,
-   "points_lost": 1.763,
-   "lifts": [
-    {
-     "lift": 3.5,
-     "factor": "fix_xy",
-     "level": "edge",
-     "count": 2
-    },
-    {
-     "lift": 2.1,
-     "factor": "camera",
-     "level": "mid",
-     "count": 2
-    },
-    {
-     "lift": 2.1,
-     "factor": "cam_real",
-     "level": "2-4cm",
-     "count": 2
-    },
-    {
-     "lift": 1.91,
-     "factor": "phrasing_used",
-     "level": "paraphrase",
-     "count": 2
-    }
-   ],
-   "examples": [
-    {
-     "task_id": "ds_0158",
-     "idx": 158,
-     "seed": 20158,
-     "score": 0.0,
-     "steps": 451,
-     "zone": "near_fixture",
-     "pose": "lying",
-     "size": 24,
-     "camera": "mid",
-     "fix": [
-      -0.0143,
-      -0.014,
-      -7.6
-     ],
-     "clutter": 0,
-     "instruction": "Position the 24 mm screw inside the container.",
-     "notes": "route: tray -> rc_v1 | goals from goal images: bolt_m24x70 -> tray (agrees with the instruction; sizes filled in) | goal 0: wrist classical refine | goal 0: refined by 4 mm | goal 0: grasp missed (opening 1.00)",
-     "gif": null
-    },
-    {
-     "task_id": "ds_0049",
-     "idx": 49,
-     "seed": 20049,
-     "score": 0.3,
-     "steps": 454,
-     "zone": "lean_face",
-     "pose": "leaning",
-     "size": 30,
-     "camera": "mid",
-     "fix": [
-      0.0536,
-      -0.0548,
-      9.97
-     ],
-     "clutter": 4,
-     "instruction": "Lay the M30x100 bolt flat in the tray.",
-     "notes": "route: tray -> rc_v1 | goals from goal images: bolt_m30x100 -> tray (agrees with the instruction; sizes filled in) | goal 0: refined by 26 mm | goal 0: grasp missed (opening 1.00)",
-     "gif": null
-    }
-   ]
   }
  ],
  "categories_judge_plausible_zones": [
   {
    "category": "seat_test_failed",
-   "n": 55,
-   "points_lost": 46.884,
+   "n": 35,
+   "points_lost": 30.697,
    "families": {
-    "pub_fixture": 10,
-    "bore": 10,
     "stack": 8,
-    "pair_any": 7,
-    "pair_nb": 6,
-    "stand": 6,
+    "pub_fixture": 6,
     "tray_bolt": 4,
+    "pair_any": 4,
     "pair_bn": 3,
+    "pair_nb": 3,
+    "bore": 3,
+    "stand": 3,
     "pocket": 1
    },
    "lifts": [
     {
-     "lift": 1.81,
+     "lift": 1.77,
      "factor": "pose",
      "level": "standing",
-     "count": 16
+     "count": 10
+    }
+   ]
+  },
+  {
+   "category": "pose_misread",
+   "n": 25,
+   "points_lost": 21.204,
+   "families": {
+    "bore": 7,
+    "pair_nb": 5,
+    "pair_any": 4,
+    "pub_fixture": 4,
+    "stand": 3,
+    "pair_bn": 2
+   },
+   "lifts": [
+    {
+     "lift": 1.85,
+     "factor": "clutter",
+     "level": "1",
+     "count": 9
+    },
+    {
+     "lift": 1.52,
+     "factor": "zone_eff",
+     "level": "lean_face",
+     "count": 18
+    },
+    {
+     "lift": 1.52,
+     "factor": "pose",
+     "level": "leaning",
+     "count": 18
     }
    ]
   },
@@ -9436,50 +10124,6 @@
    ]
   },
   {
-   "category": "grasp_missed",
-   "n": 8,
-   "points_lost": 10.445,
-   "families": {
-    "pocket": 3,
-    "tray_bolt": 2,
-    "pub_tray": 1,
-    "pair_nb": 1,
-    "tray_nut": 1
-   },
-   "lifts": [
-    {
-     "lift": 3.86,
-     "factor": "zone_eff",
-     "level": "near_fixture",
-     "count": 6
-    },
-    {
-     "lift": 2.05,
-     "factor": "pose",
-     "level": "lying",
-     "count": 5
-    },
-    {
-     "lift": 1.91,
-     "factor": "fix_xy",
-     "level": "edge",
-     "count": 5
-    },
-    {
-     "lift": 1.5,
-     "factor": "clutter",
-     "level": "0",
-     "count": 2
-    },
-    {
-     "lift": 1.5,
-     "factor": "camera",
-     "level": "public",
-     "count": 4
-    }
-   ]
-  },
-  {
    "category": "plan_declined",
    "n": 11,
    "points_lost": 9.561,
@@ -9520,6 +10164,49 @@
      "factor": "pose",
      "level": "leaning",
      "count": 8
+    }
+   ]
+  },
+  {
+   "category": "grasp_missed",
+   "n": 7,
+   "points_lost": 9.388,
+   "families": {
+    "pocket": 3,
+    "tray_bolt": 2,
+    "pub_tray": 1,
+    "tray_nut": 1
+   },
+   "lifts": [
+    {
+     "lift": 4.41,
+     "factor": "zone_eff",
+     "level": "near_fixture",
+     "count": 6
+    },
+    {
+     "lift": 2.34,
+     "factor": "pose",
+     "level": "lying",
+     "count": 5
+    },
+    {
+     "lift": 1.74,
+     "factor": "fix_xy",
+     "level": "edge",
+     "count": 4
+    },
+    {
+     "lift": 1.66,
+     "factor": "camera",
+     "level": "mid",
+     "count": 4
+    },
+    {
+     "lift": 1.66,
+     "factor": "cam_real",
+     "level": "2-4cm",
+     "count": 4
     }
    ]
   },
@@ -9597,48 +10284,6 @@
     {
      "lift": 1.5,
      "factor": "camera",
-     "level": "public",
-     "count": 2
-    }
-   ]
-  },
-  {
-   "category": "policy_exception",
-   "n": 4,
-   "points_lost": 3.96,
-   "families": {
-    "pair_bn": 2,
-    "pair_nb": 1,
-    "pair_any": 1
-   },
-   "lifts": [
-    {
-     "lift": 2.86,
-     "factor": "fix_xy",
-     "level": "centre",
-     "count": 4
-    },
-    {
-     "lift": 2.12,
-     "factor": "zone_eff",
-     "level": "lean_face",
-     "count": 4
-    },
-    {
-     "lift": 2.12,
-     "factor": "pose",
-     "level": "leaning",
-     "count": 4
-    },
-    {
-     "lift": 1.61,
-     "factor": "phrasing_used",
-     "level": "canonical",
-     "count": 3
-    },
-    {
-     "lift": 1.5,
-     "factor": "fix_yaw",
      "level": "public",
      "count": 2
     }
@@ -9798,10 +10443,11 @@
   "stand": {
    "part_not_found": 4,
    "wrong_part": 5,
-   "seat_test_failed": 8,
+   "pose_misread": 5,
    "pose_unclear": 4,
    "success": 5,
-   "plan_declined": 4
+   "plan_declined": 4,
+   "seat_test_failed": 3
   },
   "ring": {
    "timeout": 30
@@ -9816,19 +10462,19 @@
   },
   "pair_nb": {
    "part_not_found": 12,
-   "seat_test_failed": 8,
+   "pose_misread": 6,
+   "seat_test_failed": 4,
    "success": 5,
-   "policy_exception": 1,
    "plan_declined": 1,
-   "grasp_missed": 2,
+   "grasp_missed": 1,
    "fixture_not_found": 1
   },
   "pair_any": {
-   "plan_declined": 3,
+   "plan_declined": 2,
    "part_not_found": 17,
-   "seat_test_failed": 7,
+   "pose_misread": 5,
    "pose_unclear": 1,
-   "policy_exception": 1,
+   "seat_test_failed": 4,
    "success": 1
   },
   "pub_tray": {
@@ -9840,12 +10486,13 @@
    "grasp_missed": 1
   },
   "pair_bn": {
-   "seat_test_failed": 6,
+   "seat_test_failed": 4,
    "part_not_found": 13,
-   "policy_exception": 3,
+   "pose_misread": 4,
    "success": 3,
    "pose_unclear": 3,
    "grasp_missed": 1,
+   "policy_exception": 1,
    "fixture_not_found": 1
   },
   "tray_nut": {
@@ -9856,7 +10503,8 @@
    "grasp_missed": 2
   },
   "pub_fixture": {
-   "seat_test_failed": 11,
+   "seat_test_failed": 7,
+   "pose_misread": 4,
    "plan_declined": 3,
    "part_not_found": 13,
    "success": 3
@@ -9870,244 +10518,274 @@
   },
   "bore": {
    "part_not_found": 5,
-   "seat_test_failed": 12,
+   "seat_test_failed": 3,
    "pose_unclear": 2,
    "success": 8,
    "fixture_not_found": 1,
+   "pose_misread": 9,
    "plan_declined": 1,
    "wrong_part": 1
   }
  },
+ "gifs": {
+  "20075": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0075_seed20075_pub_fixture_fail.gif",
+  "20122": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0122_seed20122_stand_fail.gif",
+  "20153": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0153_seed20153_stand_fail.gif",
+  "20244": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0244_seed20244_pair_nb_fail.gif",
+  "20000": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0000_seed20000_bore_fail.gif",
+  "20003": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0003_seed20003_ring_fail.gif",
+  "20013": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0013_seed20013_stack_fail.gif",
+  "20058": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0058_seed20058_pub_fixture_fail.gif",
+  "20276": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0276_seed20276_bore_fail.gif",
+  "20351": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0351_seed20351_pair_any_fail.gif",
+  "20250": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0250_seed20250_stack_fail.gif",
+  "20253": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0253_seed20253_pair_any_fail.gif",
+  "20263": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0263_seed20263_pair_nb_fail.gif",
+  "20268": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0268_seed20268_ring_fail.gif",
+  "20270": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0270_seed20270_pocket_fail.gif",
+  "20324": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0324_seed20324_pocket_fail.gif",
+  "20010": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0010_seed20010_bore_fail.gif",
+  "20011": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0011_seed20011_bore_fail.gif",
+  "20120": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0120_seed20120_pair_nb_fail.gif",
+  "20198": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0198_seed20198_pair_nb_fail.gif"
+ },
  "ring_act_vs_rc_v1": {
-  "seeds": 20,
+  "seeds": 54,
   "ring_act": {
-   "n": 20,
+   "n": 54,
    "success": 0,
    "mean_score": 0.0,
-   "timeouts": 20,
+   "timeouts": 54,
    "stops": 0,
    "categories": {
-    "timeout": 20
+    "timeout": 54
    }
   },
   "rc_v1": {
-   "n": 20,
-   "success": 3,
-   "mean_score": 12.7,
+   "n": 54,
+   "success": 11,
+   "mean_score": 18.9,
    "timeouts": 0,
    "stops": 0,
    "categories": {
-    "seat_test_failed": 8,
-    "part_not_found": 5,
-    "success": 3,
+    "seat_test_failed": 24,
+    "part_not_found": 14,
+    "success": 11,
     "plan_declined": 3,
-    "fixture_not_found": 1
+    "fixture_not_found": 2
    }
   },
   "by_factor": {
    "zone_eff": {
     "right_edge": {
-     "n": 3,
+     "n": 8,
      "ring_act": 0,
      "rc_v1": 1,
+     "ring_act_pts": 0.0,
+     "rc_v1_pts": 10.2
+    },
+    "nominal": {
+     "n": 8,
+     "ring_act": 0,
+     "rc_v1": 2,
+     "ring_act_pts": 0.1,
+     "rc_v1_pts": 25.1
+    },
+    "corner_far": {
+     "n": 8,
+     "ring_act": 0,
+     "rc_v1": 0,
+     "ring_act_pts": 0.0,
+     "rc_v1_pts": 0.5
+    },
+    "fixture_front": {
+     "n": 5,
+     "ring_act": 0,
+     "rc_v1": 2,
+     "ring_act_pts": 0.0,
+     "rc_v1_pts": 39.2
+    },
+    "near_robot": {
+     "n": 7,
+     "ring_act": 0,
+     "rc_v1": 2,
      "ring_act_pts": 0.0,
      "rc_v1_pts": 26.0
     },
-    "nominal": {
-     "n": 3,
-     "ring_act": 0,
-     "rc_v1": 0,
-     "ring_act_pts": 0.0,
-     "rc_v1_pts": 2.1
-    },
-    "corner_far": {
-     "n": 4,
-     "ring_act": 0,
-     "rc_v1": 0,
-     "ring_act_pts": 0.0,
-     "rc_v1_pts": 0.9
-    },
-    "fixture_front": {
-     "n": 2,
-     "ring_act": 0,
-     "rc_v1": 0,
-     "ring_act_pts": 0.0,
-     "rc_v1_pts": 1.8
-    },
-    "near_robot": {
-     "n": 2,
+    "near_fixture": {
+     "n": 6,
      "ring_act": 0,
      "rc_v1": 1,
      "ring_act_pts": 0.0,
-     "rc_v1_pts": 36.6
-    },
-    "near_fixture": {
-     "n": 2,
-     "ring_act": 0,
-     "rc_v1": 0,
-     "ring_act_pts": 0.0,
-     "rc_v1_pts": 0.0
+     "rc_v1_pts": 12.6
     },
     "far_front": {
-     "n": 2,
+     "n": 7,
      "ring_act": 0,
      "rc_v1": 0,
      "ring_act_pts": 0.0,
-     "rc_v1_pts": 0.0
+     "rc_v1_pts": 0.8
     },
     "corner_near": {
-     "n": 2,
+     "n": 5,
      "ring_act": 0,
-     "rc_v1": 1,
+     "rc_v1": 3,
      "ring_act_pts": 0.0,
-     "rc_v1_pts": 45.0
+     "rc_v1_pts": 55.7
     }
    },
    "camera": {
     "mid": {
-     "n": 7,
+     "n": 21,
+     "ring_act": 0,
+     "rc_v1": 4,
+     "ring_act_pts": 0.0,
+     "rc_v1_pts": 16.8
+    },
+    "public": {
+     "n": 14,
      "ring_act": 0,
      "rc_v1": 2,
      "ring_act_pts": 0.0,
-     "rc_v1_pts": 25.5
-    },
-    "public": {
-     "n": 5,
-     "ring_act": 0,
-     "rc_v1": 0,
-     "ring_act_pts": 0.0,
-     "rc_v1_pts": 0.0
+     "rc_v1_pts": 14.3
     },
     "cap": {
-     "n": 8,
+     "n": 19,
      "ring_act": 0,
-     "rc_v1": 1,
+     "rc_v1": 5,
      "ring_act_pts": 0.0,
-     "rc_v1_pts": 9.5
+     "rc_v1_pts": 24.7
     }
    },
    "fix_xy": {
     "edge": {
-     "n": 6,
+     "n": 18,
+     "ring_act": 0,
+     "rc_v1": 6,
+     "ring_act_pts": 0.0,
+     "rc_v1_pts": 30.3
+    },
+    "centre": {
+     "n": 20,
      "ring_act": 0,
      "rc_v1": 2,
      "ring_act_pts": 0.0,
-     "rc_v1_pts": 28.6
-    },
-    "centre": {
-     "n": 8,
-     "ring_act": 0,
-     "rc_v1": 0,
-     "ring_act_pts": 0.0,
-     "rc_v1_pts": 0.9
+     "rc_v1_pts": 10.3
     },
     "mid": {
-     "n": 6,
+     "n": 16,
      "ring_act": 0,
-     "rc_v1": 1,
-     "ring_act_pts": 0.0,
-     "rc_v1_pts": 12.7
+     "rc_v1": 3,
+     "ring_act_pts": 0.1,
+     "rc_v1_pts": 17.0
     }
    },
    "fix_yaw": {
     "wide": {
-     "n": 7,
+     "n": 20,
      "ring_act": 0,
-     "rc_v1": 0,
-     "ring_act_pts": 0.0,
-     "rc_v1_pts": 0.6
+     "rc_v1": 3,
+     "ring_act_pts": 0.1,
+     "rc_v1_pts": 15.3
     },
     "public": {
-     "n": 4,
+     "n": 15,
      "ring_act": 0,
-     "rc_v1": 1,
+     "rc_v1": 5,
      "ring_act_pts": 0.0,
-     "rc_v1_pts": 18.3
+     "rc_v1_pts": 30.8
     },
     "small": {
-     "n": 9,
+     "n": 19,
      "ring_act": 0,
-     "rc_v1": 2,
+     "rc_v1": 3,
      "ring_act_pts": 0.0,
-     "rc_v1_pts": 19.7
+     "rc_v1_pts": 13.5
     }
    },
    "clutter": {
     "0": {
-     "n": 7,
+     "n": 15,
      "ring_act": 0,
-     "rc_v1": 1,
+     "rc_v1": 2,
      "ring_act_pts": 0.0,
-     "rc_v1_pts": 14.0
+     "rc_v1_pts": 11.8
     },
     "1": {
-     "n": 4,
+     "n": 11,
      "ring_act": 0,
-     "rc_v1": 0,
+     "rc_v1": 2,
      "ring_act_pts": 0.0,
-     "rc_v1_pts": 0.7
+     "rc_v1_pts": 17.4
     },
     "3": {
-     "n": 4,
-     "ring_act": 0,
-     "rc_v1": 1,
-     "ring_act_pts": 0.0,
-     "rc_v1_pts": 18.3
-    },
-    "4": {
-     "n": 5,
-     "ring_act": 0,
-     "rc_v1": 1,
-     "ring_act_pts": 0.0,
-     "rc_v1_pts": 16.1
-    }
-   },
-   "light": {
-    "public": {
-     "n": 11,
-     "ring_act": 0,
-     "rc_v1": 3,
-     "ring_act_pts": 0.0,
-     "rc_v1_pts": 22.6
-    },
-    "wide": {
-     "n": 9,
-     "ring_act": 0,
-     "rc_v1": 0,
-     "ring_act_pts": 0.0,
-     "rc_v1_pts": 0.7
-    }
-   },
-   "phrasing_used": {
-    "canonical": {
-     "n": 11,
-     "ring_act": 0,
-     "rc_v1": 2,
-     "ring_act_pts": 0.0,
-     "rc_v1_pts": 15.0
-    },
-    "paraphrase": {
-     "n": 9,
-     "ring_act": 0,
-     "rc_v1": 1,
-     "ring_act_pts": 0.0,
-     "rc_v1_pts": 10.0
-    }
-   },
-   "size": {
-    "30": {
-     "n": 10,
-     "ring_act": 0,
-     "rc_v1": 2,
-     "ring_act_pts": 0.0,
-     "rc_v1_pts": 17.7
-    },
-    "24": {
      "n": 10,
      "ring_act": 0,
      "rc_v1": 1,
      "ring_act_pts": 0.0,
      "rc_v1_pts": 7.7
+    },
+    "4": {
+     "n": 11,
+     "ring_act": 0,
+     "rc_v1": 3,
+     "ring_act_pts": 0.0,
+     "rc_v1_pts": 26.3
+    },
+    "2": {
+     "n": 7,
+     "ring_act": 0,
+     "rc_v1": 3,
+     "ring_act_pts": 0.1,
+     "rc_v1_pts": 41.3
+    }
+   },
+   "light": {
+    "public": {
+     "n": 28,
+     "ring_act": 0,
+     "rc_v1": 6,
+     "ring_act_pts": 0.0,
+     "rc_v1_pts": 19.3
+    },
+    "wide": {
+     "n": 26,
+     "ring_act": 0,
+     "rc_v1": 5,
+     "ring_act_pts": 0.0,
+     "rc_v1_pts": 18.6
+    }
+   },
+   "phrasing_used": {
+    "canonical": {
+     "n": 27,
+     "ring_act": 0,
+     "rc_v1": 7,
+     "ring_act_pts": 0.0,
+     "rc_v1_pts": 23.2
+    },
+    "paraphrase": {
+     "n": 27,
+     "ring_act": 0,
+     "rc_v1": 4,
+     "ring_act_pts": 0.0,
+     "rc_v1_pts": 14.6
+    }
+   },
+   "size": {
+    "30": {
+     "n": 27,
+     "ring_act": 0,
+     "rc_v1": 5,
+     "ring_act_pts": 0.0,
+     "rc_v1_pts": 17.5
+    },
+    "24": {
+     "n": 27,
+     "ring_act": 0,
+     "rc_v1": 6,
+     "ring_act_pts": 0.0,
+     "rc_v1_pts": 20.4
     }
    }
   },
@@ -10138,10 +10816,148 @@
     "ring_act": 0.0,
     "rc_v1": 77.3,
     "rc_v1_notes": "route: ring -> rc_v1 | goals from goal images: washer_m33 -> on bolt_m24x70 (agrees with the instruction; sizes filled in) | goal 0: classical detector supplied bolt_m24x70 | goal 0: washer onto standing bolt_m24x70 plan"
+   },
+   {
+    "seed": 30000,
+    "task_id": "dr_0000",
+    "zone": "near_robot",
+    "camera": "cap",
+    "ring_act": 0.0,
+    "rc_v1": 102.6,
+    "rc_v1_notes": "route: ring -> rc_v1 | goal images: no goal read | goal 0: washer onto standing bolt_m24x70 plan"
+   },
+   {
+    "seed": 30012,
+    "task_id": "dr_0012",
+    "zone": "corner_near",
+    "camera": "cap",
+    "ring_act": 0.0,
+    "rc_v1": 89.3,
+    "rc_v1_notes": "route: ring -> rc_v1 | goals from goal images: washer_m33 -> on bolt_m30x100 (agrees with the instruction; sizes filled in) | goal 0: washer onto standing bolt_m30x100 plan"
+   },
+   {
+    "seed": 30013,
+    "task_id": "dr_0013",
+    "zone": "corner_near",
+    "camera": "public",
+    "ring_act": 0.0,
+    "rc_v1": 99.3,
+    "rc_v1_notes": "route: ring -> rc_v1 | goals from goal images: washer_m33 -> on bolt_m30x100 (agrees with the instruction; sizes filled in) | goal 0: washer onto standing bolt_m30x100 plan"
+   },
+   {
+    "seed": 30016,
+    "task_id": "dr_0016",
+    "zone": "fixture_front",
+    "camera": "public",
+    "ring_act": 0.0,
+    "rc_v1": 92.6,
+    "rc_v1_notes": "route: ring -> rc_v1 | goals from goal images: washer_m33 -> on bolt_m24x70 (agrees with the instruction; sizes filled in) | goal 0: washer onto standing bolt_m24x70 plan"
+   },
+   {
+    "seed": 30018,
+    "task_id": "dr_0018",
+    "zone": "fixture_front",
+    "camera": "cap",
+    "ring_act": 0.0,
+    "rc_v1": 99.6,
+    "rc_v1_notes": "route: ring -> rc_v1 | goals from goal images: washer_m33 -> on bolt_m30x100 (agrees with the instruction; sizes filled in) | goal 0: classical detector supplied washer_m33 | goal 0: washer onto standing bolt_m30x100 plan"
+   },
+   {
+    "seed": 30019,
+    "task_id": "dr_0019",
+    "zone": "near_fixture",
+    "camera": "mid",
+    "ring_act": 0.0,
+    "rc_v1": 75.4,
+    "rc_v1_notes": "route: ring -> rc_v1 | goals from goal images: washer_m33 -> on bolt_m24x70 (agrees with the instruction; sizes filled in) | goal 0: classical detector supplied bolt_m24x70 | goal 0: washer onto standing bolt_m24x70 plan"
+   },
+   {
+    "seed": 30021,
+    "task_id": "dr_0021",
+    "zone": "nominal",
+    "camera": "cap",
+    "ring_act": 0.0,
+    "rc_v1": 100.0,
+    "rc_v1_notes": "route: ring -> rc_v1 | goals from goal images: washer_m33 -> on bolt_m24x70 (agrees with the instruction; sizes filled in) | goal 0: washer onto standing bolt_m24x70 plan"
+   },
+   {
+    "seed": 30022,
+    "task_id": "dr_0022",
+    "zone": "nominal",
+    "camera": "mid",
+    "ring_act": 0.0,
+    "rc_v1": 93.5,
+    "rc_v1_notes": "route: ring -> rc_v1 | goals from goal images: washer_m33 -> on bolt_m24x70 (agrees with the instruction; sizes filled in) | goal 0: washer onto standing bolt_m24x70 plan"
    }
   ]
  },
  "ring_matrix_layout": {
+  "probe_ring_act_one_part_moved": [
+   {
+    "task": "rp24_00",
+    "seed": 32000,
+    "moved": "washer_moved_0.55_-0.22",
+    "success": false,
+    "score": 0.0,
+    "steps": 1200
+   },
+   {
+    "task": "rp30_01",
+    "seed": 32001,
+    "moved": "washer_moved_0.8_-0.3",
+    "success": false,
+    "score": 1.0,
+    "steps": 1200
+   },
+   {
+    "task": "rp24_02",
+    "seed": 32002,
+    "moved": "washer_moved_0.52_-0.06",
+    "success": false,
+    "score": 0.0,
+    "steps": 1200
+   },
+   {
+    "task": "rp30_03",
+    "seed": 32003,
+    "moved": "washer_moved_0.78_-0.04",
+    "success": true,
+    "score": 84.9,
+    "steps": 223
+   },
+   {
+    "task": "rp30_05",
+    "seed": 32005,
+    "moved": "washer_moved_0.47_-0.32",
+    "success": false,
+    "score": 0.0,
+    "steps": 1200
+   },
+   {
+    "task": "rp24_06",
+    "seed": 32006,
+    "moved": "small_bolt_moved_0.55_-0.22",
+    "success": false,
+    "score": 1.7,
+    "steps": 1200
+   },
+   {
+    "task": "rp24_08",
+    "seed": 32008,
+    "moved": "small_bolt_moved_0.52_-0.06",
+    "success": false,
+    "score": 1.7,
+    "steps": 1200
+   },
+   {
+    "task": "rp30_11",
+    "seed": 32011,
+    "moved": "small_bolt_moved_0.47_-0.32",
+    "success": false,
+    "score": 0.0,
+    "steps": 1200
+   }
+  ],
   "rows": [
    {
     "seed": 31000,
@@ -10151,8 +10967,17 @@
     "fix_xy": "centre",
     "fix_yaw": "small",
     "clutter": 2,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     99.5,
+     220
+    ],
+    "rc_v1": [
+     true,
+     93.8,
+     132,
+     "goals from goal images: washer_m33 -> on bolt_m24x70 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer ont"
+    ]
    },
    {
     "seed": 31001,
@@ -10162,8 +10987,17 @@
     "fix_xy": "edge",
     "fix_yaw": "wide",
     "clutter": 3,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     89.3,
+     228
+    ],
+    "rc_v1": [
+     true,
+     72.8,
+     196,
+     "goals from goal images: washer_m33 -> on bolt_m30x100 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer on"
+    ]
    },
    {
     "seed": 31002,
@@ -10173,8 +11007,17 @@
     "fix_xy": "mid",
     "fix_yaw": "public",
     "clutter": 1,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     99.5,
+     220
+    ],
+    "rc_v1": [
+     true,
+     92.1,
+     137,
+     "goal images: no goal read | goals: [('washer', None, None, None)] | goal 0: washer onto standing bolt_m24x70 plan"
+    ]
    },
    {
     "seed": 31003,
@@ -10184,8 +11027,17 @@
     "fix_xy": "centre",
     "fix_yaw": "public",
     "clutter": 3,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     93.5,
+     219
+    ],
+    "rc_v1": [
+     true,
+     74.1,
+     164,
+     "goals from goal images: washer_m33 -> on bolt_m30x100 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer on"
+    ]
    },
    {
     "seed": 31004,
@@ -10195,8 +11047,17 @@
     "fix_xy": "centre",
     "fix_yaw": "small",
     "clutter": 3,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     97.3,
+     213
+    ],
+    "rc_v1": [
+     false,
+     0.0,
+     156,
+     "goals from goal images: washer_m33 -> on bolt_m24x70 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer ont"
+    ]
    },
    {
     "seed": 31005,
@@ -10206,8 +11067,17 @@
     "fix_xy": "centre",
     "fix_yaw": "wide",
     "clutter": 2,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     84.3,
+     221
+    ],
+    "rc_v1": [
+     true,
+     101.8,
+     154,
+     "goals from goal images: washer_m33 -> on bolt_m30x100 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer on"
+    ]
    },
    {
     "seed": 31006,
@@ -10217,8 +11087,17 @@
     "fix_xy": "mid",
     "fix_yaw": "public",
     "clutter": 0,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     82.4,
+     219
+    ],
+    "rc_v1": [
+     true,
+     81.4,
+     137,
+     "goals from goal images: washer_m33 -> on bolt_m24x70 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer ont"
+    ]
    },
    {
     "seed": 31007,
@@ -10228,8 +11107,17 @@
     "fix_xy": "edge",
     "fix_yaw": "small",
     "clutter": 0,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     81.8,
+     222
+    ],
+    "rc_v1": [
+     false,
+     0.0,
+     317,
+     "goals from goal images: washer_m33 -> on bolt_m30x100 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer on"
+    ]
    },
    {
     "seed": 31008,
@@ -10239,8 +11127,17 @@
     "fix_xy": "mid",
     "fix_yaw": "wide",
     "clutter": 0,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     88.3,
+     218
+    ],
+    "rc_v1": [
+     true,
+     106.5,
+     135,
+     "goals from goal images: washer_m33 -> on bolt_m24x70 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer ont"
+    ]
    },
    {
     "seed": 31009,
@@ -10250,8 +11147,17 @@
     "fix_xy": "mid",
     "fix_yaw": "small",
     "clutter": 2,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     88.5,
+     223
+    ],
+    "rc_v1": [
+     false,
+     3.3,
+     382,
+     "goals from goal images: washer_m33 -> on bolt_m30x100 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer on"
+    ]
    },
    {
     "seed": 31010,
@@ -10261,8 +11167,17 @@
     "fix_xy": "centre",
     "fix_yaw": "public",
     "clutter": 1,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     77.4,
+     219
+    ],
+    "rc_v1": [
+     true,
+     72.9,
+     149,
+     "goals from goal images: washer_m33 -> on bolt_m24x70 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer ont"
+    ]
    },
    {
     "seed": 31011,
@@ -10272,8 +11187,17 @@
     "fix_xy": "edge",
     "fix_yaw": "wide",
     "clutter": 2,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     false,
+     2.6,
+     1200
+    ],
+    "rc_v1": [
+     false,
+     0.7,
+     159,
+     "goals from goal images: washer_m33 -> on bolt_m30x100 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer on"
+    ]
    },
    {
     "seed": 31012,
@@ -10283,8 +11207,17 @@
     "fix_xy": "mid",
     "fix_yaw": "small",
     "clutter": 1,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     99.7,
+     217
+    ],
+    "rc_v1": [
+     true,
+     84.6,
+     133,
+     "goals from goal images: washer_m33 -> on bolt_m24x70 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer ont"
+    ]
    },
    {
     "seed": 31013,
@@ -10294,8 +11227,17 @@
     "fix_xy": "edge",
     "fix_yaw": "small",
     "clutter": 1,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     96.3,
+     222
+    ],
+    "rc_v1": [
+     false,
+     3.2,
+     395,
+     "goals from goal images: washer_m33 -> on bolt_m30x100 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer on"
+    ]
    },
    {
     "seed": 31014,
@@ -10305,8 +11247,17 @@
     "fix_xy": "centre",
     "fix_yaw": "public",
     "clutter": 3,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     91.2,
+     218
+    ],
+    "rc_v1": [
+     true,
+     87.9,
+     134,
+     "goal images: no goal read | goals: [('washer', None, None, None)] | goal 0: washer onto standing bolt_m24x70 plan"
+    ]
    },
    {
     "seed": 31015,
@@ -10316,8 +11267,17 @@
     "fix_xy": "edge",
     "fix_yaw": "wide",
     "clutter": 0,
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     89.5,
+     227
+    ],
+    "rc_v1": [
+     false,
+     0.1,
+     317,
+     "goal images: no goal read | goals: [('washer', None, None, None)] | goal 0: washer onto standing bolt_m30x100 plan"
+    ]
    },
    {
     "seed": 31016,
@@ -10327,8 +11287,17 @@
     "fix_xy": "public_profile",
     "fix_yaw": "public_profile",
     "clutter": "public_profile",
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     95.1,
+     219
+    ],
+    "rc_v1": [
+     true,
+     100.8,
+     137,
+     "goals from goal images: washer_m33 -> on bolt_m24x70 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer ont"
+    ]
    },
    {
     "seed": 31017,
@@ -10338,8 +11307,17 @@
     "fix_xy": "public_profile",
     "fix_yaw": "public_profile",
     "clutter": "public_profile",
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     83.8,
+     223
+    ],
+    "rc_v1": [
+     false,
+     0.0,
+     358,
+     "goals from goal images: washer_m33 -> on bolt_m30x100 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer on"
+    ]
    },
    {
     "seed": 31018,
@@ -10349,8 +11327,17 @@
     "fix_xy": "public_profile",
     "fix_yaw": "public_profile",
     "clutter": "public_profile",
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     true,
+     93.3,
+     220
+    ],
+    "rc_v1": [
+     false,
+     0.0,
+     375,
+     "goals from goal images: washer_m33 -> on bolt_m24x70 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer ont"
+    ]
    },
    {
     "seed": 31019,
@@ -10360,32 +11347,41 @@
     "fix_xy": "public_profile",
     "fix_yaw": "public_profile",
     "clutter": "public_profile",
-    "ring_act": null,
-    "rc_v1": null
+    "ring_act": [
+     false,
+     3.0,
+     1200
+    ],
+    "rc_v1": [
+     false,
+     2.9,
+     296,
+     "goals from goal images: washer_m33 -> on bolt_m30x100 (agrees with the instruction; sizes filled in) | goals: [('washer', None, None, None)] | goal 0: washer on"
+    ]
    }
   ],
   "eval_scale": {
    "ring_act": {
-    "n": 0,
-    "success": 0,
-    "mean_score": 0.0
+    "n": 16,
+    "success": 15,
+    "mean_score": 85.1
    },
    "rc_v1": {
-    "n": 0,
-    "success": 0,
-    "mean_score": 0.0
+    "n": 16,
+    "success": 10,
+    "mean_score": 54.7
    }
   },
   "public_profile": {
    "ring_act": {
-    "n": 0,
-    "success": 0,
-    "mean_score": 0.0
+    "n": 4,
+    "success": 3,
+    "mean_score": 68.8
    },
    "rc_v1": {
-    "n": 0,
-    "success": 0,
-    "mean_score": 0.0
+    "n": 4,
+    "success": 1,
+    "mean_score": 25.9
    }
   }
  },

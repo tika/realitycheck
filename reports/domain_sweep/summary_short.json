@@ -1,0 +1,974 @@
+{
+ "run": "router2148",
+ "policy": "natalie/router-2148 @3edd06e, rc-weights-2148, policy.router:RouterPolicy",
+ "episodes": 360,
+ "success": 97,
+ "mean_score": 26.0,
+ "protective_stops": 0,
+ "act_s_max": 4.5,
+ "act_time_over_20s": 0,
+ "judge_plausible": {
+  "episodes": 180,
+  "success": 56,
+  "mean_score": 30.5
+ },
+ "loss_definition": "w_f/8*(R_f-score)/n_f, w=1 public family, 1.5 hidden family; R_f = family mean successful score",
+ "factor_success": {
+  "family": {
+   "stack": [
+    9,
+    30,
+    0.0
+   ],
+   "stand": [
+    5,
+    30,
+    0.0
+   ],
+   "ring": [
+    0,
+    30,
+    0.0
+   ],
+   "pocket": [
+    13,
+    30,
+    0.0
+   ],
+   "pair_nb": [
+    5,
+    30,
+    0.0
+   ],
+   "pair_any": [
+    1,
+    30,
+    0.0
+   ],
+   "pub_tray": [
+    19,
+    30,
+    0.0
+   ],
+   "pair_bn": [
+    3,
+    30,
+    0.0
+   ],
+   "tray_nut": [
+    15,
+    30,
+    0.0
+   ],
+   "pub_fixture": [
+    3,
+    30,
+    0.0
+   ],
+   "tray_bolt": [
+    16,
+    30,
+    0.0
+   ],
+   "bore": [
+    8,
+    30,
+    0.0
+   ]
+  },
+  "pose": {
+   "standing": [
+    13,
+    75,
+    -0.078
+   ],
+   "lying": [
+    54,
+    165,
+    0.062
+   ],
+   "on_edge": [
+    13,
+    30,
+    -0.033
+   ],
+   "leaning": [
+    17,
+    90,
+    -0.037
+   ]
+  },
+  "zone_eff": {
+   "corner_near": [
+    16,
+    39,
+    0.118
+   ],
+   "near_fixture": [
+    11,
+    39,
+    -0.047
+   ],
+   "corner_far": [
+    0,
+    32,
+    -0.226
+   ],
+   "nominal": [
+    17,
+    36,
+    0.199
+   ],
+   "right_edge": [
+    15,
+    35,
+    0.133
+   ],
+   "lean_face": [
+    17,
+    90,
+    -0.037
+   ],
+   "far_front": [
+    1,
+    32,
+    -0.275
+   ],
+   "fixture_front": [
+    7,
+    25,
+    -0.001
+   ],
+   "near_robot": [
+    13,
+    32,
+    0.15
+   ]
+  },
+  "goal_view": {
+   "in_view": [
+    92,
+    268,
+    0.057
+   ],
+   "edge_of_view": [
+    5,
+    92,
+    -0.167
+   ]
+  },
+  "fix_xy": {
+   "mid": [
+    34,
+    120,
+    0.009
+   ],
+   "edge": [
+    30,
+    120,
+    -0.012
+   ],
+   "centre": [
+    33,
+    120,
+    0.003
+   ]
+  },
+  "fix_yaw": {
+   "small": [
+    22,
+    120,
+    -0.072
+   ],
+   "public": [
+    41,
+    120,
+    0.062
+   ],
+   "wide": [
+    34,
+    120,
+    0.01
+   ]
+  },
+  "clutter": {
+   "3": [
+    17,
+    72,
+    -0.007
+   ],
+   "4": [
+    17,
+    72,
+    -0.021
+   ],
+   "1": [
+    27,
+    72,
+    0.108
+   ],
+   "2": [
+    18,
+    72,
+    -0.041
+   ],
+   "0": [
+    18,
+    72,
+    -0.038
+   ]
+  },
+  "camera": {
+   "cap": [
+    35,
+    120,
+    0.018
+   ],
+   "public": [
+    37,
+    120,
+    0.011
+   ],
+   "mid": [
+    25,
+    120,
+    -0.029
+   ]
+  },
+  "light": {
+   "public": [
+    48,
+    180,
+    -0.001
+   ],
+   "wide": [
+    49,
+    180,
+    0.001
+   ]
+  },
+  "phrasing_used": {
+   "paraphrase": [
+    49,
+    180,
+    -0.006
+   ],
+   "canonical": [
+    48,
+    180,
+    0.006
+   ]
+  },
+  "room": {
+   "real_cell": [
+    14,
+    83,
+    -0.069
+   ],
+   "office": [
+    44,
+    112,
+    0.09
+   ],
+   "workshop": [
+    22,
+    81,
+    0.002
+   ],
+   "industrial_bay": [
+    17,
+    84,
+    -0.053
+   ]
+  }
+ },
+ "top_clusters_all": [
+  {
+   "family": "ring",
+   "category": "timeout",
+   "n": 30,
+   "of": 30,
+   "points_lost": 14.995,
+   "examples": [
+    [
+     "ds_0242",
+     20242
+    ],
+    [
+     "ds_0268",
+     20268
+    ],
+    [
+     "ds_0135",
+     20135
+    ]
+   ]
+  },
+  {
+   "family": "stack",
+   "category": "seat_test_failed",
+   "n": 20,
+   "of": 30,
+   "points_lost": 8.981,
+   "examples": [
+    [
+     "ds_0240",
+     20240
+    ],
+    [
+     "ds_0250",
+     20250
+    ],
+    [
+     "ds_0265",
+     20265
+    ]
+   ]
+  },
+  {
+   "family": "pair_any",
+   "category": "part_not_found",
+   "n": 17,
+   "of": 30,
+   "points_lost": 7.209,
+   "examples": [
+    [
+     "ds_0253",
+     20253
+    ],
+    [
+     "ds_0348",
+     20348
+    ],
+    [
+     "ds_0028",
+     20028
+    ]
+   ]
+  },
+  {
+   "family": "pair_bn",
+   "category": "part_not_found",
+   "n": 13,
+   "of": 30,
+   "points_lost": 5.906,
+   "examples": [
+    [
+     "ds_0274",
+     20274
+    ],
+    [
+     "ds_0196",
+     20196
+    ],
+    [
+     "ds_0091",
+     20091
+    ]
+   ]
+  },
+  {
+   "family": "pair_nb",
+   "category": "part_not_found",
+   "n": 12,
+   "of": 30,
+   "points_lost": 5.816,
+   "examples": [
+    [
+     "ds_0244",
+     20244
+    ],
+    [
+     "ds_0294",
+     20294
+    ],
+    [
+     "ds_0156",
+     20156
+    ]
+   ]
+  },
+  {
+   "family": "bore",
+   "category": "pose_misread",
+   "n": 9,
+   "of": 30,
+   "points_lost": 4.576,
+   "examples": [
+    [
+     "ds_0010",
+     20010
+    ],
+    [
+     "ds_0353",
+     20353
+    ],
+    [
+     "ds_0011",
+     20011
+    ]
+   ]
+  },
+  {
+   "family": "pub_fixture",
+   "category": "part_not_found",
+   "n": 13,
+   "of": 30,
+   "points_lost": 3.98,
+   "examples": [
+    [
+     "ds_0292",
+     20292
+    ],
+    [
+     "ds_0315",
+     20315
+    ],
+    [
+     "ds_0347",
+     20347
+    ]
+   ]
+  },
+  {
+   "family": "pocket",
+   "category": "seat_test_failed",
+   "n": 7,
+   "of": 30,
+   "points_lost": 3.849,
+   "examples": [
+    [
+     "ds_0275",
+     20275
+    ],
+    [
+     "ds_0147",
+     20147
+    ],
+    [
+     "ds_0149",
+     20149
+    ]
+   ]
+  },
+  {
+   "family": "tray_bolt",
+   "category": "part_not_found",
+   "n": 6,
+   "of": 30,
+   "points_lost": 3.708,
+   "examples": [
+    [
+     "ds_0278",
+     20278
+    ],
+    [
+     "ds_0143",
+     20143
+    ],
+    [
+     "ds_0299",
+     20299
+    ]
+   ]
+  },
+  {
+   "family": "tray_nut",
+   "category": "seat_test_failed",
+   "n": 6,
+   "of": 30,
+   "points_lost": 3.654,
+   "examples": [
+    [
+     "ds_0140",
+     20140
+    ],
+    [
+     "ds_0214",
+     20214
+    ],
+    [
+     "ds_0210",
+     20210
+    ]
+   ]
+  }
+ ],
+ "top_clusters_judge_plausible": [
+  {
+   "family": "ring",
+   "category": "timeout",
+   "n": 8,
+   "of": 8,
+   "points_lost": 14.986,
+   "examples": [
+    [
+     "ds_0003",
+     20003
+    ],
+    [
+     "ds_0157",
+     20157
+    ],
+    [
+     "ds_0325",
+     20325
+    ]
+   ]
+  },
+  {
+   "family": "stack",
+   "category": "seat_test_failed",
+   "n": 8,
+   "of": 14,
+   "points_lost": 7.721,
+   "examples": [
+    [
+     "ds_0250",
+     20250
+    ],
+    [
+     "ds_0013",
+     20013
+    ],
+    [
+     "ds_0159",
+     20159
+    ]
+   ]
+  },
+  {
+   "family": "bore",
+   "category": "pose_misread",
+   "n": 7,
+   "of": 18,
+   "points_lost": 5.908,
+   "examples": [
+    [
+     "ds_0010",
+     20010
+    ],
+    [
+     "ds_0011",
+     20011
+    ],
+    [
+     "ds_0340",
+     20340
+    ]
+   ]
+  },
+  {
+   "family": "pocket",
+   "category": "grasp_missed",
+   "n": 3,
+   "of": 9,
+   "points_lost": 5.526,
+   "examples": [
+    [
+     "ds_0270",
+     20270
+    ],
+    [
+     "ds_0324",
+     20324
+    ],
+    [
+     "ds_0047",
+     20047
+    ]
+   ]
+  },
+  {
+   "family": "pair_nb",
+   "category": "pose_misread",
+   "n": 5,
+   "of": 14,
+   "points_lost": 4.836,
+   "examples": [
+    [
+     "ds_0198",
+     20198
+    ],
+    [
+     "ds_0120",
+     20120
+    ],
+    [
+     "ds_0178",
+     20178
+    ]
+   ]
+  },
+  {
+   "family": "pair_nb",
+   "category": "part_not_found",
+   "n": 4,
+   "of": 14,
+   "points_lost": 4.09,
+   "examples": [
+    [
+     "ds_0015",
+     20015
+    ],
+    [
+     "ds_0048",
+     20048
+    ],
+    [
+     "ds_0359",
+     20359
+    ]
+   ]
+  },
+  {
+   "family": "pair_bn",
+   "category": "part_not_found",
+   "n": 4,
+   "of": 14,
+   "points_lost": 3.959,
+   "examples": [
+    [
+     "ds_0091",
+     20091
+    ],
+    [
+     "ds_0095",
+     20095
+    ],
+    [
+     "ds_0189",
+     20189
+    ]
+   ]
+  },
+  {
+   "family": "pair_any",
+   "category": "pose_misread",
+   "n": 4,
+   "of": 13,
+   "points_lost": 3.811,
+   "examples": [
+    [
+     "ds_0069",
+     20069
+    ],
+    [
+     "ds_0207",
+     20207
+    ],
+    [
+     "ds_0320",
+     20320
+    ]
+   ]
+  },
+  {
+   "family": "pair_any",
+   "category": "seat_test_failed",
+   "n": 4,
+   "of": 13,
+   "points_lost": 3.756,
+   "examples": [
+    [
+     "ds_0351",
+     20351
+    ],
+    [
+     "ds_0239",
+     20239
+    ],
+    [
+     "ds_0346",
+     20346
+    ]
+   ]
+  },
+  {
+   "family": "stand",
+   "category": "plan_declined",
+   "n": 4,
+   "of": 20,
+   "points_lost": 3.591,
+   "examples": [
+    [
+     "ds_0321",
+     20321
+    ],
+    [
+     "ds_0174",
+     20174
+    ],
+    [
+     "ds_0191",
+     20191
+    ]
+   ]
+  }
+ ],
+ "mechanisms_judge_plausible": [
+  {
+   "category": "seat_test_failed",
+   "n": 35,
+   "points_lost": 30.697,
+   "families": {
+    "stack": 8,
+    "pub_fixture": 6,
+    "tray_bolt": 4,
+    "pair_any": 4,
+    "pair_bn": 3,
+    "pair_nb": 3,
+    "bore": 3,
+    "stand": 3,
+    "pocket": 1
+   }
+  },
+  {
+   "category": "pose_misread",
+   "n": 25,
+   "points_lost": 21.204,
+   "families": {
+    "bore": 7,
+    "pair_nb": 5,
+    "pair_any": 4,
+    "pub_fixture": 4,
+    "stand": 3,
+    "pair_bn": 2
+   }
+  },
+  {
+   "category": "part_not_found",
+   "n": 21,
+   "points_lost": 18.468,
+   "families": {
+    "pub_fixture": 5,
+    "pair_nb": 4,
+    "pair_bn": 4,
+    "pair_any": 3,
+    "stand": 2,
+    "tray_bolt": 2,
+    "tray_nut": 1
+   }
+  },
+  {
+   "category": "timeout",
+   "n": 9,
+   "points_lost": 15.995,
+   "families": {
+    "ring": 8,
+    "stack": 1
+   }
+  },
+  {
+   "category": "plan_declined",
+   "n": 11,
+   "points_lost": 9.561,
+   "families": {
+    "stand": 4,
+    "pub_fixture": 3,
+    "pair_any": 2,
+    "bore": 1,
+    "pocket": 1
+   }
+  },
+  {
+   "category": "grasp_missed",
+   "n": 7,
+   "points_lost": 9.388,
+   "families": {
+    "pocket": 3,
+    "tray_bolt": 2,
+    "pub_tray": 1,
+    "tray_nut": 1
+   }
+  },
+  {
+   "category": "pose_unclear",
+   "n": 9,
+   "points_lost": 7.722,
+   "families": {
+    "stand": 3,
+    "pub_tray": 2,
+    "bore": 2,
+    "pair_bn": 2
+   }
+  },
+  {
+   "category": "wrong_part",
+   "n": 4,
+   "points_lost": 4.584,
+   "families": {
+    "tray_nut": 2,
+    "stand": 1,
+    "bore": 1
+   }
+  },
+  {
+   "category": "fixture_not_found",
+   "n": 3,
+   "points_lost": 2.596,
+   "families": {
+    "pub_tray": 1,
+    "bore": 1,
+    "pair_bn": 1
+   }
+  }
+ ],
+ "ring": {
+  "off_matrix": {
+   "seeds": 54,
+   "ring_act": {
+    "n": 54,
+    "success": 0,
+    "mean_score": 0.0,
+    "timeouts": 54,
+    "stops": 0,
+    "categories": {
+     "timeout": 54
+    }
+   },
+   "rc_v1": {
+    "n": 54,
+    "success": 11,
+    "mean_score": 18.9,
+    "timeouts": 0,
+    "stops": 0,
+    "categories": {
+     "seat_test_failed": 24,
+     "part_not_found": 14,
+     "success": 11,
+     "plan_declined": 3,
+     "fixture_not_found": 2
+    }
+   }
+  },
+  "matrix_layout": {
+   "eval_scale": {
+    "ring_act": {
+     "n": 16,
+     "success": 15,
+     "mean_score": 85.1
+    },
+    "rc_v1": {
+     "n": 16,
+     "success": 10,
+     "mean_score": 54.7
+    }
+   },
+   "public_profile": {
+    "ring_act": {
+     "n": 4,
+     "success": 3,
+     "mean_score": 68.8
+    },
+    "rc_v1": {
+     "n": 4,
+     "success": 1,
+     "mean_score": 25.9
+    }
+   },
+   "probe_ring_act_one_part_moved": [
+    {
+     "task": "rp24_00",
+     "seed": 32000,
+     "moved": "washer_moved_0.55_-0.22",
+     "success": false,
+     "score": 0.0,
+     "steps": 1200
+    },
+    {
+     "task": "rp30_01",
+     "seed": 32001,
+     "moved": "washer_moved_0.8_-0.3",
+     "success": false,
+     "score": 1.0,
+     "steps": 1200
+    },
+    {
+     "task": "rp24_02",
+     "seed": 32002,
+     "moved": "washer_moved_0.52_-0.06",
+     "success": false,
+     "score": 0.0,
+     "steps": 1200
+    },
+    {
+     "task": "rp30_03",
+     "seed": 32003,
+     "moved": "washer_moved_0.78_-0.04",
+     "success": true,
+     "score": 84.9,
+     "steps": 223
+    },
+    {
+     "task": "rp30_05",
+     "seed": 32005,
+     "moved": "washer_moved_0.47_-0.32",
+     "success": false,
+     "score": 0.0,
+     "steps": 1200
+    },
+    {
+     "task": "rp24_06",
+     "seed": 32006,
+     "moved": "small_bolt_moved_0.55_-0.22",
+     "success": false,
+     "score": 1.7,
+     "steps": 1200
+    },
+    {
+     "task": "rp24_08",
+     "seed": 32008,
+     "moved": "small_bolt_moved_0.52_-0.06",
+     "success": false,
+     "score": 1.7,
+     "steps": 1200
+    },
+    {
+     "task": "rp30_11",
+     "seed": 32011,
+     "moved": "small_bolt_moved_0.47_-0.32",
+     "success": false,
+     "score": 0.0,
+     "steps": 1200
+    }
+   ]
+  }
+ },
+ "calibration": {
+  "bolt_and_nut_to_fixture": {
+   "replica_success": 6,
+   "reference_success": 6,
+   "identical_scores": 8,
+   "n": 8
+  },
+  "bolt_to_tray": {
+   "replica_success": 8,
+   "reference_success": 8,
+   "identical_scores": 8,
+   "n": 8
+  }
+ },
+ "gifs": {
+  "20075": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0075_seed20075_pub_fixture_fail.gif",
+  "20122": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0122_seed20122_stand_fail.gif",
+  "20153": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0153_seed20153_stand_fail.gif",
+  "20244": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0244_seed20244_pair_nb_fail.gif",
+  "20000": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0000_seed20000_bore_fail.gif",
+  "20003": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0003_seed20003_ring_fail.gif",
+  "20013": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0013_seed20013_stack_fail.gif",
+  "20058": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0058_seed20058_pub_fixture_fail.gif",
+  "20276": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0276_seed20276_bore_fail.gif",
+  "20351": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0351_seed20351_pair_any_fail.gif",
+  "20250": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0250_seed20250_stack_fail.gif",
+  "20253": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0253_seed20253_pair_any_fail.gif",
+  "20263": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0263_seed20263_pair_nb_fail.gif",
+  "20268": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0268_seed20268_ring_fail.gif",
+  "20270": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0270_seed20270_pocket_fail.gif",
+  "20324": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0324_seed20324_pocket_fail.gif",
+  "20010": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0010_seed20010_bore_fail.gif",
+  "20011": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0011_seed20011_bore_fail.gif",
+  "20120": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0120_seed20120_pair_nb_fail.gif",
+  "20198": "/Users/nataliechan/Desktop/hackathons/rc-data/domain_sweep/runs/gifs_router2148/ds_0198_seed20198_pair_nb_fail.gif"
+ }
+}

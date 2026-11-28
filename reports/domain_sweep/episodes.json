@@ -740,7 +740,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "m36 -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: m36 -> rc_v1",
 "goals from goal images: bolt_m24x70 -> bore_m24; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in)",
@@ -975,7 +975,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "pair -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: pair -> rc_v1",
 "goals from goal images: nut_m24 -> hex_m24; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in)",
@@ -1099,7 +1099,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "stand -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: stand -> rc_v1",
 "goals from goal images: bolt_m24x70 -> tray standing (agrees with the instruction; sizes filled in)",
@@ -1629,7 +1629,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "pair -> rc_v1",
-"category": "policy_exception",
+"category": "pose_misread",
 "notes": [
 "route: pair -> rc_v1",
 "goals from goal images: bolt_m24x70 -> bore_m24; nut_m24 -> hex_m24 (agrees with the instruction; sizes filled in)",
@@ -2261,7 +2261,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "stand -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: stand -> rc_v1",
 "goals from goal images: bolt_m16x50 -> tray standing (agrees with the instruction; sizes filled in)",
@@ -2432,7 +2432,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "other -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: other -> rc_v1",
 "goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction; sizes filled in)",
@@ -5767,7 +5767,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "m36 -> rc_v1",
-"category": "policy_exception",
+"category": "pose_misread",
 "notes": [
 "route: m36 -> rc_v1",
 "goals from goal images: nut_m36 -> hex_m36; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in)",
@@ -6295,7 +6295,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "other -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: other -> rc_v1",
 "goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction)",
@@ -6528,7 +6528,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "m36 -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: m36 -> rc_v1",
 "goals from goal images: nut_m36 -> hex_m36; bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in)",
@@ -6654,7 +6654,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "stand -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: stand -> rc_v1",
 "goals from goal images: bolt_m16x50 -> tray standing (agrees with the instruction; sizes filled in)",
@@ -7531,7 +7531,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "stand -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: stand -> rc_v1",
 "goals from goal images: bolt_m16x50 -> tray standing (agrees with the instruction; sizes filled in)",
@@ -7880,7 +7880,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "other -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: other -> rc_v1",
 "goals from goal images: bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in)",
@@ -7937,7 +7937,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "other -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: other -> rc_v1",
 "goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in)",
@@ -8220,7 +8220,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "pair -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: pair -> rc_v1",
 "goals from goal images: bolt_m24x70 -> bore_m24; nut_m30 -> hex_m30 (agrees with the instruction; sizes filled in)",
@@ -8338,7 +8338,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "m36 -> rc_v1",
-"category": "policy_exception",
+"category": "pose_misread",
 "notes": [
 "route: m36 -> rc_v1",
 "goals from goal images: bolt_m24x70 -> bore_m24; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in)",
@@ -8397,7 +8397,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "pair -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: pair -> rc_v1",
 "goals from goal images: nut_m24 -> hex_m24; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in)",
@@ -9218,7 +9218,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "m36 -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: m36 -> rc_v1",
 "goals from goal images: bolt_m30x100 -> bore_m30; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in)",
@@ -9980,7 +9980,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "m36 -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: m36 -> rc_v1",
 "goals from goal images: nut_m36 -> hex_m36; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in)",
@@ -10098,7 +10098,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "other -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: other -> rc_v1",
 "goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in)",
@@ -12015,7 +12015,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "other -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: other -> rc_v1",
 "goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in)",
@@ -12481,7 +12481,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "other -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: other -> rc_v1",
 "goals from goal images: bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in)",
@@ -13000,7 +13000,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "pair -> rc_v1",
-"category": "grasp_missed",
+"category": "pose_misread",
 "notes": [
 "route: pair -> rc_v1",
 "goals from goal images: nut_m30 -> hex_m30; bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in)",
@@ -13294,7 +13294,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "m36 -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: m36 -> rc_v1",
 "goals from goal images: bolt_m16x50 -> bore_m16; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in)",
@@ -13764,7 +13764,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "m36 -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: m36 -> rc_v1",
 "goals from goal images: bolt_m16x50 -> bore_m16; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in)",
@@ -14231,7 +14231,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "stand -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: stand -> rc_v1",
 "goals from goal images: bolt_m30x100 -> tray standing (agrees with the instruction; sizes filled in)",
@@ -15156,7 +15156,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "other -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: other -> rc_v1",
 "goals from goal images: bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in)",
@@ -15274,7 +15274,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "m36 -> rc_v1",
-"category": "plan_declined",
+"category": "pose_misread",
 "notes": [
 "route: m36 -> rc_v1",
 "goals from goal images: bolt_m30x100 -> bore_m30; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in)",
@@ -16445,7 +16445,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "other -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: other -> rc_v1",
 "goals from goal images: bolt_m30x100 -> bore_m30 (agrees with the instruction; sizes filled in)",
@@ -17460,7 +17460,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "other -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: other -> rc_v1",
 "goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction)",
@@ -18111,7 +18111,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "m36 -> rc_v1",
-"category": "policy_exception",
+"category": "pose_misread",
 "notes": [
 "route: m36 -> rc_v1",
 "goals from goal images: bolt_m24x70 -> bore_m24; nut_m36 -> hex_m36 (agrees with the instruction; sizes filled in)",
@@ -18231,7 +18231,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "other -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: other -> rc_v1",
 "goals from goal images: bolt_m16x50 -> bore_m16 (agrees with the instruction; sizes filled in)",
@@ -18461,7 +18461,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "other -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: other -> rc_v1",
 "goals from goal images: bolt_m16x50 -> bore_m16; nut_m30 -> hex_m30 (agrees with the instruction)",
@@ -20524,7 +20524,7 @@
 "protective_stop": null,
 "phase": "hold",
 "route": "other -> rc_v1",
-"category": "seat_test_failed",
+"category": "pose_misread",
 "notes": [
 "route: other -> rc_v1",
 "goals from goal images: bolt_m24x70 -> bore_m24 (agrees with the instruction; sizes filled in)",

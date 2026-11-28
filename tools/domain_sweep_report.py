@@ -25,12 +25,13 @@ PUBLIC = ("pub_tray", "pub_fixture")
 EXPECTED_ROUTE = {"pub_tray": {"tray"}, "pub_fixture": {"other"}, "tray_bolt": {"tray"}, "tray_nut": {"tray"},
                   "stand": {"stand"}, "ring": {"ring"}, "stack": {"stack"}, "pair_any": {"pair", "m36"},
                   "pair_bn": {"pair", "m36"}, "pair_nb": {"pair", "m36"}, "bore": {"other"}, "pocket": {"other", "m36"}}
-CATS = ["error", "protective_stop", "misroute", "wrong_part", "fixture_not_found", "part_not_found", "pose_unclear",
+CATS = ["error", "protective_stop", "misroute", "wrong_part", "fixture_not_found", "part_not_found", "pose_unclear", "pose_misread",
         "policy_exception", "plan_declined", "grasp_missed", "timeout", "placed_then_lost", "seat_test_failed", "other"]
 CAT_TEXT = {
     "error": "worker / container error", "protective_stop": "protective stop (safety box / speed)",
     "misroute": "instruction parsed to the wrong family", "wrong_part": "wrong part or seat chosen (goal reader / detector)",
     "fixture_not_found": "fixture not found", "part_not_found": "target part not found (look failed)",
+    "pose_misread": "bolt planned in the wrong start pose (e.g. a standing or leaning bolt planned as lying)",
     "pose_unclear": "start pose misread", "policy_exception": "policy exception mid-plan",
     "plan_declined": "plan declined (no safe approach / insertion)", "grasp_missed": "grasp missed",
     "timeout": "ran out of time (1200 steps)", "placed_then_lost": "every goal registered at some step, then lost before the 0.5 s hold (knocked out, decoy, order)",
@@ -112,6 +113,16 @@ def categorize(r, task):
         return "part_not_found"
     if "pose unclear" in text:
         return "pose_unclear"
+    # the plan's start pose for each bolt vs the pose the engine actually spawned it in
+    real_parts = (r.get("real") or {}).get("parts") or {}
+    drawing = {p["id"]: p["part"] for p in task["parts"]}
+    for pid, info in real_parts.items():
+        d_ = drawing.get(pid, "")
+        if not d_.startswith("bolt") or d_ not in want:
+            continue
+        plans = re.findall(rf"goal \d+: (lying|standing|leaning) {d_} \S+", text)
+        if plans and plans[0] != info.get("pose"):
+            return "pose_misread"
     if re.search(r"step \d+: \w+(Error|Exception)", text):
         return "policy_exception"
     if "declined" in text or "no safe" in text:
@@ -292,6 +303,7 @@ def clusters(xs):
         loss = sum(m["loss"] for m in ms)
         ex = sorted(ms, key=lambda m: -m["loss"])
         out.append({"family": f, "category": c, "n": len(ms), "of": len(fam_pool[f]), "points_lost": round(loss, 3),
+                    "seeds": [m["seed"] for m in ex],
                     "lifts": [{"lift": l, "factor": fa, "level": lv, "count": k} for l, fa, lv, k in lifts(ms, fam_pool[f])],
                     "examples": [{"task_id": m["task_id"], "idx": m["idx"], "seed": m["seed"], "score": m["score"],
                                   "steps": m["steps"], "zone": m["zone_eff"], "pose": m["pose"], "size": m["size"],
@@ -438,7 +450,10 @@ def main():
         def agg(key, prof):
             ys = [r[key] for r in rm_rows if r[key] is not None and (r["profile"] == prof)]
             return {"n": len(ys), "success": sum(1 for y in ys if y[0]), "mean_score": round(sum(y[1] or 0 for y in ys) / max(1, len(ys)), 1)}
-        rm = {"rows": rm_rows, "eval_scale": {"ring_act": agg("ring_act", "eval"), "rc_v1": agg("rc_v1", "eval")},
+        probe = [{"task": r["task"], "seed": r["seed"], "moved": (r.get("design") or {}).get("zone"),
+                  "success": bool(r.get("success")), "score": r.get("score"), "steps": r.get("steps")}
+                 for r in sorted(load("ringprobe_ring_act")[0], key=lambda r: r["seed"])]
+        rm = {"probe_ring_act_one_part_moved": probe, "rows": rm_rows, "eval_scale": {"ring_act": agg("ring_act", "eval"), "rc_v1": agg("rc_v1", "eval")},
               "public_profile": {"ring_act": agg("ring_act", "public"), "rc_v1": agg("rc_v1", "public")}}
 
     base_rows, _ = load(a.baseline)
@@ -485,10 +500,32 @@ def main():
                "clusters_judge_plausible_zones": cl_p[:25], "categories_judge_plausible_zones": cross_p,
                "calibration": calib,
                "category_by_family": {f: dict(c) for f, c in cat_fam.items()},
+               "gifs": {str(k_): str(v) for k_, v in gif_of.items()},
                "ring_act_vs_rc_v1": ring, "ring_matrix_layout": rm, "baseline": baseline,
                "act_time_top": [{"task_id": x["task_id"], "seed": x["seed"], "family": x["family"], "act_s": x["act_s"],
                                  "steps": x["steps"]} for x in act[:10]]}
     (out / "summary.json").write_text(json.dumps(summary, indent=1, default=str))
+    plaus_x = [x for x in xs if x["plausible"]]
+    short = {"run": a.run, "policy": "natalie/router-2148 @3edd06e, rc-weights-2148, policy.router:RouterPolicy",
+             "episodes": n, "success": k, "mean_score": summary["mean_score"], "protective_stops": stops,
+             "act_s_max": summary["act_s_max"], "act_time_over_20s": len(act_out),
+             "judge_plausible": {"episodes": len(plaus_x), "success": sum(x["success"] for x in plaus_x),
+                                 "mean_score": round(sum(x["score"] for x in plaus_x) / max(1, len(plaus_x)), 1)},
+             "loss_definition": summary["loss_definition"],
+             "factor_success": {f: {l: [v["success"], v["n"], v["delta_vs_family"]] for l, v in cov[f].items()}
+                                for f in ("family", "pose", "zone_eff", "goal_view", "fix_xy", "fix_yaw", "clutter", "camera",
+                                          "light", "phrasing_used", "room")},
+             "top_clusters_all": [{k_: c[k_] for k_ in ("family", "category", "n", "of", "points_lost")} |
+                                  {"examples": [(e["task_id"], e["seed"]) for e in c["examples"][:3]]} for c in cl[:10]],
+             "top_clusters_judge_plausible": [{k_: c[k_] for k_ in ("family", "category", "n", "of", "points_lost")} |
+                                              {"examples": [(e["task_id"], e["seed"]) for e in c["examples"][:3]]} for c in cl_p[:10]],
+             "mechanisms_judge_plausible": [{k_: c[k_] for k_ in ("category", "n", "points_lost", "families")} for c in cross_p],
+             "ring": {"off_matrix": None if not ring else {"seeds": ring["seeds"], "ring_act": ring["ring_act"], "rc_v1": ring["rc_v1"]},
+                      "matrix_layout": None if not rm else {"eval_scale": rm["eval_scale"], "public_profile": rm["public_profile"],
+                                                            "probe_ring_act_one_part_moved": rm.get("probe_ring_act_one_part_moved")}},
+             "calibration": {t: {k_: c[k_] for k_ in ("replica_success", "reference_success", "identical_scores", "n")} for t, c in calib.items()},
+             "gifs": summary["gifs"]}
+    (out / "summary_short.json").write_text(json.dumps(short, indent=1, default=str))
     (out / "episodes.json").write_text(json.dumps([{k_: v for k_, v in x.items()} for x in xs], indent=0, default=str))
 
     # ------------------------------------------------------------------ HTML
@@ -519,9 +556,10 @@ def main():
             exs.append(f"<div><code>{e['task_id']} s{e['seed']}</code> {html.escape(str(e['size']))} {e['pose']} {e['zone']} "
                        f"cam {e['camera']} → {e['score']}{link}<br><small>{html.escape(e['instruction'] or '')}</small><br>"
                        f"<small>{html.escape(e['notes'])}</small></div>")
+        gl = [f"<a href='file://{html.escape(str(gif_of[sd]))}'>gif s{sd}</a>" for sd in c["seeds"] if sd in gif_of][:3]
         H.append(f"<tr><td>{i}</td><td class=l>{c['family']}</td><td class=l>{html.escape(CAT_TEXT.get(c['category'], c['category']))}</td>"
-                 f"<td>{c['n']}/{c['of']}</td><td>{c['points_lost']:.2f}</td><td class=l>{html.escape(lv)}</td>"
-                 f"<td class=l>{''.join(exs)}</td></tr>")
+                 f"<td>{c['n']}/{c['of']}</td><td>{c['points_lost']:.2f}</td><td class=l>{html.escape(lv)}"
+                 f"{'<br>' + ' '.join(gl) if gl else ''}</td><td class=l>{''.join(exs)}</td></tr>")
     H.append("</table>")
 
     H.append("<h3>Failure categories across families</h3><table><tr><th class=l>category</th><th>n</th><th>pts lost</th>"
@@ -547,6 +585,8 @@ def main():
     for i, c in enumerate(cl_p[:10], 1):
         lv = ", ".join(f"{l['factor']}={l['level']} ×{l['lift']} ({l['count']})" for l in c["lifts"]) or "-"
         exs = " ".join(f"<code>{e['task_id']} s{e['seed']}</code>" for e in c["examples"][:3])
+        gl = [f"<a href='file://{html.escape(str(gif_of[sd]))}'>gif s{sd}</a>" for sd in c["seeds"] if sd in gif_of][:3]
+        exs += ("<br>" + " ".join(gl)) if gl else ""
         H.append(f"<tr><td>{i}</td><td class=l>{c['family']}</td><td class=l>{html.escape(CAT_TEXT.get(c['category'], c['category']))}</td>"
                  f"<td>{c['n']}/{c['of']}</td><td>{c['points_lost']:.2f}</td><td class=l>{html.escape(lv)}</td><td class=l>{exs}</td></tr>")
     H.append("</table>")
@@ -562,7 +602,8 @@ def main():
         H.append("</table>")
 
     if ring:
-        H.append("<h2>Ring: ring_act (judged route) vs rc_v1 (RC_ROUTER_TABLE=ring=rc_v1), same starts, eval-scale scenes</h2>")
+        H.append("<h2>Ring off the matrix layout (the sweep's ring starts): ring_act (judged route) vs rc_v1 "
+                 "(RC_ROUTER_TABLE=ring=rc_v1), same starts, eval-scale scenes</h2>")
         H.append(f"<div class=card>ring_act {ring['ring_act']['success']}/{ring['seeds']} ({ring['ring_act']['mean_score']} pts, "
                  f"{ring['ring_act']['timeouts']} timeouts) &nbsp; vs &nbsp; rc_v1 {ring['rc_v1']['success']}/{ring['seeds']} "
                  f"({ring['rc_v1']['mean_score']} pts, {ring['rc_v1']['timeouts']} timeouts)<br><small>ring_act categories "
@@ -587,6 +628,13 @@ def main():
         H.append(f"<div class=card>eval-scale: ring_act {es['ring_act']['success']}/{es['ring_act']['n']} ({es['ring_act']['mean_score']} pts) vs "
                  f"rc_v1 {es['rc_v1']['success']}/{es['rc_v1']['n']} ({es['rc_v1']['mean_score']} pts) &nbsp;|&nbsp; public profile: "
                  f"ring_act {pp['ring_act']['success']}/{pp['ring_act']['n']} vs rc_v1 {pp['rc_v1']['success']}/{pp['rc_v1']['n']}</div>")
+        if rm.get("probe_ring_act_one_part_moved"):
+            H.append("<h3>ring_act layout probe: the matrix ring task with ONE part moved off its pad (public-level scene)</h3>"
+                     "<table><tr><th>task</th><th>seed</th><th class=l>moved part → task-JSON xy</th><th>ok</th><th>pts</th><th>steps</th></tr>")
+            for r in rm["probe_ring_act_one_part_moved"]:
+                H.append(f"<tr><td>{r['task']}</td><td>{r['seed']}</td><td class=l>{html.escape(str(r['moved']))}</td>"
+                         f"<td>{r['success']}</td><td>{r['score']}</td><td>{r['steps']}</td></tr>")
+            H.append("</table>")
         H.append("<table><tr><th>seed</th><th>task</th><th>profile</th><th>camera</th><th>fixture xy / yaw</th><th>clutter</th>"
                  "<th>ring_act (ok, pts, steps)</th><th>rc_v1 (ok, pts, steps)</th><th class=l>rc_v1 notes</th></tr>")
         for r in rm["rows"]:

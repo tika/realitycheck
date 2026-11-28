@@ -1,18 +1,61 @@
-<p><b>Status:</b> FIRST COVERAGE MAP (22:05). Main design complete (360/360). Ring comparisons and GIFs still running; the final report replaces this one.</p>
+<p><b>Final report (22:20).</b></p>
+<p>Policy under test: natalie/router-2148 @3edd06e with rc-weights-2148, the judged 21:49 tree.</p>
+<p>Runs:</p>
+<ul>
+<li>360-episode stratified sweep</li>
+<li>54 ring starts with ring routed to rc_v1</li>
+<li>24 extra ring_act starts</li>
+<li>20+20 ring starts on the matrix layout</li>
+<li>8 ring_act layout probes</li>
+<li>16 calibration starts</li>
+<li>20 GIFs</li>
+</ul>
+<p>Not run: the 58fc8df baseline. It was cancelled because the L40S queue was shared with other team runs and the GPU budget was already spent.</p>
 <ol>
-<li><b>The pipeline is faithful.</b> When the engine's own <code>bolt_to_tray</code> / <code>bolt_and_nut_to_fixture</code> JSON is re-mounted as a pack task (public profile, seeds 900-907), the scores match <code>tools/modal_eval.py</code> on the same seeds exactly: tray 8/8, fixture 6/8, 16/16 scores identical. So the failures below come from the scene and task factors, not from the harness.</li>
-<li><b>Overall result: 97/360 (27%), mean 26.0 points.</b> No protective stops. Maximum act time 4.5 s, so no timeout risk from inference. On the 180 starts the judge could plausibly use (part on a published pad, leaning on the fixture or beside it, every goal part in camera view): 56/180 (31%).</li>
-<li><b>The harder scene profile alone has little effect.</b> These factors stay within about ±7 pp of the family-adjusted rate, with no monotonic trend:
+<li><b>The harness is faithful.</b> When the engine's own public task JSONs are re-mounted as pack tasks (public profile, seeds 900-907), all 16 scores match <code>tools/modal_eval.py</code> on the same seeds: tray 8/8, fixture 6/8. Re-running an episode for its GIF reproduces the same score and steps.</li>
+<li><b>Overall result: 97/360 (27%), 26.0 points per episode.</b> No protective stops. Maximum act time is 4.5 s per episode; none is over 20 s.
   <ul>
-  <li>tripod camera jitter up to 5 cm / 3°</li>
-  <li>wide lighting</li>
-  <li>fixture moved up to ±6 cm / ±35°</li>
-  <li>0-4 clutter parts, touching or not</li>
-  <li>paraphrased instructions</li>
+  <li>On the 180 judge-plausible starts (primary part on a published pad, leaning on the fixture or beside its face, every goal part in camera view): 56/180 (31%).</li>
+  <li>The public replicas under these scenes: tray 19/30, fixture 3/30. The same tasks at the public profile score 8/8 and 6/8.</li>
+  </ul></li>
+<li><b>The harder scene profile is not what breaks the policy.</b> Each factor below stays within a few points of the family-adjusted success rate (Δ vs family), with no monotonic trend:
+  <ul>
+  <li>camera jitter public / 3 cm / 5 cm cap: +1 / -3 / +2 pp</li>
+  <li>wide versus public light: 0 pp</li>
+  <li>fixture offset centre / mid / edge (±6 cm cap): about 0 pp</li>
+  <li>fixture yaw small / public / wide (±35°): -7 / +6 / +1 pp, which looks like noise</li>
+  <li>clutter 0 to 4, touching on or off: within ±4 pp except +11 at 1 part</li>
+  <li>paraphrased versus canonical instructions: ±1 pp</li>
   </ul>
-  What does matter is the <b>task layout</b> (start pose and where the parts lie) and, unexpectedly, the <b>room</b>.</li>
-<li><b>Room effect.</b> Success by room: office 44/112, workshop 22/81, industrial_bay 17/84, real_cell 14/83. Office does 20 pp better than the other rooms (family-stratified permutation test, p = 0.004). real_cell, the look of the real-arm final venue, is the worst room. The room is drawn from the seed, so this is a clean randomised comparison.</li>
-<li><b>Ring.</b> ring_act timed out on every ring start in the sweep (0/54, all at 1200 steps), which matches the judged hidden 3 score of 0.07. rc_v1 on the same 16 starts it has finished so far: 2/16. The comparison on the matrix layout is still running.</li>
-<li><b>Start pose of bolts in insertion tasks.</b> On the bore families (bore, pair, public fixture, stack), standing bolts succeed 3/50, leaning bolts 8/65 and lying bolts 18/65. rc_v1 declines standing insertions ("requires tipping and reacquiring the bolt"). Leaning insertions end without a placement registered. On the public fixture replica a leaning M16 succeeds 0/15 in view; a lying one 3/8.</li>
-<li><b>Parts the cameras barely see are never searched for.</b> When a goal part lies on the far or far-right table (world x &gt; 0.85, or x &gt; 0.78 with y &lt; -0.45), success is 5/92. The left camera shows such a part at its frame edge and the right camera not at all. "look failed" then skips the goal with no wrist search. The published pads are outside this region.</li>
+  What breaks the policy is the <b>task layout</b>: the start pose and where the parts lie.</li>
+<li><b>Bolt start pose is misread.</b> Each bolt that the policy planned for, compared with the pose the engine actually spawned:
+  <ul>
+  <li>leaning bolts planned correctly 26/54; 28 were planned as lying</li>
+  <li>standing bolts planned correctly 10/31; 21 were planned as lying</li>
+  <li>lying bolts planned correctly 41/43</li>
+  </ul>
+  A misread plan almost never succeeds. On bore-insertion families, success by bolt start pose is standing 3/50, leaning 8/65, lying 18/65. On the public fixture replica, a leaning M16 succeeds 0/15 in view (the public task makes 30% of its starts leaning). On the stand family, leaning bolts succeed 0/10.</li>
+<li><b>Ring: ring_act only works on the matrix layout.</b>
+  <ul>
+  <li>Matrix layout (practice ring_24/30 pads), eval-scale scenes: ring_act 15/16 (85.1 points), rc_v1 10/16 (54.7 points).</li>
+  <li>Washer and standing bolt moved off those pads: ring_act 0/54 (every start times out at 1200 steps), rc_v1 11/54 (18.9 points).</li>
+  <li>In the GIFs, ring_act drives to an empty spot and hovers there.</li>
+  </ul>
+  Layout probe on the matrix ring task, public-level scene, one part moved off its pad: with the standing bolt moved, ring_act succeeds 0/3; with the washer moved, 1/5 (the one success had the washer about 15 cm from its pad). Both parts have to be on their matrix pads.<br>
+  The judged hidden 3 score of 0.07 under ring_act fits a hidden ring layout that is not the matrix layout. Routing ring to rc_v1 (<code>RC_ROUTER_TABLE=ring=rc_v1</code>) is worth about +19 points on off-matrix starts and costs about 30 points if the judge does use the matrix pads. A gate is better: hand the episode to ring_act only when the washer and the standing bolt are detected near the matrix pads. Retraining ring_act on randomised pads also fixes it.</li>
+<li><b>Room effect.</b> Success by room: office 44/112, workshop 22/81, industrial_bay 17/84, real_cell 14/83. Office does 20 pp better than the other rooms (family-stratified permutation test, p = 0.004). The room is drawn from the seed, so this is a clean randomised comparison. real_cell is the look of the real-arm venue and the worst room: perception is sensitive to the background.</li>
+<li><b>Parts the cameras barely see are never searched for.</b> When a goal part lies at world x &gt; 0.85, or x &gt; 0.78 with y &lt; -0.45, success is 5/92: 1/32 in the far_front zone and 0/32 in corner_far. Such a part sits at the edge of the left camera's frame and outside the right camera's. "look failed" then skips the goal with no wrist search.
+  <ul>
+  <li>The published pads are outside this region, so these starts are counted out of the judge-plausible ranking.</li>
+  <li>This is also why the pair families show many "nut not found" failures in the all-episode ranking: some nuts landed on far-right pads.</li>
+  </ul></li>
+<li><b>Top judge-plausible clusters by expected judged points lost</b> (w/8 × (R<sub>f</sub> − score)/n<sub>f</sub>, w = 1.5 hidden, 1 public; R<sub>f</sub> = the family's mean successful score):
+  <ol>
+  <li>ring, ring_act times out (8/8; 30/30 over all starts): 15.0 points</li>
+  <li>stack, lean_stack ends with no placement registered (8/14): 7.7 points</li>
+  <li>bore, bolt planned in the wrong start pose (7/18): 5.9 points</li>
+  <li>pocket, grasp missed next to the fixture (3/9): 5.5 points</li>
+  <li>pair_nb, bolt planned in the wrong pose (5/14): 4.8 points</li>
+  </ol>
+  Grouped by mechanism across families: seat test failed 30.7, pose misread 21.2, part not found 18.5, ring timeout 16.0, plan declined 9.6 (standing insertion declined, on-edge nut tipping).</li>
 </ol>
