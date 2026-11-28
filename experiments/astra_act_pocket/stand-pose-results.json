@@ -1,0 +1,82 @@
+{
+  "baseline": "da1ca2d",
+  "kit": "b19c5a62",
+  "safety_mode": "enforce",
+  "entry": "experiments.astra_act_pocket.stand_pose:StandPosePolicy",
+  "panels": {
+    "development_m16": {
+      "previous": {
+        "n": 4,
+        "completions": 2,
+        "stops": 0,
+        "mean": 47.1214
+      },
+      "candidate": {
+        "n": 4,
+        "completions": 3,
+        "stops": 0,
+        "mean": 71.9574
+      }
+    },
+    "confirmation_m16": {
+      "previous": {
+        "n": 8,
+        "completions": 2,
+        "stops": 1,
+        "mean": 23.707
+      },
+      "candidate": {
+        "n": 8,
+        "completions": 5,
+        "stops": 0,
+        "mean": 60.8328
+      }
+    },
+    "team_practice_m16": {
+      "previous": {
+        "n": 8,
+        "completions": 4,
+        "stops": 1,
+        "mean": 47.7219
+      },
+      "candidate": {
+        "n": 8,
+        "completions": 6,
+        "stops": 1,
+        "mean": 73.0338
+      }
+    },
+    "fresh_m16": {
+      "previous": {
+        "n": 12,
+        "completions": 3,
+        "stops": 1,
+        "mean": 23.8389
+      },
+      "candidate": {
+        "n": 12,
+        "completions": 7,
+        "stops": 0,
+        "mean": 57.0292
+      }
+    },
+    "six_family_regression": {
+      "previous": {
+        "n": 24,
+        "completions": 20,
+        "stops": 0,
+        "mean": 73.0995,
+        "weighted": 71.0877
+      },
+      "candidate": {
+        "n": 24,
+        "completions": 21,
+        "stops": 0,
+        "mean": 77.2388,
+        "weighted": 75.7444
+      }
+    }
+  },
+  "sdk_passed": 10,
+  "package_sha256": "8225affc71e358ceb6f11896812d53c55bf1bb01229d83d9588560879f62e69d"
+}

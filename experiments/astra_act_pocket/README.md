@@ -130,3 +130,21 @@ The private release includes the complete offline entry `experiments.astra_act_p
 [Scores](lean-stack-results.json) · [Matched episodes](lean-stack-rollouts.jsonl) · [Private package](https://github.com/tika/realitycheck/releases/tag/jooncodex-lean-stack-da1ca2d)
 
 On the separately run team practice starts 900–907 per size, the packaged policy completed 11/16 explicitly sized stacks with mean 55.94 and 0 protective stops. The summary includes the per-start records.
+
+## Standing the M16 bolt in the tray
+
+The wrist silhouette distinguishes a short upright bolt from a lying one. The controller accepts a complete upright M16 silhouette at the selected bolt location, then holds the bolt vertically and releases it 44 mm higher after settling. On the investigated failure the shorter bolt brought the gripper into contact with the fixture as it descended. The new entry loads the previous release weights. It passed all ten contestant SDK checks.
+
+| Matched practice starts | Previous mean | New mean | Completions | Protective stops |
+| --- | ---: | ---: | ---: | ---: |
+| M16 development, 4 | 47.12 | 71.96 | 2 → 3 | 0 → 0 |
+| M16 confirmation, 8 | 23.71 | 60.83 | 2 → 5 | 1 → 0 |
+| M16 fresh packaged evaluation, 12 | 23.84 | 57.03 | 3 → 7 | 1 → 0 |
+| M16 team practice starts, 8 | 47.72 | 73.03 | 4 → 6 | 1 → 1 |
+| Six-family regression, 24, weighted | 71.09 | 75.74 | 20 → 21 | 0 → 0 |
+
+The development starts also appear in the six-family panel. Fresh M16 seeds were 37400–37411. Team seeds were 900–907. The protective stop on team seed 903 occurred on the same lying grasp in both versions. A separate leaning-grasp experiment completed zero of three diagnostic starts and was excluded from the package. The official score and inference timing on the judging machine are unmeasured.
+
+To reproduce the fresh comparison, run the previous and new releases with their respective code and weights. Select `lean-stack` for the previous release and `stand-pose` for this one. For the new release use `python -m experiments.astra_act_pocket.panel stand-pose 37400 12 --tasks stand_16` with the repository evaluation module and `RC_SAFETY_STOP=enforce`.
+
+[Private package](https://github.com/tika/realitycheck/releases/tag/jooncodex-stand-pose-3939e2d) · [Scores](stand-pose-results.json) · [Matched episodes](stand-pose-rollouts.jsonl)
