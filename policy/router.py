@@ -63,7 +63,7 @@ HOME_Q = np.asarray(CELL["home_q"], float)
 MAX_DELTA = 0.05
 CATCHUP_TOL = 0.002        # rad: a non-synced delegate is asked again once the command is this close to its own
 CATCHUP_MAX_STEPS = 60     # at most this many catch-up steps in a row (contact can keep the command short)
-LEAN_STACK_PLAN = os.environ.get("RC_LEAN_STACK_PLAN", "1") == "1"   # lean_stack's wrist-survey washer plan (see load_lean_stack)
+LEAN_STACK_PLAN = os.environ.get("RC_LEAN_STACK_PLAN", "0") == "1"   # lean_stack's wrist-survey washer plan (see load_lean_stack)
 
 # family -> owners in order of preference: the first one that loaded and accepts the instruction gets the
 # episode; rc_v1 always accepts (and takes anything no listed owner could). Chosen from measured mean points
