@@ -186,6 +186,24 @@ def load_pocket_act(weights_root: str):
     return pol
 
 
+def load_stack_goal(weights_root: str):
+    """jooncodex's goal-view stack specialist (policy/stack_goal, f215cd0): the bore size from the goal views,
+    wrist-survey washer seating, then rc_v1 for the bolt with the bundle's large-bolt hidden_stack plan.
+    Its load() is NataliePolicyV1.load() plus StackVision and StackGoal from RC_WEIGHTS_DIR/stack_goal/."""
+    from .stack_act.stackvision import StackVision
+    from .stack_goal.goal_stack_policy import GoalStackPolicy
+    from .stack_goal.stack_goal import StackGoal
+    folder = os.path.join(weights_root, "stack_goal")
+    for f in ("stack_pose.npz", "stack_goal.npz"):
+        if not os.path.isfile(os.path.join(folder, f)):
+            raise FileNotFoundError(f"no {folder}/{f}")
+    pol = GoalStackPolicy()
+    NataliePolicyV1.load(pol)
+    pol.stack_vision = StackVision(os.path.join(folder, "stack_pose.npz"))
+    pol.goal_bore = StackGoal(os.path.join(folder, "stack_goal.npz"))
+    return pol
+
+
 def load_stack_act(weights_root: str):
     """jooncodex's stack specialist (policy/stack_act: wrist-survey washer seating, then rc_v1 for the bolt).
     Its load() is NataliePolicyV1.load() plus StackVision from RC_WEIGHTS_DIR/stack_act/stack_pose.npz."""
@@ -337,6 +355,19 @@ class RouterPolicy(Policy):
         if name == "ring_act":
             from .ring_act.astra_act_ring.instruction import is_ring
             return SafetyFilter(load_ring_act(root), self.rc.kin, accepts=is_ring)
+        if name == "stack_goal":
+            pol = load_stack_goal(root)
+
+            def accepts(instruction):
+                g = parse_goals(instruction)
+                return (len(g) == 2 and g[0]["shape"] == "washer" and g[0].get("seat") == "hole"
+                        and g[1]["shape"] == "bolt" and g[1].get("on") == "washer")
+
+            def state_of(p):
+                st = next(reversed(p.episodes.values()), None) if p.episodes else None
+                return getattr(st, "phase", "stack_goal")
+
+            return SafetyFilter(pol, self.rc.kin, state_of=state_of, accepts=accepts)
         if name == "stack_act":
             pol = load_stack_act(root)
 
