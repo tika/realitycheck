@@ -93,54 +93,63 @@ def _persist_episode_files(
     goal_images: dict[str, str],
     trajectory: list[dict[str, Any]],
 ) -> int:
-    """Write 3 goal JPEGs, per-step 3-camera JPEGs, and steps.jsonl to disk."""
+    """Write 3 goal JPEGs, per-step 3-camera JPEGs, and steps.jsonl via an atomic staging dir."""
     ep_dir = episodes_root / episode_id
-    frames_dir = ep_dir / "frames"
+    staging_dir = episodes_root / f".staging_{episode_id}_{time.monotonic_ns()}"
+    frames_dir = staging_dir / "frames"
     frames_dir.mkdir(parents=True, exist_ok=True)
     total_bytes = 0
 
-    for view, b64_data in goal_images.items():
-        raw = base64.b64decode(b64_data)
-        p = ep_dir / f"goal_{view}.jpg"
-        p.write_bytes(raw)
-        total_bytes += len(raw)
+    try:
+        for view, b64_data in goal_images.items():
+            raw = base64.b64decode(b64_data)
+            p = staging_dir / f"goal_{view}.jpg"
+            p.write_bytes(raw)
+            total_bytes += len(raw)
 
-    steps_path = ep_dir / "steps.jsonl"
-    with steps_path.open("w", encoding="utf-8") as fh:
-        for idx, entry in enumerate(trajectory):
-            obs = entry["observation"]
-            step_idx = int(obs["step"])
-            frame_rel: dict[str, str] = {}
-            for view, b64_data in obs["images"].items():
-                raw = base64.b64decode(b64_data)
-                fname = f"step_{step_idx:04d}_{view}.jpg"
-                (frames_dir / fname).write_bytes(raw)
-                frame_rel[view] = f"frames/{fname}"
-                total_bytes += len(raw)
+        steps_path = staging_dir / "steps.jsonl"
+        with steps_path.open("w", encoding="utf-8") as fh:
+            for idx, entry in enumerate(trajectory):
+                obs = entry["observation"]
+                step_idx = int(obs["step"])
+                frame_rel: dict[str, str] = {}
+                for view, b64_data in obs["images"].items():
+                    raw = base64.b64decode(b64_data)
+                    fname = f"step_{step_idx:04d}_{view}.jpg"
+                    (frames_dir / fname).write_bytes(raw)
+                    frame_rel[view] = f"frames/{fname}"
+                    total_bytes += len(raw)
 
-            # Pair observation t with the action applied from observation t -> t+1
-            next_entry = trajectory[idx + 1] if idx + 1 < len(trajectory) else None
-            next_action = next_entry["action"] if next_entry is not None else None
-            # Export the tracked commanded target (HOME_Q + summed applied deltas), not measured joint_pos + dq
-            target_joint_pos = (
-                next_entry.get("target_joint_pos")
-                if next_entry is not None
-                else None
-            )
-            step_record = {
-                "schema_version": obs["schema_version"],
-                "episode_id": obs["episode_id"],
-                "step": step_idx,
-                "task_id": obs["task_id"],
-                "instruction": obs["instruction"],
-                "proprio": obs["proprio"],
-                "action": next_action,
-                "target_joint_pos": target_joint_pos,
-                "frames": frame_rel,
-            }
-            line = json.dumps(step_record, ensure_ascii=False) + "\n"
-            fh.write(line)
-            total_bytes += len(line.encode("utf-8"))
+                # Pair observation t with the action applied from observation t -> t+1
+                next_entry = trajectory[idx + 1] if idx + 1 < len(trajectory) else None
+                next_action = next_entry["action"] if next_entry is not None else None
+                # Export the tracked commanded target (HOME_Q + summed applied deltas), not measured joint_pos + dq
+                target_joint_pos = (
+                    next_entry.get("target_joint_pos")
+                    if next_entry is not None
+                    else None
+                )
+                step_record = {
+                    "schema_version": obs["schema_version"],
+                    "episode_id": obs["episode_id"],
+                    "step": step_idx,
+                    "task_id": obs["task_id"],
+                    "instruction": obs["instruction"],
+                    "proprio": obs["proprio"],
+                    "action": next_action,
+                    "target_joint_pos": target_joint_pos,
+                    "frames": frame_rel,
+                }
+                line = json.dumps(step_record, ensure_ascii=False) + "\n"
+                fh.write(line)
+                total_bytes += len(line.encode("utf-8"))
+
+        if ep_dir.exists():
+            shutil.rmtree(ep_dir, ignore_errors=True)
+        os.replace(staging_dir, ep_dir)
+    except Exception:
+        shutil.rmtree(staging_dir, ignore_errors=True)
+        raise
 
     return total_bytes
 
@@ -156,7 +165,24 @@ def _build_export_zip(
 
     try:
         with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_STORED) as zf:
-            jsonl_body = "\n".join(json.dumps(ep, ensure_ascii=False) for ep in episodes)
+            included_episodes: list[dict[str, Any]] = []
+            for ep in episodes:
+                ep_dir = episodes_root / ep["storage_dir"]
+                if not ep_dir.is_dir() or not (ep_dir / "steps.jsonl").is_file():
+                    continue
+                files = [f for f in sorted(ep_dir.rglob("*")) if f.is_file()]
+                ep_complete = True
+                for file_path in files:
+                    rel = file_path.relative_to(ep_dir)
+                    try:
+                        zf.write(file_path, arcname=f"episodes/{ep['episode_id']}/{rel.as_posix()}")
+                    except FileNotFoundError:
+                        ep_complete = False
+                        break
+                if ep_complete:
+                    included_episodes.append(ep)
+
+            jsonl_body = "\n".join(json.dumps(ep, ensure_ascii=False) for ep in included_episodes)
             if jsonl_body:
                 jsonl_body += "\n"
             zf.writestr("manifest.jsonl", jsonl_body)
@@ -164,21 +190,9 @@ def _build_export_zip(
             csv_buf = io.StringIO()
             writer = csv.DictWriter(csv_buf, fieldnames=fieldnames, extrasaction="ignore")
             writer.writeheader()
-            for ep in episodes:
+            for ep in included_episodes:
                 writer.writerow({k: _csv_safe(ep.get(k, "")) for k in fieldnames})
             zf.writestr("metadata.csv", csv_buf.getvalue())
-
-            for ep in episodes:
-                ep_dir = episodes_root / ep["storage_dir"]
-                if not ep_dir.is_dir():
-                    continue
-                for file_path in sorted(ep_dir.rglob("*")):
-                    if file_path.is_file():
-                        rel = file_path.relative_to(ep_dir)
-                        try:
-                            zf.write(file_path, arcname=f"episodes/{ep['episode_id']}/{rel.as_posix()}")
-                        except FileNotFoundError:
-                            continue
     except Exception:
         tmp_path.unlink(missing_ok=True)
         raise
@@ -198,12 +212,20 @@ def create_app(data_dir: Path | None = None) -> Starlette:
     resumable_sessions: dict[str, dict[str, Any]] = {}
     storage_lock = asyncio.Lock()
     RESUME_TTL_S = 300.0
+    MAX_RESUMABLE_SESSIONS = 16
+    MAX_BYTES_CEIL = 1024 * 1024 * 1024 * 1024  # 1 TiB
     MAX_SESSION_EPISODES = _parse_int(os.environ.get("RC_MAX_SESSION_EPISODES"), default=50, min_val=1)
     MAX_SESSION_BYTES = _parse_int(
-        os.environ.get("RC_MAX_SESSION_BYTES"), default=250 * 1024 * 1024, min_val=1024 * 1024
+        os.environ.get("RC_MAX_SESSION_BYTES"),
+        default=250 * 1024 * 1024,
+        min_val=1024 * 1024,
+        max_val=MAX_BYTES_CEIL,
     )
     MAX_TOTAL_BYTES = _parse_int(
-        os.environ.get("RC_MAX_TOTAL_BYTES"), default=10 * 1024 * 1024 * 1024, min_val=1024 * 1024
+        os.environ.get("RC_MAX_TOTAL_BYTES"),
+        default=10 * 1024 * 1024 * 1024,
+        min_val=1024 * 1024,
+        max_val=MAX_BYTES_CEIL,
     )
 
     def _evict_expired_resumable() -> None:
@@ -361,9 +383,16 @@ def create_app(data_dir: Path | None = None) -> Starlette:
 
     async def ws_teleop(websocket: WebSocket) -> None:
         _evict_expired_resumable()
+        origin = (websocket.headers.get("origin") or "").strip()
+        host = (websocket.headers.get("host") or "").strip()
+        if origin and host:
+            origin_host = origin.split("://", 1)[-1].split("/", 1)[0]
+            if origin_host.lower() != host.lower():
+                await websocket.close(code=4403, reason="Cross-origin WebSocket rejected")
+                return
         token = (
-            websocket.query_params.get("token")
-            or websocket.cookies.get("rc_session_token")
+            websocket.cookies.get("rc_session_token")
+            or websocket.query_params.get("token")
             or ""
         ).strip()
         active_tasks = await anyio.to_thread.run_sync(get_active_tasks)
@@ -384,6 +413,7 @@ def create_app(data_dir: Path | None = None) -> Starlette:
         ep_start_ts = time.monotonic()
         last_activity_ts = ep_start_ts
         episode_committed = False
+        engine_state_uncertain = False
         keep_resumable = False
         idle_timeout_s = float(_parse_int(os.environ.get("RC_IDLE_TIMEOUT_S"), default=300, min_val=30))
         try:
@@ -464,9 +494,15 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                     ep_start_ts = time.monotonic()
                     last_activity_ts = ep_start_ts
                     episode_committed = False
+                    engine_state_uncertain = False
                     await websocket.send_json(_wire_snapshot(snapshot, include_goal=True))
 
                 elif mtype == "step":
+                    if engine_state_uncertain:
+                        await websocket.send_json(
+                            {"type": "error", "error": "Simulator step failed earlier. Save your recorded prefix or click Reset."}
+                        )
+                        continue
                     if snapshot["status"].get("done"):
                         await websocket.send_json(
                             {"type": "error", "error": "Episode finished. Save or reset to continue."}
@@ -486,15 +522,30 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                     dz = float(msg.get("dz", 0.0))
                     dyaw = float(msg.get("dyaw", 0.0))
                     grip = None if msg.get("gripper") is None else float(msg["gripper"])
-                    snapshot = await anyio.to_thread.run_sync(
-                        lambda: sim.step_cartesian(dx=dx, dy=dy, dz=dz, dyaw=dyaw, gripper=grip)
-                    )
+                    try:
+                        snapshot = await anyio.to_thread.run_sync(
+                            lambda: sim.step_cartesian(dx=dx, dy=dy, dz=dz, dyaw=dyaw, gripper=grip)
+                        )
+                    except Exception as exc:
+                        engine_state_uncertain = True
+                        await websocket.send_json(
+                            {
+                                "type": "error",
+                                "error": f"Simulator step error ({exc}); you can Save the recorded steps so far or Reset.",
+                            }
+                        )
+                        continue
                     trajectory.append(snapshot)
                     if dx or dy or dz or dyaw or grip is not None:
                         last_activity_ts = time.monotonic()
                     await websocket.send_json(_wire_snapshot(snapshot, include_goal=False))
 
                 elif mtype == "joint_delta":
+                    if engine_state_uncertain:
+                        await websocket.send_json(
+                            {"type": "error", "error": "Simulator step failed earlier. Save your recorded prefix or click Reset."}
+                        )
+                        continue
                     if snapshot["status"].get("done"):
                         await websocket.send_json(
                             {"type": "error", "error": "Episode finished. Save or reset to continue."}
@@ -511,7 +562,17 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                         continue
                     values = msg.get("values") or [0.0] * 6
                     gripper = float(msg.get("gripper", 1.0))
-                    snapshot = await anyio.to_thread.run_sync(sim.step_joint_delta, values, gripper)
+                    try:
+                        snapshot = await anyio.to_thread.run_sync(sim.step_joint_delta, values, gripper)
+                    except Exception as exc:
+                        engine_state_uncertain = True
+                        await websocket.send_json(
+                            {
+                                "type": "error",
+                                "error": f"Simulator step error ({exc}); you can Save the recorded steps so far or Reset.",
+                            }
+                        )
+                        continue
                     trajectory.append(snapshot)
                     last_activity_ts = time.monotonic()
                     await websocket.send_json(_wire_snapshot(snapshot, include_goal=False))
@@ -569,28 +630,32 @@ def create_app(data_dir: Path | None = None) -> Starlette:
 
                             wrong_part_val = last_status.get("wrong_part_penalty")
                             wrong_part_db = None if wrong_part_val is None else (1 if wrong_part_val else 0)
-                            record = db.insert_episode(
-                                {
-                                    "episode_id": ep_id,
-                                    "prolific_pid": session_rec["prolific_pid"],
-                                    "study_id": session_rec["study_id"],
-                                    "session_id": session_rec["session_id"],
-                                    "task_id": obs0["task_id"],
-                                    "instruction": obs0["instruction"],
-                                    "sim_backend": last_status["backend"],
-                                    "seed": getattr(sim, "seed", 0),
-                                    "num_steps": len(trajectory),
-                                    "duration_ms": duration_ms,
-                                    "task_complete": 1 if last_status["task_complete"] else 0,
-                                    "wrong_part_penalty": wrong_part_db,
-                                    "storage_dir": ep_id,
-                                    "total_bytes": total_bytes,
-                                    "notes": notes,
-                                    "review_status": "pending",
-                                    "review_note": "",
-                                    "recorded_at": utc_now_iso(),
-                                }
-                            )
+                            try:
+                                record = db.insert_episode(
+                                    {
+                                        "episode_id": ep_id,
+                                        "prolific_pid": session_rec["prolific_pid"],
+                                        "study_id": session_rec["study_id"],
+                                        "session_id": session_rec["session_id"],
+                                        "task_id": obs0["task_id"],
+                                        "instruction": obs0["instruction"],
+                                        "sim_backend": last_status["backend"],
+                                        "seed": getattr(sim, "seed", 0),
+                                        "num_steps": len(trajectory),
+                                        "duration_ms": duration_ms,
+                                        "task_complete": 1 if last_status["task_complete"] else 0,
+                                        "wrong_part_penalty": wrong_part_db,
+                                        "storage_dir": ep_id,
+                                        "total_bytes": total_bytes,
+                                        "notes": notes,
+                                        "review_status": "pending",
+                                        "review_note": "",
+                                        "recorded_at": utc_now_iso(),
+                                    }
+                                )
+                            except Exception:
+                                shutil.rmtree(episodes_dir / ep_id, ignore_errors=True)
+                                raise
                     episode_committed = True
 
                     backend_name, backend_label = get_backend_info()
@@ -640,9 +705,15 @@ def create_app(data_dir: Path | None = None) -> Starlette:
 
         except WebSocketDisconnect:
             if sim is not None and len(trajectory) >= 2 and not episode_committed:
+                _evict_expired_resumable()
                 displaced = resumable_sessions.pop(token, None)
                 if displaced is not None:
                     displaced["sim"].close()
+                while len(resumable_sessions) >= MAX_RESUMABLE_SESSIONS:
+                    oldest_key = min(resumable_sessions, key=lambda k: resumable_sessions[k]["disconnected_at"])
+                    old_entry = resumable_sessions.pop(oldest_key, None)
+                    if old_entry is not None:
+                        old_entry["sim"].close()
                 resumable_sessions[token] = {
                     "sim": sim,
                     "trajectory": trajectory,

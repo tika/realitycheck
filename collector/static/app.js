@@ -267,12 +267,14 @@
     }
     const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
     const task = state.config.tasks[state.activeTaskIndex];
-    const url = `${proto}//${window.location.host}/ws/teleop?token=${encodeURIComponent(state.sessionToken)}&task_id=${encodeURIComponent(task.id)}`;
+    // Authenticate via the HttpOnly rc_session_token cookie (avoid logging tokens in WS query strings)
+    const url = `${proto}//${window.location.host}/ws/teleop?task_id=${encodeURIComponent(task.id)}`;
     const ws = new WebSocket(url);
     state.ws = ws;
 
     ws.onopen = () => {
       state.wsConnected = true;
+      state.awaitingReset = false;
       state.reconnectDelayMs = 1000;
       el("saveEpisodeBtn").disabled = false;
       showAlert("");
@@ -280,6 +282,18 @@
 
     ws.onmessage = (evt) => {
       const msg = JSON.parse(evt.data);
+      if (state.awaitingReset) {
+        if (msg.type === "state" && msg.status && msg.status.step === 0) {
+          state.awaitingReset = false;
+          state.waitingReply = false;
+          applySimState(msg);
+        } else if (msg.type === "error") {
+          state.awaitingReset = false;
+          state.waitingReply = false;
+          showAlert(msg.error || "Simulator error");
+        }
+        return;
+      }
       state.waitingReply = false;
       if (msg.type === "state") {
         applySimState(msg);
@@ -369,7 +383,7 @@
   }
 
   function sendStep(dx, dy, dz, dyaw, gripperOverride = null) {
-    if (!state.ws || state.ws.readyState !== WebSocket.OPEN || state.episodeDone) return;
+    if (!state.ws || state.ws.readyState !== WebSocket.OPEN || state.episodeDone || state.awaitingReset) return;
     if (state.waitingReply) {
       // Preserve any queued gripper command when coalescing subsequent movement ticks
       const prevGripper = state.queuedStep ? state.queuedStep.gripper : null;
@@ -395,12 +409,14 @@
   }
 
   function resetEpisode() {
+    state.queuedStep = null;
     if (!state.ws || state.ws.readyState !== WebSocket.OPEN) {
       connectWebSocket();
       return;
     }
     const task = state.config.tasks[state.activeTaskIndex];
     state.gripperClosed = false;
+    state.awaitingReset = true;
     state.waitingReply = true;
     state.ws.send(JSON.stringify({ type: "reset", task_id: task.id }));
   }
