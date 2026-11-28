@@ -234,13 +234,15 @@ class NataliePolicyV1(Policy):
                 try:
                     if bolt is None:
                         raise ValueError("standing bolt not found")
-                    if bolt.head_px is not None:
-                        try:
-                            bolt = bs.with_pose(bolt, bs.classify_bolt_pose(bolt.camera, bolt.head_px, bolt.tip_px,
-                                                                            bolt.part_id, st.fixture))
-                        except ValueError:
-                            pass
-                    bolt.pose = bs.STANDING  # the task stands it on its head; the plan checks the drawing
+                    if bolt.head_px is not None and bolt.camera is not None:
+                        # The instruction says the bolt stands on its head: reconstruct it as standing, whatever
+                        # a one-camera pose fit prefers (head cut at its standing height, tip straight above).
+                        drw = bs.DRAWINGS[bolt.part_id]
+                        h3, t3 = bs._cut(bolt.camera, bolt.head_px, bolt.tip_px, drw, 0.0, 0.0)
+                        xy = 0.5 * (np.asarray(h3)[:2] + np.asarray(t3)[:2])
+                        bolt.head_xyz, bolt.tip_xyz = np.r_[xy, h3[2]], np.r_[xy, t3[2]]
+                        bolt.xy = xy
+                    bolt.pose = bs.STANDING
                     stages = hr.plan_washer_on_bolt(self.kin, q, st.target, bolt, st.fixture)
                 except (ValueError, KeyError, TypeError) as exc:
                     st.notes.append(f"goal {st.gi}: ring plan declined ({exc}), skipping")
