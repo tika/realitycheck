@@ -43,7 +43,10 @@ from .rc_v1.strategy import J1_RANGE, J3_RANGE, Mover
 HOME_Q = np.asarray(CELL["home_q"], float)
 MAX_DELTA = 0.05
 
-ROUTES = {"ring": "tika_v3", "stand": "tika_v3", "stack": "rc_v1", "tray": "rc_v1", "other": "rc_v1"}
+# family -> owners in order of preference: the first one that loaded and accepts the instruction gets the
+# episode; rc_v1 always accepts.
+ROUTES = {"ring": ("tika_v3",), "stand": ("tika_v3",), "stack": ("rc_v1",), "tray": ("rc_v1",),
+          "other": ("rc_v1",)}
 
 
 def family(instruction: str) -> str:
@@ -68,13 +71,14 @@ def family(instruction: str) -> str:
     return "other"
 
 
-def routes() -> dict[str, str]:
+def routes() -> dict[str, tuple[str, ...]]:
+    """ROUTES, with RC_ROUTER_TABLE="ring=ring_act>tika_v3,stack=tika_v3" rows on top (testing only)."""
     table = dict(ROUTES)
     for item in os.environ.get("RC_ROUTER_TABLE", "").split(","):
         if "=" in item:
-            fam, owner = (s.strip() for s in item.split("=", 1))
-            if fam in table and owner:
-                table[fam] = owner
+            fam, owners = (s.strip() for s in item.split("=", 1))
+            if fam in table and owners:
+                table[fam] = tuple(o.strip() for o in owners.split(">") if o.strip())
     return table
 
 
@@ -114,6 +118,26 @@ def load_tika_v3(shared_yolo, weights_path: str):
     return pol
 
 
+def load_ring_act(weights_root: str):
+    """jooncodex's ring ACT (RingACTPolicy), weights in RC_WEIGHTS_DIR/ring_act/. Its loaders read
+    RC_WEIGHTS_DIR themselves, so it is pointed at that folder for the duration of load() only."""
+    from .ring_act.astra_act_ring.entry import RingACTPolicy
+    folder = os.path.join(weights_root, "ring_act")
+    if not os.path.isfile(os.path.join(folder, "ring_act.pt")):
+        raise FileNotFoundError(f"no ring_act weights in {folder}")
+    before = os.environ.get("RC_WEIGHTS_DIR")
+    os.environ["RC_WEIGHTS_DIR"] = folder
+    try:
+        pol = RingACTPolicy()
+        pol.load()
+    finally:
+        if before is None:
+            os.environ.pop("RC_WEIGHTS_DIR", None)
+        else:
+            os.environ["RC_WEIGHTS_DIR"] = before
+    return pol
+
+
 class FilteredEpisode:
     """One episode handed to a filtered delegate. `phase` and `notes` follow rc_v1's EpisodeState so the
     evaluation tools read both kinds alike."""
@@ -121,6 +145,7 @@ class FilteredEpisode:
     def __init__(self, owner: str, fam: str, mover: Mover):
         self.owner, self.family, self.mover = owner, fam, mover
         self.q_cmd = HOME_Q.copy()      # the engine's target at step 0
+        self.q_intent = HOME_Q.copy()   # where the delegate believes the command is (HOME + its own deltas)
         self.queue: list[tuple[np.ndarray, float]] = []
         self.cache: dict[int, dict] = {}
         self.phase = owner
@@ -143,10 +168,11 @@ class SafetyFilter:
     """Wraps a delegate policy whose own speed limiting assumes the arm follows its command."""
 
     def __init__(self, delegate, kin, sync: Callable[[Any, np.ndarray], None] | None = None,
-                 state_of: Callable[[Any], str] | None = None):
+                 state_of: Callable[[Any], str] | None = None, accepts: Callable[[str], bool] | None = None):
         self.delegate, self.kin = delegate, kin
         self.sync = sync            # tell the delegate where the command really is before it plans
         self.state_of = state_of    # the delegate's own phase name, "hold" when it has finished
+        self.accepts = accepts      # instruction -> whether this delegate takes it (None: every routed one)
 
     def _lead_speed(self, q: np.ndarray, lead: np.ndarray, mover: Mover) -> float:
         self.kin.set_joints(q)
@@ -158,16 +184,21 @@ class SafetyFilter:
         q = np.asarray(obs["proprio"]["joint_pos"], float)
         if not st.queue:
             if self.sync is not None and st.calls:
+                # The delegate replans from the command as it really is (it re-issues what was held back).
                 self.sync(self.delegate, st.q_cmd.copy())
+                st.q_intent = st.q_cmd.copy()
             out = self.delegate.act(obs)
             st.calls += 1
             acts = out.get("actions", []) if out.get("type") == "action_chunk" else [out]
-            target = st.q_cmd.copy()
+            # Without sync the delegate keeps its own idea of the command: follow that trajectory, so a step
+            # the filter shortened is made up on the next ones instead of leaving a permanent offset.
+            target = st.q_intent.copy()
             for a in acts[:16]:
                 target = target + np.clip(np.asarray(a.get("values", [0.0] * 6), float), -MAX_DELTA, MAX_DELTA)
                 st.queue.append((target.copy(), float(np.clip(a.get("gripper", 1.0), 0.0, 1.0))))
+            st.q_intent = target
             if not st.queue:
-                st.queue.append((st.q_cmd.copy(), 1.0))
+                st.queue.append((st.q_intent.copy(), 1.0))
             if self.state_of is not None:
                 st.phase = self.state_of(self.delegate)
         target, grip = st.queue.pop(0)
@@ -196,21 +227,14 @@ class RouterPolicy(Policy):
         self.routes = routes()
         self.delegates: dict[str, SafetyFilter] = {}
         self.load_errors: dict[str, str] = {}
-        w = os.path.join(os.environ.get("RC_WEIGHTS_DIR") or "/weights", "rc_v1", "part_seg.pt")
-        if "tika_v3" in self.routes.values():
+        root = os.environ.get("RC_WEIGHTS_DIR") or "/weights"
+        wanted = {o for chain in self.routes.values() for o in chain} - {"rc_v1"}
+        for name in sorted(wanted):
             try:
-                v3 = load_tika_v3(self.rc.perc.parts, w)
-
-                def sync(pol, q_cmd):
-                    pol.q_target = q_cmd
-
-                def state_of(pol):
-                    return "hold" if pol.state == "HOLD" else f"tika_v3:{pol.state}"
-
-                self.delegates["tika_v3"] = SafetyFilter(v3, self.rc.kin, sync=sync, state_of=state_of)
-            except Exception as exc:  # a delegate that cannot load hands its families back to rc_v1
-                self.load_errors["tika_v3"] = f"{type(exc).__name__}: {exc}"
-                print(f"[router] tika_v3 failed to load, its families go to rc_v1: {exc}", flush=True)
+                self.delegates[name] = self._load_delegate(name, root)
+            except Exception as exc:  # a delegate that cannot load hands its families to the next owner
+                self.load_errors[name] = f"{type(exc).__name__}: {exc}"
+                print(f"[router] {name} failed to load, its families go to the next owner: {exc}", flush=True)
         gpu = ""
         try:
             import torch
@@ -222,13 +246,39 @@ class RouterPolicy(Policy):
         print(f"[router] loaded in {self.load_s:.1f}s{gpu}; routes {self.routes}; delegates "
               f"{['rc_v1'] + list(self.delegates)}", flush=True)
 
+    def _load_delegate(self, name: str, root: str) -> SafetyFilter:
+        if name == "tika_v3":
+            v3 = load_tika_v3(self.rc.perc.parts, os.path.join(root, "rc_v1", "part_seg.pt"))
+
+            def sync(pol, q_cmd):
+                pol.q_target = q_cmd
+
+            def state_of(pol):
+                return "hold" if pol.state == "HOLD" else f"tika_v3:{pol.state}"
+
+            return SafetyFilter(v3, self.rc.kin, sync=sync, state_of=state_of)
+        if name == "ring_act":
+            from .ring_act.astra_act_ring.instruction import is_ring
+            return SafetyFilter(load_ring_act(root), self.rc.kin, accepts=is_ring)
+        raise KeyError(f"unknown delegate {name}")
+
+    def owner(self, instruction: str) -> tuple[str, str]:
+        """(family, owner) for an instruction: the family's first owner that loaded and accepts it."""
+        fam = family(instruction)
+        for name in self.routes.get(fam, ("rc_v1",)):
+            if name == "rc_v1":
+                return fam, "rc_v1"
+            d = self.delegates.get(name)
+            if d is not None and (d.accepts is None or d.accepts(instruction)):
+                return fam, name
+        return fam, "rc_v1"
+
     def act(self, obs: dict[str, Any]) -> dict[str, Any]:
         ep_id, step = str(obs.get("episode_id")), int(obs.get("step", 0))
         st = self.episodes.get(ep_id)
         if st is None:
-            fam = family(str(obs.get("instruction", "")))
-            owner = self.routes.get(fam, "rc_v1")
-            if owner != "rc_v1" and owner in self.delegates:
+            fam, owner = self.owner(str(obs.get("instruction", "")))
+            if owner != "rc_v1":
                 st = FilteredEpisode(owner, fam, Mover(self.rc.kin))
             else:
                 st = "rc_v1"
