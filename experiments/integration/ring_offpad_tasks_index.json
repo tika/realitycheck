@@ -1,0 +1,322 @@
+[
+ {
+  "task": "rop_0000",
+  "size": 24,
+  "zone": "far_front",
+  "zone_fallback": false,
+  "washer_xy": [
+   1.0,
+   -0.149
+  ],
+  "bolt_xy": [
+   0.69,
+   -0.17
+  ],
+  "other_xy": [
+   0.55,
+   -0.4
+  ],
+  "instruction": "Place the M33 washer around the standing M24 bolt.",
+  "generator_instruction": "Place the M33 washer around the standing M24 bolt."
+ },
+ {
+  "task": "rop_0001",
+  "size": 30,
+  "zone": "fixture_front",
+  "zone_fallback": false,
+  "washer_xy": [
+   0.834,
+   0.15
+  ],
+  "bolt_xy": [
+   0.52,
+   -0.08
+  ],
+  "other_xy": [
+   0.67,
+   -0.36
+  ],
+  "instruction": "Place the M33 washer around the standing M30 bolt.",
+  "generator_instruction": "Place the M33 washer around the standing M30 bolt."
+ },
+ {
+  "task": "rop_0002",
+  "size": 24,
+  "zone": "corner_far",
+  "zone_fallback": false,
+  "washer_xy": [
+   0.9379,
+   -0.404
+  ],
+  "bolt_xy": [
+   0.6,
+   -0.25
+  ],
+  "other_xy": [
+   0.95,
+   -0.26
+  ],
+  "instruction": "Place the M33 washer around the standing M24 bolt.",
+  "generator_instruction": "Thread the spacer down onto the upright bolt."
+ },
+ {
+  "task": "rop_0003",
+  "size": 30,
+  "zone": "corner_near",
+  "zone_fallback": false,
+  "washer_xy": [
+   0.416,
+   -0.404
+  ],
+  "bolt_xy": [
+   0.88,
+   -0.36
+  ],
+  "other_xy": [
+   0.75,
+   -0.26
+  ],
+  "instruction": "Place the M33 washer around the standing M30 bolt.",
+  "generator_instruction": "Drop the 33mm spacer around the standing bolt without knocking it over."
+ },
+ {
+  "task": "rop_0004",
+  "size": 30,
+  "zone": "right_edge",
+  "zone_fallback": false,
+  "washer_xy": [
+   0.686,
+   -0.404
+  ],
+  "bolt_xy": [
+   0.52,
+   -0.08
+  ],
+  "other_xy": [
+   0.95,
+   -0.26
+  ],
+  "instruction": "Place the M33 washer around the standing M30 bolt.",
+  "generator_instruction": "Put the washer on the bolt."
+ },
+ {
+  "task": "rop_0005",
+  "size": 24,
+  "zone": "right_edge",
+  "zone_fallback": false,
+  "washer_xy": [
+   0.686,
+   -0.404
+  ],
+  "bolt_xy": [
+   0.52,
+   -0.08
+  ],
+  "other_xy": [
+   0.69,
+   -0.17
+  ],
+  "instruction": "Place the M33 washer around the standing M24 bolt.",
+  "generator_instruction": "Place the M33 washer around the standing M24 bolt."
+ },
+ {
+  "task": "rop_0006",
+  "size": 30,
+  "zone": "corner_near",
+  "zone_fallback": false,
+  "washer_xy": [
+   0.416,
+   -0.404
+  ],
+  "bolt_xy": [
+   0.69,
+   -0.17
+  ],
+  "other_xy": [
+   0.5,
+   -0.3
+  ],
+  "instruction": "Place the M33 washer around the standing M30 bolt.",
+  "generator_instruction": "Fit the ring over the vertical bolt nearest the tray."
+ },
+ {
+  "task": "rop_0007",
+  "size": 30,
+  "zone": "fixture_front",
+  "zone_fallback": false,
+  "washer_xy": [
+   0.834,
+   0.15
+  ],
+  "bolt_xy": [
+   0.95,
+   -0.26
+  ],
+  "other_xy": [
+   0.69,
+   -0.17
+  ],
+  "instruction": "Place the M33 washer around the standing M30 bolt.",
+  "generator_instruction": "Please put the flat washer around the standing fastener."
+ },
+ {
+  "task": "rop_0008",
+  "size": 24,
+  "zone": "corner_far",
+  "zone_fallback": false,
+  "washer_xy": [
+   0.9379,
+   -0.404
+  ],
+  "bolt_xy": [
+   0.75,
+   -0.26
+  ],
+  "other_xy": [
+   0.95,
+   -0.26
+  ],
+  "instruction": "Place the M33 washer around the standing M24 bolt.",
+  "generator_instruction": "Place the M33 washer around the standing M24 bolt."
+ },
+ {
+  "task": "rop_0009",
+  "size": 24,
+  "zone": "nominal",
+  "zone_fallback": false,
+  "washer_xy": [
+   0.69,
+   -0.17
+  ],
+  "bolt_xy": [
+   0.52,
+   -0.08
+  ],
+  "other_xy": [
+   0.67,
+   -0.36
+  ],
+  "instruction": "Place the M33 washer around the standing M24 bolt.",
+  "generator_instruction": "Place the M33 washer around the standing M24 bolt."
+ },
+ {
+  "task": "rop_0010",
+  "size": 24,
+  "zone": "near_robot",
+  "zone_fallback": false,
+  "washer_xy": [
+   0.416,
+   -0.159
+  ],
+  "bolt_xy": [
+   0.75,
+   -0.26
+  ],
+  "other_xy": [
+   0.55,
+   -0.4
+  ],
+  "instruction": "Place the M33 washer around the standing M24 bolt.",
+  "generator_instruction": "Center the washer over the standing bolt and let it slide down the shaft."
+ },
+ {
+  "task": "rop_0011",
+  "size": 30,
+  "zone": "far_front",
+  "zone_fallback": false,
+  "washer_xy": [
+   1.0,
+   -0.149
+  ],
+  "bolt_xy": [
+   0.5,
+   -0.3
+  ],
+  "other_xy": [
+   0.8,
+   -0.05
+  ],
+  "instruction": "Place the M33 washer around the standing M30 bolt.",
+  "generator_instruction": "Place the M33 washer around the standing M30 bolt."
+ },
+ {
+  "task": "rop_0012",
+  "size": 30,
+  "zone": "nominal",
+  "zone_fallback": false,
+  "washer_xy": [
+   0.69,
+   -0.17
+  ],
+  "bolt_xy": [
+   0.5,
+   -0.3
+  ],
+  "other_xy": [
+   0.67,
+   -0.36
+  ],
+  "instruction": "Place the M33 washer around the standing M30 bolt.",
+  "generator_instruction": "Place the M33 washer around the standing M30 bolt."
+ },
+ {
+  "task": "rop_0013",
+  "size": 24,
+  "zone": "near_fixture",
+  "zone_fallback": false,
+  "washer_xy": [
+   0.666,
+   -0.034
+  ],
+  "bolt_xy": [
+   0.95,
+   -0.26
+  ],
+  "other_xy": [
+   0.8,
+   -0.05
+  ],
+  "instruction": "Place the M33 washer around the standing M24 bolt.",
+  "generator_instruction": "Center the washer over the standing bolt and let it slide down the shaft."
+ },
+ {
+  "task": "rop_0014",
+  "size": 30,
+  "zone": "near_robot",
+  "zone_fallback": false,
+  "washer_xy": [
+   0.416,
+   -0.159
+  ],
+  "bolt_xy": [
+   0.67,
+   -0.36
+  ],
+  "other_xy": [
+   0.95,
+   -0.26
+  ],
+  "instruction": "Place the M33 washer around the standing M30 bolt.",
+  "generator_instruction": "Move the ring onto the shorter standing bolt."
+ },
+ {
+  "task": "rop_0015",
+  "size": 24,
+  "zone": "near_fixture",
+  "zone_fallback": false,
+  "washer_xy": [
+   0.666,
+   -0.034
+  ],
+  "bolt_xy": [
+   0.69,
+   -0.17
+  ],
+  "other_xy": [
+   0.5,
+   -0.3
+  ],
+  "instruction": "Place the M33 washer around the standing M24 bolt.",
+  "generator_instruction": "Place the M33 washer around the standing M24 bolt."
+ }
+]

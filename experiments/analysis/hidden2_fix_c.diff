@@ -1,0 +1,29 @@
+diff --color -ru a/policy/rc_v1/policy.py b/policy/rc_v1/policy.py
+--- a/policy/rc_v1/policy.py	2026-11-28 21:41:19
++++ b/policy/rc_v1/policy.py	2026-11-28 22:06:30
+@@ -179,7 +179,12 @@
+     if len(pairs) == len(parsed) and not left:
+         if known_wording(text):
+             return parsed, f"goals from goal images: {seen} (agrees with the instruction)"
+-        filled = [{**w, **{k: p[k] for k in ("size_mm", "seat_mm", "on_mm") if w.get(k) is None and p.get(k) is not None},
++        # Seat sizes from the pictures are used as given; a PART size the words did not state is only a hint:
++        # as a hard filter it dropped the wrist camera's detection of a standing bolt (labelled another size,
++        # then corrected by the size check), so the pose came from a side view and read 'lying' (stand_24-1:
++        # 100.8 -> 0, the likely cause of judged hidden 2 93.57 -> 46.82 when the reader went in).
++        filled = [{**w, **{k: p[k] for k in ("seat_mm", "on_mm") if w.get(k) is None and p.get(k) is not None},
++                   **({"size_hint_mm": p["size_mm"]} if w.get("size_mm") is None and p.get("size_mm") is not None else {}),
+                    "size": None if (w.get("size_mm") or p.get("size_mm")) else w.get("size"), "now_xy": p["now_xy"]}
+                   for w, p in pairs]
+         return filled, f"goals from goal images: {seen} (agrees with the instruction; sizes filled in)"
+@@ -279,6 +284,11 @@
+         ests = self._with_classical(goal, pids, ests, views, cams, fixture)
+         if not ests:
+             return None
++        hint = goal.get("size_hint_mm")
++        if hint:
++            hinted = [e for e in ests if f"_m{hint}" in e.part_id]
++            if hinted:
++                ests = hinted
+         spot = goal.get("now_xy") if GOAL_IMAGES else None
+         if spot is not None and len(ests) > 1:
+             # Several candidates and the pictures saw where the part that must move lies: take that one.

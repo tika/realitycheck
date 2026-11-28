@@ -137,11 +137,17 @@ def play(policy, task: str, seed: int, max_steps: int = 1200) -> dict:
     info = last.get("info") or {}
     state = getattr(policy, "episodes", {}).get(str(episode))
     stop = info.get("protective_stop")
+    # The real arm stops at 150 N TCP force, 25 kg m/s momentum, 300 W (each a 50 ms mean). Judged runs only
+    # measure them, and so do we: the repetition's peaks, and which of them went over the real arm's limit.
+    peaks = {k: round(float(v), 1) for k, v in (info.get("safety_peaks") or {}).items()}
+    real_arm = {"tcp_force_n": 150.0, "momentum_kg_m_s": 25.0, "power_w": 300.0}
+    over = sorted(k for k, v in peaks.items() if v > real_arm.get(k, float("inf")))
     why = "success" if last.get("success") else (f"protective stop: {stop}" if stop else f"not completed, policy phase {getattr(state, 'phase', None)}")
     return {
         "row": {"task": task, "seed": seed, "success": bool(last.get("success")), "score": round(float(last.get("score") or 0), 1),
                 "steps": steps, "done": bool(last.get("done")), "act_s": round(act_seconds, 1), "wall_s": round(time.time() - started, 1),
-                "protective_stop": stop, "instruction": obs.get("instruction", ""), "message": why,
+                "protective_stop": stop, "safety_peaks": peaks, "over_real_arm_limit": over,
+                "instruction": obs.get("instruction", ""), "message": why,
                 "notes": str(getattr(state, "notes", ""))[:400]},
         "video": encode(folder, kept + 1), "stills": stills,
     }
