@@ -178,6 +178,22 @@ def test_decision_names_the_part_and_gives_head_and_tip_only_for_bolts() -> None
     assert small["head"] == [200.0, 150.0] and small["tip"] == [230.0, 170.0]
 
 
+def test_decision_picks_the_bolt_size_the_instruction_names() -> None:
+    """With two bolts in view, the named size wins over the higher-scoring one."""
+    kps = _make_keypoints(
+        {
+            **DEFAULT_BORES,
+            "bolt_m16x50.head": (200.0, 150.0, 0.99),
+            "bolt_m16x50.tip": (230.0, 170.0, 0.99),
+            "bolt_m24x70.head": (300.0, 250.0, 0.60),
+            "bolt_m24x70.tip": (340.0, 270.0, 0.60),
+        }
+    )
+    assert chooser.decision(kps, "Place the bolt m24x70 in the tray.")["part"] == "bolt_m24x70"
+    assert chooser.decision(kps, "Put the M24 bolt in the tray.")["part"] == "bolt_m24x70"
+    assert chooser.decision(kps, "Put the bolt in the tray.")["part"] == "bolt_m16x50"
+
+
 def test_decision_picks_smaller_bolt_over_higher_scoring_bolt() -> None:
     """Instruction mentioning a smaller bolt selects bolt_m16x50 even if m24x70 scores higher."""
     kps = _make_keypoints(

@@ -143,11 +143,18 @@ def _select_bolt(
 ) -> str:
     """Choose which bolt to grasp based on the instruction and keypoint scores.
 
-    Instructions asking for a smaller or shorter bolt pin the choice to bolt_m16x50;
-    otherwise the visible bolt with the highest combined head and tip confidence wins.
+    Instructions asking for a smaller or shorter bolt pin the choice to bolt_m16x50, and one
+    that names a size pins it to that bolt; otherwise the visible bolt with the highest
+    combined head and tip confidence wins.
     """
     if "smaller" in text or "shorter" in text:
         return "bolt_m16x50"
+    # An instruction that names a size ("the bolt m24x70", "the M24 bolt") means that bolt, whatever else is in view.
+    named = [bolt for bolt in BOLTS if bolt.split("_")[1] in text]
+    if not named and "nut" not in text:
+        named = [bolt for bolt in BOLTS if bolt.split("_")[1].split("x")[0] in text.replace("-", " ").split()]
+    if len(named) == 1:
+        return named[0]
 
     best_bolt: str | None = None
     best_combined = -1.0

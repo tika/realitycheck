@@ -19,8 +19,8 @@ mover.load(plan(kin, q, part, seat, fixture))        # seat: the tray's middle, 
 |---|---|---|
 | Grasp | top of the shank, tool tipped 55 degrees about its closing axis, fingers closing along the measuring camera's line of sight | mid shank from straight above, fingers closing along the block face |
 | Why | a round shank squirts out when a pad's edge meets it: pads straight down forgive 13 mm sideways, pads at an angle to the shank about 25 mm | the tilted shank already crosses the pads at an angle |
-| Stages | approach (straight down), tip-1..3 (in place), descend, close, lift | approach, descend, close, lift |
-| Place | turn-1..3 (in place), carry, drop, probe-1..26, centre, lower, release, retreat, wait | the same |
+| Stages | approach (straight down), tip-1..6 (in place), descend, close, lift | approach, descend, close, lift |
+| Place | turn-1..6 (in place), carry, drop, probe-1..26, centre, lower, release, retreat, wait | the same |
 
 The release tips the tool until the bolt is 55 degrees off vertical along the tray, so it falls flat
 along the tray (the tray is narrower than the bolt is long).
@@ -69,10 +69,33 @@ it was picked. The same grasp was marginal in pixel_pick (the bolt turns in the 
   The along-tray error that is left comes from the fixture estimate, which the probe does not correct.
 - Tests: `test_bolt_strategies.py`, 19 passing (numpy and pytest only).
 
+### Other bolt sizes (28 Nov, after the review fixes)
+
+Practice engine on port 8096 (`tray_<size>_<pose>`, seeds 0-7), rc_v1 `Mover` unmodified. The bolt and
+fixture poses came from the engine's `render_pose` (`sim_check.py --truth-pose`, measurement only): the
+keypoint model has never seen a standing or leaning M16 or M24 and scores their heads at 0.004. The M30
+rows are the public task on port 8092 with the keypoint model, as above, re-run after the changes.
+
+| Size | Standing | Leaning | Protective stops | Median steps (standing / leaning) |
+|---|---|---|---|---|
+| M16x50 | 6/8 | 6/8 | 0 | 446 / 367 |
+| M24x70 | 8/8 | 6/8 | 0 | 384 / 356 |
+| M30x100 | 8/8 | 7/8 | 0 | 301 / 307 |
+
+- M16 standing, seeds 2 and 6: `descend` times out. The bolt is 60 mm tall, so the tipped pads are held
+  3 mm off the table and stand above the tip; the descent does not always get there.
+- M16 and M24 leaning, seeds 1 and 2 (the same seeds for both sizes): `approach` times out, before the
+  bolt is touched. Not looked into.
+- M30 leaning, seed 34: the gripper closes on nothing; the grasp check stops the plan after `lift`.
+- Changes behind these numbers: grasp height from the drawing (`standing_grasp_z`), the probe stops
+  pushing once two probing stages in a row gain nothing, the tool is tipped and turned in 6 turns
+  instead of 3 (with 3 the rc_v1 IK stalled for bolts further out than y = -0.45), and the carry is
+  never lower than 0.23 m. Results: `runs/strategies-check-sizes-8096-b/`, `runs/strategies-check-8092-c/`.
+
 ## Known limits
 
-- M30x100 is the only bolt tried in the simulator. The drawings for M16x50 and M24x70 are in
-  `DRAWINGS`, the grasp heights are not tuned for them (`STANDING_GRASP_Z` is fixed at 85 mm).
+- M16x50 and M24x70 were only run with true poses (see the table): nothing here can see them standing
+  or leaning yet.
 - The probe presses a finger pad on the fixture block with at most an 8 mm command lead; the contact
   force was not measured against the 150 N limit the engine reports.
 - `PAD_PAST_SHANK` (grip point to block face at the touch) was measured with the pixel_pick stall
