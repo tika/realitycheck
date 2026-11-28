@@ -1,0 +1,26 @@
+{
+ "instruction": "Centre the washer over the M24 bore, then insert the M24 bolt through it.",
+ "goals": [
+  [
+   "washer_m33",
+   "bore_m24",
+   "",
+   ""
+  ],
+  [
+   "bolt_m24x70",
+   "bore_m24",
+   "",
+   "washer_m33"
+  ]
+ ],
+ "ordered": true,
+ "joint_pos": [
+  -2.9320279878138145,
+  -1.2789594204432009,
+  -2.0761594414730618,
+  -1.3655259247614349,
+  1.5704740055981032,
+  0.615173306957949
+ ]
+}
