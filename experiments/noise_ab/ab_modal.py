@@ -1,6 +1,6 @@
 """Fair A/B of the Noise/Dust output-perturbation estimator against exact gradients.
 
-Same data, same features, same held-out episodes, same model (a 7 x 55 linear readout), same optimiser
+Same data, same features, same held-out episodes, same model (a 7 x 51 linear readout), same optimiser
 settings and number of updates as experiments/noise/train.py on jooncodex/astra-grasp-demo (9bffbcf).
 Only the way the gradient is obtained changes:
 
@@ -10,8 +10,10 @@ Only the way the gradient is obtained changes:
     ridge        the closed-form least-squares solution (the best a linear readout can do on this loss)
     zero         predict no motion (his "baseline")
 
-Five seeds each (the seed changes the batch order and the perturbations; the held-out split is fixed
-to seed 0, his default, so every arm is scored on the same episodes).
+Five seeds each. A seed fixes the batch order, which is the same for every arm; perturbations come from
+a separate stream. The held-out split is fixed to seed 0, his default, so every arm is scored on the
+same episodes. Scores are also given on moving frames only, and against simple baselines (no motion,
+hold the current gripper opening), so that a dataset full of still frames cannot hide or fake a gain.
 
     modal run ab_modal.py
 """
@@ -42,6 +44,9 @@ def compare(seeds: int = 5) -> dict:
     import sys
     import time
 
+    if seeds < 1:
+        raise ValueError("seeds must be at least 1")
+
     import numpy as np
     from huggingface_hub import snapshot_download
 
@@ -63,18 +68,29 @@ def compare(seeds: int = 5) -> dict:
     test = np.isin(episode, held)
     mean = x[~test].mean(0)
     scale = x[~test].std(0).clip(min=0.03)
+    opening_now = x[:, 48].copy()          # feature 48 is the current gripper opening, before scaling
     x = np.clip((x - mean) / scale, -5, 5)
     xtrain, ytrain, xtest, ytest = x[~test], y[~test], x[test], y[test]
+    # A held-out frame is "moving" when the demonstrated arm step is over 5% of the largest allowed step.
+    moving = np.abs(ytest[:, :6]).max(axis=1) > 0.05
+
+    def score(weight: np.ndarray, bias: np.ndarray) -> dict:
+        from rc_sdk.contract import MAX_JOINT_DELTA
+        pred = xtest @ weight.T + bias
+        arm = np.abs(np.clip(pred[:, :6], -1, 1) - ytest[:, :6]) * MAX_JOINT_DELTA
+        return {**his.errors(xtest, ytest, weight, bias),
+                "joint_mae_rad_moving": float(arm[moving].mean()), "joint_mae_rad_still": float(arm[~moving].mean())}
 
     def fit(method: str, seed: int, draws: int = 16, sigma: float = 0.08) -> tuple[dict, float]:
-        rng = np.random.default_rng(1000 + seed)
+        order_rng = np.random.default_rng(1000 + seed)     # batch order: identical for every arm
+        rng = np.random.default_rng(2000 + seed)           # perturbations only
         weight = np.zeros((7, WIDTH), dtype=np.float32)
         bias = np.zeros(7, dtype=np.float32)
         moments = [np.zeros((7, WIDTH + 1), dtype=np.float32) for _ in range(2)]
         updates = 0
         started = time.perf_counter()
         for _ in range(8):
-            order = rng.permutation(len(xtrain))
+            order = order_rng.permutation(len(xtrain))
             for start in range(0, len(order), 256):
                 batch = order[start:start + 256]
                 inputs, targets = xtrain[batch], ytrain[batch]
@@ -101,7 +117,7 @@ def compare(seeds: int = 5) -> dict:
                 weight -= change[:, :-1]
                 bias -= change[:, -1]
         seconds = time.perf_counter() - started
-        return {**his.errors(xtest, ytest, weight, bias), "updates": updates,
+        return {**score(weight, bias), "updates": updates,
                 "train_mse": float(np.square(xtrain @ weight.T + bias - ytrain).mean())}, seconds
 
     arms = {"dust-16": ("dust", 16), "dust-64": ("dust", 64), "dust-256": ("dust", 256), "exact": ("exact", 0)}
@@ -111,10 +127,13 @@ def compare(seeds: int = 5) -> dict:
     for name, (method, draws) in arms.items():
         runs = [fit(method, seed, draws) for seed in range(seeds)]
         joint = [r["joint_mae_rad"] for r, _ in runs]
+        moved = [r["joint_mae_rad_moving"] for r, _ in runs]
         grip = [r["gripper_mae"] for r, _ in runs]
         report["arms"][name] = {
             "joint_mae_rad": {"mean": float(np.mean(joint)), "min": float(np.min(joint)), "max": float(np.max(joint))},
             "gripper_mae": {"mean": float(np.mean(grip)), "min": float(np.min(grip)), "max": float(np.max(grip))},
+            "joint_mae_rad_moving": {"mean": float(np.mean(moved)), "min": float(np.min(moved)), "max": float(np.max(moved))},
+            "joint_mae_rad_still": float(np.mean([r["joint_mae_rad_still"] for r, _ in runs])),
             "train_mse_mean": float(np.mean([r["train_mse"] for r, _ in runs])),
             "seconds_mean": float(np.mean([s for _, s in runs])), "updates": runs[0][0]["updates"],
         }
@@ -125,10 +144,13 @@ def compare(seeds: int = 5) -> dict:
     design = np.column_stack((xtrain, np.ones(len(xtrain), dtype=np.float32))).astype(np.float64)
     solution = np.linalg.solve(design.T @ design + 1e-3 * np.eye(design.shape[1]), design.T @ ytrain.astype(np.float64))
     weight, bias = solution[:-1].T.astype(np.float32), solution[-1].astype(np.float32)
-    report["arms"]["ridge"] = {**his.errors(xtest, ytest, weight, bias),
+    ridge_seconds = time.perf_counter() - started
+    report["arms"]["ridge"] = {**score(weight, bias),
                                "train_mse_mean": float(np.square(xtrain @ weight.T + bias - ytrain).mean()),
-                               "seconds_mean": time.perf_counter() - started, "updates": 1}
-    zero = his.errors(xtest, ytest, np.zeros((7, WIDTH), np.float32), np.zeros(7, np.float32))
+                               "seconds_mean": ridge_seconds, "updates": 1}
+    zero = score(np.zeros((7, WIDTH), np.float32), np.zeros(7, np.float32))
+    report["moving_heldout_frames"] = int(moving.sum())
+    report["gripper_mae_hold_current_opening"] = float(np.abs(np.clip(opening_now[test], 0, 1) - ytest[:, 6]).mean())
     report["arms"]["zero"] = {**zero, "train_mse_mean": float(np.square(ytrain).mean()), "seconds_mean": 0.0, "updates": 0}
     # How good is the estimate itself? Cosine between the Dust estimate and the exact gradient at the start.
     rng = np.random.default_rng(7)
@@ -147,6 +169,7 @@ def compare(seeds: int = 5) -> dict:
             values.append(float((estimate * exact).sum() / (np.linalg.norm(estimate) * np.linalg.norm(exact))))
         cosines[f"draws-{draws}"] = float(np.mean(values))
     report["output_gradient_cosine_to_exact"] = cosines
+    report["model"] = f"linear readout 7 x {WIDTH}"
     Path("/vol/report.json").write_text(json.dumps(report, indent=2) + "\n")
     volume.commit()
     return report
