@@ -1,0 +1,38 @@
+('stack_24', 904, False, 2.1, 448, "demo stack_24/7 ['lying', 'standing', 'regrasp', 'regrasp', 'regrasp', 'regrasp']; key [('washer_m33', 'lying'), ('bolt_m24x70', 'standing')]; last timeout; end {'washer': ('lying', [0.682, -0.039, 0.117]), 'small_bolt': ('standing', [0.652, -0.302, 0.042])}")
+('stack_24', 905, False, 2.1, 597, "demo stack_24/7 ['lying', 'standing', 'regrasp', 'regrasp', 'regrasp', 'regrasp']; key [('washer_m33', 'lying'), ('bolt_m24x70', 'standing')]; last timeout; end {'washer': ('lying', [0.66, 0.021, 0.117]), 'small_bolt': ('lying', [0.721, -0.112, 0.01])}")
+('stack_24', 906, False, 2.1, 912, "demo stack_24/7 ['lying', 'standing', 'regrasp', 'regrasp', 'regrasp', 'regrasp']; key [('washer_m33', 'lying'), ('bolt_m24x70', 'standing')]; last timeout; end {'washer': ('lying', [0.638, 0.036, 0.117]), 'small_bolt': ('lying', [0.765, -0.34, 0.01])}")
+('stack_24', 907, False, 2.1, 400, "demo stack_24/2 ['lying', 'lying']; key [('washer_m33', 'lying'), ('bolt_m24x70', 'lying')]; last timeout; end {'washer': ('lying', [0.692, 0.045, 0.117]), 'small_bolt': ('lying', [0.627, -0.522, 0.012])}")
+('stack_24', 908, False, 2.1, 592, "demo stack_24/7 ['lying', 'standing', 'regrasp', 'regrasp', 'regrasp', 'regrasp']; key [('washer_m33', 'lying'), ('bolt_m24x70', 'standing')]; last timeout; end {'washer': ('lying', [0.668, -0.021, 0.117]), 'small_bolt': ('lying', [0.61, -0.164, 0.007])}")
+('stack_24', 909, False, 7.5, 462, "demo stack_24/9 ['lying', 'lying']; key [('washer_m33', 'lying'), ('bolt_m24x70', 'lying')]; last timeout; end {'washer': ('lying', [0.684, -0.026, 0.117]), 'small_bolt': ('lying', [0.628, -0.515, 0.012])}")
+('stack_24', 910, False, 2.1, 551, "demo stack_24/7 ['lying', 'standing', 'regrasp', 'regrasp', 'regrasp', 'regrasp']; key [('washer_m33', 'lying'), ('bolt_m24x70', 'standing')]; last timeout; end {'washer': ('lying', [0.639, 0.043, 0.117]), 'small_bolt': ('leaning', [0.547, -0.113, 0.038])}")
+('stack_24', 911, False, 2.1, 722, "demo stack_24/7 ['lying', 'standing', 'regrasp', 'regrasp', 'regrasp', 'regrasp']; key [('washer_m33', 'lying'), ('bolt_m24x70', 'standing')]; last timeout; end {'washer': ('lying', [0.644, 0.014, 0.117]), 'small_bolt': ('lying', [0.686, -0.512, 0.01])}")
+('stack_30', 904, False, 7.5, 1200, "demo stack_30/5 ['lying', 'standing', 'regrasp', 'regrasp', 'regrasp', 'regrasp', 'regrasp', 'regrasp']; key [('washer_m33', 'lying'), ('bolt_m30x100', 'standing')]; last reached; end {'washer': ('lying', [0.523, -0.017, 0.117]), 'small_bolt': ('lying', [0.718, -0.308, 0.02])}")
+('stack_30', 905, False, 2.1, 562, "demo stack_30/0 ['lying', 'standing', 'regrasp']; key [('washer_m33', 'lying'), ('bolt_m30x100', 'standing')]; last timeout; end {'washer': ('lying', [0.517, -0.009, 0.117]), 'small_bolt': ('lying', [0.732, -0.11, 0.02])}")
+('stack_30', 906, False, 7.5, 902, "demo stack_30/18 ['lying', 'standing', 'regrasp', 'regrasp', 'regrasp', 'regrasp', 'regrasp', 'regrasp']; key [('washer_m33', 'lying'), ('bolt_m30x100', 'standing')]; last timeout; end {'washer': ('lying', [0.476, 0.043, 0.117]), 'small_bolt': ('lying', [0.756, -0.365, 0.017])}")
+('stack_30', 907, False, 2.1, 436, "demo stack_24/9 ['lying', 'lying']; key [('washer_m33', 'lying'), ('bolt_m30x100', 'lying')]; last timeout; end {'washer': ('lying', [0.545, 0.026, 0.117]), 'small_bolt': ('lying', [0.626, -0.526, 0.018])}")
+('stack_30', 908, False, 2.1, 660, "demo stack_30/18 ['lying', 'standing', 'regrasp', 'regrasp', 'regrasp', 'regrasp', 'regrasp', 'regrasp']; key [('washer_m33', 'lying'), ('bolt_m30x100', 'standing')]; last timeout; end {'washer': ('lying', [0.507, 0.012, 0.117]), 'small_bolt': ('lying', [0.617, -0.191, 0.02])}")
+('stack_30', 909, False, 2.0, 476, "demo stack_30/9 ['lying', 'lying']; key [('washer_m33', 'lying'), ('bolt_m30x100', 'lying')]; last timeout; end {'washer': ('lying', [0.55, -0.01, 0.117]), 'small_bolt': ('lying', [0.624, -0.517, 0.018])}")
+('stack_30', 910, False, 7.5, 671, "demo stack_30/18 ['lying', 'standing', 'regrasp', 'regrasp', 'regrasp', 'regrasp', 'regrasp', 'regrasp']; key [('washer_m33', 'lying'), ('bolt_m30x100', 'standing')]; last timeout; end {'washer': ('lying', [0.478, 0.032, 0.117]), 'small_bolt': ('lying', [0.613, -0.119, 0.02])}")
+('stack_30', 911, False, 2.1, 642, "demo stack_30/0 ['lying', 'standing', 'regrasp']; key [('washer_m33', 'lying'), ('bolt_m30x100', 'standing')]; last timeout; end {'washer': ('lying', [0.499, 0.003, 0.117]), 'small_bolt': ('lying', [0.702, -0.502, 0.02])}")
+('ring_24', 904, True, 101.5, 157, "demo ring_24/8 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.617, -0.308, 0.017])}")
+('ring_24', 905, True, 89.5, 163, "demo ring_24/1 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.62, -0.493, 0.017])}")
+('ring_24', 906, True, 102.5, 179, "demo ring_24/6 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.638, -0.326, 0.017])}")
+('ring_24', 907, True, 87.5, 185, "demo ring_24/17 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.606, -0.516, 0.018])}")
+('ring_24', 908, True, 99.3, 163, "demo ring_30/2 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.624, -0.307, 0.017])}")
+('ring_24', 909, True, 103.1, 171, "demo ring_24/15 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.609, -0.508, 0.017])}")
+('ring_24', 910, True, 95.0, 176, "demo ring_24/0 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.616, -0.304, 0.017])}")
+('ring_24', 911, True, 96.8, 171, "demo ring_24/5 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.6, -0.51, 0.017])}")
+('ring_30', 904, True, 75.1, 157, "demo ring_24/8 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.619, -0.306, 0.021])}")
+('ring_30', 905, True, 100.7, 177, "demo ring_24/1 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.62, -0.492, 0.021])}")
+('ring_30', 906, True, 91.6, 179, "demo ring_24/6 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.638, -0.326, 0.021])}")
+('ring_30', 907, True, 92.7, 198, "demo ring_24/17 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.61, -0.517, 0.021])}")
+('ring_30', 908, True, 92.7, 166, "demo ring_30/2 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.626, -0.307, 0.021])}")
+('ring_30', 909, True, 87.6, 177, "demo ring_24/15 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.608, -0.507, 0.021])}")
+('ring_30', 910, True, 102.7, 176, "demo ring_24/0 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.616, -0.304, 0.021])}")
+('ring_30', 911, True, 76.4, 178, "demo ring_24/5 ['lying']; key [('washer_m33', 'lying')]; last reached; end {'washer': ('lying', [0.604, -0.511, 0.021])}")
+
+SUMMARY
+  stack_24   0/8  mean 2.8
+  stack_30   0/8  mean 4.1
+  ring_24    8/8  mean 96.9
+  ring_30    8/8  mean 89.9
