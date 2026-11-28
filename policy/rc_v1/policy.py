@@ -111,7 +111,9 @@ BOLT_RELOOK_IDS = ("bolt_m16x50",)
 # orientation (rest pose, head direction) is cross-checked with the calibrated right camera's classical fit
 # (taken from the look pose, the arm out of its view): when they disagree the side camera wins, the wrist
 # keeps the position. RC_SURVEY=0 turns the whole layer off (the plain d1677d1 behaviour).
-SURVEY = os.environ.get("RC_SURVEY", "1") == "1"
+# Off by default on cand-0054n: on top of the pose rule it lost points where it was gated on (dfb3bb4 tree,
+# practice 0:8: bore 43.23 -> 41.71, pocket 71.33 -> 65.50 (~+130 steps per success), pair/stand/ring unchanged).
+SURVEY = os.environ.get("RC_SURVEY", "0") == "1"
 SURVEY_TILT_OBLIQUE = np.radians(24)   # extra tilt when the side camera cannot see the bolt
 # The layer (survey, seat survey, align, verify) is gated by task family on measured points (d1677d1 vs the layer,
 # Modal L40S, public 900:940, practice 0:8, eval-profile 0:20): on where it gains (bore, stand, pocket, pair and the
