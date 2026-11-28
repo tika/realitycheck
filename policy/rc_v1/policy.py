@@ -24,6 +24,7 @@ except ImportError:  # pragma: no cover
     Policy = object
 
 from . import bolt_strategies as bs
+from . import hidden_ring as hr
 from . import hidden_stack as hk
 from . import hidden_stand as hs
 from . import insert_plan as ip
@@ -57,8 +58,9 @@ def supported(goal: dict) -> bool:
         return False
     if goal.get("pose") == "standing":   # a bolt standing on its head in the tray (hidden_stand)
         return goal["shape"] == "bolt" and goal["seat"] == "tray"
-    if goal.get("on"):                   # a bolt through the washer on its bore (hidden_stack)
-        return goal["shape"] == "bolt" and goal["on"] == "washer" and goal["seat"] == "hole"
+    if goal.get("on"):                   # bolt through the washer on its bore (hidden_stack), or
+        return ((goal["shape"] == "bolt" and goal["on"] == "washer" and goal["seat"] == "hole")
+                or (goal["shape"] == "washer" and goal["on"] == "bolt"))   # washer round a standing bolt (hidden_ring)
     return (goal["seat"] == "tray" or (goal["seat"] == "pocket" and goal["shape"] == "nut")
             or (goal["seat"] == "hole" and goal["shape"] in ("bolt", "washer")))
 
@@ -225,6 +227,29 @@ class NataliePolicyV1(Policy):
                 self._next_goal(st)
                 return self._hold()
             st.mover.after_lift = bs.holding
+            if goal["shape"] == "washer" and goal.get("on") == "bolt":
+                # Washer around a standing bolt (hidden_ring): find the bolt it goes on, then one whole plan.
+                bolt_goal = {"shape": "bolt", "size": None, "size_mm": goal.get("on_mm"), "near": None}
+                bolt = self._choose(bolt_goal, views, cams, st.fixture)
+                try:
+                    if bolt is None:
+                        raise ValueError("standing bolt not found")
+                    if bolt.head_px is not None:
+                        try:
+                            bolt = bs.with_pose(bolt, bs.classify_bolt_pose(bolt.camera, bolt.head_px, bolt.tip_px,
+                                                                            bolt.part_id, st.fixture))
+                        except ValueError:
+                            pass
+                    bolt.pose = bs.STANDING  # the task stands it on its head; the plan checks the drawing
+                    stages = hr.plan_washer_on_bolt(self.kin, q, st.target, bolt, st.fixture)
+                except (ValueError, KeyError, TypeError) as exc:
+                    st.notes.append(f"goal {st.gi}: ring plan declined ({exc}), skipping")
+                    self._next_goal(st)
+                    return self._hold()
+                st.mover.load(stages)
+                st.notes.append(f"goal {st.gi}: washer onto standing {bolt.part_id} plan")
+                st.phase = "place"
+                return self._act(st, obs)
             if goal["shape"] == "bolt" and (goal.get("pose") == "standing" or goal.get("on") == "washer"):
                 # Hidden patterns as whole plans: stand the bolt on its head in the tray, or put it through
                 # the washer already lying on its bore (ported from tikadevin's privileged experts).

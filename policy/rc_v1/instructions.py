@@ -49,13 +49,15 @@ def parse_goals(text: str) -> list[dict]:
         size = "small" if SMALL_RE.search(window) else "large" if LARGE_RE.search(window) else None
         near = next((w for s, e, w in near_spans if prev <= s < nxt + 40 and s > pos - 40), None)
         clause = masked[pos:nxt]
-        on = None
+        on, on_mm = None, None
         m = STACK_RE.search(clause)
         if m:  # "washer around the standing bolt": the base is the next PART named before any seat word
             rest = masked[pos + m.end():]
             pm, sm = PART_RE.search(rest), SEAT_RE.search(rest)
             if pm and (sm is None or pm.start() < sm.start()):
                 on = _shape(pm.group(1))
+                mb_on = SIZE_BEFORE_RE.search(rest[:pm.start()])
+                on_mm = int(mb_on.group(1)) if mb_on else None
         seat = {"tray": "tray", "hole": "hole", "bore": "hole", "hex pocket": "pocket", "pocket": "pocket"}.get(seat_word)
         mb = SIZE_BEFORE_RE.search(masked[max(prev, pos - 16):pos])
         ma = SIZE_AFTER_RE.search(masked[pos:pos + 24])
@@ -65,7 +67,7 @@ def parse_goals(text: str) -> list[dict]:
                       "seat_mm": int(ms.group(1)) if ms else None,
                       # "standing" describes this part unless it is stacked on another (then it is the base's)
                       "pose": "standing" if (STAND_RE.search(clause) and on is None) else None,
-                      "on": on, "ordered": ordered})
+                      "on": on, "on_mm": on_mm, "ordered": ordered})
     # "...the washer over the M24 bore, then insert the bolt through it": the bolt goes into the same bore,
     # resting on the washer (the engine's {part, seat: <hole>, on: <washer>} goal).
     for i, g in enumerate(goals):
