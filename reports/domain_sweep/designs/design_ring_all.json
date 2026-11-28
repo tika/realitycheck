@@ -1,0 +1,7395 @@
+{
+ "n": 54,
+ "seed": "v1 ring + design_ring",
+ "eval_profile": {
+  "profile": "eval",
+  "light": {
+   "azimuth_deg": 35,
+   "elevation_deg": [
+    55,
+    78
+   ],
+   "intensity": [
+    0.85,
+    1.15
+   ],
+   "kelvin": [
+    4800,
+    6800
+   ],
+   "ambient": [
+    0.9,
+    1.1
+   ]
+  },
+  "table_tint": 0.06,
+  "fixture_shade": 0.06,
+  "part_shade": 0.04,
+  "camera_jitter": {
+   "pos_m": 0.05,
+   "rot_deg": 3.0
+  },
+  "sky_rotation": true,
+  "rooms": [
+   "workshop",
+   "office",
+   "industrial_bay",
+   "real_cell"
+  ],
+  "fixture_pose": {
+   "xy_m": 0.06,
+   "yaw_deg": 35
+  },
+  "clutter": {
+   "max": 4,
+   "touching": true
+  },
+  "notes": "domain_sweep: caps; tools/domain_sweep_engine.py overrides fixture pose, camera, light, clutter per seed"
+ },
+ "episodes": [
+  {
+   "idx": 3,
+   "seed": 20003,
+   "task_id": "ds_0003",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "right_edge",
+   "fix_xy": "edge",
+   "fix_yaw": "wide",
+   "clutter": 0,
+   "touching": true,
+   "camera": "mid",
+   "light": "public",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M30 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     0.0458,
+     0.0271,
+     26.1
+    ],
+    "clutter": 0,
+    "touching": true,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0003",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M30 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.686,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.52,
+        -0.08
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.75,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 9,
+   "seed": 20009,
+   "task_id": "ds_0009",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "nominal",
+   "fix_xy": "edge",
+   "fix_yaw": "public",
+   "clutter": 0,
+   "touching": true,
+   "camera": "public",
+   "light": "public",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M24 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     0.017,
+     -0.0481,
+     -9.35
+    ],
+    "clutter": 0,
+    "touching": true,
+    "camera": [
+     0.015,
+     1.5
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0009",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M24 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.95,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.45,
+        -0.18
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 31,
+   "seed": 20031,
+   "task_id": "ds_0031",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "corner_far",
+   "fix_xy": "centre",
+   "fix_yaw": "wide",
+   "clutter": 1,
+   "touching": false,
+   "camera": "public",
+   "light": "public",
+   "phrasing": "paraphrase",
+   "instruction": "Move the ring onto the shorter standing bolt.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.0026,
+     0.0007,
+     25.54
+    ],
+    "clutter": 1,
+    "touching": false,
+    "camera": [
+     0.015,
+     1.5
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0031",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Move the ring onto the shorter standing bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.9379,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.88,
+        -0.16
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 45,
+   "seed": 20045,
+   "task_id": "ds_0045",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "fixture_front",
+   "fix_xy": "edge",
+   "fix_yaw": "wide",
+   "clutter": 0,
+   "touching": false,
+   "camera": "mid",
+   "light": "wide",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M30 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     -0.0469,
+     -0.0264,
+     -30.31
+    ],
+    "clutter": 0,
+    "touching": false,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0045",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M30 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.834,
+        0.15
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.5,
+        -0.3
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.75,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 79,
+   "seed": 20079,
+   "task_id": "ds_0079",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "corner_far",
+   "fix_xy": "centre",
+   "fix_yaw": "small",
+   "clutter": 1,
+   "touching": false,
+   "camera": "cap",
+   "light": "public",
+   "phrasing": "paraphrase",
+   "instruction": "Please put the flat washer around the standing fastener.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     -0.0008,
+     -0.0094,
+     0.67
+    ],
+    "clutter": 1,
+    "touching": false,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0079",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Please put the flat washer around the standing fastener.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.9379,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.67,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 86,
+   "seed": 20086,
+   "task_id": "ds_0086",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "corner_far",
+   "fix_xy": "mid",
+   "fix_yaw": "wide",
+   "clutter": 0,
+   "touching": false,
+   "camera": "cap",
+   "light": "wide",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M24 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     0.0235,
+     0.0237,
+     27.32
+    ],
+    "clutter": 0,
+    "touching": false,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0086",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M24 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.9379,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.55,
+        -0.4
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.95,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 92,
+   "seed": 20092,
+   "task_id": "ds_0092",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "corner_far",
+   "fix_xy": "centre",
+   "fix_yaw": "small",
+   "clutter": 0,
+   "touching": false,
+   "camera": "mid",
+   "light": "public",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M30 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     -0.0051,
+     -0.001,
+     0.89
+    ],
+    "clutter": 0,
+    "touching": false,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0092",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M30 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.9379,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.67,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.8,
+        -0.05
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 102,
+   "seed": 20102,
+   "task_id": "ds_0102",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "near_robot",
+   "fix_xy": "mid",
+   "fix_yaw": "public",
+   "clutter": 3,
+   "touching": true,
+   "camera": "cap",
+   "light": "public",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M30 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     -0.0194,
+     0.0281,
+     -10.46
+    ],
+    "clutter": 3,
+    "touching": true,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0102",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M30 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.416,
+        -0.159
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.6,
+        -0.25
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.88,
+        -0.16
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 135,
+   "seed": 20135,
+   "task_id": "ds_0135",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "near_fixture",
+   "fix_xy": "mid",
+   "fix_yaw": "wide",
+   "clutter": 3,
+   "touching": false,
+   "camera": "cap",
+   "light": "public",
+   "phrasing": "paraphrase",
+   "instruction": "Put the washer on the bolt.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     -0.0015,
+     -0.0255,
+     25.0
+    ],
+    "clutter": 3,
+    "touching": false,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0135",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Put the washer on the bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.666,
+        -0.034
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.88,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.67,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 150,
+   "seed": 20150,
+   "task_id": "ds_0150",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "far_front",
+   "fix_xy": "centre",
+   "fix_yaw": "small",
+   "clutter": 4,
+   "touching": false,
+   "camera": "mid",
+   "light": "public",
+   "phrasing": "paraphrase",
+   "instruction": "Thread the spacer down onto the upright bolt.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.0027,
+     -0.0021,
+     3.34
+    ],
+    "clutter": 4,
+    "touching": false,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0150",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Thread the spacer down onto the upright bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        1.0,
+        -0.149
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.45,
+        -0.18
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.55,
+        -0.4
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 157,
+   "seed": 20157,
+   "task_id": "ds_0157",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "near_fixture",
+   "fix_xy": "centre",
+   "fix_yaw": "small",
+   "clutter": 0,
+   "touching": false,
+   "camera": "public",
+   "light": "wide",
+   "phrasing": "paraphrase",
+   "instruction": "Please put the flat washer around the standing fastener.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.0,
+     -0.0001,
+     -4.21
+    ],
+    "clutter": 0,
+    "touching": false,
+    "camera": [
+     0.015,
+     1.5
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0157",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Please put the flat washer around the standing fastener.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.666,
+        -0.034
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.5,
+        -0.3
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 164,
+   "seed": 20164,
+   "task_id": "ds_0164",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "corner_near",
+   "fix_xy": "edge",
+   "fix_yaw": "wide",
+   "clutter": 4,
+   "touching": true,
+   "camera": "cap",
+   "light": "wide",
+   "phrasing": "paraphrase",
+   "instruction": "Fit the ring over the vertical bolt nearest the tray.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     -0.0511,
+     -0.0259,
+     22.4
+    ],
+    "clutter": 4,
+    "touching": true,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0164",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Fit the ring over the vertical bolt nearest the tray.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.416,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.88,
+        -0.16
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.6,
+        -0.25
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 175,
+   "seed": 20175,
+   "task_id": "ds_0175",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "near_robot",
+   "fix_xy": "mid",
+   "fix_yaw": "public",
+   "clutter": 4,
+   "touching": true,
+   "camera": "cap",
+   "light": "wide",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M24 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     -0.0078,
+     -0.0198,
+     -14.94
+    ],
+    "clutter": 4,
+    "touching": true,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0175",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M24 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.416,
+        -0.159
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.8,
+        -0.05
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 176,
+   "seed": 20176,
+   "task_id": "ds_0176",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "corner_near",
+   "fix_xy": "edge",
+   "fix_yaw": "small",
+   "clutter": 0,
+   "touching": true,
+   "camera": "mid",
+   "light": "public",
+   "phrasing": "paraphrase",
+   "instruction": "Center the washer over the standing bolt and let it slide down the shaft.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.023,
+     -0.0477,
+     -0.95
+    ],
+    "clutter": 0,
+    "touching": true,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0176",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Center the washer over the standing bolt and let it slide down the shaft.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.416,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.75,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.6,
+        -0.25
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 181,
+   "seed": 20181,
+   "task_id": "ds_0181",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "fixture_front",
+   "fix_xy": "mid",
+   "fix_yaw": "wide",
+   "clutter": 3,
+   "touching": false,
+   "camera": "public",
+   "light": "wide",
+   "phrasing": "paraphrase",
+   "instruction": "Center the washer over the standing bolt and let it slide down the shaft.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.0109,
+     -0.0323,
+     -29.89
+    ],
+    "clutter": 3,
+    "touching": false,
+    "camera": [
+     0.015,
+     1.5
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0181",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Center the washer over the standing bolt and let it slide down the shaft.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.834,
+        0.15
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.67,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.88,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 192,
+   "seed": 20192,
+   "task_id": "ds_0192",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "nominal",
+   "fix_xy": "mid",
+   "fix_yaw": "small",
+   "clutter": 1,
+   "touching": true,
+   "camera": "cap",
+   "light": "wide",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M30 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     -0.0007,
+     0.0338,
+     4.62
+    ],
+    "clutter": 1,
+    "touching": true,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0192",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M30 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.45,
+        -0.18
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.88,
+        -0.16
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 197,
+   "seed": 20197,
+   "task_id": "ds_0197",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "right_edge",
+   "fix_xy": "centre",
+   "fix_yaw": "public",
+   "clutter": 3,
+   "touching": false,
+   "camera": "cap",
+   "light": "wide",
+   "phrasing": "paraphrase",
+   "instruction": "Move the ring onto the shorter standing bolt.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.0092,
+     0.001,
+     8.46
+    ],
+    "clutter": 3,
+    "touching": false,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0197",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Move the ring onto the shorter standing bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.686,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.88,
+        -0.16
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 227,
+   "seed": 20227,
+   "task_id": "ds_0227",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "far_front",
+   "fix_xy": "centre",
+   "fix_yaw": "small",
+   "clutter": 1,
+   "touching": true,
+   "camera": "public",
+   "light": "wide",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M24 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     -0.0012,
+     -0.0035,
+     1.36
+    ],
+    "clutter": 1,
+    "touching": true,
+    "camera": [
+     0.015,
+     1.5
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0227",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M24 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        1.0,
+        -0.149
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.5,
+        -0.3
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 229,
+   "seed": 20229,
+   "task_id": "ds_0229",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "nominal",
+   "fix_xy": "centre",
+   "fix_yaw": "small",
+   "clutter": 4,
+   "touching": true,
+   "camera": "mid",
+   "light": "public",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M30 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     0.0091,
+     -0.0001,
+     -2.42
+    ],
+    "clutter": 4,
+    "touching": true,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0229",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M30 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.45,
+        -0.18
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.8,
+        -0.05
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 237,
+   "seed": 20237,
+   "task_id": "ds_0237",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "right_edge",
+   "fix_xy": "edge",
+   "fix_yaw": "small",
+   "clutter": 4,
+   "touching": false,
+   "camera": "mid",
+   "light": "public",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M24 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     0.0461,
+     0.0231,
+     2.04
+    ],
+    "clutter": 4,
+    "touching": false,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0237",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M24 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.686,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.55,
+        -0.4
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.95,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 238,
+   "seed": 20238,
+   "task_id": "ds_0238",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "right_edge",
+   "fix_xy": "edge",
+   "fix_yaw": "small",
+   "clutter": 0,
+   "touching": false,
+   "camera": "mid",
+   "light": "wide",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M24 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     -0.0497,
+     -0.0457,
+     -0.13
+    ],
+    "clutter": 0,
+    "touching": false,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0238",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M24 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.686,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.95,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.8,
+        -0.05
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 242,
+   "seed": 20242,
+   "task_id": "ds_0242",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "corner_far",
+   "fix_xy": "edge",
+   "fix_yaw": "wide",
+   "clutter": 1,
+   "touching": true,
+   "camera": "mid",
+   "light": "public",
+   "phrasing": "paraphrase",
+   "instruction": "Center the washer over the standing bolt and let it slide down the shaft.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.0573,
+     0.056,
+     29.46
+    ],
+    "clutter": 1,
+    "touching": true,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0242",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Center the washer over the standing bolt and let it slide down the shaft.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.9379,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.45,
+        -0.18
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.95,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 258,
+   "seed": 20258,
+   "task_id": "ds_0258",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "nominal",
+   "fix_xy": "mid",
+   "fix_yaw": "wide",
+   "clutter": 2,
+   "touching": false,
+   "camera": "public",
+   "light": "wide",
+   "phrasing": "paraphrase",
+   "instruction": "Position the washer around the larger standing bolt.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.0102,
+     -0.0311,
+     27.81
+    ],
+    "clutter": 2,
+    "touching": false,
+    "camera": [
+     0.015,
+     1.5
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0258",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Position the washer around the larger standing bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.95,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.6,
+        -0.25
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 268,
+   "seed": 20268,
+   "task_id": "ds_0268",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "near_fixture",
+   "fix_xy": "centre",
+   "fix_yaw": "public",
+   "clutter": 0,
+   "touching": true,
+   "camera": "cap",
+   "light": "public",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M24 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     0.0013,
+     0.0044,
+     8.14
+    ],
+    "clutter": 0,
+    "touching": true,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0268",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M24 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.666,
+        -0.034
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.88,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.75,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 282,
+   "seed": 20282,
+   "task_id": "ds_0282",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "far_front",
+   "fix_xy": "edge",
+   "fix_yaw": "small",
+   "clutter": 3,
+   "touching": true,
+   "camera": "cap",
+   "light": "public",
+   "phrasing": "paraphrase",
+   "instruction": "Put the washer on the bolt.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     -0.0302,
+     0.0581,
+     -3.24
+    ],
+    "clutter": 3,
+    "touching": true,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0282",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Put the washer on the bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        1.0,
+        -0.149
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.6,
+        -0.25
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.95,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 290,
+   "seed": 20290,
+   "task_id": "ds_0290",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "near_robot",
+   "fix_xy": "centre",
+   "fix_yaw": "wide",
+   "clutter": 4,
+   "touching": true,
+   "camera": "mid",
+   "light": "wide",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M24 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     -0.0014,
+     0.0002,
+     -26.75
+    ],
+    "clutter": 4,
+    "touching": true,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0290",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M24 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.416,
+        -0.159
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.95,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.55,
+        -0.4
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 295,
+   "seed": 20295,
+   "task_id": "ds_0295",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "nominal",
+   "fix_xy": "mid",
+   "fix_yaw": "wide",
+   "clutter": 2,
+   "touching": false,
+   "camera": "mid",
+   "light": "public",
+   "phrasing": "paraphrase",
+   "instruction": "Fit the ring over the vertical bolt nearest the tray.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     -0.022,
+     -0.0165,
+     24.27
+    ],
+    "clutter": 2,
+    "touching": false,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0295",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Fit the ring over the vertical bolt nearest the tray.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.88,
+        -0.16
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.5,
+        -0.3
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 325,
+   "seed": 20325,
+   "task_id": "ds_0325",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "right_edge",
+   "fix_xy": "edge",
+   "fix_yaw": "public",
+   "clutter": 1,
+   "touching": true,
+   "camera": "mid",
+   "light": "public",
+   "phrasing": "paraphrase",
+   "instruction": "Please put the flat washer around the standing fastener.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.0007,
+     0.0473,
+     -14.11
+    ],
+    "clutter": 1,
+    "touching": true,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0325",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Please put the flat washer around the standing fastener.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.686,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.5,
+        -0.3
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.75,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 349,
+   "seed": 20349,
+   "task_id": "ds_0349",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "far_front",
+   "fix_xy": "centre",
+   "fix_yaw": "public",
+   "clutter": 0,
+   "touching": false,
+   "camera": "mid",
+   "light": "wide",
+   "phrasing": "paraphrase",
+   "instruction": "Move the ring onto the shorter standing bolt.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.0084,
+     -0.0041,
+     10.6
+    ],
+    "clutter": 0,
+    "touching": false,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0349",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Move the ring onto the shorter standing bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        1.0,
+        -0.149
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.45,
+        -0.18
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.75,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 358,
+   "seed": 20358,
+   "task_id": "ds_0358",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "near_robot",
+   "fix_xy": "centre",
+   "fix_yaw": "wide",
+   "clutter": 4,
+   "touching": true,
+   "camera": "cap",
+   "light": "wide",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M24 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     -0.0052,
+     -0.004,
+     28.13
+    ],
+    "clutter": 4,
+    "touching": true,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "ds_0358",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M24 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.416,
+        -0.159
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.95,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 0,
+   "seed": 30000,
+   "task_id": "dr_0000",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "near_robot",
+   "fix_xy": "centre",
+   "fix_yaw": "wide",
+   "clutter": 4,
+   "touching": false,
+   "camera": "cap",
+   "light": "wide",
+   "phrasing": "paraphrase",
+   "instruction": "Fit the ring over the vertical bolt nearest the tray.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.0037,
+     -0.0071,
+     -22.9
+    ],
+    "clutter": 4,
+    "touching": false,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0000",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Fit the ring over the vertical bolt nearest the tray.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.416,
+        -0.159
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.55,
+        -0.4
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.88,
+        -0.16
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 1,
+   "seed": 30001,
+   "task_id": "dr_0001",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "right_edge",
+   "fix_xy": "edge",
+   "fix_yaw": "wide",
+   "clutter": 4,
+   "touching": false,
+   "camera": "mid",
+   "light": "public",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M30 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     0.0509,
+     -0.0464,
+     31.15
+    ],
+    "clutter": 4,
+    "touching": false,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0001",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M30 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.686,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.52,
+        -0.08
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.6,
+        -0.25
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 2,
+   "seed": 30002,
+   "task_id": "dr_0002",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "near_fixture",
+   "fix_xy": "mid",
+   "fix_yaw": "public",
+   "clutter": 2,
+   "touching": false,
+   "camera": "cap",
+   "light": "wide",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M24 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     0.0134,
+     -0.0186,
+     -9.69
+    ],
+    "clutter": 2,
+    "touching": false,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0002",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M24 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.666,
+        -0.034
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.52,
+        -0.08
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 3,
+   "seed": 30003,
+   "task_id": "dr_0003",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "fixture_front",
+   "fix_xy": "centre",
+   "fix_yaw": "small",
+   "clutter": 3,
+   "touching": false,
+   "camera": "public",
+   "light": "wide",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M24 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     0.0026,
+     0.0007,
+     1.85
+    ],
+    "clutter": 3,
+    "touching": false,
+    "camera": [
+     0.015,
+     1.5
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0003",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M24 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.834,
+        0.15
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.88,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.52,
+        -0.08
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 4,
+   "seed": 30004,
+   "task_id": "dr_0004",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "far_front",
+   "fix_xy": "centre",
+   "fix_yaw": "wide",
+   "clutter": 3,
+   "touching": false,
+   "camera": "public",
+   "light": "public",
+   "phrasing": "paraphrase",
+   "instruction": "Put the washer on the bolt.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.0048,
+     -0.0015,
+     27.18
+    ],
+    "clutter": 3,
+    "touching": false,
+    "camera": [
+     0.015,
+     1.5
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0004",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Put the washer on the bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        1.0,
+        -0.149
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.67,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.52,
+        -0.08
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 5,
+   "seed": 30005,
+   "task_id": "dr_0005",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "right_edge",
+   "fix_xy": "centre",
+   "fix_yaw": "public",
+   "clutter": 3,
+   "touching": true,
+   "camera": "mid",
+   "light": "public",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M30 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     0.0014,
+     -0.0001,
+     14.78
+    ],
+    "clutter": 3,
+    "touching": true,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0005",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M30 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.686,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.52,
+        -0.08
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 6,
+   "seed": 30006,
+   "task_id": "dr_0006",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "corner_far",
+   "fix_xy": "edge",
+   "fix_yaw": "small",
+   "clutter": 3,
+   "touching": true,
+   "camera": "cap",
+   "light": "wide",
+   "phrasing": "paraphrase",
+   "instruction": "Fit the ring over the vertical bolt nearest the tray.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.0577,
+     -0.0048,
+     -0.25
+    ],
+    "clutter": 3,
+    "touching": true,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0006",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Fit the ring over the vertical bolt nearest the tray.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.9379,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.5,
+        -0.3
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.8,
+        -0.05
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 7,
+   "seed": 30007,
+   "task_id": "dr_0007",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "near_robot",
+   "fix_xy": "mid",
+   "fix_yaw": "small",
+   "clutter": 4,
+   "touching": false,
+   "camera": "cap",
+   "light": "public",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M30 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     -0.0297,
+     0.0178,
+     -2.45
+    ],
+    "clutter": 4,
+    "touching": false,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0007",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M30 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.416,
+        -0.159
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.88,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 8,
+   "seed": 30008,
+   "task_id": "dr_0008",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "nominal",
+   "fix_xy": "centre",
+   "fix_yaw": "wide",
+   "clutter": 2,
+   "touching": false,
+   "camera": "public",
+   "light": "wide",
+   "phrasing": "paraphrase",
+   "instruction": "Fit the ring over the vertical bolt nearest the tray.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.0015,
+     0.0013,
+     -24.81
+    ],
+    "clutter": 2,
+    "touching": false,
+    "camera": [
+     0.015,
+     1.5
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0008",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Fit the ring over the vertical bolt nearest the tray.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.88,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.67,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 9,
+   "seed": 30009,
+   "task_id": "dr_0009",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "far_front",
+   "fix_xy": "edge",
+   "fix_yaw": "wide",
+   "clutter": 1,
+   "touching": true,
+   "camera": "mid",
+   "light": "public",
+   "phrasing": "paraphrase",
+   "instruction": "Thread the spacer down onto the upright bolt.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.059,
+     -0.0533,
+     -30.62
+    ],
+    "clutter": 1,
+    "touching": true,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0009",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Thread the spacer down onto the upright bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        1.0,
+        -0.149
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.67,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.52,
+        -0.08
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 10,
+   "seed": 30010,
+   "task_id": "dr_0010",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "near_fixture",
+   "fix_xy": "centre",
+   "fix_yaw": "small",
+   "clutter": 0,
+   "touching": true,
+   "camera": "public",
+   "light": "public",
+   "phrasing": "paraphrase",
+   "instruction": "Center the washer over the standing bolt and let it slide down the shaft.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     -0.0005,
+     -0.0014,
+     -1.4
+    ],
+    "clutter": 0,
+    "touching": true,
+    "camera": [
+     0.015,
+     1.5
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0010",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Center the washer over the standing bolt and let it slide down the shaft.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.666,
+        -0.034
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.75,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.55,
+        -0.4
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 11,
+   "seed": 30011,
+   "task_id": "dr_0011",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "corner_near",
+   "fix_xy": "mid",
+   "fix_yaw": "wide",
+   "clutter": 0,
+   "touching": true,
+   "camera": "mid",
+   "light": "public",
+   "phrasing": "paraphrase",
+   "instruction": "Position the washer around the larger standing bolt.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     -0.0104,
+     -0.026,
+     -29.38
+    ],
+    "clutter": 0,
+    "touching": true,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0011",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Position the washer around the larger standing bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.416,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.88,
+        -0.16
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.67,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 12,
+   "seed": 30012,
+   "task_id": "dr_0012",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "corner_near",
+   "fix_xy": "centre",
+   "fix_yaw": "public",
+   "clutter": 2,
+   "touching": true,
+   "camera": "cap",
+   "light": "public",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M30 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     0.0006,
+     0.0005,
+     8.98
+    ],
+    "clutter": 2,
+    "touching": true,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0012",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M30 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.416,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.75,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.5,
+        -0.3
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 13,
+   "seed": 30013,
+   "task_id": "dr_0013",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "corner_near",
+   "fix_xy": "mid",
+   "fix_yaw": "public",
+   "clutter": 2,
+   "touching": true,
+   "camera": "public",
+   "light": "wide",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M30 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     -0.0201,
+     -0.0132,
+     12.44
+    ],
+    "clutter": 2,
+    "touching": true,
+    "camera": [
+     0.015,
+     1.5
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0013",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M30 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.416,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.5,
+        -0.3
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 14,
+   "seed": 30014,
+   "task_id": "dr_0014",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "right_edge",
+   "fix_xy": "mid",
+   "fix_yaw": "small",
+   "clutter": 1,
+   "touching": true,
+   "camera": "mid",
+   "light": "wide",
+   "phrasing": "paraphrase",
+   "instruction": "Move the ring onto the shorter standing bolt.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     -0.0102,
+     -0.0191,
+     -2.01
+    ],
+    "clutter": 1,
+    "touching": true,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0014",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Move the ring onto the shorter standing bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.686,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.95,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.5,
+        -0.3
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 15,
+   "seed": 30015,
+   "task_id": "dr_0015",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "corner_far",
+   "fix_xy": "mid",
+   "fix_yaw": "public",
+   "clutter": 3,
+   "touching": false,
+   "camera": "cap",
+   "light": "public",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M30 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     0.0261,
+     0.0113,
+     13.61
+    ],
+    "clutter": 3,
+    "touching": false,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0015",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M30 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.9379,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.5,
+        -0.3
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 16,
+   "seed": 30016,
+   "task_id": "dr_0016",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "fixture_front",
+   "fix_xy": "mid",
+   "fix_yaw": "wide",
+   "clutter": 1,
+   "touching": true,
+   "camera": "public",
+   "light": "public",
+   "phrasing": "paraphrase",
+   "instruction": "Thread the spacer down onto the upright bolt.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.0382,
+     -0.0014,
+     33.25
+    ],
+    "clutter": 1,
+    "touching": true,
+    "camera": [
+     0.015,
+     1.5
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0016",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Thread the spacer down onto the upright bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.834,
+        0.15
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.6,
+        -0.25
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.95,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 17,
+   "seed": 30017,
+   "task_id": "dr_0017",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "corner_far",
+   "fix_xy": "centre",
+   "fix_yaw": "public",
+   "clutter": 1,
+   "touching": true,
+   "camera": "mid",
+   "light": "public",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M30 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     -0.0039,
+     -0.0038,
+     10.12
+    ],
+    "clutter": 1,
+    "touching": true,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0017",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M30 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.9379,
+        -0.404
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.52,
+        -0.08
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.67,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 18,
+   "seed": 30018,
+   "task_id": "dr_0018",
+   "family": "ring",
+   "size": 30,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "fixture_front",
+   "fix_xy": "edge",
+   "fix_yaw": "public",
+   "clutter": 2,
+   "touching": false,
+   "camera": "cap",
+   "light": "wide",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M30 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     -0.0566,
+     -0.0592,
+     -12.42
+    ],
+    "clutter": 2,
+    "touching": false,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0018",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M30 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.834,
+        0.15
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.67,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.45,
+        -0.18
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 19,
+   "seed": 30019,
+   "task_id": "dr_0019",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "near_fixture",
+   "fix_xy": "edge",
+   "fix_yaw": "small",
+   "clutter": 0,
+   "touching": true,
+   "camera": "mid",
+   "light": "wide",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M24 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     0.0208,
+     0.0497,
+     -4.09
+    ],
+    "clutter": 0,
+    "touching": true,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0019",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M24 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.666,
+        -0.034
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.8,
+        -0.05
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.52,
+        -0.08
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 20,
+   "seed": 30020,
+   "task_id": "dr_0020",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "near_robot",
+   "fix_xy": "mid",
+   "fix_yaw": "small",
+   "clutter": 0,
+   "touching": false,
+   "camera": "public",
+   "light": "wide",
+   "phrasing": "paraphrase",
+   "instruction": "Put the washer on the bolt.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     -0.0082,
+     0.0224,
+     4.58
+    ],
+    "clutter": 0,
+    "touching": false,
+    "camera": [
+     0.015,
+     1.5
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0020",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Put the washer on the bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.416,
+        -0.159
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.75,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.55,
+        -0.4
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 21,
+   "seed": 30021,
+   "task_id": "dr_0021",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "nominal",
+   "fix_xy": "edge",
+   "fix_yaw": "public",
+   "clutter": 4,
+   "touching": true,
+   "camera": "cap",
+   "light": "public",
+   "phrasing": "paraphrase",
+   "instruction": "Center the washer over the standing bolt and let it slide down the shaft.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     0.0536,
+     -0.0548,
+     9.97
+    ],
+    "clutter": 4,
+    "touching": true,
+    "camera": [
+     0.05,
+     3.0
+    ],
+    "light": {
+     "azimuth_deg": 35,
+     "elevation_deg": [
+      55,
+      78
+     ],
+     "intensity": [
+      0.85,
+      1.15
+     ],
+     "kelvin": [
+      4800,
+      6800
+     ],
+     "ambient": [
+      0.9,
+      1.1
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0021",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Center the washer over the standing bolt and let it slide down the shaft.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.67,
+        -0.36
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+       "xy": [
+        0.95,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 22,
+   "seed": 30022,
+   "task_id": "dr_0022",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "nominal",
+   "fix_xy": "edge",
+   "fix_yaw": "wide",
+   "clutter": 1,
+   "touching": false,
+   "camera": "mid",
+   "light": "wide",
+   "phrasing": "canonical",
+   "instruction": "Place the M33 washer around the standing M24 bolt.",
+   "phrasing_used": "canonical",
+   "override": {
+    "fixture": [
+     0.0507,
+     0.0119,
+     -31.4
+    ],
+    "clutter": 1,
+    "touching": false,
+    "camera": [
+     0.03,
+     2.25
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0022",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Place the M33 washer around the standing M24 bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        0.69,
+        -0.17
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.5,
+        -0.3
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.95,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "idx": 23,
+   "seed": 30023,
+   "task_id": "dr_0023",
+   "family": "ring",
+   "size": 24,
+   "pose": "lying",
+   "pose2": null,
+   "zone": "far_front",
+   "fix_xy": "edge",
+   "fix_yaw": "small",
+   "clutter": 0,
+   "touching": false,
+   "camera": "public",
+   "light": "wide",
+   "phrasing": "paraphrase",
+   "instruction": "Move the ring onto the shorter standing bolt.",
+   "phrasing_used": "paraphrase",
+   "override": {
+    "fixture": [
+     -0.0519,
+     0.0542,
+     3.66
+    ],
+    "clutter": 0,
+    "touching": false,
+    "camera": [
+     0.015,
+     1.5
+    ],
+    "light": {
+     "azimuth_deg": 70,
+     "elevation_deg": [
+      40,
+      85
+     ],
+     "intensity": [
+      0.6,
+      1.4
+     ],
+     "kelvin": [
+      3500,
+      7500
+     ],
+     "ambient": [
+      0.7,
+      1.3
+     ]
+    }
+   },
+   "task": {
+    "task_id": "dr_0023",
+    "kind": "tabletop",
+    "visibility": "public",
+    "instruction": "Move the ring onto the shorter standing bolt.",
+    "parts": [
+     {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+       "xy": [
+        1.0,
+        -0.149
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 30,
+       "pose": "lying"
+      }
+     },
+     {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+       "xy": [
+        0.75,
+        -0.26
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "standing"
+      }
+     },
+     {
+      "id": "other_bolt",
+      "part": "bolt_m30x100",
+      "spawn": {
+       "xy": [
+        0.55,
+        -0.4
+       ],
+       "jitter": [
+        0.01,
+        0.01
+       ],
+       "yaw_jitter_deg": 90,
+       "pose": "lying"
+      }
+     }
+    ],
+    "goals": [
+     {
+      "part": "washer",
+      "on": "small_bolt"
+     }
+    ],
+    "ordered": false,
+    "clutter": [
+     {
+      "part": "nut_m12"
+     },
+     {
+      "part": "nut_m16"
+     },
+     {
+      "part": "nut_m20"
+     },
+     {
+      "part": "nut_m24"
+     }
+    ],
+    "decoys": [
+     {
+      "part": "other_bolt",
+      "not_in": [
+       "tray"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
