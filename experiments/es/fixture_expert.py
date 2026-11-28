@@ -24,6 +24,9 @@ PARAMS = {
     "nut_above": (0.004, 0.004),
     "release_steps": (10.0, 4.0),
     "turn_n": (40.0, 10.0),
+    "lean_along": (0.012, 0.01),
+    "lay_dist": (0.08, 0.02),
+    "lay_z": (0.03, 0.01),
 }
 NAMES = list(PARAMS)
 INIT = np.array([v[0] for v in PARAMS.values()])
@@ -55,8 +58,42 @@ class FixtureExpert:
             yield np.zeros(6), 1.0
 
     # ---------------------------------------------------------------- bolt
+    def _lay_down(self):
+        """Leaning bolt: grasp it, carry it clear of the fixture and drop it lying flat, so the lying routine applies."""
+        env, arm, p = self.env, self.arm, self.p
+        self.stage = "bolt_regrasp"
+        pts = env.bolt_points("small_bolt")
+        a = pts["axis"]
+        h = unit(np.array([a[0], a[1], 0.0]))
+        R0 = down_frame(arm.nearest_close(np.array([-h[1], h[0], 0.0])))
+        g = pts["centre"] + p["lean_along"] * a
+        gz = max(g[2] + p["bolt_z"], MIN_TIP_Z) + OPEN_TIP_DEPTH
+        yield from arm.move(np.r_[g[:2], gz + p["hover"]], R0, 1.0)
+        yield from arm.move(np.r_[g[:2], gz], R0, 1.0)
+        yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, p["close_steps"])
+        yield from arm.move(np.r_[g[:2], p["lift"]], R0, 0.0)
+        fx = np.mean([np.array(st.xy, dtype=float) for st in env.seats.values()], axis=0)
+        drop = g[:2] + p["lay_dist"] * unit(np.r_[g[:2] - fx, 0.0])[:2]
+        a_h = arm.rot.T @ env.bolt_points("small_bolt")["axis"]
+        a_h = unit(a_h - a_h[1] * np.array([0.0, 1.0, 0.0]))
+        e_y = np.array([0.0, 1.0, 0.0])
+        y_w = unit(np.r_[arm.rot[:2, 1], 0.0])
+        h_w = np.cross(y_w, UP)
+        Rh = np.column_stack([h_w, y_w, np.cross(h_w, y_w)]) @ np.column_stack([a_h, e_y, np.cross(a_h, e_y)]).T
+        if Rh[2, 2] > 0:
+            h_w = -h_w
+            Rh = np.column_stack([h_w, y_w, np.cross(h_w, y_w)]) @ np.column_stack([a_h, e_y, np.cross(a_h, e_y)]).T
+        yield from turn(arm, np.r_[drop, p["lift"]], Rh, 0.0, n=int(p["turn_n"]))
+        yield from arm.move(np.r_[drop, OPEN_TIP_DEPTH + p["lay_z"]], Rh, 0.0, tol=0.006, timeout=120)
+        yield from arm.hold(arm.pos, Rh, 1.0, p["release_steps"])
+        yield from arm.move(np.r_[drop, p["lift"]], Rh, 1.0, tol=0.01, timeout=80)
+        yield from turn(arm, np.r_[drop, p["lift"]], down_frame(arm.nearest_close(arm.rot[:, 1])), 1.0, n=int(p["turn_n"]))
+        yield from arm.hold(arm.pos, arm.rot, 1.0, 10)
+
     def _bolt(self):
         env, arm, p = self.env, self.arm, self.p
+        if abs(env.bolt_points("small_bolt")["axis"][2]) > 0.3:
+            yield from self._lay_down()
         self.stage = "bolt_grasp"
         pts = env.bolt_points("small_bolt")
         a = pts["axis"]
@@ -73,11 +110,13 @@ class FixtureExpert:
         self.stage = "bolt_turn"
         seat = env.seats["bore_m16"]
         hole = np.array(seat.xy, dtype=float)
-        head_sign = 1.0 if (env.bolt_points("small_bolt")["axis"] @ arm.rot[:, 0]) >= 0 else -1.0
+        # Rotate so the bolt's in-hand axis maps to world up, finger-closing axis horizontal and across the radial r.
         r = unit(np.r_[hole - self.base_xy, 0.0])
-        x_new = head_sign * UP
-        y_new = np.cross(r, x_new)
-        R1 = frame(x_new, y_new)
+        a_h = arm.rot.T @ env.bolt_points("small_bolt")["axis"]
+        a_h = unit(a_h - a_h[1] * np.array([0.0, 1.0, 0.0]))
+        e_y = np.array([0.0, 1.0, 0.0])
+        y_new = np.cross(r, UP)
+        R1 = np.column_stack([UP, y_new, np.cross(UP, y_new)]) @ np.column_stack([a_h, e_y, np.cross(a_h, e_y)]).T
         above = np.r_[hole - 0.10 * r[:2], p["lift"]]
         yield from turn(arm, above, R1, 0.0, n=int(p["turn_n"]))
         yield from arm.move(above, R1, 0.0, tol=0.01, timeout=60)
