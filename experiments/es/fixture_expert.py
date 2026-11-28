@@ -59,6 +59,20 @@ class FixtureExpert:
             yield np.zeros(6), 1.0
 
     # ---------------------------------------------------------------- bolt
+    def _fixture_xy(self):
+        return np.mean([np.array(st.xy, dtype=float) for st in self.env.seats.values()], axis=0)
+
+    def _drop_spot(self, xy):
+        """A spot lay_dist from xy, at least 0.15 m from the fixture, preferring a comfortable reach (~0.55 m)."""
+        fx = self._fixture_xy()
+        best = None
+        for ang in np.linspace(0, 2 * np.pi, 24, endpoint=False):
+            c = xy + self.p["lay_dist"] * np.array([np.cos(ang), np.sin(ang)])
+            cost = abs(np.linalg.norm(c - self.base_xy) - 0.55) + 5.0 * max(0.0, 0.15 - np.linalg.norm(c - fx))
+            if best is None or cost < best[0]:
+                best = (cost, c)
+        return best[1]
+
     def _lay_down(self):
         """Leaning bolt: grasp it, carry it clear of the fixture and drop it lying flat, so the lying routine applies."""
         env, arm, p = self.env, self.arm, self.p
@@ -79,7 +93,7 @@ class FixtureExpert:
         yield from arm.move(np.r_[g[:2], gz], R0, 1.0)
         yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, p["close_steps"])
         yield from arm.move(np.r_[g[:2], p["lift"]], R0, 0.0)
-        fx = np.mean([np.array(st.xy, dtype=float) for st in env.seats.values()], axis=0)
+        fx = self._fixture_xy()
         drop = g[:2] + p["lay_dist"] * unit(np.r_[g[:2] - fx, 0.0])[:2]
         a_h = arm.rot.T @ env.bolt_points("small_bolt")["axis"]
         a_h = unit(a_h - a_h[1] * np.array([0.0, 1.0, 0.0]))
@@ -168,8 +182,8 @@ class FixtureExpert:
         yield from arm.move(np.r_[pos[:2], gz], R0, 1.0)
         yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, p["close_steps"])
         yield from arm.move(np.r_[pos[:2], p["lift"]], R0, 0.0)
-        fx = np.mean([np.array(st.xy, dtype=float) for st in env.seats.values()], axis=0)
-        drop = pos[:2] + p["lay_dist"] * unit(np.r_[pos[:2] - fx, 0.0])[:2]
+        fx = self._fixture_xy()
+        drop = self._drop_spot(pos[:2])
         r = unit(np.r_[drop - self.base_xy, 0.0])
         Rv = frame(np.cross(UP, r), UP)  # fingers close vertically, approach horizontal and outward
         yield from turn(arm, np.r_[drop, p["lift"]], Rv, 0.0, n=int(p["turn_n"]))
