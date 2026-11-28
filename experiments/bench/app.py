@@ -4,21 +4,23 @@ Submit a public GitHub repo (ref) and a public Hugging Face model repo (revision
 suite is played in its own GPU container with the organisers' engine; rows and a 4x-speed video of every
 episode land on the `rc-bench` volume while the run is going; a small web API serves them.
 
+Trust: the GPU containers import and run the SUBMITTED code, so they get no volume and no secret. They
+stream each finished episode back (a generator); the orchestrator, which never imports submitted code,
+checks every row and file and is the only writer to the volume.
+
     modal deploy experiments/bench/app.py
 
 Volume layout, under /data/runs/<run_id>/:
     run.json                        the request, its state and, once scored, the totals
-    rows/<task>.jsonl               one row per episode, appended live (one writer per file, see below)
+    rows/<task>.jsonl               one row per episode, appended live by the orchestrator
     results.jsonl                   every row, written once when the run is scored
     <task>-<seed>/replay.mp4, start-right.jpg, end-right.jpg, start-wrist.jpg, end-wrist.jpg
-
-Rows are written per task while a run is going because containers on a Modal volume do not see each
-other's writes: several containers appending to one results.jsonl would overwrite each other.
 
 The episode loop, the engine start and the video encoding come from experiments/gallery/modal_runs.py.
 """
 import hmac
 import json
+import math
 import os
 import re
 import secrets
@@ -28,6 +30,7 @@ import threading
 import time
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
+from collections.abc import Iterator
 from typing import Any
 
 import modal
@@ -52,6 +55,12 @@ MAX_SEEDS = 20
 MAX_RUNNING = 3
 STALE_AFTER = 45 * 60       # a "running" run older than this is shown as stalled and no longer counts
 BACKENDS = ("egl", "osmesa")
+STILLS = ("start-right", "end-right", "start-wrist", "end-wrist")      # the only still names ever written
+MAX_VIDEO_BYTES = 20 * 1024 * 1024
+MAX_STILL_BYTES = 2 * 1024 * 1024
+MAX_SCORE = 200.0           # the scorer's formula tops out near 177 (a success in one step)
+MAX_SECONDS = 24 * 3600.0
+TEXT_CAP = 300
 
 PUBLIC = ("bolt_to_tray", "bolt_and_nut_to_fixture")
 STAND_INS = ("stack_24", "stack_30", "ring_24", "ring_30", "stand_16", "stand_24", "stand_30",
@@ -264,30 +273,85 @@ def failure_row(task: str, seed: int, message: str, backend: str | None = None) 
             "has_video": False}
 
 
-def append_row(run_id: str, row: dict[str, Any]) -> None:
-    """One row into this task's own file, then a commit so the web side can see it."""
-    path = RUNS / run_id / "rows" / f"{row['task']}.jsonl"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as log:
-        log.write(json.dumps(row) + "\n")
-    volume.commit()
+# ---------------------------------------------------------------- what a GPU container reports is untrusted
+
+def finite(value: Any, low: float, high: float) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not low <= value <= high:
+        raise ValueError("a number is missing, not finite or out of range")
+    return float(value)
 
 
-def write_failures(run_id: str, task: str, seeds: list[int], message: str, backend: str | None = None) -> None:
-    for seed in seeds:
-        append_row(run_id, failure_row(task, seed, message, backend))
+def whole(value: Any, low: int, high: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= high:
+        raise ValueError("a whole number is missing or out of range")
+    return value
 
 
-def save_episode(run_id: str, episode: dict[str, Any], backend: str) -> None:
-    import base64
-    row = episode["row"]
-    folder = RUNS / run_id / f"{row['task']}-{row['seed']}"
-    folder.mkdir(parents=True, exist_ok=True)
-    for label, data in episode["stills"].items():
-        (folder / f"{label}.jpg").write_bytes(base64.b64decode(data))
-    if episode["video"]:
-        (folder / "replay.mp4").write_bytes(episode["video"])
-    append_row(run_id, {**row, "backend": backend, "has_video": bool(episode["video"])})
+def capped(value: Any, limit: int = TEXT_CAP) -> str:
+    return value[:limit] if isinstance(value, str) else ""
+
+
+def clean_stop(value: Any) -> dict[str, Any] | str | None:
+    """The engine's protective stop ({limit, value, step}), kept as short text and finite numbers only."""
+    if isinstance(value, str):
+        return value[:100] or None
+    if not isinstance(value, dict):
+        return None
+    kept: dict[str, Any] = {}
+    for key, item in list(value.items())[:8]:
+        if isinstance(item, str):
+            kept[str(key)[:40]] = item[:100]
+        elif not isinstance(item, bool) and isinstance(item, (int, float)) and math.isfinite(item):
+            kept[str(key)[:40]] = item
+    return kept or None
+
+
+def clean_row(payload: Any, task: str, seeds: list[int]) -> dict[str, Any]:
+    """A reported row, rebuilt field by field. The task and seed must be ones the orchestrator asked for."""
+    if not isinstance(payload, dict) or payload.get("task") != task:
+        raise ValueError("the row is not for the task that was asked for")
+    seed = payload.get("seed")
+    if isinstance(seed, bool) or not isinstance(seed, int) or seed not in seeds:
+        raise ValueError("the row is not for a seed that was asked for")
+    backend = payload.get("backend")
+    return {"task": task, "seed": seed, "success": payload.get("success") is True,
+            "score": round2(finite(payload.get("score"), 0.0, MAX_SCORE)), "steps": whole(payload.get("steps"), 0, MAX_STEPS),
+            "done": payload.get("done") is True, "act_s": round(finite(payload.get("act_s"), 0.0, MAX_SECONDS), 1),
+            "wall_s": round(finite(payload.get("wall_s"), 0.0, MAX_SECONDS), 1),
+            "protective_stop": clean_stop(payload.get("protective_stop")), "instruction": capped(payload.get("instruction")),
+            "message": capped(payload.get("message")), "backend": backend if backend in BACKENDS else None}
+
+
+def clean_media(item: dict[str, Any]) -> dict[str, bytes]:
+    """File name -> bytes. The names are fixed here, never read from the report; sizes and file types are checked."""
+    files: dict[str, bytes] = {}
+    video = item.get("video")
+    if isinstance(video, bytes) and 12 <= len(video) <= MAX_VIDEO_BYTES and video[4:8] == b"ftyp":
+        files["replay.mp4"] = video
+    stills = item.get("stills")
+    for label in STILLS:
+        data = stills.get(label) if isinstance(stills, dict) else None
+        if isinstance(data, bytes) and len(data) <= MAX_STILL_BYTES and data[:3] == b"\xff\xd8\xff":
+            files[f"{label}.jpg"] = data
+    return files
+
+
+WRITE = threading.Lock()        # the orchestrator's threads write and commit one at a time
+
+
+def store_episode(run_id: str, row: dict[str, Any], files: dict[str, bytes]) -> None:
+    """A checked row and its checked files onto the volume, then a commit so the web side sees them."""
+    folder = RUNS / safe_segment(run_id) / f"{safe_segment(row['task'])}-{int(row['seed'])}"
+    with WRITE:
+        if files:
+            folder.mkdir(parents=True, exist_ok=True)
+        for name, data in files.items():
+            (folder / name).write_bytes(data)
+        path = RUNS / run_id / "rows" / f"{row['task']}.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as log:
+            log.write(json.dumps({**row, "has_video": "replay.mp4" in files}) + "\n")
+        volume.commit()
 
 
 # ---------------------------------------------------------------- the submission, inside the GPU container
@@ -459,7 +523,8 @@ def outcome(last: dict[str, Any], out: dict[str, Any]) -> str:
 
 
 def play(policy: Any, task: str, seed: int) -> dict[str, Any]:
-    """One episode: the row, the video and the four stills."""
+    """One episode as an item to send back: the row, the video and the four stills, as bytes."""
+    import base64
     import shutil
     folder = Path(f"/tmp/episode-{task}-{seed}")
     shutil.rmtree(folder, ignore_errors=True)
@@ -476,11 +541,16 @@ def play(policy: Any, task: str, seed: int) -> dict[str, Any]:
            "steps": out["steps"], "done": bool(last.get("done")), "act_s": round(out["act_s"], 1),
            "wall_s": round(time.time() - started, 1), "protective_stop": (last.get("info") or {}).get("protective_stop"),
            "instruction": obs.get("instruction", ""), "message": outcome(last, out)}
-    return {"row": row, "video": encode(folder, out["kept"] + 1), "stills": stills}
+    return {"kind": "episode", "row": row, "video": encode(folder, out["kept"] + 1),
+            "stills": {label: base64.b64decode(data) for label, data in stills.items()}}
 
 
-def play_seeds(run_id: str, policy: Any, task: str, seeds: list[int]) -> None:
-    """Every seed, a row after each. GPU rendering first; if that engine fails, the rest on CPU rendering."""
+def failed_item(task: str, seed: int, message: str, backend: str | None = None) -> dict[str, Any]:
+    return {"kind": "episode", "row": failure_row(task, seed, message, backend), "video": None, "stills": {}}
+
+
+def play_seeds(policy: Any, task: str, seeds: list[int]) -> Iterator[dict[str, Any]]:
+    """Every seed, an item after each. GPU rendering first; if that engine fails, the rest on CPU rendering."""
     remaining, error = list(seeds), "no rendering backend worked"
     for backend in BACKENDS:
         try:
@@ -491,39 +561,41 @@ def play_seeds(run_id: str, policy: Any, task: str, seeds: list[int]) -> None:
         try:
             while remaining:
                 try:
-                    save_episode(run_id, play(policy, task, remaining[0]), backend)
+                    item = play(policy, task, remaining[0])
+                    yield {**item, "row": {**item["row"], "backend": backend}}
                 except PolicyError as failure:
-                    write_failures(run_id, task, remaining[:1], str(failure), backend)
+                    yield failed_item(task, remaining[0], str(failure), backend)
                 remaining = remaining[1:]
             return
         except Exception as failure:      # the engine or the renderer failed: try the next backend for what is left
             error = f"{backend}: {failure!r}"
         finally:
             engine.terminate()
-    write_failures(run_id, task, remaining, error)
+    for seed in remaining:
+        yield failed_item(task, seed, error)
 
 
-@app.function(image=sim_image, gpu=GPU, cpu=4, memory=12288, timeout=1800, volumes={"/data": volume},
-              single_use_containers=True)
-def play_task(run_id: str, task: str, seeds: list[int], repo_url: str, commit: str, weights_repo: str,
-              weights_revision: str) -> dict[str, Any]:
-    """One task of one run: fetch the submission and its weights, load the policy, play the seeds.
+@app.function(image=sim_image, gpu=GPU, cpu=4, memory=12288, timeout=1800, single_use_containers=True)
+def play_task(task: str, seeds: list[int], repo_url: str, commit: str, weights_repo: str,
+              weights_revision: str) -> Iterator[dict[str, Any]]:
+    """One task: fetch the submission and its weights, load the policy, play the seeds, yield every episode.
 
-    A fresh container every time: a reused one would still hold the previous submission's imported modules."""
-    safe_segment(run_id)
+    This container runs submitted code, so it has NO volume and no secret: it can only report. The last
+    item is {"kind": "end"}. A fresh container every time: a reused one would still hold the previous
+    submission's imported modules."""
     safe_segment(task)
-    started = time.time()
     try:
         sha = fetch_submission(repo_url, commit)
         entry = read_entry_point()
         fetch_weights(weights_repo, weights_revision)
         policy = load_policy(entry)
     except Exception as failure:      # visible in the run, one row per seed
-        write_failures(run_id, task, seeds, f"policy could not be loaded: {failure!r}")
-        return {"task": task, "commit": None, "error": repr(failure)[:300]}
-    setup = round(time.time() - started, 1)
-    play_seeds(run_id, policy, task, seeds)
-    return {"task": task, "commit": sha, "entry": entry, "setup_s": setup, "wall_s": round(time.time() - started, 1)}
+        for seed in seeds:
+            yield failed_item(task, seed, f"policy could not be loaded: {failure!r}")
+        yield {"kind": "end", "commit": None, "error": repr(failure)[:TEXT_CAP]}
+        return
+    yield from play_seeds(policy, task, seeds)
+    yield {"kind": "end", "commit": sha, "error": ""}
 
 
 # ---------------------------------------------------------------- one run
@@ -552,51 +624,86 @@ def new_run(request: dict[str, Any], run_id: str) -> dict[str, Any]:
             "expected": len(request["tasks"]) * len(request["seeds"]), "submitted_by": request["submitted_by"], "gpu": GPU}
 
 
-def complete_rows(run: dict[str, Any], outcomes: list[Any]) -> list[dict[str, Any]]:
-    """Every row the containers wrote, plus a failed row for each episode a container never reported."""
+def consume_task(run: dict[str, Any], task: str) -> dict[str, Any]:
+    """Drain one task's container: check and store each episode as it arrives. Never raises."""
+    seeds, seen, end, rejected = list(run["seeds"]), set(), {}, 0
+    budget = 2 * len(seeds) + 4      # a container that keeps talking is cut off
+    try:
+        stream = play_task.remote_gen(task, seeds, run["repo_url"], run["commit"], run["weights_repo"], run["weights_revision"])
+        for item in stream:
+            budget -= 1
+            if budget < 0:
+                return {"task": task, "commit": None, "error": "the container reported more items than episodes", "rejected": rejected}
+            if isinstance(item, dict) and item.get("kind") == "end":
+                end = item
+                continue
+            try:
+                row = clean_row(item.get("row") if isinstance(item, dict) else None, task, seeds)
+            except ValueError:
+                rejected += 1
+                continue
+            if row["seed"] in seen:
+                rejected += 1
+                continue
+            seen.add(row["seed"])
+            store_episode(run["id"], row, clean_media(item))
+    except Exception as failure:      # the container died, timed out, or sent something that could not be read
+        return {"task": task, "commit": None, "error": f"container failed: {failure!r}"[:TEXT_CAP], "rejected": rejected}
+    sha = end.get("commit")
+    return {"task": task, "commit": sha if isinstance(sha, str) and FULL_SHA.fullmatch(sha) else None,
+            "error": capped(end.get("error")), "rejected": rejected}
+
+
+def complete_rows(run: dict[str, Any], outcomes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Every stored row, plus a failed row for each episode no valid report came for."""
     rows = run_rows(run["id"])
     seen = {(row.get("task"), row.get("seed")) for row in rows}
     missing = []
     for task, outcome in zip(run["tasks"], outcomes):
-        why = f"container failed: {outcome!r}" if isinstance(outcome, Exception) else "no result was written for this episode"
+        why = outcome.get("error") or f"no valid result was reported for this episode ({outcome.get('rejected', 0)} rejected)"
         missing += [failure_row(task, seed, why) for seed in run["seeds"] if (task, seed) not in seen]
     order = {task: index for index, task in enumerate(run["tasks"])}
     return sorted(rows + missing, key=lambda row: (order.get(row.get("task"), 999), row.get("seed") or 0))
 
 
-def finish_run(run: dict[str, Any], outcomes: list[Any]) -> dict[str, Any]:
-    volume.reload()
+def finish_run(run: dict[str, Any], outcomes: list[dict[str, Any]]) -> dict[str, Any]:
     rows = complete_rows(run, outcomes)
     folder = RUNS / run["id"]
-    (folder / "results.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
-    shas = [o.get("commit") for o in outcomes if isinstance(o, dict) and o.get("commit")]
-    errors = [repr(o)[:200] for o in outcomes if isinstance(o, Exception)]
+    shas = [outcome["commit"] for outcome in outcomes if outcome.get("commit")]
+    errors = [f"{outcome['task']}: {outcome['error']}" for outcome in outcomes if outcome.get("error")]
+    errors += [f"{outcome['task']}: {outcome['rejected']} reports rejected" for outcome in outcomes if outcome.get("rejected")]
     totals = {key: value for key, value in summarise(run["tasks"], rows).items() if key != "tasks"}
-    done = {**run, "state": "scored", "finished": time.time(), "commit": shas[0] if shas else run["commit"],
-            "totals": totals, "container_errors": errors}
-    write_json(folder / "run.json", done)
-    volume.commit()
+    resolved = run["commit"] if FULL_SHA.fullmatch(str(run["commit"])) else (shas[0] if shas else run["commit"])
+    done = {**run, "state": "scored", "finished": time.time(), "commit": resolved, "totals": totals, "container_errors": errors}
+    with WRITE:
+        (folder / "results.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        write_json(folder / "run.json", done)
+        volume.commit()
     return done
 
 
 @app.function(image=web_image, cpu=1, timeout=2700, volumes={"/data": volume})
 def orchestrate(request: dict[str, Any]) -> dict[str, Any]:
-    """Write run.json, play every task of the suite in its own container, then score the run."""
+    """Write run.json, play every task of the suite in its own container, store what they report, score the run.
+
+    Trusted: it never imports submitted code, and it is the only function that writes a run's results."""
+    from concurrent.futures import ThreadPoolExecutor
     volume.reload()
     run = {**new_run(request, safe_segment(request["id"])), "submitted": request.get("submitted") or time.time()}
     run = {**run, "commit": resolve_commit(run["repo_url"], run["ref"])}
     path = RUNS / run["id"] / "run.json"
-    write_json(path, run)
-    volume.commit()
+    with WRITE:
+        write_json(path, run)
+        volume.commit()
     try:
-        calls = [(run["id"], task, run["seeds"], run["repo_url"], run["commit"], run["weights_repo"], run["weights_revision"])
-                 for task in run["tasks"]]
-        outcomes = list(play_task.starmap(calls, return_exceptions=True))
+        with ThreadPoolExecutor(max_workers=len(run["tasks"])) as pool:
+            outcomes = list(pool.map(lambda task: consume_task(run, task), run["tasks"]))
         return finish_run(run, outcomes)
     except Exception as failure:      # never leave a run "running" for ever
         failed = {**run, "state": "failed", "finished": time.time(), "error": repr(failure)[:300]}
-        write_json(path, failed)
-        volume.commit()
+        with WRITE:
+            write_json(path, failed)
+            volume.commit()
         return failed
 
 
@@ -761,7 +868,7 @@ def build_api() -> Any:
         if found is None:
             raise HTTPException(404, "no such file")
         data, kind = found
-        headers = {"Accept-Ranges": "bytes", "Cache-Control": "public, max-age=3600"}
+        headers = {"Accept-Ranges": "bytes", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff"}
         span = byte_range(range, len(data))
         if span is None:
             return Response(data, media_type=kind, headers=headers)
