@@ -42,6 +42,10 @@ KIT_TARGETS = {"bolt": ("bolt_m16x50", "bolt_m24x70", "bolt_m30x100"),
                "washer": ("washer_m33",)}
 SIZE = {pid: (CELL["parts"][pid]["diameter"] or CELL["parts"][pid]["across_flats"] or 0.0) for pid in CELL["parts"]}
 REFINE_MAX_SHIFT = 0.04   # metres: a wrist re-look that moves the pinch further than this is distrusted
+# The side cameras put parts ~2 cm off (median 22 mm, p90 41 mm: keanudevin's 18:48 audit); the wrist camera is
+# exact. When the network misses the part in the wrist view, the classical detector (99% right size there) refines.
+WRIST_CLASSICAL_REFINE = os.environ.get("RC_WRIST_CLASSICAL", "1") == "1"
+CLASSICAL_REFINE_MAX_SHIFT = 0.06
 CLASSICAL_FALLBACK = True   # the network's parts cannot satisfy the goal: add the classical detector's
 # The classical detector may correct the network's size label of a part both see. Off: with the metric size
 # check it dropped correct detections (fixture 932: the M16 bolt vetoed, 72.3 -> 7.5). RC_CLASSICAL_VETO=1 on.
@@ -390,7 +394,21 @@ class NataliePolicyV1(Policy):
             views = {"wrist": decode_jpeg(obs["images"]["wrist"])}
             cams = {"wrist": self.kin.wrist_camera(q)}
             again = self.perc.find(st.target.part_id, views, cams, order=("wrist",))
-            if again is not None and np.linalg.norm(again.xy - st.target.xy) < REFINE_MAX_SHIFT:
+            if (again is None or np.linalg.norm(again.xy - st.target.xy) >= REFINE_MAX_SHIFT) and WRIST_CLASSICAL_REFINE:
+                try:
+                    near = [c for c in self.perc.classical_parts(views, cams, st.fixture, order=("wrist",))
+                            if c.part_id == st.target.part_id and not c.truncated
+                            and np.linalg.norm(c.xy - st.target.xy) < CLASSICAL_REFINE_MAX_SHIFT]
+                except Exception as exc:  # the fallback must never stop the episode
+                    near = []
+                    st.notes.append(f"goal {st.gi}: wrist classical look failed ({type(exc).__name__})")
+                if near:
+                    again = min(near, key=lambda c: np.linalg.norm(c.xy - st.target.xy))
+                    if st.target.pose is not None and again.pose is None:
+                        again.pose = st.target.pose
+                    st.notes.append(f"goal {st.gi}: wrist classical refine")
+            if again is not None and np.linalg.norm(again.xy - st.target.xy) < (
+                    CLASSICAL_REFINE_MAX_SHIFT if getattr(again, "detector", "network") == "classical" else REFINE_MAX_SHIFT):
                 if st.target.head_known and not again.head_known:  # keep the head direction we already had
                     again.axis_xy = st.target.axis_xy if again.axis_xy @ st.target.axis_xy >= 0 else -again.axis_xy
                     again.head_known = True
