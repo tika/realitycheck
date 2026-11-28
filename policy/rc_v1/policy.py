@@ -29,6 +29,7 @@ from . import hidden_ring as hr
 from . import hidden_stack as hk
 from . import hidden_stand as hs
 from . import insert_plan as ip
+from . import survey as sv
 from .fixture import (LARGE_NUTS, bolt_insert_stages, bolt_pinch, nut_approach_stages, nut_grasp_axis,
                       nut_lay_flat_stages, nut_pick_stages, nut_place_stages, seat_for,
                       washer_over_hole_stages)
@@ -36,7 +37,7 @@ from .fixture_refine import FixtureRefiner
 from .geometry import CELL, fixture_to_world, keypoint_local3, seat_local
 from .instructions import parse_goals
 from .kinematics import Kinematics
-from .perception import Perception, decode_jpeg, nominal_cameras
+from .perception import Perception, decode_jpeg, nominal_cameras, part_rest_height
 from .strategy import Mover, Stage, pick_stages, place_in_tray_stages, tool_rotation
 
 KIT_TARGETS = {"bolt": ("bolt_m16x50", "bolt_m24x70", "bolt_m30x100"),
@@ -78,6 +79,16 @@ BOLT_RELOOK_MAX = 0.08     # metres: a wrist estimate further than this from the
 # Only the M16 lying on the table: on hidden bore_24/stack_24 the re-look turned two seated M24 starts into misses
 # (the large-bolt and standing plans then found no path from the look pose).
 BOLT_RELOOK_IDS = ("bolt_m16x50",)
+# Survey, then act (survey.py): before every grasp the exact wrist camera looks at the target from a close
+# oblique pose and the pluggable estimators replace its position, size class and rest pose. A bolt's
+# orientation (rest pose, head direction) is cross-checked with the calibrated right camera's classical fit
+# (taken from the look pose, the arm out of its view): when they disagree the side camera wins, the wrist
+# keeps the position. RC_SURVEY=0 turns the whole layer off (the plain d1677d1 behaviour).
+SURVEY = os.environ.get("RC_SURVEY", "1") == "1"
+SURVEY_TILT_OBLIQUE = np.radians(24)   # extra tilt when the side camera cannot see the bolt
+# After the wrist refine, an align stage over the refined pinch at hover height before the descent (RC_ALIGN_HOVER=0
+# off): natalie/audit-fixes 38b776f's fix, here so the survey's refined pinch is not reached by a diagonal dive.
+ALIGN_HOVER = os.environ.get("RC_ALIGN_HOVER", "1") == "1"
 
 
 # Every request also carries pictures of the finished scene (obs["goal"]). goal_reader compares them with
@@ -215,6 +226,9 @@ class NataliePolicyV1(Policy):
         self.kin = Kinematics()
         self.perc = Perception(str(w / "part_seg.pt"), str(w / "fixture_pose.pt") if (w / "fixture_pose.pt").exists() else None)
         self.fixture_refiner = FixtureRefiner(CELL) if FIXTURE_REFINE else None
+        for shape in ("bolt", "nut", "washer"):   # the default survey estimator goes last; plug-ins go first
+            sv.PART_ESTIMATORS[shape] = [e for e in sv.PART_ESTIMATORS.get(shape, []) if not isinstance(e, sv.WristPartEstimator)]
+            sv.register_part_estimator(shape, sv.WristPartEstimator(self.perc, lambda: time.monotonic() + 2.0), first=False)
         self.episodes: dict[str, EpisodeState] = {}
         self.kin.set_joints(np.asarray(CELL["home_q"]))
         self.home_point, self.home_rot = self.kin.grip_point(1.0), self.kin.rotation()
@@ -431,6 +445,8 @@ class NataliePolicyV1(Policy):
                 cams = dict(nominal)
                 if st.right_camera is not None:
                     cams["right"] = st.right_camera
+                if getattr(st, "look_cams", None) is not None:   # the side cameras are fixed per episode
+                    cams = {**st.look_cams, "wrist": nominal["wrist"]}
             else:
                 kps = {c: self.perc.detect_seats(img) for c, img in views.items()}
                 if st.fixture is None:
@@ -462,7 +478,11 @@ class NataliePolicyV1(Policy):
                 self._next_goal(st)
                 return self._hold()
             st.mover.after_lift = bs.holding
-            if (BOLT_RELOOK and goal["shape"] == "bolt" and goal["seat"] == "hole" and st.target.source != "wrist"
+            if SURVEY and getattr(st, "survey_goal", None) != st.gi:
+                st.survey_goal = st.gi
+                if self._start_survey(st, obs, q, goal, views, cams):
+                    return self._act(st, obs)
+            if (BOLT_RELOOK and not SURVEY and goal["shape"] == "bolt" and goal["seat"] == "hole" and st.target.source != "wrist"
                     and st.target.part_id in BOLT_RELOOK_IDS and getattr(st, "bolt_relook_goal", None) != st.gi
                     and self._side_pose(st) in (bs.LYING, None)):
                 # A side camera puts a part ~2 cm off (only the wrist camera is exact) and the insertion plans
@@ -588,6 +608,27 @@ class NataliePolicyV1(Policy):
                 st.mover.load(pick_stages(self.kin, q, *self._pinch(goal, st.target))[:1])
             st.phase = "approach"
 
+        if st.phase == "survey":
+            a = st.mover.action(q, opening, st.q_cmd)
+            if a is not None:
+                return self._out(a)
+            self._finish_survey(st, obs, q)
+            goal = st.goals[st.gi]
+            st.keep_target = True
+            if self._survey_needs_home(goal, st.target):
+                st.mover.load([Stage("home", self.home_point, self.home_rot, 1.0, 220, "reached")])
+                st.phase = "survey_home"
+            else:
+                st.phase = "look"
+                return self._act(st, obs)
+
+        if st.phase == "survey_home":
+            a = st.mover.action(q, opening, st.q_cmd)
+            if a is not None:
+                return self._out(a)
+            st.phase = "look"
+            return self._act(st, obs)
+
         if st.phase == "nut_relook":
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
@@ -668,12 +709,23 @@ class NataliePolicyV1(Policy):
                     again.flat_yaw = st.target.flat_yaw
                 st.notes.append(f"goal {st.gi}: refined by {np.linalg.norm(again.xy - st.target.xy) * 1000:.0f} mm")
                 st.target = again
+            align = []
             if goal["seat"] == "pocket" and st.target.part_id in LARGE_NUTS:
                 stages = nut_pick_stages(self.kin, q, st.target)
+                if SURVEY:   # the nut's refine can move the pinch too: over it at the nut hover height first
+                    above = np.asarray(stages[0].target, float) + np.array([0.0, 0.0, .155])
+                    align = [Stage("align", above, stages[0].rotation, 1.0, 120, "reached")]
             else:
-                stages = pick_stages(self.kin, q, *self._pinch(goal, st.target))[1:]
+                full = pick_stages(self.kin, q, *self._pinch(goal, st.target))
+                stages = full[1:]
+                if ALIGN_HOVER:
+                    # The refine may have moved the pinch (20-53 mm) or turned the jaws: go over it at hover height
+                    # first, then straight down (descending from the old hover dove diagonally while twisting,
+                    # stack_30-2). Ends at once when the refine moved nothing. Same as natalie/audit-fixes 38b776f.
+                    align = [Stage("align", full[0].target, full[0].rotation, 1.0, full[0].limit, "reached")]
             st.grasp_rot = np.asarray(stages[0].rotation, float)
             st.grasp_point = np.asarray(stages[0].target, float)
+            stages = align + stages
             st.mover.load(stages)
             st.phase = "pick"
 
@@ -715,6 +767,121 @@ class NataliePolicyV1(Policy):
             if st.phase == "go_look":
                 return self._act(st, obs)
         return self._hold()
+
+    # ------------------------------------------------------------------ survey, then act
+    def _side_bolt(self, st: EpisodeState, views, cams):
+        """The target bolt as a side camera's classical silhouette fit sees it whole (rest pose, head and tip in
+        3D), from the look pose where the arm is out of those views: the right camera (refined, ~5 mm) first,
+        else the left (~16 mm); None when neither sees it whole. natalie/audit-fixes builds the full side check
+        (both cameras, nuts too) into the pose selection: it plugs in here as sv.ORIENTATION_CHECK."""
+        if sv.ORIENTATION_CHECK is not None:
+            return sv.ORIENTATION_CHECK(self, st, views, cams)
+        near = np.asarray(st.target.xy, float)
+        if getattr(st.target, "detector", "") == "classical" and st.target.source == "right" and st.target.pose:
+            return st.target
+        for cam_name in ("right", "left"):
+            if cam_name not in views or cam_name not in cams:
+                continue
+            try:
+                found = [c for c in self.perc.classical_parts({cam_name: views[cam_name]}, {cam_name: cams[cam_name]},
+                                                              st.fixture, order=(cam_name,), deadline=time.monotonic() + 1.0)
+                         if c.part_id.startswith("bolt") and not c.truncated and c.pose is not None
+                         and np.linalg.norm(c.xy - near) <= sv.SURVEY_GATE]
+            except Exception:
+                found = []
+            if found:
+                return min(found, key=lambda c: np.linalg.norm(c.xy - near))
+        return None
+
+    def _start_survey(self, st: EpisodeState, obs, q, goal, views, cams) -> bool:
+        """Load the move to a survey pose over the target; False when no survey pose is reachable."""
+        st.look_cams = dict(cams)
+        st.survey_side = None
+        tilt = sv.SURVEY_TILT
+        if goal["shape"] == "bolt":
+            st.survey_side = self._side_bolt(st, views, cams)
+            if st.survey_side is None:
+                tilt = SURVEY_TILT_OBLIQUE      # no side view of the orientation: look more obliquely instead
+        point = np.r_[np.asarray(st.target.xy, float), part_rest_height(st.target.part_id)]
+        req = sv.required_pose(goal["shape"])
+        if req is not None:
+            self.kin.set_joints(np.asarray(req[0], float))
+            pose = (self.kin.grip_point(1.0), self.kin.rotation(), 0)
+        else:
+            pose = sv.survey_pose(self.kin, q, point, 1.0, tilt=tilt)
+            if pose is None and tilt != sv.SURVEY_TILT:
+                pose = sv.survey_pose(self.kin, q, point, 1.0)
+        if pose is None:
+            st.notes.append(f"goal {st.gi}: survey pose unreachable, acting on the look estimate")
+            return False
+        grip, rot, n = pose
+        st.mover.load([Stage("survey", grip, rot, 1.0, 160, "reached"),
+                       Stage("survey-still", grip, rot, 1.0, 2, "count")])
+        st.phase = "survey"
+        st.notes.append(f"goal {st.gi}: survey over {st.target.part_id} from z {grip[2]:.2f} "
+                        f"(tilt {np.degrees(tilt):.0f}, side view {'yes' if st.survey_side is not None else 'no'}, ~{n} steps)")
+        return True
+
+    def _finish_survey(self, st: EpisodeState, obs, q) -> None:
+        """Measure the target in the wrist view from the survey pose and replace the estimate when plausible."""
+        goal = st.goals[st.gi]
+        try:
+            img = decode_jpeg(obs["images"]["wrist"])
+            cam = self.kin.wrist_camera(q)
+            est = sv.run_part_estimators(st.target.part_id, img, cam, q, st.target, st.fixture, st.notes)
+        except Exception as exc:
+            st.notes.append(f"goal {st.gi}: survey failed ({type(exc).__name__}: {exc})")
+            return
+        if est is None:
+            st.notes.append(f"goal {st.gi}: survey saw no {st.target.part_id.split('_')[0]} near the estimate, keeping it")
+            return
+        if est.part_id != st.target.part_id and (goal.get("size_mm") or goal.get("size") in ("small", "large")):
+            st.notes.append(f"goal {st.gi}: survey measures {est.part_id}, not {st.target.part_id}; size rule goal keeps the size")
+            return
+        new = sv.apply_estimate(st.target, est)
+        moved = 1000 * np.linalg.norm(np.asarray(new.xy, float) - np.asarray(st.target.xy, float))
+        if new.part_id.startswith("bolt"):
+            new = self._bolt_orientation(st, new)
+        st.notes.append(f"goal {st.gi}: survey ({est.source}) {new.part_id} pose {getattr(new, 'pose', None)}, moved {moved:.0f} mm")
+        st.target = new
+
+    def _bolt_orientation(self, st: EpisodeState, wrist):
+        """Wrist position, side-camera orientation: when the calibrated right view's fit disagrees with the
+        wrist's on rest pose or head direction, take the side fit moved onto the wrist's position."""
+        side = st.survey_side
+        if side is None:
+            st.notes.append(f"goal {st.gi}: bolt orientation from the oblique wrist survey only ({wrist.pose})")
+            return wrist
+        same_pose = side.pose == wrist.pose
+        same_dir = True
+        if side.pose == bs.LYING and wrist.pose == bs.LYING and side.head_known and wrist.head_known:
+            same_dir = float(np.asarray(side.axis_xy) @ np.asarray(wrist.axis_xy)) > 0
+        if same_pose and same_dir:
+            st.notes.append(f"goal {st.gi}: bolt orientation: side and wrist agree ({wrist.pose})")
+            return wrist
+        if side.head_xyz is None or side.tip_xyz is None:
+            return wrist
+        import copy
+        out = copy.copy(side)
+        shift = np.asarray(wrist.xy, float) - np.asarray(side.xy, float)
+        if np.linalg.norm(shift) > sv.SURVEY_GATE:
+            shift = np.zeros(2)
+        out.xy = np.asarray(side.xy, float) + shift
+        out.head_xyz = np.asarray(side.head_xyz, float) + np.r_[shift, 0.0]
+        out.tip_xyz = np.asarray(side.tip_xyz, float) + np.r_[shift, 0.0]
+        st.notes.append(f"goal {st.gi}: bolt orientation: side says {side.pose}{'' if same_dir else ' (head reversed)'}, "
+                        f"wrist says {wrist.pose}: trusting the side camera at the wrist position")
+        return out
+
+    @staticmethod
+    def _survey_needs_home(goal: dict, target) -> bool:
+        """Whole plans (insertion, standing/leaning, hidden patterns) were tuned from the home look pose."""
+        if goal["shape"] == "washer" and goal.get("on") == "bolt":
+            return True
+        if goal["shape"] != "bolt":
+            return False
+        return (goal["seat"] == "hole" or goal.get("pose") == "standing" or bool(goal.get("on"))
+                or getattr(target, "pose", None) in (bs.STANDING, bs.LEANING))
 
     @staticmethod
     def _side_pose(st: EpisodeState):
