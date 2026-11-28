@@ -10,3 +10,6 @@ weights/
 *.pt
 *.safetensors
 *.ckpt
+
+# Local pickup data collection database and uploaded clips
+collector/data/

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Researcher Dashboard — Reality Check Data Collector</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Reality Check — Researcher Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <a href="/" class="pill">Participant Recording View</a>
+    </div>
+  </header>
+
+  <main class="container wide">
+    <div id="adminAlert" class="alert err hidden"></div>
+
+    <!-- Stats Summary -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Clips</div>
+        <div id="statTotal" class="stat-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Participants</div>
+        <div id="statParticipants" class="stat-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Video</div>
+        <div id="statDuration" class="stat-val">0s</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending</div>
+        <div id="statPending" class="stat-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Approved</div>
+        <div id="statApproved" class="stat-val" style="color:#86efac;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Rejected</div>
+        <div id="statRejected" class="stat-val" style="color:#fca5a5;">0</div>
+      </div>
+    </section>
+
+    <!-- Prolific Integration & Dataset Export -->
+    <section class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-end;">
+        <div style="flex:1;min-width:280px;">
+          <h3 style="margin-bottom:6px;">Prolific Study URL Template</h3>
+          <p class="small muted" style="margin-top:0;">
+            Paste this into Prolific's Study URL field. Prolific automatically fills each participant's ID, Study ID, and Session ID.
+            Completion code: <strong id="adminCompletionCode" class="mono"></strong>
+          </p>
+          <div class="url-copy-row">
+            <input type="text" id="prolificTemplateInput" readonly />
+            <button id="copyTemplateBtn" class="sm primary" type="button">Copy URL</button>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-bottom:8px;">Export Dataset</h3>
+          <div class="btn-row">
+            <a href="/api/export/zip" class="btn primary sm">ZIP (All Clips)</a>
+            <a href="/api/export/zip?status=approved" class="btn success sm">ZIP (Approved Only)</a>
+            <a href="/api/export/jsonl" class="btn sm">manifest.jsonl</a>
+            <a href="/api/export/csv" class="btn sm">metadata.csv</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="card" style="padding:16px 20px;">
+      <div class="form-grid" style="margin:0;">
+        <label class="field">
+          Filter by Prolific PID
+          <input type="search" id="filterPid" placeholder="Search participant ID..." />
+        </label>
+        <label class="field">
+          Review Status
+          <select id="filterStatus">
+            <option value="all">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </label>
+        <label class="field">
+          Task
+          <select id="filterTask">
+            <option value="all">All tasks</option>
+          </select>
+        </label>
+        <div style="display:flex;align-items:flex-end;">
+          <button id="refreshBtn" type="button">Refresh</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clip Gallery -->
+    <section id="clipGrid" class="clip-grid"></section>
+    <p id="emptyState" class="muted hidden" style="text-align:center;padding:40px 0;">
+      No clips match the current filter. Record a test clip on the <a href="/">Participant Recording View</a> to see it appear here.
+    </p>
+  </main>
+
+  <script src="/static/admin.js"></script>
+</body>
+</html>
