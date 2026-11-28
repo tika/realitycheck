@@ -316,8 +316,19 @@ class NataliePolicyV1(Policy):
         nominal = nominal_cameras(self.kin.wrist_camera(q))
         kps = {c: self.perc.detect_seats(img) for c, img in views.items()}
         if st.fixture is None:
-            st.fixture = self.perc.fixture_pose(views, nominal, keypoints=kps)
-        return views, self.perc.calibrate_sides(kps, st.fixture, nominal)
+            # Same fixture pose as the look phase: keypoints, then the wrist-view refine (the look phase skips
+            # its own refine once st.fixture is set, so without this the goal reader turned the refine off).
+            pose = self.perc.fixture_pose(views, nominal, keypoints=kps)
+            st.fixture = pose
+            if self.fixture_refiner is not None and pose is not None:
+                st.fixture = self.fixture_refiner.fit_pose(views.get("wrist"), nominal["wrist"], pose)
+                if not np.allclose(np.asarray(st.fixture, float), np.asarray(pose, float)):
+                    delta_mm = 1000 * np.linalg.norm(np.asarray(st.fixture[:2]) - pose[:2])
+                    st.notes.append(f"fixture refined by {delta_mm:.2f} mm")
+        cams = self.perc.calibrate_sides(kps, st.fixture, nominal)
+        if st.right_camera is not None:
+            cams["right"] = st.right_camera
+        return views, cams
 
     def _recheck(self, st: EpisodeState, obs, views, cams) -> None:
         """Back at the look pose after a goal: do the pictures still show its seat unfilled? Logged only."""
