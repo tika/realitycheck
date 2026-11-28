@@ -1,0 +1,259 @@
+diff -ruN a/policy/rc_v1/fallback_detect.py b/policy/rc_v1/fallback_detect.py
+--- a/policy/rc_v1/fallback_detect.py	2026-11-28 20:13:19
++++ b/policy/rc_v1/fallback_detect.py	2026-11-28 21:09:07
+@@ -20,6 +20,7 @@
+ from __future__ import annotations
+ 
+ import math
++import time
+ from dataclasses import dataclass, field
+ 
+ import cv2
+@@ -143,10 +144,17 @@
+ 
+ 
+ # ------------------------------------------------------------------ segmentation
++MAX_BLOBS = 12                    # largest candidate blobs classified per frame (close-up wrist grain cap)
++
++
+ def workspace_polygon(camera) -> np.ndarray:
+     (x0, x1), (y0, y1) = WORKSPACE
+-    corners = np.array([(x0, y0, 0.0), (x1, y0, 0.0), (x1, y1, 0.0), (x0, y1, 0.0)])
+-    return camera.project(corners)
++    ring = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
++    pts = [ np.r_[(1 - t) * np.array(a) + t * np.array(b), 0.0]
++            for a, b in zip(ring, ring[1:] + ring[:1]) for t in np.linspace(0.0, 1.0, 16, endpoint=False) ]
++    uv = camera.project(np.array(pts))
++    uv = uv[np.isfinite(uv).all(axis=1)]
++    return cv2.convexHull(uv.astype(np.float32)).reshape(-1, 2) if len(uv) >= 3 else np.zeros((0, 2), np.float32)
+ 
+ 
+ def fixture_outline(hsv: np.ndarray, camera=None, fixture=None) -> np.ndarray | None:
+@@ -270,7 +278,10 @@
+     hsv = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2HSV)
+     work = workspace_polygon(camera).astype(np.float32)
+     work_mask = np.zeros(hsv.shape[:2], np.uint8)
+-    cv2.fillConvexPoly(work_mask, np.round(work).astype(np.int32), 1)
++    if len(work) >= 3:
++        cv2.fillConvexPoly(work_mask, np.clip(np.round(work), -16384, 16384).astype(np.int32), 1)
++    else:
++        return []
+     outline = fixture_outline(hsv, camera, fixture)
+     fix_mask = None
+     if outline is not None:
+@@ -285,7 +296,8 @@
+         b = _blob(lab, int(label), core, fix_mask)
+         if b is not None and cv2.pointPolygonTest(work, (float(b.centre[0]), float(b.centre[1])), False) >= 0:
+             blobs.append(b)
+-    return blobs
++    blobs.sort(key=lambda b: -int(b.mask.sum()))
++    return blobs[:MAX_BLOBS]
+ 
+ 
+ # ------------------------------------------------------------------ part models (convex solids as point sets)
+@@ -582,7 +594,8 @@
+     return _part(camera, blob, fit, conf, per_class)
+ 
+ 
+-def find_parts(image_bgr: np.ndarray, camera=None, fixture=None, kit_only: bool = False) -> list[Part]:
++def find_parts(image_bgr: np.ndarray, camera=None, fixture=None, kit_only: bool = False,
++               deadline: float | None = None) -> list[Part]:
+     """Every part the classical detector sees in a BGR frame, most confident first.
+ 
+     camera   object with project / ray / to_plane / pos (the calibrated side camera); None = nominal right camera
+@@ -592,7 +605,9 @@
+     camera = camera if camera is not None else nominal_right_camera()
+     image_bgr = np.ascontiguousarray(image_bgr)
+     parts = []
+-    for blob in find_blobs(image_bgr, camera, fixture):
++    for idx, blob in enumerate(find_blobs(image_bgr, camera, fixture)):
++        if deadline is not None and idx > 0 and time.monotonic() >= deadline:
++            break
+         part = classify(camera, blob, fixture)
+         if part is not None and (part.in_kit or not kit_only):
+             parts.append(part)
+diff -ruN a/policy/rc_v1/hidden_stand.py b/policy/rc_v1/hidden_stand.py
+--- a/policy/rc_v1/hidden_stand.py	2026-11-28 20:13:19
++++ b/policy/rc_v1/hidden_stand.py	2026-11-28 21:09:07
+@@ -139,7 +139,9 @@
+     def transfer_target(kin, actual_q, log):
+         state["bottom"], state["up"] = geometry(log)
+         here, _ = path.pose(actual_q, opening)
+-        if path.upright(actual_q, opening, state["bottom"], state["up"], floor, STAND_LIFT_Z, 0.) is not None:
++        cached = path.upright(actual_q, opening, state["bottom"], state["up"], floor, STAND_LIFT_Z, 0.)
++        if cached is not None:
++            state["cached_turn"] = (actual_q.copy(), cached)
+             return here
+         for xy_offset in ((.04, -.12), (-.06, -.11), (.04, .12), (-.08, .08)):
+             waypoint = np.r_[floor[:2] + xy_offset, STAND_LIFT_Z]
+@@ -154,7 +156,9 @@
+ 
+     def turn_point(kin, actual_q, log, index):
+         if index == 0:
+-            turn = path.upright(actual_q, opening, state["bottom"], state["up"], floor, STAND_LIFT_Z, 0.)
++            ct = state.pop("cached_turn", None)
++            turn = (ct[1] if ct is not None and np.max(np.abs(actual_q - ct[0])) < 2e-3
++                    else path.upright(actual_q, opening, state["bottom"], state["up"], floor, STAND_LIFT_Z, 0.))
+             if turn is None:
+                 raise ValueError("no safe head-down turn from measured joints")
+             end, state["rotation"] = turn
+diff -ruN a/policy/rc_v1/insert_plan.py b/policy/rc_v1/insert_plan.py
+--- a/policy/rc_v1/insert_plan.py	2026-11-28 20:13:19
++++ b/policy/rc_v1/insert_plan.py	2026-11-28 21:09:07
+@@ -231,7 +231,9 @@
+         state["tip"] = tip_tool
+         state["axis"] = rotation.T @ axis
+         here, _ = path.pose(actual_q, opening)
+-        if path.upright(actual_q, opening, tip_tool, state["axis"], seat, height, depth) is not None:
++        cached = path.upright(actual_q, opening, tip_tool, state["axis"], seat, height, depth)
++        if cached is not None:
++            state["cached_turn"] = (actual_q.copy(), cached)
+             return here
+         for xy_offset in ((.04, -.12), (-.06, -.11), (.04, .12)):
+             waypoint = np.r_[seat[:2] + xy_offset, height]
+@@ -246,7 +248,9 @@
+ 
+     def turn_point(kin, actual_q, log, index):
+         if index == 0:
+-            turn = path.upright(actual_q, opening, state["tip"], state["axis"], seat, height, depth)
++            ct = state.pop("cached_turn", None)
++            turn = (ct[1] if ct is not None and np.max(np.abs(actual_q - ct[0])) < 2e-3
++                    else path.upright(actual_q, opening, state["tip"], state["axis"], seat, height, depth))
+             if turn is None:
+                 raise ValueError("no safe upright transfer from measured joints")
+             end, state["rotation"] = turn
+diff -ruN a/policy/rc_v1/perception.py b/policy/rc_v1/perception.py
+--- a/policy/rc_v1/perception.py	2026-11-28 20:13:19
++++ b/policy/rc_v1/perception.py	2026-11-28 21:09:07
+@@ -332,7 +332,7 @@
+ 
+ 
+     # ------------------------------------------------------------------ classical fallback (no network)
+-    def classical_parts(self, views, cams, fixture=None, order=("right",)) -> list:
++    def classical_parts(self, views, cams, fixture=None, order=("right",), deadline: float | None = None) -> list:
+         """Every kit part the classical detector sees (fallback_detect: bright metal blobs, size class from a
+         metric silhouette fit with the calibrated camera), as PartEstimates like find_all's. Each carries the
+         world pose of the fitted model: xy at the part's true height, and for bolts pose, head_xyz, tip_xyz. Right camera
+@@ -344,7 +344,7 @@
+                 continue
+             cam = cams[cam_name]
+             bgr = np.ascontiguousarray(views[cam_name][..., ::-1])   # the policy holds RGB frames
+-            for p in fd.find_parts(bgr, cam, fixture, kit_only=True):
++            for p in fd.find_parts(bgr, cam, fixture, kit_only=True, deadline=deadline):
+                 est = self._classical_estimate(p, cam_name, cam)
+                 if est is not None:
+                     out.append(est)
+diff -ruN a/policy/rc_v1/policy.py b/policy/rc_v1/policy.py
+--- a/policy/rc_v1/policy.py	2026-11-28 20:13:19
++++ b/policy/rc_v1/policy.py	2026-11-28 21:09:07
+@@ -151,10 +151,16 @@
+         print(f"[rc_v1] loaded in {time.time() - t:.1f}s from {w}", flush=True)
+ 
+     # ------------------------------------------------------------------ helpers
++    ACT_SOFT_BUDGET_S = 1.2  # per-call soft budget for optional classical fallback loops
++
+     @staticmethod
+     def _hold() -> dict:
+         return {"type": "joint_delta", "values": [0.0] * 6, "gripper": 1.0}
+ 
++    @classmethod
++    def _hold_chunk(cls, n: int = 16) -> dict:
++        return {"type": "action_chunk", "actions": [cls._hold() for _ in range(n)]}
++
+     @staticmethod
+     def _out(a) -> dict:
+         dq, g = a
+@@ -167,18 +173,30 @@
+         # Every view, not just the first one that sees something: a size rule ("the smaller bolt") must
+         # compare all candidates, or a lone decoy seen by the wrist camera gets picked (wrong part = 0).
+         ests = []
+-        for cam_name in ("wrist", "right", "left"):
+-            if cam_name not in views:
+-                continue
+-            for pid in pids:
+-                for e in self.perc.find_all(pid, {cam_name: views[cam_name]}, cams, order=(cam_name,)):
+-                    # One physical part can be detected twice with different size labels: anything within
+-                    # 3 cm of a kept part is the same part (keep the more confident label; wrist first).
+-                    same = [o for o in ests if np.linalg.norm(e.xy - o.xy) <= 0.03]
+-                    if not same:
+-                        ests.append(e)
+-                    elif cam_name == same[0].source and e.conf > same[0].conf:
+-                        ests[next(i for i, o in enumerate(ests) if o is same[0])] = e  # identity: == on arrays raises
++        raw_dp, dp_cache = self.perc.detect_parts, {}
++
++        def cached_dp(img, camera, conf=0.25):
++            if camera not in dp_cache:
++                dp_cache[camera] = raw_dp(img, camera, conf)
++            return [type(i)(i.camera, i.part_id, i.conf, i.mask, i.centroid, i.axis_px, i.length_px, i.px)
++                    for i in dp_cache[camera]]
++
++        self.perc.detect_parts = cached_dp
++        try:
++            for cam_name in ("wrist", "right", "left"):
++                if cam_name not in views:
++                    continue
++                for pid in pids:
++                    for e in self.perc.find_all(pid, {cam_name: views[cam_name]}, cams, order=(cam_name,)):
++                        # One physical part can be detected twice with different size labels: anything within
++                        # 3 cm of a kept part is the same part (keep the more confident label; wrist first).
++                        same = [o for o in ests if np.linalg.norm(e.xy - o.xy) <= 0.03]
++                        if not same:
++                            ests.append(e)
++                        elif cam_name == same[0].source and e.conf > same[0].conf:
++                            ests[next(i for i, o in enumerate(ests) if o is same[0])] = e  # identity: == on arrays raises
++        finally:
++            self.perc.detect_parts = raw_dp
+         self.classical_notes = []   # what the classical detector changed in this choice (the look logs them)
+         ests = self._with_classical(goal, pids, ests, views, cams, fixture)
+         if not ests:
+@@ -209,7 +227,7 @@
+         resize = CLASSICAL_VETO and bool(ests)
+         if not add and not resize:
+             return ests
+-        classical = self.perc.classical_parts(views, cams, fixture)
++        classical = self.perc.classical_parts(views, cams, fixture, deadline=getattr(self, '_deadline', None))
+         ests, self.classical_notes = self.perc.classical_merge(ests, classical, pids, resize=resize, add=add,
+                                                                     whole_only=rule)
+         return ests
+@@ -234,6 +252,13 @@
+             return st.cache[step]
+         if st.q_cmd is None:
+             st.q_cmd = np.asarray(obs["proprio"]["joint_pos"], float).copy()
++        if st.phase == "hold":
++            action = self._hold_chunk(16)
++            st.cache[step] = action
++            if len(st.cache) > 64:
++                st.cache.pop(min(st.cache))
++            return action
++        self._deadline = time.monotonic() + self.ACT_SOFT_BUDGET_S
+         try:
+             action = self._act(st, obs)
+         except Exception as exc:  # never crash the episode: hold still and say why in the log
+@@ -243,7 +268,8 @@
+             print(f"[rc_v1] {st.notes[-1]}", flush=True)
+             st.phase = "hold"
+             action = self._hold()
+-        st.q_cmd = st.q_cmd + np.clip(np.asarray(action["values"], float), -0.05, 0.05)
++        if action.get("type") == "joint_delta":
++            st.q_cmd = st.q_cmd + np.clip(np.asarray(action["values"], float), -0.05, 0.05)
+         st.cache[step] = action
+         if len(st.cache) > 64:
+             st.cache.pop(min(st.cache))
+@@ -492,7 +518,7 @@
+             again = self.perc.find(st.target.part_id, views, cams, order=("wrist",))
+             if (again is None or np.linalg.norm(again.xy - st.target.xy) >= REFINE_MAX_SHIFT) and WRIST_CLASSICAL_REFINE:
+                 try:
+-                    near = [c for c in self.perc.classical_parts(views, cams, st.fixture, order=("wrist",))
++                    near = [c for c in self.perc.classical_parts(views, cams, st.fixture, order=("wrist",), deadline=getattr(self, '_deadline', None))
+                             if c.part_id == st.target.part_id and not c.truncated
+                             and np.linalg.norm(c.xy - st.target.xy) < CLASSICAL_REFINE_MAX_SHIFT]
+                 except Exception as exc:  # the fallback must never stop the episode
+@@ -579,7 +605,7 @@
+                  if np.linalg.norm(e.xy - near) <= BOLT_RELOOK_MAX]
+         if not found:
+             try:
+-                found = [e for e in self.perc.classical_parts(views, cams, st.fixture, order=("wrist",))
++                found = [e for e in self.perc.classical_parts(views, cams, st.fixture, order=("wrist",), deadline=getattr(self, '_deadline', None))
+                          if e.part_id == pid and np.linalg.norm(e.xy - near) <= BOLT_RELOOK_MAX]
+             except Exception:  # the fallback must never cost the goal
+                 found = []
