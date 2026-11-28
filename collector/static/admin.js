@@ -23,15 +23,11 @@
     return state.adminToken ? { "X-Admin-Token": state.adminToken } : {};
   }
 
-  function tokenQuery(prefix = "?") {
-    return state.adminToken ? `${prefix}admin_token=${encodeURIComponent(state.adminToken)}` : "";
-  }
-
   function updateExportLinks() {
-    el("exportZipAll").href = `/api/export/zip${tokenQuery("?")}`;
-    el("exportZipApproved").href = `/api/export/zip?status=approved${tokenQuery("&")}`;
-    el("exportJsonl").href = `/api/export/jsonl${tokenQuery("?")}`;
-    el("exportCsv").href = `/api/export/csv${tokenQuery("?")}`;
+    el("exportZipAll").href = "/api/export/zip";
+    el("exportZipApproved").href = "/api/export/zip?status=approved";
+    el("exportJsonl").href = "/api/export/jsonl";
+    el("exportCsv").href = "/api/export/csv";
   }
 
   async function init() {
@@ -46,10 +42,19 @@
     });
 
     el("saveTokenBtn").addEventListener("click", async () => {
-      state.adminToken = el("adminTokenInput").value.trim();
-      sessionStorage.setItem("rc_admin_token", state.adminToken);
+      const token = el("adminTokenInput").value.trim();
+      const resp = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token }),
+      });
+      if (!resp.ok) {
+        alert("Invalid admin token.");
+        return;
+      }
+      state.adminToken = token;
+      sessionStorage.setItem("rc_admin_token", token);
       el("authCard").classList.add("hidden");
-      updateExportLinks();
       await loadConfigAndEpisodes();
     });
 
@@ -127,7 +132,7 @@
   }
 
   function frameUrl(episodeId, view, step) {
-    return `/api/episodes/${encodeURIComponent(episodeId)}/frame/${view}?step=${step}${tokenQuery("&")}`;
+    return `/api/episodes/${encodeURIComponent(episodeId)}/frame/${view}?step=${step}`;
   }
 
   function renderEpisodes() {

@@ -49,15 +49,45 @@ DEFAULT_TASKS: list[dict[str, Any]] = [
 ]
 
 
+def _validate_sim_tasks(data: Any, source: Path) -> list[dict[str, Any]]:
+    if not isinstance(data, list) or not data:
+        raise ValueError(f"RC_TASKS_FILE ({source}) must be a non-empty JSON list of simulation tasks")
+    for idx, task in enumerate(data):
+        if not isinstance(task, dict):
+            raise ValueError(f"RC_TASKS_FILE ({source}) task[{idx}] must be a JSON object")
+        task_label = task.get("id") or f"index {idx}"
+        missing = [k for k in ("id", "title", "instruction", "parts") if not task.get(k)]
+        if missing:
+            raise ValueError(
+                f"RC_TASKS_FILE ({source}) task '{task_label}' is missing required simulation fields: "
+                f"{', '.join(missing)}. Expected fields: id, title, instruction, parts (list of {{id, kind, size, pos}})."
+            )
+        parts = task["parts"]
+        if not isinstance(parts, list) or not parts:
+            raise ValueError(
+                f"RC_TASKS_FILE ({source}) task '{task_label}' must define a non-empty 'parts' list"
+            )
+        for pidx, part in enumerate(parts):
+            if not isinstance(part, dict) or not all(k in part for k in ("id", "kind", "size", "pos")):
+                raise ValueError(
+                    f"RC_TASKS_FILE ({source}) task '{task_label}' part[{pidx}] must contain id, kind, size, pos"
+                )
+            if not isinstance(part["pos"], list) or len(part["pos"]) != 3:
+                raise ValueError(
+                    f"RC_TASKS_FILE ({source}) task '{task_label}' part[{pidx}].pos must be a 3-element [x, y, z] list"
+                )
+    return data
+
+
 def load_tasks() -> list[dict[str, Any]]:
     """Load tasks from RC_TASKS_FILE if configured, otherwise return DEFAULT_TASKS."""
     custom_path = os.environ.get("RC_TASKS_FILE")
     if custom_path:
         path = Path(custom_path)
-        if path.is_file():
-            data = json.loads(path.read_text(encoding="utf-8"))
-            if isinstance(data, list) and data:
-                return data
+        if not path.is_file():
+            raise ValueError(f"RC_TASKS_FILE does not exist: {path}")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return _validate_sim_tasks(data, path)
     return DEFAULT_TASKS
 
 

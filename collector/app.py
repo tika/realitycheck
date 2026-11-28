@@ -62,7 +62,7 @@ def _check_admin_auth(request: Request) -> JSONResponse | None:
         return None
     supplied = (
         request.headers.get("x-admin-token")
-        or request.query_params.get("admin_token")
+        or request.cookies.get("rc_admin_token")
         or ""
     ).strip()
     if supplied != expected:
@@ -91,7 +91,7 @@ def _persist_episode_files(
 
     steps_path = ep_dir / "steps.jsonl"
     with steps_path.open("w", encoding="utf-8") as fh:
-        for entry in trajectory:
+        for idx, entry in enumerate(trajectory):
             obs = entry["observation"]
             step_idx = int(obs["step"])
             frame_rel: dict[str, str] = {}
@@ -102,6 +102,8 @@ def _persist_episode_files(
                 frame_rel[view] = f"frames/{fname}"
                 total_bytes += len(raw)
 
+            # Pair observation t with the action applied from observation t -> t+1
+            next_action = trajectory[idx + 1]["action"] if idx + 1 < len(trajectory) else None
             step_record = {
                 "schema_version": obs["schema_version"],
                 "episode_id": obs["episode_id"],
@@ -109,7 +111,7 @@ def _persist_episode_files(
                 "task_id": obs["task_id"],
                 "instruction": obs["instruction"],
                 "proprio": obs["proprio"],
-                "action": entry["action"],
+                "action": next_action,
                 "frames": frame_rel,
             }
             line = json.dumps(step_record, ensure_ascii=False) + "\n"
@@ -279,6 +281,15 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                     await websocket.send_json({"type": "state", **snapshot})
 
                 elif mtype == "step":
+                    max_steps = int(snapshot["status"].get("max_steps", 400))
+                    if len(trajectory) > max_steps:
+                        await websocket.send_json(
+                            {
+                                "type": "error",
+                                "error": f"Episode reached max_steps ({max_steps}). Save or reset to continue.",
+                            }
+                        )
+                        continue
                     snapshot = sim.step_cartesian(
                         dx=float(msg.get("dx", 0.0)),
                         dy=float(msg.get("dy", 0.0)),
@@ -290,8 +301,17 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                     await websocket.send_json({"type": "state", **snapshot})
 
                 elif mtype == "joint_delta":
+                    max_steps = int(snapshot["status"].get("max_steps", 400))
+                    if len(trajectory) > max_steps:
+                        await websocket.send_json(
+                            {
+                                "type": "error",
+                                "error": f"Episode reached max_steps ({max_steps}). Save or reset to continue.",
+                            }
+                        )
+                        continue
                     values = msg.get("values") or [0.0] * 6
-                    gripper = float(msg.get("gripper", 0.0))
+                    gripper = float(msg.get("gripper", 1.0))
                     snapshot = sim.step_joint_delta(values, gripper)
                     trajectory.append(snapshot)
                     await websocket.send_json({"type": "state", **snapshot})
@@ -525,11 +545,33 @@ def create_app(data_dir: Path | None = None) -> Starlette:
             background=BackgroundTask(lambda: tmp_path.unlink(missing_ok=True)),
         )
 
+    async def api_admin_login(request: Request) -> JSONResponse:
+        expected = os.environ.get("RC_ADMIN_TOKEN", "").strip()
+        try:
+            body = await request.json()
+        except Exception:
+            return JSONResponse({"error": "Invalid JSON body"}, status_code=400)
+        token = str(body.get("token") or "").strip()
+        if expected and token != expected:
+            return JSONResponse({"error": "Invalid admin token"}, status_code=401)
+        resp = JSONResponse({"ok": True})
+        if expected:
+            resp.set_cookie(
+                "rc_admin_token",
+                token,
+                httponly=True,
+                samesite="strict",
+                secure=request.url.scheme == "https",
+                path="/api",
+            )
+        return resp
+
     routes = [
         Route("/healthz", healthz),
         Route("/", index),
         Route("/admin", admin_page),
         Route("/api/config", api_config, methods=["GET"]),
+        Route("/api/admin/login", api_admin_login, methods=["POST"]),
         Route("/api/admin/config", api_admin_config, methods=["GET"]),
         Route("/api/sessions", api_create_session, methods=["POST"]),
         WebSocketRoute("/ws/teleop", ws_teleop),

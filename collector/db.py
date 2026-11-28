@@ -69,6 +69,56 @@ class CollectorDB:
                 CREATE INDEX IF NOT EXISTS idx_episodes_recorded ON episodes(recorded_at DESC);
                 """
             )
+            self._migrate_participant_sessions_if_needed(conn)
+
+    def _migrate_participant_sessions_if_needed(self, conn: sqlite3.Connection) -> None:
+        cols = {row["name"] for row in conn.execute("PRAGMA table_info(participant_sessions)").fetchall()}
+        if "session_token" in cols:
+            return
+        existing = conn.execute(
+            """
+            SELECT id, prolific_pid, study_id, session_id, consent_given, user_agent, created_at, updated_at
+            FROM participant_sessions
+            """
+        ).fetchall()
+        conn.execute(
+            """
+            CREATE TABLE participant_sessions_new (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_token TEXT NOT NULL UNIQUE,
+                prolific_pid TEXT NOT NULL,
+                study_id TEXT NOT NULL DEFAULT '',
+                session_id TEXT NOT NULL DEFAULT '',
+                consent_given INTEGER NOT NULL DEFAULT 0,
+                user_agent TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(prolific_pid, study_id, session_id)
+            )
+            """
+        )
+        for row in existing:
+            conn.execute(
+                """
+                INSERT INTO participant_sessions_new (
+                    id, session_token, prolific_pid, study_id, session_id,
+                    consent_given, user_agent, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    row["id"],
+                    secrets.token_urlsafe(24),
+                    row["prolific_pid"],
+                    row["study_id"],
+                    row["session_id"],
+                    row["consent_given"],
+                    row["user_agent"],
+                    row["created_at"],
+                    row["updated_at"],
+                ),
+            )
+        conn.execute("DROP TABLE participant_sessions")
+        conn.execute("ALTER TABLE participant_sessions_new RENAME TO participant_sessions")
 
     def upsert_session(
         self,

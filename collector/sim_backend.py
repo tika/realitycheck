@@ -167,7 +167,7 @@ class MockRealityCheckSession(BaseSimSession):
         self.seed: int = 0
         self.ee_pos: list[float] = list(self.HOME_EE)
         self.ee_yaw: float = 0.0
-        self.gripper: float = 0.0  # 0 = open, 1 = closed
+        self.gripper: float = 1.0  # 0 = closed, 1 = open (matches rc_sdk / smolvla)
         self.joint_pos: list[float] = list(HOME_Q)
         self.joint_vel: list[float] = [0.0] * 6
         self.parts: list[dict[str, Any]] = []
@@ -178,7 +178,7 @@ class MockRealityCheckSession(BaseSimSession):
         self.last_action: dict[str, Any] = {
             "type": "joint_delta",
             "values": [0.0] * 6,
-            "gripper": 0.0,
+            "gripper": 1.0,
         }
         self.reset("bolt_to_tray")
 
@@ -224,13 +224,13 @@ class MockRealityCheckSession(BaseSimSession):
         self.step_idx = 0
         self.ee_pos = list(self.HOME_EE)
         self.ee_yaw = 0.0
-        self.gripper = 0.0
+        self.gripper = 1.0
         self.joint_pos = self._ee_to_joints(self.ee_pos, self.ee_yaw)
         self.joint_vel = [0.0] * 6
         self.held_part_id = None
         self.task_complete = False
         self.wrong_part_penalty = False
-        self.last_action = {"type": "joint_delta", "values": [0.0] * 6, "gripper": 0.0}
+        self.last_action = {"type": "joint_delta", "values": [0.0] * 6, "gripper": 1.0}
 
         self.parts = []
         for spec in self.task["parts"]:
@@ -258,7 +258,7 @@ class MockRealityCheckSession(BaseSimSession):
                 seat = FIXTURE_SEATS[seat_name]
                 p["pos"] = list(seat["pos"])
                 p["seated_in"] = seat_name
-        self.goal_images = self._render_all_views(goal_parts, self.HOME_EE, 0.0)
+        self.goal_images = self._render_all_views(goal_parts, self.HOME_EE, 1.0)
         return self.get_snapshot()
 
     def step_cartesian(
@@ -305,8 +305,8 @@ class MockRealityCheckSession(BaseSimSession):
         return self.get_snapshot()
 
     def _update_grasp_and_parts(self, prev_gripper: float) -> None:
-        # Grasp when closing gripper near an unheld part
-        if self.held_part_id is None and self.gripper >= 0.55:
+        # Grasp when closing gripper (0.0 = closed, 1.0 = open) near an unheld part
+        if self.held_part_id is None and self.gripper <= 0.45:
             best = None
             best_dist = 1e9
             for part in self.parts:
@@ -324,15 +324,16 @@ class MockRealityCheckSession(BaseSimSession):
             part = next((p for p in self.parts if p["id"] == self.held_part_id), None)
             if part is None:
                 self.held_part_id = None
-            elif self.gripper < 0.45 and prev_gripper >= 0.0:
-                # Release part: snap to nearest fixture seat if within radius, else drop onto table
+            elif self.gripper >= 0.55 and prev_gripper <= 1.0:
+                # Release part: snap to nearest fixture seat within snap radius, else drop onto table
                 self.held_part_id = None
                 snapped = None
+                best_seat_dist = 1e9
                 for seat_name, seat in FIXTURE_SEATS.items():
                     d_xy = math.hypot(self.ee_pos[0] - seat["pos"][0], self.ee_pos[1] - seat["pos"][1])
-                    if d_xy <= seat["radius"] + 0.015:
+                    if d_xy <= seat["radius"] + 0.015 and d_xy < best_seat_dist:
                         snapped = (seat_name, seat)
-                        break
+                        best_seat_dist = d_xy
                 if snapped is not None:
                     seat_name, seat = snapped
                     part["pos"] = [seat["pos"][0], seat["pos"][1], seat["pos"][2]]
@@ -491,8 +492,8 @@ class MockRealityCheckSession(BaseSimSession):
             draw.ellipse([pts[2][0] - 11, pts[2][1] - 11, pts[2][0] + 11, pts[2][1] + 11], fill=(116, 178, 224))
         if pts[3] and pts[4]:
             draw.line([(pts[3][0], pts[3][1]), (pts[4][0], pts[4][1])], fill=(54, 58, 66), width=10)
-            # Two gripper fingers
-            spread = 0.045 * (1.0 - gripper * 0.72)
+            # Two gripper fingers (gripper=1.0 open, 0.0 closed)
+            spread = 0.045 * (0.28 + gripper * 0.72)
             fl = cam.project((ee_pos[0] - spread, ee_pos[1], ee_pos[2]))
             fr = cam.project((ee_pos[0] + spread, ee_pos[1], ee_pos[2]))
             wl = cam.project((ee_pos[0] - spread, ee_pos[1], ee_pos[2] + 0.055))
@@ -560,7 +561,7 @@ class MockRealityCheckSession(BaseSimSession):
         draw.line([(cx - 10, cy), (cx + 10, cy)], fill=(56, 189, 248), width=1)
         draw.line([(cx, cy - 10), (cx, cy + 10)], fill=(56, 189, 248), width=1)
 
-        finger_offset = int(145 * (1.0 - gripper * 0.62))
+        finger_offset = int(145 * (0.38 + gripper * 0.62))
         # Left finger
         draw.polygon(
             [

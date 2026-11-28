@@ -78,6 +78,7 @@
     el("recordMoreBtn").addEventListener("click", () => {
       el("stepComplete").classList.add("hidden");
       el("stepTeleop").classList.remove("hidden");
+      resetEpisode();
     });
 
     el("copyCodeBtn").addEventListener("click", async () => {
@@ -271,7 +272,7 @@
       el("goalRight").src = `data:image/jpeg;base64,${obs.goal.right}`;
     }
 
-    state.gripperClosed = obs.proprio.gripper >= 0.5;
+    state.gripperClosed = obs.proprio.gripper < 0.5;
     el("hudStep").textContent = `${st.step} / ${st.max_steps}`;
     el("hudGripper").textContent = state.gripperClosed
       ? `CLOSED (${obs.proprio.gripper.toFixed(1)})`
@@ -305,7 +306,7 @@
 
   function toggleGripper() {
     state.gripperClosed = !state.gripperClosed;
-    sendStep(0, 0, 0, 0, state.gripperClosed ? 1.0 : 0.0);
+    sendStep(0, 0, 0, 0, state.gripperClosed ? 0.0 : 1.0);
   }
 
   function resetEpisode() {
