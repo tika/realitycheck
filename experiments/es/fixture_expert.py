@@ -1,0 +1,141 @@
+"""Privileged scripted expert for bolt_and_nut_to_fixture: M16 bolt head-up into bore_m16, M30 nut into hex_m30.
+
+Bolt: top-down pinch across the shank near the head, lift, turn the hand so the bolt stands head up
+(approach horizontal), servo the bolt tip over the bore from its true pose, lower, release.
+Nut: top-down pinch across two flats, turn so a flat faces a pocket flat, servo over the pocket, lower, release.
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+from arm import UP, Arm, down_frame, frame, turn, unit
+
+PARAMS = {
+    "hover": (0.08, 0.02),
+    "bolt_along": (0.008, 0.005),
+    "bolt_z": (0.0, 0.01),
+    "close_steps": (15.0, 5.0),
+    "lift": (0.30, 0.04),
+    "tip_above": (0.015, 0.01),
+    "tip_insert": (0.025, 0.01),
+    "nut_z": (0.0, 0.01),
+    "nut_above": (0.004, 0.004),
+    "release_steps": (10.0, 4.0),
+    "turn_n": (40.0, 10.0),
+}
+NAMES = list(PARAMS)
+INIT = np.array([v[0] for v in PARAMS.values()])
+SCALE = np.array([v[1] for v in PARAMS.values()])
+OPEN_TIP_DEPTH = 0.115  # gripperframe above the open fingertips' lowest point
+MIN_TIP_Z = 0.003
+
+
+class FixtureExpert:
+    def __init__(self, env, theta):
+        self.env = env
+        self.p = dict(zip(NAMES, np.asarray(theta, dtype=float)))
+        self.arm = Arm(env)
+        self.base_xy = env.data.xpos[env.model.body("base_link").id][:2].copy() if _has_body(env, "base_link") else np.zeros(2)
+        self.stage = "start"
+        self._gen = self._script()
+
+    def act(self):
+        try:
+            return next(self._gen)
+        except StopIteration:
+            return np.zeros(6), 1.0
+
+    def _script(self):
+        yield from self._bolt()
+        yield from self._nut()
+        self.stage = "done"
+        while True:
+            yield np.zeros(6), 1.0
+
+    # ---------------------------------------------------------------- bolt
+    def _bolt(self):
+        env, arm, p = self.env, self.arm, self.p
+        self.stage = "bolt_grasp"
+        pts = env.bolt_points("small_bolt")
+        a = pts["axis"]
+        h = unit(np.array([a[0], a[1], 0.0]))
+        close = arm.nearest_close(np.array([-h[1], h[0], 0.0]))
+        R0 = down_frame(close)
+        g = pts["centre"] + p["bolt_along"] * a
+        gz = max(g[2] + p["bolt_z"], MIN_TIP_Z) + OPEN_TIP_DEPTH
+        yield from arm.move(np.r_[g[:2], gz + p["hover"]], R0, 1.0)
+        yield from arm.move(np.r_[g[:2], gz], R0, 1.0)
+        yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, p["close_steps"])
+        yield from arm.move(np.r_[g[:2], p["lift"]], R0, 0.0)
+        # Turn the hand: bolt axis (head) to world up, approach horizontal and radial from the robot base.
+        self.stage = "bolt_turn"
+        seat = env.seats["bore_m16"]
+        hole = np.array(seat.xy, dtype=float)
+        head_sign = 1.0 if (env.bolt_points("small_bolt")["axis"] @ arm.rot[:, 0]) >= 0 else -1.0
+        r = unit(np.r_[hole - self.base_xy, 0.0])
+        x_new = head_sign * UP
+        y_new = np.cross(r, x_new)
+        R1 = frame(x_new, y_new)
+        above = np.r_[hole - 0.10 * r[:2], p["lift"]]
+        yield from turn(arm, above, R1, 0.0, n=int(p["turn_n"]))
+        yield from arm.move(above, R1, 0.0, tol=0.01, timeout=60)
+        # Servo the tip over the bore from the bolt's true pose.
+        self.stage = "bolt_insert"
+
+        def tip_target(dz):
+            def f():
+                off = env.bolt_points("small_bolt")["tip"] - arm.pos
+                return np.r_[hole, seat.top_z + dz] - off
+            return f
+        yield from arm.move(tip_target(p["tip_above"] + 0.05), R1, 0.0, tol=0.003, timeout=150)
+        yield from arm.move(tip_target(p["tip_above"]), R1, 0.0, tol=0.002, timeout=100, speed=0.5)
+        yield from arm.move(tip_target(-p["tip_insert"]), R1, 0.0, tol=0.003, timeout=100, speed=0.5)
+        here = arm.pos
+        yield from arm.hold(here, R1, 1.0, p["release_steps"])
+        yield from arm.move(here - 0.08 * r, R1, 1.0, tol=0.01, timeout=80)
+        yield from arm.move(np.r_[(here - 0.08 * r)[:2], p["lift"]], R1, 1.0, tol=0.01, timeout=80)
+
+    # ----------------------------------------------------------------- nut
+    def _nut(self):
+        env, arm, p = self.env, self.arm, self.p
+        self.stage = "nut_grasp"
+        pos, rot = env.part_pose("nut")
+        flat = unit(np.array([rot[0, 0], rot[1, 0], 0.0]))  # body x is a flat normal
+        close = arm.nearest_close(flat)
+        R0 = down_frame(close)
+        gz = max(pos[2] + p["nut_z"], MIN_TIP_Z) + OPEN_TIP_DEPTH
+        yield from turn(arm, np.r_[pos[:2], p["lift"]], R0, 1.0, n=int(p["turn_n"]))
+        yield from arm.move(np.r_[pos[:2], gz + p["hover"]], R0, 1.0, tol=0.01, timeout=100)
+        yield from arm.move(np.r_[pos[:2], gz], R0, 1.0)
+        yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, p["close_steps"])
+        yield from arm.move(np.r_[pos[:2], p["lift"]], R0, 0.0)
+        self.stage = "nut_place"
+        seat = env.seats["hex_m30"]
+        pocket = np.array(seat.xy, dtype=float)
+        # Closing direction onto a pocket flat normal (normals every 60 degrees): pick the one nearest now.
+        cur = math.atan2(arm.close_dir()[1], arm.close_dir()[0])
+        k = round((cur - seat.flat_normal_yaw) / (math.pi / 3))
+        yaw = seat.flat_normal_yaw + k * math.pi / 3
+        R1 = down_frame(np.array([math.cos(yaw), math.sin(yaw), 0.0]))
+        nut_z = seat.floor_z + 0.5 * env._parts["nut"].part.thickness  # noqa: SLF001
+
+        def nut_target(dz):
+            def f():
+                off = env.part_pose("nut")[0] - arm.pos
+                return np.r_[pocket, nut_z + dz] - off
+            return f
+        yield from arm.move(nut_target(0.06), R1, 0.0, tol=0.004, timeout=200)
+        yield from arm.move(nut_target(p["nut_above"]), R1, 0.0, tol=0.002, timeout=120, speed=0.5)
+        here = arm.pos
+        yield from arm.hold(here, R1, 1.0, p["release_steps"])
+        yield from arm.move(np.r_[here[:2], p["lift"]], R1, 1.0, tol=0.01, timeout=80)
+
+
+def _has_body(env, name: str) -> bool:
+    try:
+        env.model.body(name)
+        return True
+    except KeyError:
+        return False
