@@ -5,8 +5,9 @@
 #
 # The file is one self-contained prompt for any AI (Claude Code, Codex, Gemini CLI, Devin):
 # a step 0 that writes that person's bus login (topic and only their own tokens), then the
-# steps from coord/JOIN.md. Send it by DM, never in a group chat, and delete the file
-# afterwards. Nothing secret is printed to the terminal.
+# steps from coord/JOIN.md. The phone login goes in a separate coord/.invite-<name>-phone.txt
+# so it never enters an AI prompt. Send both by DM, never in a group chat, and delete the
+# files afterwards. Nothing secret is printed to the terminal.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 name=${1:-}
@@ -15,7 +16,8 @@ grep -q "^$name=" "$here/.tokens" || { echo "no tokens for '$name': add them to 
 grep -q '^```text$' "$here/JOIN.md" || { echo "coord/JOIN.md has no \`\`\`text block to copy the steps from" >&2; exit 2; }
 
 topic=$(tr -d '[:space:]' < "$here/.topic")
-repo=$(git -C "$here/.." remote get-url origin 2>/dev/null | sed 's/\.git$//') || repo=""
+# a remote URL can carry a username or token (https://user:token@host/...): never copy that part
+repo=$(git -C "$here/.." remote get-url origin 2>/dev/null | sed -E 's#^([a-z+]+://)[^@/]*@#\1#; s/\.git$//') || repo=""
 out=$here/.invite-$name.txt
 umask 077
 {
@@ -39,11 +41,18 @@ umask 077
   # the numbered steps of the shared prompt, without its opening line
   # shellcheck disable=SC2016  # the backticks are literal markdown fences, not shell
   sed -n '/^```text$/,/^```$/p' "$here/JOIN.md" | sed '1,3d;$d'
-  phone=$(grep "^$name=" "$here/.phones" 2>/dev/null | cut -d= -f2-)
-  if [ -n "$phone" ]; then
-    echo
-    echo "For me, the human, not for you: phone pings are optional. ntfy app, default server"
-    echo "https://ntfy.keanuc.net, user ${phone%%:*}, password ${phone#*:}, subscribe to $topic-humans"
-  fi
 } > "$out"
 echo "wrote coord/.invite-$name.txt ($(grep -cE '^[a-z0-9]+=tk_' "$out") token lines)"
+
+# The phone login is for the human only, so it stays out of the AI prompt and gets its own note.
+phone=$(grep "^$name=" "$here/.phones" 2>/dev/null | cut -d= -f2-)
+if [ -n "$phone" ]; then
+  {
+    echo "Phone pings for $name (optional, for you, not for your AI):"
+    echo "ntfy app, default server https://ntfy.keanuc.net"
+    echo "user ${phone%%:*}"
+    echo "password ${phone#*:}"
+    echo "subscribe to $topic-humans"
+  } > "$here/.invite-$name-phone.txt"
+  echo "wrote coord/.invite-$name-phone.txt"
+fi
