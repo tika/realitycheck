@@ -1,0 +1,20 @@
+--- a/policy/rc_v1/hidden_stack.py
++++ b/policy/rc_v1/hidden_stack.py
+@@ -12,7 +12,7 @@
+ import numpy as np
+ 
+ from .geometry import CELL
+-from .insert_plan import plan_insert_bolt
++from .insert_plan import _BOLTS, _plan_large_bolt, plan_insert_bolt
+ from .strategy import Stage
+ 
+ WASHER_ID = "washer_m33"
+@@ -35,6 +35,8 @@
+         raise ValueError(f"{washer_id} does not stack on {bolt.part_id} (its head would pass the washer's hole)")
+     thickness = float(CELL["parts"][washer_id]["thickness"])
+     raised = np.asarray(seat, float) + np.array([0.0, 0.0, thickness])
++    if _BOLTS[bolt.part_id].length > .05:
++        return _plan_large_bolt(kin, q, bolt, raised, fixture, _BOLTS[bolt.part_id])
+     return plan_insert_bolt(kin, q, bolt, raised, fixture)
+ 
+ 
