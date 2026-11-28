@@ -50,7 +50,7 @@ MAX_DELTA = 0.05
 # family -> owners in order of preference: the first one that loaded and accepts the instruction gets the
 # episode; rc_v1 always accepts.
 ROUTES = {"ring": ("ring_act", "tika_v3"), "stand": ("tika_v3",), "stack": ("rc_v1",), "tray": ("rc_v1",),
-          "m36": ("rc_v1",), "other": ("rc_v1",)}
+          "m36": ("rc_v1",), "pair": ("rc_v1",), "other": ("rc_v1",)}
 
 
 def family(instruction: str) -> str:
@@ -73,6 +73,11 @@ def family(instruction: str) -> str:
     if any(g["shape"] == "nut" and g.get("seat") == "pocket" and 36 in (g.get("size_mm"), g.get("seat_mm"))
            for g in goals):
         return "m36"      # an M36 nut into its pocket, alone or with a bolt (pocket_36, pair_*_36)
+    if (len(goals) == 2 and {g["shape"] for g in goals} == {"bolt", "nut"}
+            and all(g.get("seat") == ("hole" if g["shape"] == "bolt" else "pocket") and not g.get("on")
+                    and g.get("size_mm") and not g.get("size") and not g.get("near") for g in goals)):
+        return "pair"     # a bolt and a nut both named by size ("the M16 bolt ... the M30 nut"); the public
+        # fixture task names them by rule ("the smaller bolt", "the nut") and stays in "other"
     if all(g.get("seat") == "tray" and not g.get("pose") and not g.get("on") for g in goals):
         return "tray"
     return "other"

@@ -1,4 +1,4 @@
-# Vendored from tika/realitycheck, branch tikadevin/modal-vla-ik @ 66e8ce9, experiments/modal_rc/goal_graph.py.
+# Vendored from tika/realitycheck, branch tikadevin/modal-vla-ik @ cc68846, experiments/modal_rc/goal_graph.py.
 # Code unchanged except import paths: modal_rc.* -> relative (policy.tika_v3.*), and
 # rc_engine.embodiment -> .embodiment (rc_engine is not in the judged image; see embodiment.py).
 """Goal graph construction from goal views + natural-language instruction (§1).
