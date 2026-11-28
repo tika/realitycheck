@@ -5,10 +5,11 @@ import json
 
 from policy.rc_v1.policy import NataliePolicyV1
 from rc_engine.schema import _jpeg_b64, encode_proprio, parse_action
+from rc_engine.tasks.tabletop import TabletopEnv
 
 from experiments.astra_act_ring.scenes import env_for
 
-from .entry import PocketPolicy
+from .entry import GentlePublicFixturePolicy, PocketPolicy, PublicFixturePolicy
 
 
 class WristAndSideViews:
@@ -24,9 +25,19 @@ class WristAndSideViews:
 
 
 def compare(args):
-    policy = PocketPolicy() if args.policy == "specialist" else NataliePolicyV1()
+    policy = {
+        "team": NataliePolicyV1,
+        "specialist": PocketPolicy,
+        "public-m30": PublicFixturePolicy,
+        "public-m30-gentle": GentlePublicFixturePolicy,
+    }[args.policy]()
     policy.load()
-    env = env_for(args.task)
+    env = (
+        TabletopEnv(args.task)
+        if args.task == "bolt_and_nut_to_fixture"
+        else env_for(args.task)
+    )
+    env.render = False
     try:
         for seed in range(args.first, args.first + args.count):
             obs = env.reset(seed)
@@ -38,7 +49,7 @@ def compare(args):
                         "images": WristAndSideViews(env),
                         "goal": goal,
                         "instruction": env.spec.sentence(),
-                        "task_id": args.task,
+                        "task_id": env.spec.policy_task_id(),
                         "step": step,
                         "episode_id": str(seed),
                         "proprio": encode_proprio(obs),
@@ -67,7 +78,9 @@ def compare(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("policy", choices=["specialist", "team"])
+    p.add_argument(
+        "policy", choices=["specialist", "team", "public-m30", "public-m30-gentle"]
+    )
     p.add_argument("task")
     p.add_argument("first", type=int)
     p.add_argument("count", type=int)

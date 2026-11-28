@@ -25,11 +25,19 @@ def m36(goal):
 
 
 class PocketPolicy(NataliePolicyV1):
+    size_mm = 36
+    limit_first_bolt = False
+    max_lead_speed = 0.17
+    limited_stages = ("descend",)
+    matches_goal = staticmethod(m36)
+
     def load(self):
         super().load()
         self.action_lock = Lock()
         self.prototype = PocketController(
-            Path(os.environ.get("RC_WEIGHTS_DIR", "/weights")) / "m36_pose.pt"
+            Path(os.environ.get("RC_WEIGHTS_DIR", "/weights"))
+            / f"m{self.size_mm}_pose.pt",
+            self.size_mm,
         )
 
     def act(self, obs):
@@ -39,8 +47,8 @@ class PocketPolicy(NataliePolicyV1):
     def _act(self, st, obs):
         action = self._run_goal(st, obs)
         if (
-            not hasattr(st, "pocket")
-            or st.phase in ("m36", "hold")
+            (not self.limit_first_bolt and not hasattr(st, "pocket"))
+            or st.phase in ("pocket_seating", "hold")
             or st.gi >= len(st.goals)
             or st.goals[st.gi]["shape"] != "bolt"
         ):
@@ -50,10 +58,10 @@ class PocketPolicy(NataliePolicyV1):
             getattr(st.target, "pose", None) != "lying"
             or mover is None
             or mover.done
-            or mover.stages[mover.i].name != "descend"
+            or mover.stages[mover.i].name not in self.limited_stages
         ):
             return action
-        # Limit command lead near the fixture during the bolt operation following a nut.
+        # Limit the lead between commanded and measured joint positions near the fixture.
         q = np.asarray(obs["proprio"]["joint_pos"])
         self.kin.set_joints(q)
         if self.kin.grip_point(obs["proprio"]["gripper"])[2] >= 0.22:
@@ -64,21 +72,21 @@ class PocketPolicy(NataliePolicyV1):
             self.kin.model, self.kin.data, jac, None, self.kin.model.body("tool0").id
         )
         speed = np.linalg.norm(jac[:, :6] @ (target - q)) / 0.05
-        if speed > 0.17:
-            delta = q + (target - q) * 0.17 / speed - st.q_cmd
+        if speed > self.max_lead_speed:
+            delta = q + (target - q) * self.max_lead_speed / speed - st.q_cmd
             return {**action, "values": np.clip(delta, -0.05, 0.05).tolist()}
         return action
 
     def _run_goal(self, st, obs):
         if st.phase == "plan":
             goals = [g for g in parse_goals(obs.get("instruction", "")) if supported(g)]
-            if any(m36(g) for g in goals):
+            if any(self.matches_goal(g) for g in goals):
                 if not any(g.get("ordered") for g in goals):
-                    goals.sort(key=lambda g: not m36(g))
+                    goals.sort(key=lambda g: not self.matches_goal(g))
                 st.goals = goals
                 st.mover = Mover(self.kin)
                 st.phase = "look"
-        if st.phase in ("look", "go_look") and m36(st.goals[st.gi]):
+        if st.phase in ("look", "go_look") and self.matches_goal(st.goals[st.gi]):
             q = np.asarray(obs["proprio"]["joint_pos"])
             if st.phase == "go_look":
                 action = st.mover.action(q, obs["proprio"]["gripper"], st.q_cmd)
@@ -87,8 +95,8 @@ class PocketPolicy(NataliePolicyV1):
             st.pocket = copy.copy(self.prototype)
             st.pocket.reset()
             st.pocket.command = st.q_cmd.copy()
-            st.phase = "m36"
-        if st.phase == "m36":
+            st.phase = "pocket_seating"
+        if st.phase == "pocket_seating":
             q = np.asarray(obs["proprio"]["joint_pos"])
 
             def estimate():
@@ -104,3 +112,32 @@ class PocketPolicy(NataliePolicyV1):
                 "gripper": float(action[1]),
             }
         return super()._act(st, obs)
+
+
+class PublicFixturePolicy(PocketPolicy):
+    """Use the M30 model for the published two-part fixture task."""
+
+    size_mm = 30
+
+    @staticmethod
+    def matches_goal(goal):
+        return (
+            goal["shape"] == "nut"
+            and goal["seat"] == "pocket"
+            and not goal.get("on")
+            and goal.get("size_mm") in (None, 30)
+            and goal.get("seat_mm") in (None, 30)
+        )
+
+    def _act(self, st, obs):
+        if obs.get("task_id") == "bolt_and_nut_to_fixture":
+            return super()._act(st, obs)
+        return NataliePolicyV1._act(self, st, obs)
+
+
+class GentlePublicFixturePolicy(PublicFixturePolicy):
+    """Reduce approach speed for a lying bolt at contact height."""
+
+    limit_first_bolt = True
+    max_lead_speed = 0.10
+    limited_stages = ("descend", "approach", "close", "pinch", "sink", "insert")

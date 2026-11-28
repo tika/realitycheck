@@ -80,7 +80,11 @@ def angle_features(rot):
 
 
 class NutVision:
-    def __init__(self, path):
+    def __init__(self, path, size_mm=36):
+        self.edge_z, self.flat_z, self.pocket_z = {
+            36: (0.0275, 0.0155, 0.1),
+            30: (0.023, 0.0128, 0.102),
+        }[size_mm]
         self.ck = torch.load(path, weights_only=True, map_location="cpu")
         self.net = PatchNet()
         self.net.load_state_dict(self.ck["patch"])
@@ -135,7 +139,7 @@ class NutVision:
         edge = out[2] > 0
         v = out[5:] if edge else out[3:5]
         yaw = np.arctan2(v[1], v[0]) / (2 if edge else 6)
-        height = 0.0275 if edge else 0.0155
+        height = self.edge_z if edge else self.flat_z
         center, x = fixture_features(im)
         coef = self.ck["fixture"].numpy()
         fx = np.r_[1.0, x - self.ck["fmean"].numpy()] @ coef
@@ -144,7 +148,7 @@ class NutVision:
             self.survey.xy(q, uv, height),
             edge,
             yaw,
-            self.survey.xy(q, puv, 0.1),
+            self.survey.xy(q, puv, self.pocket_z),
             fx[2] / 50,
         )
 

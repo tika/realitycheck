@@ -19,10 +19,12 @@ from .vision import NutVision
 
 
 class PocketController:
-    def __init__(self, weights):
+    def __init__(self, weights, size_mm=36):
+        self.part_id = f"nut_m{size_mm}"
+        self.seat_id = f"hex_m{size_mm}"
         self.kin = Kinematics()
         self.survey = Survey()
-        self.vision = NutVision(weights)
+        self.vision = NutVision(weights, size_mm)
 
     def reset(self):
         self.command = np.array(CELL["home_q"])
@@ -34,13 +36,13 @@ class PocketController:
         xy, edge, yaw, seat, s_yaw = estimate
         fx_yaw = (
             s_yaw
-            - CELL["seats_nominal_world"]["hex_m36"]["flat_normal_yaw"]
+            - CELL["seats_nominal_world"][self.seat_id]["flat_normal_yaw"]
             + NOMINAL["yaw"]
         )
-        offset = fixture_to_world(keypoint_local3("hex_m36"), 0, 0, fx_yaw)[:2]
+        offset = fixture_to_world(keypoint_local3(self.seat_id), 0, 0, fx_yaw)[:2]
         self.fixture = (*np.subtract(seat, offset), fx_yaw)
         self.part = SimpleNamespace(
-            part_id="nut_m36",
+            part_id=self.part_id,
             xy=xy,
             pose="on_edge" if edge else "lying",
             flat_yaw=None if edge else yaw,
@@ -93,7 +95,7 @@ class PocketController:
                         self.grasp_rot,
                         self.grasp_point,
                         self.fixture,
-                        "hex_m36",
+                        self.seat_id,
                     )
                 )
                 self.phase = "place"

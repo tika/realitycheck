@@ -34,3 +34,25 @@ python -m experiments.astra_act_pocket.compare specialist pair_24_36_any 920 4
 | Same pair, 4 fresh starts | 3.75 | 24.44 | 0/4 | 1/4 |
 
 The exact scores, steps and protective-stop outcomes are in [rollouts.jsonl](rollouts.jsonl). The baseline had one force stop on the fresh paired panel. The specialist had zero protective stops across the 24 starts. The isolated candidate ran through the camera-only controller harness. Both paired variants ran through the normal policy entry point and action parser. The development panel informed a command-speed margin during descent for a lying bolt after a nut. The team controller with only the reordered goals completed 0/4 development starts. These synthetic tasks give no direct measurement of the official hidden score.
+
+## Public fixture variant
+
+The published fixture pairs an M16 bolt with an M30 nut. Two separate public-only entries use an M30 patch model and the published part dimensions. Their detector dependencies are the same as the M36 entry. Both pass other tasks to the frozen team policy. Each respects the order in the instruction. The gentle variant reduces commanded motion near a lying bolt during approach and descent.
+
+Set the manifest entry point to `experiments.astra_act_pocket.entry:GentlePublicFixturePolicy` and place `m30_pose.pt` in the weights root for the gentle variant. `PublicFixturePolicy` is its faster comparison entry. To evaluate either entry use the official public task name.
+
+```sh
+python -m experiments.astra_act_pocket.compare team bolt_and_nut_to_fixture 19800 4
+python -m experiments.astra_act_pocket.compare public-m30-gentle bolt_and_nut_to_fixture 19800 4
+```
+
+The M30 vision model located the nut centre to a median 0.55 mm and the pocket to 1.90 mm on 48 separately generated layouts. Rollout scores come from the organizer physics and scoring engine, with force stops enforced. The in-process harness measures robot outcomes and omits network and service response deadlines.
+
+### Public fixture results
+
+| Local panel | Team | Initial M30 | Gentle M30 |
+| --- | --- | --- | --- |
+| Development | 41.13 mean, 4/8 complete, 1 stops | 50.71 mean, 5/8 complete, 2 stops | 50.89 mean, 5/8 complete, 0 stops |
+| Fresh | 25.76 mean, 1/4 complete, 0 stops | — | 42.52 mean, 2/4 complete, 0 stops |
+
+The first eight starts exposed two bolt force stops in the initial M30 entry. The gentle variant was selected on those starts. Seeds 19800–19803 were reserved for its separate matched comparison. [Per-start scores](public-rollouts.jsonl) include completion, steps and the protective-stop readings.
