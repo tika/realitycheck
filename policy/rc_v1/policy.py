@@ -24,6 +24,7 @@ except ImportError:  # pragma: no cover
     Policy = object
 
 from . import bolt_strategies as bs
+from . import insert_plan as ip
 from .fixture import (bolt_insert_stages, bolt_pinch, nut_grasp_axis, nut_place_stages, seat_for,
                       washer_over_hole_stages)
 from .geometry import CELL, fixture_to_world, keypoint_local3, seat_local
@@ -195,14 +196,37 @@ class NataliePolicyV1(Policy):
             skip = None
             if st.fixture is None or st.target is None:
                 skip = f"look failed (fixture={st.fixture is not None}, target={st.target is not None})"
-            elif goal["shape"] == "bolt" and goal["seat"] == "hole" and (goal_seat(goal, st.target.part_id) is None
-                                                                         or not st.target.head_known):
-                skip = "bolt head direction unknown"
             if skip:
                 st.notes.append(f"goal {st.gi}: {skip}, skipping")
                 self._next_goal(st)
                 return self._hold()
             st.mover.after_lift = bs.holding
+            if goal["shape"] == "bolt" and goal["seat"] == "hole":
+                # keanucodex's camera-only insertion: a whole pick, turn, insert and retreat plan.
+                tgt = st.target
+                if tgt.head_px is not None:
+                    try:
+                        tgt = bs.with_pose(tgt, bs.classify_bolt_pose(tgt.camera, tgt.head_px, tgt.tip_px,
+                                                                      tgt.part_id, st.fixture))
+                    except ValueError as exc:
+                        st.notes.append(f"goal {st.gi}: bolt pose unclear ({exc}); assuming lying")
+                if getattr(tgt, "pose", None) is None:
+                    tgt.pose = bs.LYING
+                seat_name = goal_seat(goal, tgt.part_id)
+                try:
+                    if seat_name is None or (tgt.pose == bs.LYING and not tgt.head_known and tgt.head_xyz is None):
+                        raise ValueError("no matching bore or no head direction")
+                    seat = fixture_to_world(keypoint_local3(seat_name), *st.fixture)
+                    stages = ip.plan_insert_bolt(self.kin, q, tgt, seat, st.fixture)
+                except ValueError as exc:
+                    st.notes.append(f"goal {st.gi}: insertion declined ({exc}), skipping")
+                    self._next_goal(st)
+                    return self._hold()
+                st.target = tgt
+                st.mover.load(stages)
+                st.notes.append(f"goal {st.gi}: {tgt.pose} {tgt.part_id} insertion plan into {seat_name}")
+                st.phase = "place"
+                return self._act(st, obs)
             if goal["seat"] == "tray" and st.target.part_id.startswith("bolt") and st.target.head_px is not None:
                 try:  # standing or leaning bolt: Keanu's whole pick-and-place plans
                     pose = bs.classify_bolt_pose(st.target.camera, st.target.head_px, st.target.tip_px,
