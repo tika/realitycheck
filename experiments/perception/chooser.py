@@ -188,11 +188,16 @@ def decision(
 
     Bore keypoints anchor the fixture pose in pixel_pick, while the instruction chooses
     which part to grasp and converts its keypoints into a pinch pixel and part axis.
+
+    `part` names the chosen kit part so the executor can look up its drawing. A bolt also
+    gets its `head` and `tip` pixels unchanged: with the drawn length they tell the executor
+    whether the bolt lies, stands on its head or leans (the pinch and axis pixels assume it lies).
     """
     bore_far_uv, _ = _require(keypoints, "fixture.bore_m30", min_score)
     bore_near_uv, _ = _require(keypoints, "fixture.bore_m24", min_score)
 
     text = instruction.lower()
+    extra: dict[str, Any] = {}
     if "washer" in text:
         target = "washer_m33"
         centre_uv, score = _require(keypoints, f"{target}.centre", min_score)
@@ -224,6 +229,7 @@ def decision(
         head_uv, head_score = _require(keypoints, f"{target}.head", min_score)
         tip_uv, tip_score = _require(keypoints, f"{target}.tip", min_score)
         axis = [head_uv, tip_uv]
+        extra = {"head": _round_uv(head_uv), "tip": _round_uv(tip_uv)}
         # Head keypoint is at the head's centre, so 0.45 from tip to head lands mid-shank.
         pinch = [
             tip_uv[0] + SHANK_PINCH_FRACTION * (head_uv[0] - tip_uv[0]),
@@ -237,6 +243,8 @@ def decision(
         "axis": [_round_uv(axis[0]), _round_uv(axis[1])],
         "bore_far": _round_uv(bore_far_uv),
         "bore_near": _round_uv(bore_near_uv),
+        "part": target,
+        **extra,
         "rationale": rationale,
     }
 
