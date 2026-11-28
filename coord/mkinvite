@@ -32,9 +32,12 @@ umask 077
   echo '```sh'
   echo "echo '$name' > coord/.agent"
   echo "echo '$topic' > coord/.topic"
-  echo "cat > coord/.tokens <<'HIVEMIND_EOF'"
+  # Merge, never overwrite: on the owner's machine coord/.tokens also holds everyone else's lines.
+  echo "others=\$(grep -vE '^$name(codex|gemini|devin)?=' coord/.tokens 2>/dev/null || true)"
+  echo "{ [ -z \"\$others\" ] || echo \"\$others\"; cat <<'HIVEMIND_EOF'"
   grep -E "^$name(codex|gemini|devin)?=" "$here/.tokens"
   echo "HIVEMIND_EOF"
+  echo "} > coord/.tokens"
   echo "chmod 600 coord/.topic coord/.tokens"
   echo '```'
   echo
