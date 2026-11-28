@@ -237,7 +237,9 @@ class NataliePolicyV1(Policy):
         try:
             action = self._act(st, obs)
         except Exception as exc:  # never crash the episode: hold still and say why in the log
-            st.notes.append(f"step {step}: {type(exc).__name__}: {exc}")
+            import traceback
+            where = " <- ".join(f"{Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(exc.__traceback__)[::-1][:4])
+            st.notes.append(f"step {step}: {type(exc).__name__}: {exc} [at {where}]")
             print(f"[rc_v1] {st.notes[-1]}", flush=True)
             st.phase = "hold"
             action = self._hold()
@@ -282,7 +284,7 @@ class NataliePolicyV1(Policy):
                     st.fixture = pose
                     if self.fixture_refiner is not None and pose is not None:
                         st.fixture = self.fixture_refiner.fit_pose(views.get("wrist"), nominal["wrist"], pose)
-                        if st.fixture != pose:
+                        if not np.allclose(np.asarray(st.fixture, float), np.asarray(pose, float)):
                             delta_mm = 1000 * np.linalg.norm(np.asarray(st.fixture[:2]) - pose[:2])
                             st.notes.append(f"fixture refined by {delta_mm:.2f} mm")
                 cams = self.perc.calibrate_sides(kps, st.fixture, nominal)
