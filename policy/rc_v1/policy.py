@@ -530,7 +530,10 @@ class NataliePolicyV1(Policy):
                     self._recheck(st, obs, views, cams)
                 st.target = self._choose(goal, views, cams, st.fixture)
                 st.notes.extend(f"goal {st.gi}: {msg}" for msg in self.classical_notes)
-            if (SILHOUETTE_POSE and not getattr(st, "plain_stand", False) and st.target is not None
+            # Plain stand skips the goal reader; with RC_POSE_SHIM=3 the pose rule still applies (it keeps the mask
+            # rule's estimate whenever the two agree, so plain stand's lying-bolt completions stay; eval stand_16 2/6
+            # were lost to the goal reader, not to the pose).
+            if (SILHOUETTE_POSE and (not getattr(st, "plain_stand", False) or POSE_SHIM == 3) and st.target is not None
                     and st.target.part_id.startswith("bolt")):
                 st.target = self._silhouette_posed(st, st.target, views, cams)
             if rl.RING_LOOK and goal["shape"] == "washer" and goal.get("on") == "bolt":
