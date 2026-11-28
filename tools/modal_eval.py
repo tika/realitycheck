@@ -47,7 +47,16 @@ def run(jobs: list, profile: str, entry: str, practice: bool = False) -> list[di
     import subprocess
     import time
     import urllib.request
-    packs = "/practice" if practice else ("/profile" if profile else "")
+    packs = "/profile" if profile else ""
+    if practice:
+        # Engines load every pack task eagerly (about 1.5 GB each; all 56 at once OOMs): give this
+        # container a pack holding only the tasks it runs.
+        import shutil
+        os.makedirs("/tmp/pack", exist_ok=True)
+        for t in {j[0] for j in jobs}:
+            if os.path.exists(f"/practice/{t}.json"):
+                shutil.copy(f"/practice/{t}.json", f"/tmp/pack/{t}.json")
+        packs = "/tmp/pack"
     cmd = [sys.executable, "-m", "rc_engine", "--port", "8090"] + (["--task-packs", packs] if packs else [])
     eng = subprocess.Popen(cmd, cwd="/engine", stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
     for _ in range(120):
@@ -70,8 +79,8 @@ def main(task: str = "bolt_to_tray", seeds: str = "900:1000", profile: str = "",
     lo, hi = (int(v) for v in seeds.split(":")[:2])
     tasks = sorted(p.stem for p in PRACTICE.glob("*.json")) if task == "practice" else task.split(",")
     practice = practice or task == "practice" or any(not t.startswith(("bolt_to_tray", "bolt_and_nut")) for t in tasks)
-    jobs = [(t, s) for t in tasks for s in range(lo, hi)]
-    chunks = [jobs[i:i + per_container] for i in range(0, len(jobs), per_container)]
+    seeds_ = list(range(lo, hi))
+    chunks = [[(t, s) for s in seeds_[i:i + per_container]] for t in tasks for i in range(0, len(seeds_), per_container)]
     rows = []
     for res in run.map(chunks, kwargs={"profile": profile, "entry": entry, "practice": practice}, return_exceptions=True):
         if isinstance(res, Exception):
