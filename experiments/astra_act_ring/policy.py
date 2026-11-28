@@ -2,7 +2,6 @@
 
 import base64
 import os
-import re
 from pathlib import Path
 
 import numpy as np
@@ -11,18 +10,11 @@ from experiments.astra_act.limit import HOME
 from experiments.astra_act.policy import TrayACTPolicy
 
 from .fit import Predictor
+from .instruction import bolt_size, is_ring
 from .motion import RingMotion
 from .refine import Refiner, gray
 from .size import descriptors
 from .survey import Survey
-
-
-def is_ring(instruction):
-    text = instruction.lower()
-    return bool(
-        re.search(r"washer\b.*?\b(around|over|onto|on)\b.*?\b(bolt|shank)\b", text)
-        and re.search(r"\b(standing|upright)\b", text)
-    )
 
 
 class RoutedACT:
@@ -62,8 +54,10 @@ class RoutedACT:
         ):
             jpeg = np.frombuffer(base64.b64decode(obs["images"]["wrist"]), np.uint8)
             im = gray(jpeg)
-            text = obs["instruction"].lower()
-            if not re.search(r"\bm(24|30)\b", text):
+            size = bolt_size(obs["instruction"])
+            if size is not None:
+                self.pred[-1] = 0.1187 if size == 30 else 0.08494
+            else:
                 info = descriptors(self.refiner, self.survey, im, q, self.pred[2:4])
                 large = (np.r_[1, info - self.size["center"]] @ self.size["w"]) > 0
                 self.pred[-1] = 0.1187 if large else 0.08494
@@ -105,4 +99,8 @@ class RoutedWaypointACT(RoutedACT):
         )
 
     def install_motion(self):
-        self.waypoints.install(self.motion, self.pred, self.q)
+        release = self.pred.copy()
+        if release[-1] < 0.10:
+            # A small eccentric release keeps the washer on the M24 bearing face.
+            release[2] += 0.0025
+        self.waypoints.install(self.motion, release, self.q)

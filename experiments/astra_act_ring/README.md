@@ -22,3 +22,7 @@ RC_SAFETY_STOP=enforce python -m experiments.astra_act_ring.bench act ring_24 84
 ```
 
 `scenes.py` and `survey.py` generate training images. `fit.py`, `refine.py` and `size.py` estimate the camera landmarks and size. `chunks.py` distills the motion teacher. `bench.py` runs the action chunks to the simulator's terminal result. Seeds 5500–5611 were reserved for training and 6500–6507 for development. The archived results identify the exact tests and checkpoint hashes.
+
+## M24 release calibration and instruction routing
+
+The revised policy holds the trained weights fixed and offsets the M24 release target by 2.5 mm laterally. Three inspected failed placements had reached the bolt axis but settled below the bearing face. On the 24 fresh matched M24 starts 8800–8823 in organizer pack b19c5a62 with protective stops enforced, completion increased from 19 to 22 and mean score increased from 70.93 to 76.21. Four previous misses succeeded and one previous success failed. On the team's 900–907 starts the revised policy completed 8/8 on both sizes, averaging 80.46 on M24 and 99.75 on M30. The explicit instruction router recognized all 26 washer-on-bolt requests and routed all 245 other requests to the fallback in the team's wording suite. Six further M30 rollouts exercised the SDK adapter on alternate instructions. [Episode results](release_comparison.json)

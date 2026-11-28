@@ -1,0 +1,1018 @@
+{
+  "old24-verified": {
+    "mean": 70.93417362609291,
+    "wins": 19,
+    "stops": 0,
+    "episodes": [
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8800,
+        "score": 103.53779259148956,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.07202810998553388,
+        "tip_err_mm": 0.662253586939179
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8801,
+        "score": 89.4994144119616,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 0.15679069751393782,
+        "tip_err_mm": 0.7327590694923861
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8802,
+        "score": 76.68869958601572,
+        "success": true,
+        "steps": 164,
+        "stop": null,
+        "pick_err_mm": 0.21331513658272047,
+        "tip_err_mm": 2.288582489197702
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8803,
+        "score": 4.1845390747391376,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.8762315377653367,
+        "tip_err_mm": 0.12499900483834624
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8804,
+        "score": 84.86644103773529,
+        "success": true,
+        "steps": 164,
+        "stop": null,
+        "pick_err_mm": 0.13054142086979467,
+        "tip_err_mm": 0.8511199295454669
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8805,
+        "score": 4.204787793085823,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.16153704156132187,
+        "tip_err_mm": 0.3999907689529788
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8806,
+        "score": 95.20204798167133,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 0.18935333650860822,
+        "tip_err_mm": 1.0141923905688184
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8807,
+        "score": 75.89422776381443,
+        "success": true,
+        "steps": 169,
+        "stop": null,
+        "pick_err_mm": 0.41783325305860514,
+        "tip_err_mm": 0.12410318253663769
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8808,
+        "score": 101.79035487846353,
+        "success": true,
+        "steps": 164,
+        "stop": null,
+        "pick_err_mm": 0.014964798913467059,
+        "tip_err_mm": 0.9758059362274731
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8809,
+        "score": 78.26869660096456,
+        "success": true,
+        "steps": 170,
+        "stop": null,
+        "pick_err_mm": 0.2572056933211531,
+        "tip_err_mm": 0.531426176231897
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8810,
+        "score": 3.3723505644575527,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.11719362779921852,
+        "tip_err_mm": 33.35562387486795
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8811,
+        "score": 4.213574734145894,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.11856296739140619,
+        "tip_err_mm": 0.6296061104398344
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8812,
+        "score": 78.85274115669372,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.8378038825897116,
+        "tip_err_mm": 2.3990998812305153
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8813,
+        "score": 74.40856973168644,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 0.3699024709637705,
+        "tip_err_mm": 0.15109689689505487
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8814,
+        "score": 73.49737029750975,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 0.6735383002891903,
+        "tip_err_mm": 0.8891832543357671
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8815,
+        "score": 4.2027221997731115,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.03380834096470316,
+        "tip_err_mm": 0.4322945084177934
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8816,
+        "score": 88.23412976961353,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.196412184471246,
+        "tip_err_mm": 2.6070110707788845
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8817,
+        "score": 103.19427754358179,
+        "success": true,
+        "steps": 170,
+        "stop": null,
+        "pick_err_mm": 0.8518193496288488,
+        "tip_err_mm": 0.7124184320562982
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8818,
+        "score": 81.47474455661644,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.2830372192107302,
+        "tip_err_mm": 2.2778530388382237
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8819,
+        "score": 103.27939254213697,
+        "success": true,
+        "steps": 169,
+        "stop": null,
+        "pick_err_mm": 0.10694414036014982,
+        "tip_err_mm": 0.7821746730347184
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8820,
+        "score": 103.80090536264802,
+        "success": true,
+        "steps": 163,
+        "stop": null,
+        "pick_err_mm": 0.07691329186770182,
+        "tip_err_mm": 0.4097230213165882
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8821,
+        "score": 96.66419505832732,
+        "success": true,
+        "steps": 169,
+        "stop": null,
+        "pick_err_mm": 0.2492616447657136,
+        "tip_err_mm": 0.97981678186335
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8822,
+        "score": 74.11620208864535,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 1.8306756693101405,
+        "tip_err_mm": 0.8516087550067747
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8823,
+        "score": 98.97198970045312,
+        "success": true,
+        "steps": 170,
+        "stop": null,
+        "pick_err_mm": 0.14448966712708175,
+        "tip_err_mm": 0.32876201272343786
+      }
+    ]
+  },
+  "new24": {
+    "mean": 76.20536993773601,
+    "wins": 22,
+    "stops": 0,
+    "episodes": [
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8800,
+        "score": 98.70586705804504,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 0.07202810998553388,
+        "tip_err_mm": 0.662253586939179
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8801,
+        "score": 83.60414484733396,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 0.15679069751393782,
+        "tip_err_mm": 0.7327590694923861
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8802,
+        "score": 71.82026247642752,
+        "success": true,
+        "steps": 164,
+        "stop": null,
+        "pick_err_mm": 0.21331513658272047,
+        "tip_err_mm": 2.288582489197702
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8803,
+        "score": 77.36192272706063,
+        "success": true,
+        "steps": 182,
+        "stop": null,
+        "pick_err_mm": 0.8762315377653367,
+        "tip_err_mm": 0.12499900483834624
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8804,
+        "score": 77.58332273699203,
+        "success": true,
+        "steps": 164,
+        "stop": null,
+        "pick_err_mm": 0.13054142086979467,
+        "tip_err_mm": 0.8511199295454669
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8805,
+        "score": 76.10550136306853,
+        "success": true,
+        "steps": 170,
+        "stop": null,
+        "pick_err_mm": 0.16153704156132187,
+        "tip_err_mm": 0.3999907689529788
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8806,
+        "score": 90.24991739324184,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 0.18935333650860822,
+        "tip_err_mm": 1.0141923905688184
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8807,
+        "score": 70.2264842361372,
+        "success": true,
+        "steps": 195,
+        "stop": null,
+        "pick_err_mm": 0.41783325305860514,
+        "tip_err_mm": 0.12410318253663769
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8808,
+        "score": 70.9056777320763,
+        "success": true,
+        "steps": 163,
+        "stop": null,
+        "pick_err_mm": 0.014964798913467059,
+        "tip_err_mm": 0.9758059362274731
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8809,
+        "score": 4.204488515419004,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.2572056933211531,
+        "tip_err_mm": 0.531426176231897
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8810,
+        "score": 3.3723505644575527,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.11719362779921852,
+        "tip_err_mm": 33.35562387486795
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8811,
+        "score": 78.0120680363214,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 0.11856296739140619,
+        "tip_err_mm": 0.6296061104398344
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8812,
+        "score": 73.3376230563602,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.8378038825897116,
+        "tip_err_mm": 2.3990998812305153
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8813,
+        "score": 81.5857034786766,
+        "success": true,
+        "steps": 169,
+        "stop": null,
+        "pick_err_mm": 0.3699024709637705,
+        "tip_err_mm": 0.15109689689505487
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8814,
+        "score": 80.39364091819294,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 0.6735383002891903,
+        "tip_err_mm": 0.8891832543357671
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8815,
+        "score": 81.53374610156852,
+        "success": true,
+        "steps": 171,
+        "stop": null,
+        "pick_err_mm": 0.03380834096470316,
+        "tip_err_mm": 0.4322945084177934
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8816,
+        "score": 76.95721296163656,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.196412184471246,
+        "tip_err_mm": 2.6070110707788845
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8817,
+        "score": 96.60906531030827,
+        "success": true,
+        "steps": 170,
+        "stop": null,
+        "pick_err_mm": 0.8518193496288488,
+        "tip_err_mm": 0.7124184320562982
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8818,
+        "score": 73.96467896876098,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.2830372192107302,
+        "tip_err_mm": 2.2778530388382237
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8819,
+        "score": 93.58496434181777,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 0.10694414036014982,
+        "tip_err_mm": 0.7821746730347184
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8820,
+        "score": 96.78528068179314,
+        "success": true,
+        "steps": 163,
+        "stop": null,
+        "pick_err_mm": 0.07691329186770182,
+        "tip_err_mm": 0.4097230213165882
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8821,
+        "score": 103.27939254213697,
+        "success": true,
+        "steps": 169,
+        "stop": null,
+        "pick_err_mm": 0.2492616447657136,
+        "tip_err_mm": 0.97981678186335
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8822,
+        "score": 80.36310346638689,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 1.8306756693101405,
+        "tip_err_mm": 0.8516087550067747
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 8823,
+        "score": 88.38245899144451,
+        "success": true,
+        "steps": 167,
+        "stop": null,
+        "pick_err_mm": 0.14448966712708175,
+        "tip_err_mm": 0.32876201272343786
+      }
+    ]
+  },
+  "team-new24": {
+    "mean": 80.45521451916261,
+    "wins": 8,
+    "stops": 0,
+    "episodes": [
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 900,
+        "score": 80.12536411458352,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 0.26476330057578457,
+        "tip_err_mm": 3.9125903308334733
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 901,
+        "score": 70.06501198517813,
+        "success": true,
+        "steps": 175,
+        "stop": null,
+        "pick_err_mm": 0.3300850779810031,
+        "tip_err_mm": 0.35614683636111655
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 902,
+        "score": 90.68767059178418,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 0.21207610000935168,
+        "tip_err_mm": 0.4423123359320758
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 903,
+        "score": 76.56734270582358,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 0.12796345151305008,
+        "tip_err_mm": 0.6720287152893306
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 904,
+        "score": 81.74340324792072,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.1827497930105149,
+        "tip_err_mm": 0.862854570163354
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 905,
+        "score": 80.58215421310898,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 1.861690343124752,
+        "tip_err_mm": 0.405733707878311
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 906,
+        "score": 85.27553081030176,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 0.17013118828054596,
+        "tip_err_mm": 0.7920713178956783
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 907,
+        "score": 78.59523848459997,
+        "success": true,
+        "steps": 172,
+        "stop": null,
+        "pick_err_mm": 0.23792695295199823,
+        "tip_err_mm": 0.44291054912887784
+      }
+    ]
+  },
+  "team-new30": {
+    "mean": 99.75295195314378,
+    "wins": 8,
+    "stops": 0,
+    "episodes": [
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 900,
+        "score": 91.10601108574446,
+        "success": true,
+        "steps": 166,
+        "stop": null,
+        "pick_err_mm": 0.26476330057578457,
+        "tip_err_mm": 2.06553632959356
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 901,
+        "score": 99.32607364322547,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 0.3300850779810031,
+        "tip_err_mm": 0.4977451809498577
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 902,
+        "score": 102.59809542538261,
+        "success": true,
+        "steps": 163,
+        "stop": null,
+        "pick_err_mm": 0.21207610000935168,
+        "tip_err_mm": 1.1307294871531912
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 903,
+        "score": 103.45114398021829,
+        "success": true,
+        "steps": 167,
+        "stop": null,
+        "pick_err_mm": 0.12796345151305008,
+        "tip_err_mm": 0.7661663327364635
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 904,
+        "score": 98.56090838784675,
+        "success": true,
+        "steps": 163,
+        "stop": null,
+        "pick_err_mm": 0.1827497930105149,
+        "tip_err_mm": 1.4140150936788813
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 905,
+        "score": 98.38671363876225,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 1.861690343124752,
+        "tip_err_mm": 0.7645640395826125
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 906,
+        "score": 101.22965678679921,
+        "success": true,
+        "steps": 162,
+        "stop": null,
+        "pick_err_mm": 0.17013118828054596,
+        "tip_err_mm": 1.4003661851807694
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 907,
+        "score": 103.36501267717121,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 0.23792695295199823,
+        "tip_err_mm": 0.4969730337047402
+      }
+    ]
+  },
+  "sdk30": {
+    "mean": 93.87334263322879,
+    "wins": 6,
+    "stops": 0,
+    "episodes": [
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 8900,
+        "score": 85.38408967147872,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 0.15409074307261258,
+        "tip_err_mm": 1.5193363196096665
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 8901,
+        "score": 92.26757553362003,
+        "success": true,
+        "steps": 169,
+        "stop": null,
+        "pick_err_mm": 0.24098535757697065,
+        "tip_err_mm": 0.14868007767510344
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 8902,
+        "score": 97.11854305899341,
+        "success": true,
+        "steps": 164,
+        "stop": null,
+        "pick_err_mm": 0.14592454995797446,
+        "tip_err_mm": 1.4400893306547085
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 8903,
+        "score": 97.57404100669763,
+        "success": true,
+        "steps": 168,
+        "stop": null,
+        "pick_err_mm": 0.11745110686571077,
+        "tip_err_mm": 0.2892762301982424
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 8904,
+        "score": 87.44466254836466,
+        "success": true,
+        "steps": 162,
+        "stop": null,
+        "pick_err_mm": 0.09210085708050386,
+        "tip_err_mm": 1.5030210028189808
+      },
+      {
+        "mode": "act",
+        "task": "ring_30",
+        "seed": 8905,
+        "score": 103.45114398021829,
+        "success": true,
+        "steps": 167,
+        "stop": null,
+        "pick_err_mm": 0.11722751113791335,
+        "tip_err_mm": 0.5496071655520338
+      }
+    ]
+  },
+  "off": {
+    "mean": 83.11276410469031,
+    "wins": 5,
+    "stops": 0,
+    "episodes": [
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7302,
+        "score": 91.55790602302673,
+        "success": true,
+        "steps": 164,
+        "stop": null,
+        "pick_err_mm": 0.09877221282739562,
+        "tip_err_mm": 2.9513860465525266
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7303,
+        "score": 82.32702042110714,
+        "success": true,
+        "steps": 171,
+        "stop": null,
+        "pick_err_mm": 1.1121993957824965,
+        "tip_err_mm": 3.298724525092433
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7304,
+        "score": 75.33979771611497,
+        "success": true,
+        "steps": 170,
+        "stop": null,
+        "pick_err_mm": 0.512825932259521,
+        "tip_err_mm": 3.2275089787141
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7305,
+        "score": 74.57733764537178,
+        "success": true,
+        "steps": 171,
+        "stop": null,
+        "pick_err_mm": 0.049496644173720655,
+        "tip_err_mm": 2.4230773639044805
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7306,
+        "score": 91.76175871783096,
+        "success": true,
+        "steps": 165,
+        "stop": null,
+        "pick_err_mm": 1.5010541372362154,
+        "tip_err_mm": 2.3917968474360047
+      }
+    ]
+  },
+  "low": {
+    "mean": 2.9046340062760145,
+    "wins": 0,
+    "stops": 0,
+    "episodes": [
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7302,
+        "score": 2.64524723554232,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.09877221282739562,
+        "tip_err_mm": 0.8936237643918317
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7303,
+        "score": 3.2163907251154824,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 1.1121993957824965,
+        "tip_err_mm": 0.8462082479229741
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7304,
+        "score": 2.7959623589932057,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.512825932259521,
+        "tip_err_mm": 1.1772193976503824
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7305,
+        "score": 3.219350377596963,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.049496644173720655,
+        "tip_err_mm": 0.34455998729628434
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7306,
+        "score": 2.6462193341321005,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 1.5010541372362154,
+        "tip_err_mm": 0.9575582373533779
+      }
+    ]
+  },
+  "lower": {
+    "mean": 3.5319250432944984,
+    "wins": 0,
+    "stops": 0,
+    "episodes": [
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7302,
+        "score": 3.348801858573478,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.09877221282739562,
+        "tip_err_mm": 0.8936237643918317
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7303,
+        "score": 3.750393872829562,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 1.1121993957824965,
+        "tip_err_mm": 0.8462082479229741
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7304,
+        "score": 3.4502332973006844,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.512825932259521,
+        "tip_err_mm": 1.1772193976503824
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7305,
+        "score": 3.7268970180057845,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 0.049496644173720655,
+        "tip_err_mm": 0.34455998729628434
+      },
+      {
+        "mode": "act",
+        "task": "ring_24",
+        "seed": 7306,
+        "score": 3.3832991697629833,
+        "success": false,
+        "steps": 1200,
+        "stop": null,
+        "pick_err_mm": 1.5010541372362154,
+        "tip_err_mm": 0.9575582373533779
+      }
+    ]
+  },
+  "settings": {
+    "pack": "b19c5a62c68c830ffa174b880e1d592a42abd9bc",
+    "baseline_commit": "713ece1",
+    "RC_SAFETY_STOP": "enforce",
+    "paired_instructions": "Place the washer over the shank of the standing bolt.",
+    "release_adjustment_m24_mm": 2.5,
+    "weight_changes": false,
+    "wording_audit": {
+      "source": "keanu/perception:41846a3/experiments/parser_check/cases.json",
+      "positive": 26,
+      "negative": 245,
+      "old_tp": 14,
+      "old_fp": 0,
+      "new_tp": 26,
+      "new_fp": 0
+    },
+    "sdk_wording_runs": {
+      "8900": "Fit the m33 washer onto the vertical m30 bolt.",
+      "8901": "Please put the flat washer around the standing fastener.",
+      "8902": "The washer must be placed around the standing 30 millimeter bolt.",
+      "8903": "Could you set the spacer onto the upright M30x100 bolt?",
+      "8904": "Position the washer around the larger standing bolt.",
+      "8905": "Center the washer over the standing bolt and let it slide down the shaft."
+    }
+  }
+}
