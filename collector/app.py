@@ -7,6 +7,7 @@ import base64
 import csv
 import io
 import json
+import logging
 import os
 import re
 import shutil
@@ -41,6 +42,7 @@ VALID_REVIEW_STATUSES = {"pending", "approved", "rejected"}
 VALID_VIEWS = {"left", "right", "wrist"}
 SAFE_ID_RE = re.compile(r"^[A-Za-z0-9._:@-]{4,128}$")
 CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+logger = logging.getLogger(__name__)
 
 
 def _sanitize_text(value: Any, max_len: int = 256) -> str:
@@ -640,9 +642,10 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                                         trajectory=trajectory,
                                     )
                                 )
-                            except Exception as exc:
+                            except Exception:
+                                logger.exception("Failed to write episode files for %s", ep_id)
                                 await websocket.send_json(
-                                    {"type": "error", "error": f"Failed to write episode files ({exc}); please retry Save."}
+                                    {"type": "error", "error": "Failed to write episode files; please retry Save."}
                                 )
                                 continue
 
@@ -672,10 +675,11 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                                         "recorded_at": utc_now_iso(),
                                     }
                                 )
-                            except Exception as exc:
+                            except Exception:
+                                logger.exception("Failed to save episode %s to database", ep_id)
                                 shutil.rmtree(episodes_dir / ep_id, ignore_errors=True)
                                 await websocket.send_json(
-                                    {"type": "error", "error": f"Failed to save episode ({exc}); please retry Save."}
+                                    {"type": "error", "error": "Failed to save episode; please retry Save."}
                                 )
                                 continue
                     episode_committed = True
