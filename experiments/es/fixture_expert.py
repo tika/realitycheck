@@ -94,8 +94,9 @@ class FixtureExpert:
         yield from arm.move(tip_target(-p["tip_insert"]), R1, 0.0, tol=0.003, timeout=100, speed=0.5)
         here = arm.pos
         yield from arm.hold(here, R1, 1.0, p["release_steps"])
-        yield from arm.move(here - 0.08 * r, R1, 1.0, tol=0.01, timeout=80)
-        yield from arm.move(np.r_[(here - 0.08 * r)[:2], p["lift"]], R1, 1.0, tol=0.01, timeout=80)
+        up = np.r_[here[:2], max(p["lift"], here[2] + 0.12)]
+        yield from arm.move(up, R1, 1.0, tol=0.01, timeout=80)
+        yield from arm.move(up - 0.10 * r, R1, 1.0, tol=0.01, timeout=80)
 
     # ----------------------------------------------------------------- nut
     def _nut(self):
