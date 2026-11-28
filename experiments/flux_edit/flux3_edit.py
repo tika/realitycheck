@@ -9,19 +9,25 @@ BFL developer terms forbid training other AI models on Outputs without a trainin
 import argparse
 import base64
 import hashlib
+import io
 import itertools
 import json
 import math
 import os
 import sys
 import time
+import urllib.parse
 import urllib.request
+import uuid
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 ENDPOINT = "https://api.bfl.ai/v1/flux-3-image"
+API_HOSTS = frozenset({"api.bfl.ai", "api.us1.bfl.ai", "api.eu1.bfl.ai"})
 MODEL = "flux-3-image"
 PRICE_USD = {"768sq": 0.041, "1k": 0.048}
 WORDS = ["no", "one", "two", "three", "four", "five"]
+TRAINING_NOTE = "Training eligibility requires a recorded BFL training-data licence."
 
 
 def bolts(n):
@@ -56,21 +62,29 @@ def identity(source_sha256, target, text, resolution):
         "resolution": resolution, "model": MODEL, "endpoint": ENDPOINT,
     }
     job_id = hashlib.sha256(json.dumps(job, sort_keys=True).encode()).hexdigest()
-    return {**job, "job_id": job_id, "file": f"{job_id}.jpg"}
+    return {**job, "job_id": job_id}
 
 
-def read_labels(path):
+def read_rows(path):
     if not path.is_file():
-        return {}
+        return []
     with path.open() as manifest:
-        rows = (json.loads(line) for line in manifest if line.strip())
-        return {row["job_id"]: row for row in rows if "job_id" in row}
+        return [json.loads(line) for line in manifest if line.strip()]
+
+
+def image_path(root, name):
+    if not isinstance(name, str) or Path(name).name != name or name in ("", ".", ".."):
+        raise ValueError("Expected an image filename without a directory")
+    path = root / name
+    if path.is_symlink():
+        raise ValueError("Image paths must not be symlinks")
+    return path
 
 
 def reusable(out, label, job):
     if label is None or any(label.get(key) != value for key, value in job.items()):
         return False
-    image = out / job["file"]
+    image = image_path(out, label.get("file"))
     if not image.is_file():
         return False
     data = image.read_bytes()
@@ -91,29 +105,108 @@ def pending_jobs(images, configs, resolution, out, labels):
             seen.add(job_id)
 
 
+def require_bfl_url(url):
+    parsed = urllib.parse.urlsplit(url)
+    if (
+        parsed.scheme != "https" or parsed.hostname not in API_HOSTS or parsed.port not in (None, 443)
+        or parsed.username is not None or parsed.password is not None
+    ):
+        raise ValueError("Refusing to send BFL credentials outside the HTTPS API allowlist")
+
+
+class BFLRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        require_bfl_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def call(url, key, body=None):
+    require_bfl_url(url)
     req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None,
                                  headers={"x-key": key, "Content-Type": "application/json", "accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.build_opener(BFLRedirectHandler()).open(req, timeout=60) as r:
         return json.load(r)
 
 
-def edit(key, image, text, resolution):
+def submit(key, image, text, resolution):
     encoded = base64.b64encode(image).decode()
-    task = call(ENDPOINT, key, {"prompt": text, "images": [encoded], "resolution": resolution, "grounding": False})
+    return call(ENDPOINT, key, {"prompt": text, "images": [encoded], "resolution": resolution, "grounding": False})
+
+
+def poll(key, task):
     for _ in range(300):
         time.sleep(1.5)
         res = call(task["polling_url"], key)
         if res.get("status") == "Ready":
-            return task, res
+            return res
         if res.get("status") not in ("Pending", "Processing", "Queued", "Reasoning", "Generating", None):
             raise RuntimeError(f"task {task['id']}: {res.get('status')} {res.get('details')}")
     raise TimeoutError(task["id"])
 
 
+def atomic_write(path, data):
+    with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+            stream.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def checkpoint(out, job):
+    return out / f"{job['job_id']}.task.json"
+
+
+def load_checkpoint(path):
+    if not path.is_file():
+        return None
+    task = json.loads(path.read_text())
+    if not isinstance(task.get("id"), str) or not isinstance(task.get("polling_url"), str):
+        raise ValueError("Invalid BFL task checkpoint")
+    require_bfl_url(task["polling_url"])
+    return task
+
+
+def image_extension(data):
+    from PIL import Image
+
+    formats = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
+    try:
+        with Image.open(io.BytesIO(data)) as image:
+            extension = formats[image.format]
+            image.verify()
+        with Image.open(io.BytesIO(data)) as image:
+            image.load()
+    except (KeyError, OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
+        raise ValueError("Expected a decodable JPEG, PNG or WebP image") from error
+    return extension
+
+
+def download_image(url):
+    if urllib.parse.urlsplit(url).scheme != "https":
+        raise ValueError("Expected an HTTPS image download URL")
+    with urllib.request.urlopen(url, timeout=60) as response:
+        return response.read()
+
+
+def load_reviewed_bundle(bundle):
+    rows = read_rows(Path(__file__).with_name("labels.jsonl"))
+    if not rows or len({row["file"] for row in rows}) != len(rows):
+        raise ValueError("Missing reviewed labels or duplicate image filenames")
+    for row in rows:
+        data = image_path(bundle, row["file"]).read_bytes()
+        if hashlib.sha256(data).hexdigest() != row["output_sha256"]:
+            raise ValueError(f"Reviewed image hash mismatch: {row['file']}")
+    return rows
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("images", nargs="+", help="licensed real scene images (local files)")
+    p.add_argument("images", nargs="*", help="licensed real scene images (local files)")
     p.add_argument("--out", default="out")
     p.add_argument("--loose", type=count, nargs="+", default=[1, 2, 3])
     p.add_argument("--seated", type=count, nargs="+", default=[0, 1, 2])
@@ -122,7 +215,15 @@ def main(argv=None):
     p.add_argument("--source-license", default="UNKNOWN", help="license/provenance of the input images")
     p.add_argument("--max-usd", type=float, default=2.0)
     p.add_argument("--run", action="store_true", help="call the paid API (otherwise dry run)")
+    p.add_argument("--verify-bundle", type=Path, help="verify an unpacked private bundle against the reviewed labels")
     a = p.parse_args(argv)
+    if a.verify_bundle is not None:
+        if a.images or a.run:
+            p.error("--verify-bundle cannot be combined with input images or --run")
+        print(f"Verified {len(load_reviewed_bundle(a.verify_bundle))} reviewed image hashes")
+        return
+    if not a.images:
+        p.error("at least one input image is required")
     if not math.isfinite(a.max_usd) or a.max_usd < 0:
         p.error("--max-usd must be finite and nonnegative")
 
@@ -138,33 +239,44 @@ def main(argv=None):
 
     out = Path(a.out)
     manifest = out / "labels.jsonl"
-    pending = list(pending_jobs(a.images, configs, a.resolution, out, read_labels(manifest)))
-    est = len(pending) * price
-    print(f"{MODEL}: {len(pending)} pending edits, ~${est:.2f} at {a.resolution}")
+    rows = read_rows(manifest)
+    labels = {row["job_id"]: row for row in rows if "job_id" in row}
+    pending = [
+        (img, data, job, load_checkpoint(checkpoint(out, job)))
+        for img, data, job in pending_jobs(a.images, configs, a.resolution, out, labels)
+    ]
+    new = sum(task is None for _, _, _, task in pending)
+    est = new * price
+    print(f"{MODEL}: {new} new edits, {len(pending) - new} to resume, ~${est:.2f} at {a.resolution}")
     if est > a.max_usd:
         sys.exit(f"estimate ${est:.2f} exceeds --max-usd {a.max_usd}")
     if not pending:
         return
     key = os.environ.get("BFL_API_KEY") or sys.exit("BFL_API_KEY is not set")
     out.mkdir(parents=True, exist_ok=True)
-    with manifest.open("a") as log:
-        for img, data, job in pending:
-            task, res = edit(key, data, job["prompt"], job["resolution"])
-            with urllib.request.urlopen(res["result"]["sample"], timeout=60) as r:
-                generated = r.read()
-            if not generated:
-                raise ValueError(f"No image returned for {job['job_id']}")
-            image = out / job["file"]
-            image.write_bytes(generated)
-            log.write(json.dumps({
-                **job, "kind": "perception_example", "synthetic": True, "has_actions": False,
-                "task_id": task["id"], "cost_credits": task.get("cost"), "source_image": img.name,
-                "output_sha256": hashlib.sha256(generated).hexdigest(), "source_license": a.source_license,
-                "expanded_prompt": res["result"].get("prompt"), "verified_counts": None,
-                "terms_note": "BFL Output: no training of other AI models without a BFL training-data license",
-            }) + "\n")
-            log.flush()
-            print(image)
+    for img, data, job, task in pending:
+        state = checkpoint(out, job)
+        if task is None:
+            task = submit(key, data, job["prompt"], job["resolution"])
+            record = {field: task[field] for field in ("id", "polling_url", "cost") if field in task}
+            atomic_write(state, json.dumps(record).encode())
+            task = load_checkpoint(state)
+        res = poll(key, task)
+        generated = download_image(res["result"]["sample"])
+        extension = image_extension(generated)
+        image = out / f"{job['job_id']}-{uuid.uuid4().hex}.{extension}"
+        atomic_write(image, generated)
+        rows.append({
+            **job, "file": image.name, "kind": "perception_example", "synthetic": True, "has_actions": False,
+            "task_id": task["id"], "cost_credits": task.get("cost"), "source_image": img.name,
+            "output_sha256": hashlib.sha256(generated).hexdigest(), "source_license": a.source_license,
+            "expanded_prompt": res["result"].get("prompt"), "verified_counts": None, "usable_for_training": False,
+            "training_eligibility_note": TRAINING_NOTE,
+            "terms_note": "BFL Output: no training of other AI models without a BFL training-data license",
+        })
+        atomic_write(manifest, "".join(json.dumps(row) + "\n" for row in rows).encode())
+        state.unlink()
+        print(image)
 
 
 if __name__ == "__main__":

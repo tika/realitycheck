@@ -9,7 +9,15 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from PIL import Image
+
 from experiments.flux_edit import flux3_edit
+
+
+def sample_image():
+    stream = io.BytesIO()
+    Image.new("RGB", (2, 2)).save(stream, format="JPEG")
+    return stream.getvalue()
 
 
 class FluxEditTests(unittest.TestCase):
@@ -24,7 +32,7 @@ class FluxEditTests(unittest.TestCase):
         request.assert_not_called()
 
     def test_polls_through_reasoning_and_generating_after_one_submission(self):
-        poll_url = "https://example.invalid/poll"
+        poll_url = "https://api.us1.bfl.ai/poll"
         ready = {"status": "Ready", "result": {}}
         with (
             patch.object(flux3_edit.time, "sleep"),
@@ -33,7 +41,8 @@ class FluxEditTests(unittest.TestCase):
                 {"status": "Pending"}, {"status": "Reasoning"}, {"status": "Generating"}, ready,
             ]) as call,
         ):
-            task, result = flux3_edit.edit("test-only", b"source image", "prompt", "768sq")
+            task = flux3_edit.submit("test-only", b"source image", "prompt", "768sq")
+            result = flux3_edit.poll("test-only", task)
         self.assertEqual(task["id"], "mock-id")
         self.assertEqual(result, ready)
         self.assertEqual([request.args[0] for request in call.call_args_list], [flux3_edit.ENDPOINT, *[poll_url] * 4])
@@ -57,16 +66,14 @@ class FluxEditTests(unittest.TestCase):
             uploaded = []
 
             def request(url, **kwargs):
-                if url == "https://example.invalid/result.jpg":
-                    return io.BytesIO(b"mock generated image")
                 if url.full_url == flux3_edit.ENDPOINT:
                     body = json.loads(url.data)
                     uploaded.append(base64.b64decode(body["images"][0]))
                     if len(uploaded) == 1:
                         sources[0].write_bytes(b"changed during request")
-                    result = {"id": "mock-id", "polling_url": "https://example.invalid/poll"}
+                    result = {"id": "mock-id", "polling_url": "https://api.us1.bfl.ai/poll"}
                 else:
-                    self.assertEqual(url.full_url, "https://example.invalid/poll")
+                    self.assertEqual(url.full_url, "https://api.us1.bfl.ai/poll")
                     result = {"status": "Ready", "result": {"sample": "https://example.invalid/result.jpg"}}
                 return io.BytesIO(json.dumps(result).encode())
 
@@ -81,10 +88,12 @@ class FluxEditTests(unittest.TestCase):
 
             with (
                 patch.dict(os.environ, {"BFL_API_KEY": "test-only"}),
-                patch.object(flux3_edit.urllib.request, "urlopen", side_effect=request),
+                patch.object(flux3_edit.urllib.request, "build_opener") as opener,
+                patch.object(flux3_edit.urllib.request, "urlopen", side_effect=lambda *a, **kw: io.BytesIO(sample_image())),
                 patch.object(flux3_edit.time, "sleep"),
                 redirect_stdout(io.StringIO()),
             ):
+                opener.return_value.open.side_effect = request
                 run("0.09")
                 first, second = labels()
                 self.assertEqual(uploaded, [b"\x00", b"\x01"])
@@ -101,6 +110,8 @@ class FluxEditTests(unittest.TestCase):
                 self.assertEqual(uploaded[-1], b"\x00")
                 self.assertEqual(len(uploaded), 3)
                 self.assertEqual(labels()[-1]["job_id"], first["job_id"])
+                self.assertNotEqual(labels()[-1]["file"], first["file"])
+                self.assertEqual(len({row["file"] for row in labels()}), 3)
                 first["resolution"] = "1k"
                 (output / "labels.jsonl").write_text(
                     "\n".join(json.dumps(row) for row in (first, second)) + "\n"
@@ -108,6 +119,59 @@ class FluxEditTests(unittest.TestCase):
                 run("0.05")
                 self.assertEqual(uploaded[-1], b"\x00")
                 self.assertEqual(len(uploaded), 4)
+
+    def test_auth_refuses_unsafe_polling_urls_and_redirects(self):
+        request = flux3_edit.urllib.request.Request(flux3_edit.ENDPOINT, headers={"x-key": "test-only"})
+        handler = flux3_edit.BFLRedirectHandler()
+        with patch.object(flux3_edit.urllib.request, "build_opener") as opener:
+            for url in ("http://api.bfl.ai/poll", "https://api.bfl.ai.example.invalid/poll", "https://example.invalid/poll"):
+                with self.subTest(url=url):
+                    with self.assertRaisesRegex(ValueError, "HTTPS API allowlist"):
+                        flux3_edit.call(url, "test-only")
+                    with self.assertRaisesRegex(ValueError, "HTTPS API allowlist"):
+                        handler.redirect_request(request, None, 302, "Found", {}, url)
+            opener.assert_not_called()
+        safe = handler.redirect_request(request, None, 302, "Found", {}, "https://api.eu1.bfl.ai/poll")
+        self.assertEqual(safe.get_header("X-key"), "test-only")
+
+    def test_invalid_download_resumes_accepted_task_without_resubmitting(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "input.jpg"
+            source.write_bytes(b"mock source")
+            out = root / "output"
+            args = [str(source), "--out", str(out), "--run", "--loose", "1", "--seated", "0", "--holes", "3"]
+            task = {"id": "accepted", "polling_url": "https://api.us1.bfl.ai/poll"}
+            with (
+                patch.dict(os.environ, {"BFL_API_KEY": "test-only"}),
+                patch.object(flux3_edit, "submit", return_value=task) as submit,
+                patch.object(flux3_edit, "poll", return_value={"result": {"sample": "https://example.invalid/image"}}) as poll,
+                patch.object(flux3_edit, "download_image", side_effect=[b"not an image", sample_image()]),
+                redirect_stdout(io.StringIO()),
+            ):
+                with self.assertRaisesRegex(ValueError, "decodable"):
+                    flux3_edit.main(args)
+                state, = out.iterdir()
+                self.assertEqual(json.loads(state.read_text()), task)
+                flux3_edit.main([*args, "--max-usd", "0"])
+                submit.assert_called_once()
+                self.assertEqual(poll.call_count, 2)
+            row, = flux3_edit.read_rows(out / "labels.jsonl")
+            self.assertEqual(row["task_id"], "accepted")
+            self.assertFalse(state.exists())
+            self.assertTrue((out / row["file"]).is_file())
+
+    def test_bundle_loader_rejects_tampered_images(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            image = root / "reviewed.jpg"
+            image.write_bytes(b"verified image")
+            row = {"file": image.name, "output_sha256": hashlib.sha256(image.read_bytes()).hexdigest()}
+            with patch.object(flux3_edit, "read_rows", return_value=[row]):
+                self.assertEqual(flux3_edit.load_reviewed_bundle(root), [row])
+                image.write_bytes(b"tampered image")
+                with self.assertRaisesRegex(ValueError, "Reviewed image hash mismatch"):
+                    flux3_edit.load_reviewed_bundle(root)
 
 
 if __name__ == "__main__":

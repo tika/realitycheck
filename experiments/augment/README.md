@@ -19,7 +19,7 @@ For targeted visual comparisons use `--preset light_dark` or `light_bright` (±1
 
 ## Local, from the repository root
 
-Requires Python 3.11 recommended, FFmpeg with libx264, and FFprobe. Put the pinned dataset's `data/`, `meta/` and requested `videos/` shards in a local directory.
+Requires Python (3.11 recommended), FFmpeg 5.1 or newer with libx264 and `-fps_mode` support, and FFprobe. Put the pinned dataset's `data/`, `meta/` and requested `videos/` shards in a local directory.
 
 ```sh
 python -m pip install -r experiments/augment/requirements.txt

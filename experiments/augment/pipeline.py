@@ -246,7 +246,7 @@ def decode(path, start, length):
         "ffmpeg", "-nostdin", "-hide_banner", "-v", "info", "-copyts", "-ss", f"{first:.6f}",
         "-threads", "1", "-i", str(path), "-to", f"{end:.6f}",
         "-vf", f"trim=start={first:.6f}:end={end:.6f},showinfo",
-        "-vsync", "0", "-pix_fmt", "rgb24", "-threads", "1", "-f", "rawvideo", "-",
+        "-fps_mode", "passthrough", "-pix_fmt", "rgb24", "-threads", "1", "-f", "rawvideo", "-",
     ]
 
 

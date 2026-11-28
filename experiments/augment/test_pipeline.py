@@ -1,3 +1,4 @@
+import json
 import unittest
 from importlib import import_module
 from pathlib import Path
@@ -10,9 +11,26 @@ from experiments.augment.pipeline import (
     HELD_OUT, HEIGHT, TASK_EPISODES, WIDTH, Job, check_timestamps, child_path, fixture_mask, held_out_split, jobs,
     parameters, transform, verify_shard, warn_empty_masks,
 )
+from experiments.augment.verify_pilot import check_video
 
 
 class AugmentationTests(unittest.TestCase):
+    def test_verifier_checks_each_presentation_timestamp(self):
+        report = {
+            "streams": [{"width": WIDTH, "height": HEIGHT, "avg_frame_rate": "20/1", "start_time": "0", "time_base": "1/1000"}],
+            "frames": [{"pts": 0}, {"pts": 50}, {"pts": 100}],
+        }
+        with patch("experiments.augment.verify_pilot.subprocess.check_output") as probe:
+            probe.return_value = json.dumps(report)
+            check_video("test.mp4", [0, 1, 2])
+            report["frames"][0] = {"pkt_pts": 0}
+            probe.return_value = json.dumps(report)
+            check_video("test.mp4", [0, 1, 2])
+            report["frames"][1]["pts"] = 60
+            probe.return_value = json.dumps(report)
+            with self.assertRaisesRegex(ValueError, "PTS mismatch for row frame 1"):
+                check_video("test.mp4", [0, 1, 2])
+
     def test_parameters_and_pixels_are_deterministic(self):
         job = Job(0, 1, 42)
         first = parameters(job, "wrist")

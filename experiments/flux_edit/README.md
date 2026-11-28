@@ -2,13 +2,16 @@
 
 Eight independent BFL FLUX 3 Image edits from two real fixture frames, at the `768sq` tier. The pilot cost $0.37. Six edits passed manual review of the intended layout; the two wrist exclusions below must not be used as verified examples.
 
-**Single-camera perception examples only.** These edits have no actions, do not establish multi-view consistency, and do not validate pickup, placement, or physical seating. Never join them to demo trajectories. A layout pass (including the original manifest's `usable_for_training` flag) does not establish licensing permission. [BFL's developer terms](https://bfl.ai/legal/developer-terms-of-service) prohibit using outputs to train other AI models without a training-data licence. This handoff does not establish a BFL training-data licence.
+**Single-camera perception examples only.** These edits have no actions, do not establish multi-view consistency, and do not validate pickup, placement, or physical seating. Never join them to demo trajectories. Visual approval is recorded in `verification.status`; all rows have `usable_for_training: false` until a BFL training-data licence is recorded. [BFL's developer terms](https://bfl.ai/legal/developer-terms-of-service) prohibit using outputs to train other AI models without such a licence.
 
 ## Source and labels
 
 The archive identifies the sources as episode 0, right and wrist cameras, from [`w3joe/reality-check-dataset` at `39a058fa`](https://huggingface.co/datasets/w3joe/reality-check-dataset/blob/39a058fa0a71ab0ae60dbdc14a83bab9e4964551/README.md). The source image names and SHA-256 hashes are in `labels.jsonl`. The archive does not specify the two exact frame indices. The pinned dataset card says no dataset licence was specified; the archive notes Captika's confirmation of training rights, not permission to redistribute. This directory therefore contains metadata and code only: no original frames, crops, or generated images.
 
 Authorized teammates who need the reviewed images (8 edits, with the two wrist exclusions marked) can request the corrected private bundle from Tika. Don't rehost it publicly.
+
+Verify the unpacked private bundle against the checked-in hashes before using it:
+`python experiments/flux_edit/flux3_edit.py --verify-bundle /path/to/unpacked/pilot`.
 
 `targeted_config` records what was requested; `verified_counts` records what was seen. Three total bores is the known fixture design; the visibly open count is recorded separately. The right and wrist edits for the same target are independent, not views of one synthetic scene.
 
@@ -31,4 +34,4 @@ python experiments/flux_edit/flux3_edit.py right.jpg wrist.jpg --loose 1 2 --sea
 
 This prints an upper-bound estimate without reading the images or contacting BFL. A paid run requires `--run`, `BFL_API_KEY` in the execution environment, and permission to send the inputs. It applies `--max-usd` only to jobs without a matching generated label and image in the output folder. Generated labels are unverified until reviewed; the archived labels record the exact prompts and verified layouts from the pilot.
 
-Only the fixed-price `768sq` and `1k` resolutions are supported. `match_input` is not available because its variable price prevents enforcing the budget cap before submission.
+Only the fixed-price `768sq` and `1k` resolutions are supported. `match_input` is not available because its variable price prevents enforcing the budget cap before submission. Install Pillow (`python -m pip install 'Pillow>=10,<13'`) for paid runs to validate downloaded images. Retries resume accepted tasks from the output directory without submitting them again; only new submissions count toward the cap.

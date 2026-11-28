@@ -8,17 +8,29 @@ import subprocess
 
 from PIL import Image, ImageDraw
 
-from pipeline import CAMERAS, FPS, HEIGHT, WIDTH, Job, child_path, prepare_variant, read_frames, validate_variant
+if __package__:
+    from .pipeline import CAMERAS, FPS, HEIGHT, WIDTH, Job, child_path, prepare_variant, read_frames, validate_variant
+else:
+    from pipeline import CAMERAS, FPS, HEIGHT, WIDTH, Job, child_path, prepare_variant, read_frames, validate_variant
 
 
-def check_video(path, length):
-    streams = json.loads(subprocess.check_output([
-        "ffprobe", "-v", "error", "-threads", "1", "-count_frames", "-select_streams", "v:0",
-        "-show_entries", "stream=width,height,avg_frame_rate,nb_read_frames,start_time", "-of", "json", str(path),
-    ]))["streams"]
+def check_video(path, frame_indices):
+    report = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-threads", "1", "-show_frames", "-select_streams", "v:0",
+        "-show_entries", "frame=pts,pkt_pts:stream=width,height,avg_frame_rate,start_time,time_base",
+        "-of", "json", str(path),
+    ]))
+    streams, frames = report.get("streams", []), report.get("frames", [])
     stream, = streams
-    assert (stream["width"], stream["height"], Fraction(stream["avg_frame_rate"])) == (WIDTH, HEIGHT, FPS), path
-    assert int(stream["nb_read_frames"]) == length and float(stream["start_time"]) == 0, path
+    if (stream["width"], stream["height"], Fraction(stream["avg_frame_rate"])) != (WIDTH, HEIGHT, FPS):
+        raise ValueError(f"{path}: unexpected video dimensions or rate")
+    if len(frames) != len(frame_indices) or Fraction(stream["start_time"]) != 0:
+        raise ValueError(f"{path}: unexpected frame count or start time")
+    time_base = Fraction(stream["time_base"])
+    for frame, index in zip(frames, frame_indices):
+        pts = frame.get("pts", frame.get("pkt_pts"))
+        if pts is None or int(pts) * time_base != Fraction(index, FPS):
+            raise ValueError(f"{path}: PTS mismatch for row frame {index}")
 
 
 def verify(source, output):
@@ -31,8 +43,9 @@ def verify(source, output):
             raise ValueError(f"{folder}: directory does not match manifest episode and variant")
         original, expected, _ = prepare_variant(source, job)
         manifest = validate_variant(folder, original, expected)
+        frame_indices = original["frame_index"].to_pylist()
         for camera in manifest["cameras"].values():
-            check_video(child_path(folder, camera["video"]), len(original))
+            check_video(child_path(folder, camera["video"]), frame_indices)
         manifests.append((folder, manifest))
     if not manifests:
         raise ValueError("No episode manifests found")
