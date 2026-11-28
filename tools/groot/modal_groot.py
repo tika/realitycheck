@@ -222,7 +222,7 @@ def record_shard(jobs: list, out: str) -> list[dict]:
 # ----------------------------------------------------------------------------------------------- train
 @app.function(gpu="H100", cpu=16, memory=131072, timeout=6 * 3600, volumes={"/vol": vol})
 def train(data: str = "tika_v1", run: str = "v1", steps: int = 6000, batch: int = 32, lr: float = 1e-4,
-          save_every: int = 2000, success_only: bool = True, workers: int = 12) -> dict:
+          save_every: int = 2000, success_only: bool = True, workers: int = 12, init: str = "") -> dict:
     os.environ.update({"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
     import math
     import pickle
@@ -282,6 +282,13 @@ def train(data: str = "tika_v1", run: str = "v1", steps: int = 6000, batch: int 
     policy.to("cuda")
     pre, post = build_processors(policy, {k: {s: v.tolist() for s, v in d.items()} for k, d in stats_np.items()},
                                  "/vol/base/cosmos_proc", training=True)
+    if init:  # continue from a checkpoint's fine-tuned weights (fresh optimizer and schedule)
+        from safetensors.torch import load_file
+        own = dict(policy.named_parameters())
+        with torch.no_grad():
+            for k, v in load_file(str(Path(init) / "finetune.safetensors")).items():
+                own[k].copy_(v.to(own[k].dtype))
+        print(f"[train] initialised from {init}", flush=True)
     policy.train()
     params = [p for p in policy.parameters() if p.requires_grad]
     names = [n for n, p in policy.named_parameters() if p.requires_grad]
@@ -334,8 +341,8 @@ def train(data: str = "tika_v1", run: str = "v1", steps: int = 6000, batch: int 
 
 
 # ----------------------------------------------------------------------------------------------- evaluate
-@app.function(gpu="L40S", cpu=4, memory=32768, timeout=3600, volumes={"/vol": vol})
-def evaluate(jobs: list, ckpt: str, practice: bool = False) -> list[dict]:
+@app.function(gpu=["L40S", "A100", "A10G", "L4"], cpu=4, memory=32768, timeout=3600, volumes={"/vol": vol})
+def evaluate(jobs: list, ckpt: str, practice: bool = False, record: int = 0) -> list[dict]:
     import subprocess
     import sys
     import urllib.request
@@ -364,15 +371,40 @@ def evaluate(jobs: list, ckpt: str, practice: bool = False) -> list[dict]:
     sys.path.insert(0, "/repo")
     from tools.run_policy_local import worker
     try:
-        return worker((8090, [tuple(j) for j in jobs], "policy.groot_v1.policy:GrootPolicyV1", "", 1200, 0))
+        return worker((8090, [tuple(j) for j in jobs], "policy.groot_v1.policy:GrootPolicyV1", "", 1200, record))
     finally:
         eng.terminate()
+
+
+@app.function(cpu=1, memory=2048, timeout=4 * 3600, volumes={"/vol": vol})
+def eval_job(chunks: list, ckpt: str, practice: bool, name: str, record: int = 0) -> dict:
+    """Server-side fan-out, so a dropped laptop connection cannot cancel it (launch with spawn + --detach)."""
+    rows, failed = [], 0
+    for r in evaluate.map(chunks, kwargs={"ckpt": ckpt, "practice": practice, "record": record},
+                          return_exceptions=True):
+        if isinstance(r, Exception):
+            failed += 1
+            print("container failed:", repr(r)[:400], flush=True)
+            continue
+        rows += r
+    rows.sort(key=lambda r: (r["task"], r["seed"]))
+    d = Path("/vol/evals") / name
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "results.json").write_text(json.dumps({"ckpt": ckpt, "rows": rows, "failed_containers": failed},
+                                               indent=1, default=str))
+    vol.commit()
+    return {"name": name, "episodes": len(rows), "failed": failed}
+
+
+@app.function(cpu=1, memory=2048, timeout=6 * 3600, volumes={"/vol": vol})
+def train_job(**kw) -> dict:
+    return train.remote(**kw)
 
 
 @app.local_entrypoint()
 def main(step: str = "fetch_base", seeds: str = "0:2", tasks: str = "", out: str = "rec_smoke",
          data: str = "tika_v1", run: str = "smoke", steps: int = 200, batch: int = 32, ckpt: str = "",
-         per_container: int = 4, name: str = "", save_every: int = 2000):
+         per_container: int = 4, name: str = "", save_every: int = 2000, lr: float = 1e-4, record: int = 0):
     if step == "fetch_base":
         print(fetch_base.remote())
     elif step == "fetch_demos":
@@ -399,6 +431,17 @@ def main(step: str = "fetch_base", seeds: str = "0:2", tasks: str = "", out: str
                           "frames": sum(r["steps"] for r in rows)}))
     elif step == "train":
         print(train.remote(data=data, run=run, steps=steps, batch=batch, save_every=save_every))
+    elif step == "train_bg":   # with --detach: survives the laptop going offline
+        c = train_job.spawn(data=data, run=run, steps=steps, batch=batch, save_every=save_every, init=ckpt, lr=lr)
+        print("spawned train", c.object_id)
+    elif step == "evaluate_bg":
+        lo, hi = (int(v) for v in seeds.split(":"))
+        tl = tasks.split(",") if tasks else ["bolt_to_tray", "bolt_and_nut_to_fixture"]
+        jobs = [(t, s) for t in tl for s in range(lo, hi)]
+        chunks = [jobs[i:i + per_container] for i in range(0, len(jobs), per_container)]
+        practice = any(not t.startswith(("bolt_to_tray", "bolt_and_nut")) for t in tl)
+        c = eval_job.spawn(chunks, ckpt, practice, name, record)
+        print("spawned eval", name, c.object_id)
     elif step == "evaluate":
         lo, hi = (int(v) for v in seeds.split(":"))
         tl = tasks.split(",") if tasks else ["bolt_to_tray", "bolt_and_nut_to_fixture"]
