@@ -32,9 +32,12 @@ STALL_RELEASE = 0.03             # lowering that ends this close to its target l
 
 @dataclass
 class Stage:
+    """One motion stage. `target` and `rotation` may be callables f(kin, q, log) -> value, resolved when
+    the stage starts, so a stage can depend on where the previous one ended (log: finished stages, each
+    {stage, steps, mm_to_go, end, grip_point}). The runner applies the speed and joint safety."""
     name: str
-    target: np.ndarray           # world grip-point target
-    rotation: np.ndarray         # tool frame target
+    target: object               # world grip-point target (xyz) or callable
+    rotation: object             # tool frame target (3x3) or callable
     gripper: float               # 1 open .. 0 closed
     limit: int                   # most steps
     ends_on: str                 # "reached" | "still" | "count"
@@ -77,7 +80,8 @@ class Mover:
 
     def _finish(self, distance: float, why: str) -> None:
         st = self.stages[self.i]
-        self.log.append({"stage": st.name, "steps": self.steps, "mm_to_go": round(distance * 1000, 1), "end": why})
+        self.log.append({"stage": st.name, "steps": self.steps, "mm_to_go": round(distance * 1000, 1), "end": why,
+                         "grip_point": [round(float(v), 4) for v in self.kin.grip_point(self.last_opening or 1.0)]})
         self.i += 1
         self.steps, self.still, self.last_opening = 0, 0, None
 
@@ -109,6 +113,11 @@ class Mover:
         q_cmd = None if q_cmd is None else np.asarray(q_cmd, float)
         while not self.done:
             st = self.stages[self.i]
+            if self.steps == 0:  # resolve lazily computed targets when the stage starts
+                if callable(st.target):
+                    st.target = np.asarray(st.target(self.kin, q, self.log), float)
+                if callable(st.rotation):
+                    st.rotation = np.asarray(st.rotation(self.kin, q, self.log), float)
             dq, dist, turn = self.kin.step_towards(q, opening, st.target, st.rotation)
             moved = None if self.last_opening is None else abs(opening - self.last_opening)
             self.still = self.still + 1 if moved is not None and moved < GRIPPER_STILL else 0

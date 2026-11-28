@@ -49,6 +49,9 @@ class PartEstimate:
     candidates: list = field(default_factory=list)
     head_known: bool = False    # bolts: axis_xy points from tip to head
     flat_yaw: float | None = None  # nuts: world yaw of one flat's outward normal (mod 60 deg)
+    pose: str | None = None     # bolts: "lying" | "standing" | "leaning" (None: not classified)
+    head_xyz: np.ndarray | None = None  # bolts: world head centre, when a strategy needs 3D
+    tip_xyz: np.ndarray | None = None   # bolts: world tip, when a strategy needs 3D
 
 
 def part_rest_height(part_id: str) -> float:
