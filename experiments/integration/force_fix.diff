@@ -1,6 +1,20 @@
-diff --color -ru -x __pycache__ a/policy/rc_v1/policy.py b/policy/rc_v1/policy.py
+diff -ru -x __pycache__ a/policy/rc_v1/bolt_strategies.py b/policy/rc_v1/bolt_strategies.py
+--- a/policy/rc_v1/bolt_strategies.py	2026-11-28 21:41:19
++++ b/policy/rc_v1/bolt_strategies.py	2026-11-28 22:40:07
+@@ -544,7 +544,9 @@
+     else:
+         stages += [Stage("carry", at(release, grasp["carry_z"]), top, 0.0, 260, "reached")]
+     return stages + [
+-            Stage("lower", lambda kin, q, log: at(centred(log), release[2]), rotation, 0.0, 70, "reached"),
++            # 110 steps, not 70: the lowering is slowed near the tray floor (strategy.Mover._speed_cap) and a leaning
++            # bolt's took all 70 (tray seeds 908 and 918 ended 17 and 28 mm short, inside the 30 mm stall rule by luck)
++            Stage("lower", lambda kin, q, log: at(centred(log), release[2]), rotation, 0.0, 110, "reached"),
+             Stage("release", lambda kin, q, log: at(centred(log), release[2]), rotation, RELEASE_OPENING, RELEASE_STEPS, "count"),
+             Stage("retreat", lambda kin, q, log: at(centred(log), grasp["carry_z"]), rotation, RELEASE_OPENING, 60, "count"),
+             Stage("wait", lambda kin, q, log: at(centred(log), grasp["carry_z"]), rotation, 1.0, 80, "count")]
+diff -ru -x __pycache__ a/policy/rc_v1/policy.py b/policy/rc_v1/policy.py
 --- a/policy/rc_v1/policy.py	2026-11-28 21:41:19
-+++ b/policy/rc_v1/policy.py	2026-11-28 22:21:50
++++ b/policy/rc_v1/policy.py	2026-11-28 22:40:07
 @@ -700,7 +700,7 @@
                  ax_local = seat_local("bore_m24") - seat_local("bore_m30")
                  c, s = np.cos(yaw), np.sin(yaw)
@@ -10,19 +24,22 @@ diff --color -ru -x __pycache__ a/policy/rc_v1/policy.py b/policy/rc_v1/policy.p
              elif goal["seat"] == "pocket":
                  stages = nut_place_stages(self.kin, q, st.target, st.grasp_rot, st.grasp_point, st.fixture,
                                            goal_seat(goal, st.target.part_id))
-diff --color -ru -x __pycache__ a/policy/rc_v1/strategy.py b/policy/rc_v1/strategy.py
+diff -ru -x __pycache__ a/policy/rc_v1/strategy.py b/policy/rc_v1/strategy.py
 --- a/policy/rc_v1/strategy.py	2026-11-28 21:41:19
-+++ b/policy/rc_v1/strategy.py	2026-11-28 22:21:50
-@@ -32,6 +32,18 @@
++++ b/policy/rc_v1/strategy.py	2026-11-28 22:40:07
+@@ -32,6 +32,21 @@
  RELEASE_Z = 0.07
  RELEASE_OPENING = 0.4
  STALL_RELEASE = 0.03             # lowering that ends this close to its target lets go anyway
 +# Contact force (the real arm stops above 150 N TCP force). The position servo pushes with about 11 to 15 N per
 +# millimetre that the command leads the arm, and the command leads by FLANGE_SPEED_CAP * CONTROL_DT = 22 mm at
 +# full speed: meeting anything at that speed measured 200 to 250 N in one control step, 340 N when it kept pushing.
-+# So a move down towards the table or the tray floor is slowed (a smaller lead), most over its last centimetres.
++# So lowering a held part towards the table or the tray floor is slowed (a smaller lead), most over its last
++# centimetres, and any move down to there that is blocked stops piling up command. A descent of the empty gripper
++# to a pick keeps its speed: the measured picks stay under 80 N, and slowing them changed a fixture run's outcome.
 +NEAR_TABLE_Z = 0.12              # a grip target under this is at the table or the tray, not over the block top
-+DESCENT_SPEED_CAP = 0.28         # m/s (14 mm lead) on the way down to such a target
++HELD = (0.05, 0.95)              # gripper opening between these with the gripper commanded shut: a part is in the hand
++DESCENT_SPEED_CAP = 0.28         # m/s (14 mm lead) on the way down to such a target with a part in the hand
 +TOUCH_SPEED_CAP = 0.12           # m/s (6 mm lead) within TOUCH_ZONE of it, or once the arm is blocked
 +TOUCH_ZONE = 0.04                # metres above the target
 +BLOCKED_MOVE = 0.0005            # the grip point moved less than this in a step: not moving
@@ -32,7 +49,7 @@ diff --color -ru -x __pycache__ a/policy/rc_v1/strategy.py b/policy/rc_v1/strate
  
  
  @dataclass
-@@ -77,9 +89,12 @@
+@@ -77,9 +92,12 @@
          self.box_ids = [kin.model.body(n).id for n in BOX_BODIES]
          self.after_lift = None   # optional callable(opening) -> bool: False drops the rest (empty grasp)
          self.box_holds = 0
@@ -45,20 +62,21 @@ diff --color -ru -x __pycache__ a/policy/rc_v1/strategy.py b/policy/rc_v1/strate
  
      @property
      def done(self) -> bool:
-@@ -95,8 +110,28 @@
+@@ -95,8 +113,31 @@
                           "grip_point": [round(float(v), 4) for v in self.kin.grip_point(self.last_opening or 1.0)]})
          self.i += 1
          self.steps, self.still, self.last_opening = 0, 0, None
 +        self.last_point, self.blocked = None, 0
  
 -    def _safe(self, q: np.ndarray, dq: np.ndarray, q_cmd: np.ndarray | None) -> np.ndarray:
-+    def _speed_cap(self, st: Stage, point: np.ndarray, dist: float) -> float:
-+        """The flange speed cap for this step: slower on the way down to the table or the tray floor.
++    def _speed_cap(self, st: Stage, point: np.ndarray, dist: float, opening: float) -> float:
++        """The flange speed cap for this step: slower when a held part is lowered to the table or the tray floor.
 +
 +        Full speed unless the stage ends on reaching a target under NEAR_TABLE_Z and the grip point is still
-+        coming down on it (more down than sideways). Then DESCENT_SPEED_CAP, and TOUCH_SPEED_CAP over the last
-+        TOUCH_ZONE or once the arm has stopped moving short of the target (contact): the command then leads
-+        the arm by 6 mm at most, so what it meets is pressed with tens of newtons, not hundreds."""
++        coming down on it (more down than sideways). Then, with a part in the hand, DESCENT_SPEED_CAP, and
++        TOUCH_SPEED_CAP over the last TOUCH_ZONE; and, held part or not, TOUCH_SPEED_CAP once the arm has
++        stopped moving short of the target (contact): the command then leads the arm by 6 mm at most, so what
++        it meets is pressed with tens of newtons, not hundreds."""
 +        target = np.asarray(st.target, float)
 +        drop = float(point[2] - target[2])
 +        moved = None if self.last_point is None else float(np.linalg.norm(point - self.last_point))
@@ -67,15 +85,17 @@ diff --color -ru -x __pycache__ a/policy/rc_v1/strategy.py b/policy/rc_v1/strate
 +            self.blocked = 0
 +            return FLANGE_SPEED_CAP
 +        self.blocked = self.blocked + 1 if moved is not None and moved < BLOCKED_MOVE else 0
-+        if drop < TOUCH_ZONE or self.blocked >= BLOCKED_STEPS:
++        if self.blocked >= BLOCKED_STEPS:
 +            return TOUCH_SPEED_CAP
-+        return DESCENT_SPEED_CAP
++        if st.gripper >= 0.5 or not HELD[0] < opening < HELD[1]:
++            return FLANGE_SPEED_CAP
++        return TOUCH_SPEED_CAP if drop < TOUCH_ZONE else DESCENT_SPEED_CAP
 +
 +    def _safe(self, q: np.ndarray, dq: np.ndarray, q_cmd: np.ndarray | None, cap: float = FLANGE_SPEED_CAP) -> np.ndarray:
          """Bound the flange speed implied by the whole command, not just this step's delta.
  
          The engine's commanded target is HOME plus every delta sent. If the arm is blocked (a part pressed
-@@ -112,8 +147,8 @@
+@@ -112,8 +153,8 @@
          kin.mj.mj_jacBody(kin.model, kin.data, jp, None, self.flange)
          lead = nxt - q                                   # where the servo will drive the arm next
          speed = float(np.linalg.norm(jp[:, :6] @ lead)) / CONTROL_DT
@@ -86,17 +106,17 @@ diff --color -ru -x __pycache__ a/policy/rc_v1/strategy.py b/policy/rc_v1/strate
          nxt = q + lead
          dq_out = np.clip(nxt - base, -0.05, 0.05)
          # Never command a pose with a joint origin outside the safety box: shrink the step, else hold.
-@@ -158,7 +193,8 @@
+@@ -158,7 +199,8 @@
                  self._finish(dist, "stalled-release" if st.name == "lower" else "count")
                  continue
              self.steps += 1
 -            return self._safe(q, dq, q_cmd), st.gripper
-+            cap = self._speed_cap(st, self.kin.grip_point(opening), dist)   # step_towards left kin at q
++            cap = self._speed_cap(st, self.kin.grip_point(opening), dist, opening)   # step_towards left kin at q
 +            return self._safe(q, dq, q_cmd, cap), st.gripper
          return None
  
  
-@@ -172,11 +208,21 @@
+@@ -172,11 +214,30 @@
              Stage("lift", at(pinch_xy, HOVER_Z), rot, 0.0, 90, "reached")]
  
  
@@ -108,17 +128,26 @@ diff --color -ru -x __pycache__ a/policy/rc_v1/strategy.py b/policy/rc_v1/strate
 +    60 mm washer, opening 0.44) does not fit that way: the tray is 95 mm wide with the 115 mm block as its back
 +    wall, and the finger on the block's side came down on the block's top edge (200 to 250 N). It closes along
 +    the tray instead, where there is 222 mm of room, and is released wider than it was held (0.4 is tighter
-+    than the washer's 0.44, so the fingers never opened and the washer went back up with them)."""
++    than the washer's 0.44, so the fingers never opened and the washer went back up with them).
++
++    The arm stays where the lowering ended while the fingers open: aiming on at RELEASE_Z from a few millimetres
++    short kept adding command while the opening fingers rested on the block (75 to 100 N on the bolt starts)."""
      kin.set_joints(q)
 -    rot = tool_rotation(tray_axis_xy, grasp_rot)
 +    axis = np.asarray(tray_axis_xy, float)
 +    wide = opening is not None and opening > WIDE_GRASP
 +    rot = tool_rotation(np.array([-axis[1], axis[0]]) if wide else axis, grasp_rot)
 +    release = min(1.0, opening + RELEASE_WIDER) if wide else RELEASE_OPENING
++
++    def stay(kin: Kinematics, q, log: list) -> np.ndarray:
++        """The grip point of the arm as it stands, at the opening the release ends with."""
++        kin.set_joints(q)
++        return kin.grip_point(release)
++
      return [Stage("carry", at(tray_xy, HOVER_Z), rot, 0.0, 220, "reached"),
              Stage("lower", at(tray_xy, RELEASE_Z), rot, 0.0, 90, "reached"),
 -            Stage("release", at(tray_xy, RELEASE_Z), rot, RELEASE_OPENING, 120, "still"),
 -            Stage("retreat", at(tray_xy, HOVER_Z), rot, RELEASE_OPENING, 80, "count"),
-+            Stage("release", at(tray_xy, RELEASE_Z), rot, release, 120, "still"),
++            Stage("release", stay, rot, release, 120, "still"),
 +            Stage("retreat", at(tray_xy, HOVER_Z), rot, release, 80, "count"),
              Stage("wait", at(tray_xy, HOVER_Z), rot, 1.0, 80, "count")]
