@@ -358,7 +358,14 @@ def _parse_instruction_hints(instruction: str) -> dict[str, Any]:
         "mentions_onto_bolt": (
             "washer" in s
             and "bolt" in s
-            and any(k in s for k in ("onto", "on the standing", "over the standing", "on the bolt", "over the bolt", "around the shank"))
+            and any(
+                k in s
+                for k in (
+                    "onto", "on the standing", "over the standing", "on the bolt", "over the bolt",
+                    "shank", "standing bolt", "upright bolt", "on its head",
+                )
+            )
+            and not any(k in s for k in ("tray", "hole", "bore"))
         ),
     }
 
