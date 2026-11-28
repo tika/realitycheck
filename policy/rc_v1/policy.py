@@ -42,10 +42,21 @@ KIT_TARGETS = {"bolt": ("bolt_m16x50", "bolt_m24x70", "bolt_m30x100"),
                "washer": ("washer_m33",)}
 SIZE = {pid: (CELL["parts"][pid]["diameter"] or CELL["parts"][pid]["across_flats"] or 0.0) for pid in CELL["parts"]}
 REFINE_MAX_SHIFT = 0.04   # metres: a wrist re-look that moves the pinch further than this is distrusted
-CLASSICAL_FALLBACK = True   # no network detection of the wanted part: use the classical detector's
-# The classical detector may overrule the network's size label. Off: with the metric size check it dropped
-# correct detections (fixture 932: the M16 bolt vetoed, 72.3 -> 7.5). RC_CLASSICAL_VETO=1 turns it on.
+CLASSICAL_FALLBACK = True   # the network's parts cannot satisfy the goal: add the classical detector's
+# The classical detector may correct the network's size label of a part both see. Off: with the metric size
+# check it dropped correct detections (fixture 932: the M16 bolt vetoed, 72.3 -> 7.5). RC_CLASSICAL_VETO=1 on.
 CLASSICAL_VETO = os.environ.get("RC_CLASSICAL_VETO", "0") == "1"
+CLASSICAL_POSE = True       # a bolt the classical detector found keeps its fitted pose and 3D head and tip
+
+
+def bolt_posed(part, fixture):
+    """The bolt with its resting pose and world head and tip. A classical estimate already carries them (the
+    silhouette fit is a full pose: 287 of 290 poses right on the labelled scenes, the pixel rule 276);
+    a network estimate gets them from bolt_strategies.classify_bolt_pose, which may raise ValueError."""
+    if (CLASSICAL_POSE and getattr(part, "detector", "network") == "classical" and part.pose is not None
+            and part.head_xyz is not None and part.tip_xyz is not None):
+        return part
+    return bs.with_pose(part, bs.classify_bolt_pose(part.camera, part.head_px, part.tip_px, part.part_id, fixture))
 
 
 def weights_dir() -> Path:
@@ -146,15 +157,8 @@ class NataliePolicyV1(Policy):
                         ests.append(e)
                     elif cam_name == same[0].source and e.conf > same[0].conf:
                         ests[ests.index(same[0])] = e
-        classical = None
-        if CLASSICAL_VETO and ests:
-            classical = self.perc.classical_parts(views, cams, fixture)
-            ests = self.perc.classical_veto(ests, classical)
-        if CLASSICAL_FALLBACK and not ests:
-            # The network saw no such part (or only ones whose size the geometry contradicts): take the
-            # classical detector's parts of the wanted ids. Bright metal on a dark table, sized in millimetres.
-            classical = classical if classical is not None else self.perc.classical_parts(views, cams, fixture)
-            ests = [c for c in classical if c.part_id in pids]
+        self.classical_notes = []   # what the classical detector changed in this choice (the look logs them)
+        ests = self._with_classical(goal, pids, ests, views, cams, fixture)
         if not ests:
             return None
         if goal["size"] in ("small", "large") and (len(ests) < 2 or len({e.part_id for e in ests}) < 2):
@@ -171,6 +175,22 @@ class NataliePolicyV1(Policy):
         if goal["size"] == "large":
             return max(ests, key=lambda e: (SIZE[e.part_id], e.conf))
         return max(ests, key=lambda e: e.conf)
+
+    def _with_classical(self, goal: dict, pids, ests: list, views, cams, fixture) -> list:
+        """Network and classical parts as one candidate set. The classical detector (bright metal on the dark
+        table, sized in millimetres) is asked when the network's parts cannot satisfy the goal: none of the
+        wanted kind, or a size rule ("the smaller bolt") with fewer than two different sizes to compare.
+        With CLASSICAL_VETO it may also correct the size label of a part both see."""
+        rule = goal.get("size") in ("small", "large")
+        short = not ests or (rule and len({e.part_id for e in ests}) < 2)
+        add = CLASSICAL_FALLBACK and short
+        resize = CLASSICAL_VETO and bool(ests)
+        if not add and not resize:
+            return ests
+        classical = self.perc.classical_parts(views, cams, fixture)
+        ests, self.classical_notes = self.perc.classical_merge(ests, classical, pids, resize=resize, add=add,
+                                                                    whole_only=rule)
+        return ests
 
     def _next_goal(self, st: EpisodeState) -> None:
         st.gi += 1
@@ -233,6 +253,7 @@ class NataliePolicyV1(Policy):
                 st.fixture = self.perc.fixture_pose(views, nominal, keypoints=kps)
             cams = self.perc.calibrate_sides(kps, st.fixture, nominal)
             st.target = self._choose(goal, views, cams, st.fixture)
+            st.notes.extend(f"goal {st.gi}: {msg}" for msg in self.classical_notes)
             skip = None
             if st.fixture is None or st.target is None:
                 skip = f"look failed (fixture={st.fixture is not None}, target={st.target is not None})"
@@ -245,6 +266,7 @@ class NataliePolicyV1(Policy):
                 # Washer around a standing bolt (hidden_ring): find the bolt it goes on, then one whole plan.
                 bolt_goal = {"shape": "bolt", "size": goal.get("on_size"), "size_mm": goal.get("on_mm"), "near": None}
                 bolt = self._choose(bolt_goal, views, cams, st.fixture)
+                st.notes.extend(f"goal {st.gi}: {msg}" for msg in self.classical_notes)
                 try:
                     if bolt is None:
                         raise ValueError("standing bolt not found")
@@ -272,8 +294,7 @@ class NataliePolicyV1(Policy):
                 tgt = st.target
                 if tgt.head_px is not None:
                     try:
-                        tgt = bs.with_pose(tgt, bs.classify_bolt_pose(tgt.camera, tgt.head_px, tgt.tip_px,
-                                                                      tgt.part_id, st.fixture))
+                        tgt = bolt_posed(tgt, st.fixture)
                     except ValueError as exc:
                         st.notes.append(f"goal {st.gi}: bolt pose unclear ({exc}); assuming lying")
                 if getattr(tgt, "pose", None) is None:
@@ -302,8 +323,7 @@ class NataliePolicyV1(Policy):
                 tgt = st.target
                 if tgt.head_px is not None:
                     try:
-                        tgt = bs.with_pose(tgt, bs.classify_bolt_pose(tgt.camera, tgt.head_px, tgt.tip_px,
-                                                                      tgt.part_id, st.fixture))
+                        tgt = bolt_posed(tgt, st.fixture)
                     except ValueError as exc:
                         st.notes.append(f"goal {st.gi}: bolt pose unclear ({exc}); assuming lying")
                 if getattr(tgt, "pose", None) is None:
@@ -325,9 +345,7 @@ class NataliePolicyV1(Policy):
                 return self._act(st, obs)
             if goal["seat"] == "tray" and st.target.part_id.startswith("bolt") and st.target.head_px is not None:
                 try:  # standing or leaning bolt: Keanu's whole pick-and-place plans
-                    pose = bs.classify_bolt_pose(st.target.camera, st.target.head_px, st.target.tip_px,
-                                                 st.target.part_id, st.fixture)
-                    st.target = bs.with_pose(st.target, pose)
+                    st.target = bolt_posed(st.target, st.fixture)
                 except ValueError as exc:
                     st.notes.append(f"goal {st.gi}: bolt pose unclear ({exc}); treating as lying")
                 pose = getattr(st.target, "pose", None)
