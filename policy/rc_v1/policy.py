@@ -514,12 +514,15 @@ class NataliePolicyV1(Policy):
                 left = EPISODE_STEPS - int(obs.get("step", 0))
                 self.kin.set_joints(q)
                 away = float(np.linalg.norm(self.kin.grip_point(opening) - self.home_point))
+                turned = float(np.arccos(np.clip((np.trace(self.home_rot.T @ self.kin.rotation()) - 1) / 2, -1, 1)))
                 if left < SURVEY_MIN_STEPS_LEFT:   # a survey costs ~50-100 steps: not when the episode is nearly out
                     st.notes.append(f"goal {st.gi}: no survey ({left} steps left)")
-                elif away > 0.03:
-                    # The return to the look pose timed out (public 926: then the survey and the next return timed
-                    # out too, 600 steps): from an odd configuration act on the look estimate as before.
-                    st.notes.append(f"goal {st.gi}: no survey (arm {away * 1000:.0f} mm from the look pose)")
+                elif away > 0.03 or turned > 0.1:
+                    # The return to the look pose timed out (public 926: in place but still turned, then the survey
+                    # and the next return timed out too, 600 steps): from an odd configuration act on the look
+                    # estimate as before.
+                    st.notes.append(f"goal {st.gi}: no survey (arm {away * 1000:.0f} mm, {np.degrees(turned):.0f} deg "
+                                    f"from the look pose)")
                 elif self._start_survey(st, obs, q, goal, views, cams):
                     return self._act(st, obs)
             if (BOLT_RELOOK and not self._layer_on(st, goal, obs) and goal["shape"] == "bolt" and goal["seat"] == "hole" and st.target.source != "wrist"
