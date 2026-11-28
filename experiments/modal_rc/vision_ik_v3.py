@@ -68,6 +68,8 @@ SAFE_JOINT_HIGH = np.array(
 
 TOOL0_SPEED_CAP = 0.44  # m/s (a4979fcf protective stop at 0.6 m/s on tool0)
 CLOSED_PAD_OFFSET = 0.1056  # m along gripperframe +Z (closed pad centre)
+LYING_BOLT_HOLD_DEPTH = 0.1295  # measured bolt axis depth along gripperframe +Z after a top-down grasp of a lying bolt
+WASHER_RIM_PINCH_THRESH = 0.30  # washer grasp below this aperture = one finger in the hole (centre ~21 mm off)
 PAD_TIP_OFFSET_CLOSED = 0.1381  # m along gripperframe +Z to lowest fingertip edge when closed
 PAD_TIP_OFFSET_WASHER = 0.1337  # m along gripperframe +Z to lowest fingertip edge at 60 mm OD
 GRIPPER_STALL_THRESH = 0.095  # gripper_meas > 0.095 after close confirms grasped part
@@ -269,6 +271,7 @@ class VisionIKPolicyV3(Policy):
         q_cur: np.ndarray,
         x_up: bool = True,
         relaxed: bool = False,
+        pad_off: float = CLOSED_PAD_OFFSET,
     ) -> tuple[np.ndarray, np.ndarray, float, np.ndarray] | None:
         """Solve collision-free horizontal-approach IK pair (hover & place) for a vertical bolt.
 
@@ -285,8 +288,8 @@ class VisionIKPolicyV3(Policy):
             yaw = math.radians(deg)
             R = _horizontal_bolt_rot(yaw, x_up=x_up)
             z_dir = R[:, 2]
-            ee_hover = hover_pad_pos - CLOSED_PAD_OFFSET * z_dir
-            ee_place = place_pad_pos - CLOSED_PAD_OFFSET * z_dir
+            ee_hover = hover_pad_pos - pad_off * z_dir
+            ee_place = place_pad_pos - pad_off * z_dir
 
             q_h, pe_h, re_h = self._solve_ik_bounded(ee_hover, R, q_cur, q_pref=q_cur, max_iters=70)
             if pe_h > 0.008 or re_h > 0.08:
@@ -561,6 +564,7 @@ class VisionIKPolicyV3(Policy):
         self._bolt_was_standing = False
         self._grasp_axial_off = 0.0
         self._head_in_ee_x = 1.0
+        self._hold_depth = CLOSED_PAD_OFFSET
 
         seat_kind = FIXTURE_SEATS_LOCAL.get(goal.seat_id, {}).get("kind", "")
         need_vertical_insert = (kind == "bolt" and seat_kind == "hole_vertical")
@@ -603,6 +607,7 @@ class VisionIKPolicyV3(Policy):
                 else:
                     axial_off = 0.0
                 self._grasp_axial_off = axial_off
+                self._hold_depth = LYING_BOLT_HOLD_DEPTH
 
                 gx = px + axial_off * math.cos(part.yaw)
                 gy = py + axial_off * math.sin(part.yaw)
@@ -899,10 +904,11 @@ class VisionIKPolicyV3(Policy):
                 np.array([sx, sy, insert_pad_z], dtype=np.float64),
                 q_cur,
                 x_up=x_up,
+                pad_off=self._hold_depth,
             )
             if res is not None:
                 q_h, q_p, _, R_horiz = res
-                ee_ins = np.array([sx, sy, insert_pad_z], dtype=np.float64) - CLOSED_PAD_OFFSET * R_horiz[:, 2]
+                ee_ins = np.array([sx, sy, insert_pad_z], dtype=np.float64) - self._hold_depth * R_horiz[:, 2]
                 ee_back = ee_ins - 0.050 * R_horiz[:, 2] + np.array([0.0, 0.0, 0.050])
                 q_back, _, _ = self._solve_ik_bounded(ee_back, R_horiz, q_p, q_pref=q_h)
                 self.place_hover_q = q_h
@@ -1130,7 +1136,13 @@ class VisionIKPolicyV3(Policy):
         # 6. Close gripper + real actuator stall check (gripper_meas > 0.095)
         if self.state == "CLOSE_GRIPPER":
             if self.state_steps >= 16:
-                if gripper_meas <= GRIPPER_STALL_THRESH and self.retries < MAX_GRASP_RETRIES:
+                goal = self._active_goal()
+                rim_pinch = (
+                    goal is not None
+                    and PART_SPECS[goal.part_cls]["kind"] == "washer"
+                    and gripper_meas < WASHER_RIM_PINCH_THRESH
+                )
+                if (gripper_meas <= GRIPPER_STALL_THRESH or rim_pinch) and self.retries < MAX_GRASP_RETRIES:
                     # Missed grasp: retry with re-scan and -5 mm lower grasp Z
                     self.retries += 1
                     self._set_state("SCAN_MOVE")
