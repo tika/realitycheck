@@ -2,7 +2,7 @@
 
 Eight independent BFL FLUX 3 Image edits from two real fixture frames, at the `768sq` tier. The pilot cost $0.37. Six edits passed manual review of the intended layout; the two wrist exclusions below must not be used as verified examples.
 
-**Single-camera perception examples only.** These edits have no actions, do not establish multi-view consistency, and do not validate pickup, placement, or physical seating. Never join them to demo trajectories. Visual approval is recorded in `verification.status`; all rows have `usable_for_training: false` until a BFL training-data licence is recorded. [BFL's developer terms](https://bfl.ai/legal/developer-terms-of-service) prohibit using outputs to train other AI models without such a licence.
+**Single-camera perception examples only.** These edits have no actions, do not establish multi-view consistency, and do not validate pickup, placement, or physical seating. Never join them to demo trajectories. Visual approval is recorded in `verification.status`; Captika confirmed the team's training rights; all rows still default to `usable_for_training: false` here because no licence is documented for other recipients of this repo. [BFL's developer terms](https://bfl.ai/legal/developer-terms-of-service) prohibit using outputs to train other AI models without such a licence.
 
 ## Source and labels
 
