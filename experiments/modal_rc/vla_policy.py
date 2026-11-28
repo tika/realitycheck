@@ -211,6 +211,10 @@ class VLAPolicy(Policy):
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
         yolo_path, vla_dir, tok_dir, backbone = self._resolve_weights_paths()
+        mode_path = vla_dir / "action_mode.json"
+        self.action_mode = (
+            str(json.loads(mode_path.read_text()).get("action_mode", "absolute")) if mode_path.is_file() else "absolute"
+        )
         self.backbone = backbone
         print(
             f"[vla_policy] Loading offline: backbone={backbone} vla={vla_dir} "
@@ -675,6 +679,8 @@ class VLAPolicy(Policy):
                 grip = gripper_meas
             else:
                 q_pred = row[:6].astype(np.float64)
+                if self.action_mode == "relative":
+                    q_pred = q_pred + q_meas
                 # Enforces ±0.048 rad/step, J1/J3 a4979fcf bounds, tool0 flange < 0.45 m/s, TCP/elbow < 1.42 m/s
                 dq = self.kin.clamp_and_scale_step(self.q_target, q_pred - self.q_target)
                 self.q_target = self.q_target + dq

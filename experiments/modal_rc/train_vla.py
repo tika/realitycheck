@@ -111,6 +111,8 @@ class TrainConfig:
     metadata_dropout: float = 0.15
     goal_dropout: float = 0.50
     overlay_dropout: float = 0.10
+    # "relative": joint targets are predicted as offsets from the current joint state
+    action_mode: str = "absolute"
 
 
 # ---------------------------------------------------------------------------
@@ -306,6 +308,8 @@ def _build_datasets(cfg: TrainConfig):
                 else:
                     act_chunk[k] = np.asarray(tbl["action"][n_frames - 1], dtype=np.float32)
                     act_pad[k] = True
+            if cfg.action_mode == "relative":
+                act_chunk[:, :6] -= state[:6]
 
             return {
                 "observation.images.wrist": torch.from_numpy(_hwc_u8_to_chw_f32(aug["live_frames"]["wrist"])),
@@ -411,6 +415,8 @@ def _build_datasets(cfg: TrainConfig):
                 else:
                     act_chunk[k] = self.action_col[end - 1]
                     act_pad[k] = True
+            if cfg.action_mode == "relative":
+                act_chunk[:, :6] -= state[:6]
 
             return {
                 "observation.images.wrist": torch.from_numpy(_hwc_u8_to_chw_f32(aug["live_frames"]["wrist"])),
@@ -438,7 +444,17 @@ def _build_datasets(cfg: TrainConfig):
         all_actions.append(real_ds.action_col)
 
     states_cat = np.concatenate(all_states, axis=0)
-    actions_cat = np.concatenate(all_actions, axis=0)
+    if cfg.action_mode == "relative":
+        rel: list[np.ndarray] = []
+        for st, ac in zip(all_states, all_actions):
+            n = len(ac)
+            for k in range(cfg.chunk_size):
+                r = ac[np.minimum(np.arange(n) + k, n - 1)].copy()
+                r[:, :6] -= st[:, :6]
+                rel.append(r)
+        actions_cat = np.concatenate(rel, axis=0)
+    else:
+        actions_cat = np.concatenate(all_actions, axis=0)
 
     def _stats_for(arr: np.ndarray) -> dict[str, np.ndarray]:
         return {
@@ -739,6 +755,7 @@ def _train_worker(rank: int, world_size: int, cfg_dict: dict[str, Any]) -> None:
                 raw_mod.save_pretrained(str(ckpt_dir))
                 preprocess.save_pretrained(str(ckpt_dir))
                 postprocess.save_pretrained(str(ckpt_dir))
+                (ckpt_dir / "action_mode.json").write_text(json.dumps({"action_mode": cfg.action_mode}))
                 volume.commit()
                 print(f"[train_vla] Saved checkpoint -> {ckpt_dir}", flush=True)
 
@@ -765,6 +782,7 @@ def _train_worker(rank: int, world_size: int, cfg_dict: dict[str, Any]) -> None:
             "config": asdict(cfg),
         }
         (out_dir / "training_meta.json").write_text(json.dumps(meta, indent=2))
+        (out_dir / "action_mode.json").write_text(json.dumps({"action_mode": cfg.action_mode}))
         volume.commit()
         print(f"[train_vla] Done! Final checkpoint saved to {out_dir}", flush=True)
 
@@ -826,6 +844,7 @@ def train_vla_main(
     lr: float = 2.5e-5,
     real_ratio: float = 0.15,
     save_every: int = 2000,
+    action_mode: str = "absolute",
 ) -> None:
     if backbone == "smolvla" and out_dir == DEFAULT_OUT_DIR:
         out_dir = f"{WORKSPACE_DIR}/models/smolvla_rc"
@@ -842,6 +861,7 @@ def train_vla_main(
         lr=lr,
         real_ratio=real_ratio,
         save_every=save_every,
+        action_mode=action_mode,
     )
     cfg_dict = asdict(cfg)
     gpu_norm = gpu.strip().upper()
