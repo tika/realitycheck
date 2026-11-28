@@ -144,6 +144,73 @@ This table shows how often the first look finds the part that the instruction na
   That is the same M30 -> M24 problem that `fe3d50a` targets.
 - **Caveat:** we do not know which scenes this model trained on, so seeds 0-9 may not be held out for it.
 
+## Keanu's classical fallback detector
+
+This section audits `fallback_detect.find_parts` from keanu/perception `3b95917`. The audit calls it the
+way `perception_fallback.diff` does: on BGR frames, with the camera that the policy's look calibrated and
+with the fixture pose that the look estimated. It runs on all three cameras over the same 400 scenes, and
+the detector never saw any of these scenes during tuning.
+
+The combined runs apply the diff to policy-v1 `1268acd` with `CLASSICAL_FALLBACK` and `CLASSICAL_VETO` on.
+The network-only baselines are the `a71ddfd` runs with the size check off. Their `_choose`, `supported`
+and instruction parser are identical to `1268acd`. The results are in these folders:
+
+- `results-60b22aca-1268acd-fallback-8488f02/` (see `classical.md` there)
+- `results-60b22aca-1268acd-fallback-tika-yolo11s/`
+- `classical-crops-60b22aca/`
+
+These numbers come from the right camera:
+
+- It finds 100% of 920 visible task parts and gets the size right for 95%. The network gets the size
+  right for 38%.
+- It gets the size right for 100% of bolts in every pose, except leaning M16 bolts at 90%.
+- For nuts, it gets the size right for 74-100%, depending on size and pose, and for 93% of washers.
+- The bolt keypoint error is 0.8 px median (2.0 px p90) for the head and 0.9 px (2.5 px p90) for the tip.
+- It produced 0 detections off a part in 400 images.
+- It labelled a clutter part as a kit part 4 times, all as `nut_m24`.
+
+The detector was built for the right camera, but it also works on the wrist camera: it gets the size
+right for 98% of parts there. The left camera is weak: it finds 91% of parts but gets the size right for
+only 50%. Each frame takes about 35-40 ms median and up to 80 ms p90.
+
+This table shows how often the first look finds the part that the instruction names, with the fallback
+off and on:
+
+| Goal part | natalie `8488f02` | natalie + fallback | tikadevin | tikadevin + fallback |
+|---|---|---|---|---|
+| bolt_m16x50 (n=88) | 51% | 98% | 81% | 99% |
+| bolt_m24x70 (n=80) | 20% | 100% | 90% | 100% |
+| bolt_m30x100 (n=85) | 100% | 100% | 100% | 100% |
+| nut_m24 (n=30) | 23% | 47% | 10% | 50% |
+| nut_m30 (n=32) | 6% | 84% | 6% | 75% |
+| nut_m36 (n=30) | 0% | 93% | 83% | 100% |
+| washer_m33 (n=55) | 89% | 100% | 100% | 100% |
+
+These runs leave out the `pair_*_nb` variants, so the nut columns have fewer looks than the earlier tables.
+
+Two problems remain:
+
+- **The veto does not fire on the decoy nut:** for an M24 nut goal, the policy still picks the M30 decoy
+  that the network labels `nut_m24`. This happens 14 times out of 30 with natalie's detector and 15 times
+  with tikadevin's. In 12 of natalie's 14 cases, the classical detector labels that same nut `nut_m30` with
+  confidence 0.9. The veto pairs parts by world position within 3 cm (`CLASSICAL_SAME_PART`), and the
+  classical estimates are further off than that.
+- **Classical positions are far off:** the estimates are a median of 31 mm from the true centre, with a p90
+  of 62 mm, over 165 picks of the right part. By part type:
+  - standing bolts: 44-70 mm
+  - leaning bolts: 30-37 mm
+  - nuts: 27-36 mm
+  - lying bolts: 13-23 mm
+  - washers: 10 mm
+
+  This is measured to the body origin, which is 6-12 mm from a bolt's centre of mass.
+
+The crops show the 20 worst distinct failures:
+
+- 17 are nuts: 16 read as another nut size and 1 read as a bolt.
+- 1 is a washer read as `nut_m30`.
+- 2 are leaning M16 bolts read as nuts.
+
 ## Method
 
 `audit.py run` resets the engine in-process and loads one task at a time. For each scene, it:

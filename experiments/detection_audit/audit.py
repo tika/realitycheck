@@ -49,8 +49,10 @@ PART_FIELDS = (["task", "family", "seed", "name", "role", "goal_part", "part_id"
                 "x", "y", "z"]
                + [f"{c}_{k}" for c in CAMERAS for k in ("px", "outcome", "conf", "pred")]
                + ["right_region", "any_outcome"])
+CLASSICAL_FIELDS = ([f"cl_{c}_{k}" for c in CAMERAS for k in ("outcome", "pred", "conf")]
+                    + ["cl_right_head_err_px", "cl_right_tip_err_px"])
 LOOK_FIELDS = ["task", "family", "seed", "instruction", "goal", "supported", "outcome", "fixture_ok",
-               "chosen_part_id", "chosen_is", "chosen_dist_m", "truth_part_id", "candidates_seen"]
+               "chosen_part_id", "chosen_is", "chosen_dist_m", "truth_part_id", "candidates_seen", "detector"]
 DUPLICATE_SCENES = ("_bn", "_nb")  # pair order variants: the same scene as pair_*_any, another instruction
 
 
@@ -118,6 +120,18 @@ class Auditor:
         from policy.rc_v1.perception import decode_jpeg, nominal_cameras
         self.mujoco, self.Image, self.cell, self.tabletop = mujoco, Image, cell, tabletop
         self.encode, self.decode, self.nominal_cameras, self.pol = encode_policy_images, decode_jpeg, nominal_cameras, pol
+        for flag in ("CLASSICAL_FALLBACK", "CLASSICAL_VETO"):  # Keanu's fallback patch (keanu/perception 3b95917)
+            if hasattr(pol, flag) and a.classical_flags != "keep":
+                setattr(pol, flag, a.classical_flags == "on")
+        self.classical = None
+        if a.classical:
+            try:  # the patched policy's own copy (byte-identical to keanu/perception's file) when it has one
+                from policy.rc_v1 import fallback_detect as fd
+                self.classical = fd
+            except ImportError:
+                spec = importlib.util.spec_from_file_location("fallback_detect", a.classical)
+                self.classical = sys.modules["fallback_detect"] = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(self.classical)
         self.policy = pol.NataliePolicyV1()
         self.policy.load()
         self.perc = self.policy.perc
@@ -172,17 +186,98 @@ class Auditor:
             return [copy.copy(i) for i in cache[key]]  # fresh raw labels each call, as a real re-detect
 
         self.perc.detect_parts = cached
+        fd = sys.modules.get("policy.rc_v1.fallback_detect")
+        raw_fd, fd_cache = (fd.find_parts if fd else None), {}
         try:
             fixture, cams = self.look_context(obs, views)
+            if fd is not None:
+                # One classical pass per camera and scene serves the policy's veto / fallback calls, the
+                # identity lookup and the standalone score (kit_only=True is the same list without decoys).
+                def find_parts(image_bgr, camera=None, fixture=None, kit_only=False):
+                    name = next((c for c in CAMERAS if cams.get(c) is camera), None)
+                    if name is None:
+                        return raw_fd(image_bgr, camera, fixture, kit_only)
+                    if name not in fd_cache:
+                        fd_cache[name] = raw_fd(image_bgr, camera, fixture, False)
+                    return [q for q in fd_cache[name] if q.in_kit or not kit_only]
+
+                fd.find_parts = find_parts
             dets = {c: cached(views[c], c) for c in CAMERAS}
             if getattr(self.perc, "size_check", False) and hasattr(self.perc, "checked"):
                 for c in CAMERAS:  # the metric size relabel (policy-v1 a71ddfd+), with the look's cameras
                     self.perc.checked(dets[c], cams[c])
             parts, fps, det_part = self.match(env, entries, masks, dets)
-            look = self.first_look(env, views, entries, dets, det_part, fixture, cams)
+            look = self.first_look(env, views, entries, dets, det_part, fixture, cams, masks)
+            if self.classical is not None:
+                fps["classical"] = self.match_classical(env, entries, views, masks, parts, fixture, cams)
         finally:
             self.perc.detect_parts = raw
+            if fd is not None:
+                fd.find_parts = raw_fd
         return obs, entries, views, masks, parts, fps, look
+
+    def match_classical(self, env, entries, views, masks, parts, fixture, cams) -> dict:
+        """Standalone score of the classical detector (fallback_detect.find_parts, kit_only=False) per camera,
+        with the look's calibrated cameras and fixture, as the policy patch calls it."""
+        m = env.model
+
+        def root(b: int) -> int:
+            while int(m.body_parentid[b]) != 0:
+                b = int(m.body_parentid[b])
+            return b
+
+        fixture_root = root(m.body("fixture").id)
+        part_roots = {root(env.part_body[n]) for n, _, _ in entries}
+        out = {}
+        for c in CAMERAS:
+            bgr = np.ascontiguousarray(views[c][..., ::-1])
+            t0 = time.perf_counter()
+            try:
+                found, err = self.classical.find_parts(bgr, cams[c], fixture, kit_only=False), None
+            except Exception as exc:  # noqa: BLE001 - record what happens on cameras it was not built for
+                found, err = [], f"{type(exc).__name__}: {exc}"
+            ms = (time.perf_counter() - t0) * 1000
+            h, w = masks[c].shape
+            seg = self.segment(env, c, w, h)
+            mask = masks[c]
+            px = {p["inst"]: int((mask == p["inst"]).sum()) for p in parts}
+            assigned, fp = defaultdict(list), []
+            for det in found:
+                dm = np.asarray(det.mask, bool)
+                ids, counts = np.unique(mask[dm], return_counts=True)
+                best = None
+                for inst, n in zip(ids.tolist(), counts.tolist()):
+                    if inst >= 2 and max(n / max(int(dm.sum()), 1), n / max(px[inst], 1)) >= MIN_OVERLAP \
+                            and (best is None or n > best[1]):
+                        best = (inst, n)
+                if best is not None:
+                    assigned[best[0]].append(det)
+                    continue
+                under = seg[dm]
+                under = under[under >= 0]
+                bodies = [root(int(m.geom_bodyid[g])) for g in under.tolist()]
+                kinds = Counter("fixture" if b == fixture_root else "part" if b in part_roots else
+                                "scene" if b == 0 else "arm" for b in bodies)
+                fp.append({"pred": det.part_id, "in_kit": bool(det.in_kit), "conf": round(float(det.conf), 3),
+                           "px": int(dm.sum()), "on": kinds.most_common(1)[0][0] if kinds else "background",
+                           "uv": [round(float(v), 1) for v in det.centre_px]})
+            for p in parts:
+                got = assigned.get(p["inst"], [])
+                right = [g for g in got if g.part_id == p["part_id"]]
+                n = px[p["inst"]]
+                outcome = ("hit" if right else "confused" if got else "miss") if n >= MIN_VISIBLE_PX else \
+                    ("not_visible" if n == 0 else "barely_visible") + ("_detected" if right else "")
+                cl = {"outcome": outcome, "pred": sorted({g.part_id for g in got if g.part_id != p["part_id"]}),
+                      "conf": round(float(max(g.conf for g in right)), 3) if right else None,
+                      "on_clutter_as_kit": sorted({g.part_id for g in got if g.in_kit}) if p["role"] == "clutter" else []}
+                if c == "right" and p["shape"] == "bolt" and right and right[0].head_px is not None:
+                    pts = env.bolt_points(p["name"])
+                    true = {k: np.array(project(env, c, pts[k])) for k in ("head", "tip")}
+                    cl["head_err_px"] = round(float(np.linalg.norm(np.asarray(right[0].head_px) - true["head"])), 2)
+                    cl["tip_err_px"] = round(float(np.linalg.norm(np.asarray(right[0].tip_px) - true["tip"])), 2)
+                p.setdefault("classical", {})[c] = cl
+            out[c] = {"false_positives": fp, "ms": round(ms, 1), "error": err, "n": len(found)}
+        return out
 
     def match(self, env, entries, masks, dets):
         """Ground-truth parts with per-camera outcomes, detections on no part, and detection -> part name."""
@@ -251,14 +346,14 @@ class Auditor:
         fixture = perc.fixture_pose(views, nominal, keypoints=kps)
         return fixture, perc.calibrate_sides(kps, fixture, nominal)
 
-    def first_look(self, env, views, entries, dets, det_part, fixture, cams) -> dict:
+    def first_look(self, env, views, entries, dets, det_part, fixture, cams, masks) -> dict:
         """The policy's look for its first goal, on the start frames (policy.py _act, phase 'look')."""
         pol = self.pol
         instruction = env.spec.instruction
         parsed = pol.parse_goals(instruction)
         goals = [g for g in parsed if pol.supported(g)]
         goal = goals[0] if goals else (parsed[0] if parsed and parsed[0].get("shape") else None)
-        row = {"instruction": instruction, "goal": None, "supported": bool(goals), "outcome": "no_goal",
+        row = {"instruction": instruction, "goal": None, "supported": bool(goals), "outcome": "no_goal", "detector": None,
                "fixture_ok": None, "chosen_part_id": None, "chosen_is": None, "chosen_dist_m": None,
                "truth_part_id": None, "candidates_seen": None}
         if goal is None:
@@ -282,6 +377,19 @@ class Auditor:
             # The estimate came from one detection (camera, class, confidence): the part under its mask.
             src = [d for d in dets[target.source] if d.part_id == target.part_id and abs(d.conf - target.conf) < 1e-6]
             chosen = det_part.get((target.source, id(src[0]))) if src else None
+            row["detector"] = getattr(target, "detector", "network")
+            if row["detector"] == "classical":
+                # A fallback estimate comes from one classical Part (same id and confidence) in the right frame,
+                # found again with the policy's own copy of the detector: the true part under its mask.
+                fd = sys.modules["policy.rc_v1.fallback_detect"]
+                bgr = np.ascontiguousarray(views[target.source][..., ::-1])
+                src = [q for q in fd.find_parts(bgr, cams[target.source], fixture, kit_only=True)
+                       if q.part_id == target.part_id and abs(float(q.conf) - target.conf) < 1e-6]
+                if src:
+                    under = masks[target.source][np.asarray(src[0].mask, bool)]
+                    under = under[under >= 2]
+                    if len(under):
+                        chosen = entries[int(np.bincount(under).argmax()) - 2][0]
             kind = {n: (r, pt.part_id) for n, pt, r in entries}
             row["chosen_part_id"] = target.part_id
             row["chosen_is"] = f"{chosen}:{kind[chosen][1]}:{kind[chosen][0]}" if chosen else "no_part"
@@ -340,7 +448,8 @@ class Auditor:
         new_parts, new_looks = not parts_path.exists(), not looks_path.exists()
         with open(scenes_path, "a") as sf, open(parts_path, "a", newline="") as pf, \
                 open(looks_path, "a", newline="") as lf, open(missed / f"labels-{shard}.jsonl", "a") as mf:
-            pw, lw = csv.DictWriter(pf, PART_FIELDS), csv.DictWriter(lf, LOOK_FIELDS)
+            pw = csv.DictWriter(pf, PART_FIELDS + (CLASSICAL_FIELDS if self.classical is not None else []))
+            lw = csv.DictWriter(lf, LOOK_FIELDS)
             if new_parts:
                 pw.writeheader()
             if new_looks:
@@ -371,6 +480,13 @@ class Auditor:
                                 cc = p["cams"][c]
                                 row.update({f"{c}_px": cc["px"], f"{c}_outcome": cc["outcome"], f"{c}_conf": cc["conf"],
                                             f"{c}_pred": "|".join(cc["pred"])})
+                                if "classical" in p:
+                                    cl = p["classical"][c]
+                                    row.update({f"cl_{c}_outcome": cl["outcome"], f"cl_{c}_pred": "|".join(cl["pred"]),
+                                                f"cl_{c}_conf": cl["conf"]})
+                            if "classical" in p:
+                                row.update({"cl_right_head_err_px": p["classical"]["right"].get("head_err_px"),
+                                            "cl_right_tip_err_px": p["classical"]["right"].get("tip_err_px")})
                             pw.writerow(row)
                         lw.writerow({"task": task, "family": family(task), "seed": seed,
                                      **{k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in look.items()}})
@@ -509,6 +625,114 @@ def report(out: Path) -> str:
     return "\n".join(lines)
 
 
+def report_classical(out: Path, baseline: Path | None) -> str:
+    """Standalone tables for the classical detector (cl_* columns) and, with a baseline run of the same
+    network without the fallback, the first look with and without it."""
+    seen, parts = set(), []
+    for f in sorted(out.glob("parts-*.csv")):
+        for r in csv.DictReader(open(f)):
+            k = (r["task"], r["seed"], r["name"])
+            if k not in seen and not (r["family"] == "pair" and not r["task"].endswith("_any")):
+                seen.add(k)
+                parts.append(r)
+    scenes = [json.loads(line) for f in sorted(out.glob("scenes-*.jsonl")) for line in open(f)]
+    scenes = list({(sc["task"], sc["seed"]): sc for sc in scenes
+                   if not (sc["family"] == "pair" and not sc["task"].endswith("_any"))}.values())
+    lines = [f"# Classical fallback detector: {len(scenes)} distinct scenes", ""]
+
+    def pct(x, n):
+        return f"{100 * x / n:.0f}%" if n else "n/a"
+
+    def q(vals, f):
+        vals = sorted(vals)
+        return f"{vals[min(len(vals) - 1, int(f * len(vals)))]:.1f}" if vals else "n/a"
+
+    standalone = bool(parts) and "cl_right_outcome" in parts[0]
+    if not standalone:
+        lines += ["(No standalone columns in this run: it was made without --classical.)", ""]
+    lines += [] if not standalone else ["## Per part and resting pose, task parts (goal parts and decoys)", "",
+              "`found`: a classical detection on the part; `right size`: one with its part id. Network = "
+              "the run's part detector on the same camera.", "",
+              "| part, pose | right n | right: found | right: right size | network right size | left n | left right size "
+              "| wrist n | wrist right size |", "|---|---|---|---|---|---|---|---|---|"]
+    if standalone:
+        groups = defaultdict(list)
+        for r in parts:
+            if r["role"] == "task":
+                groups[f"{r['part_id']} {r['pose']}"].append(r)
+        vis = ("hit", "miss", "confused")
+        for k in sorted(groups):
+            g = groups[k]
+            cells = [k]
+            for c in ("right", "left", "wrist"):
+                v = [r for r in g if r[f"cl_{c}_outcome"] in vis]
+                hits = sum(r[f"cl_{c}_outcome"] == "hit" for r in v)
+                if c == "right":
+                    cells += [str(len(v)), pct(sum(r["cl_right_outcome"] in ("hit", "confused") for r in v), len(v)),
+                              pct(hits, len(v)), pct(sum(r["right_outcome"] == "hit" for r in v), len(v))]
+                else:
+                    cells += [str(len(v)), pct(hits, len(v))]
+            lines.append("| " + " | ".join(cells) + " |")
+        lines.append("")
+        for c in ("right", "left", "wrist"):
+            v = [r for r in parts if r["role"] == "task" and r[f"cl_{c}_outcome"] in vis]
+            nv = [r for r in parts if r["role"] == "task" and r[f"{c}_outcome"] in vis]
+            lines.append(f"- {c} camera, task parts visible: classical right size {pct(sum(r[f'cl_{c}_outcome'] == 'hit' for r in v), len(v))}, "
+                         f"found {pct(sum(r[f'cl_{c}_outcome'] in ('hit', 'confused') for r in v), len(v))} (n={len(v)}); "
+                         f"network right size {pct(sum(r[f'{c}_outcome'] == 'hit' for r in nv), len(nv))}")
+        head = [float(r["cl_right_head_err_px"]) for r in parts if r.get("cl_right_head_err_px")]
+        tip = [float(r["cl_right_tip_err_px"]) for r in parts if r.get("cl_right_tip_err_px")]
+        lines += ["", f"- bolt keypoints, right camera, right-size bolts (n={len(head)}): head error median {q(head, .5)} px, "
+                  f"p90 {q(head, .9)} px; tip median {q(tip, .5)} px, p90 {q(tip, .9)} px", ""]
+        lines += ["## False positives (classical detections on no part), per camera", ""]
+        for c in CAMERAS:
+            fps = [fp for sc in scenes for fp in sc["false_positives"]["classical"][c]["false_positives"]]
+            errs = Counter(sc["false_positives"]["classical"][c]["error"] for sc in scenes
+                           if sc["false_positives"]["classical"][c]["error"])
+            ms = [sc["false_positives"]["classical"][c]["ms"] for sc in scenes]
+            kit = [fp for fp in fps if fp["in_kit"]]
+            lines.append(f"- {c}: {len(fps)} in {len(scenes)} images ({len(kit)} labelled as kit parts); on "
+                         + ", ".join(f"{k} {v}" for k, v in Counter(fp["on"] for fp in fps).most_common())
+                         + "; kit labels " + ", ".join(f"{k} {v}" for k, v in Counter(fp["pred"] for fp in kit).most_common())
+                         + f"; runtime median {q(ms, .5)} ms, p90 {q(ms, .9)} ms"
+                         + (f"; exceptions: {dict(errs)}" if errs else ""))
+            clut = Counter(lbl for sc in scenes for pp in sc["parts"] if pp["role"] == "clutter"
+                           for lbl in pp["classical"][c]["on_clutter_as_kit"])
+            lines.append(f"  - clutter parts read as kit parts: " + (", ".join(f"{k} {v}" for k, v in clut.most_common()) or "none"))
+        lines.append("")
+
+    def looks_of(path):
+        rows = [r for f in sorted(path.glob("looks-*.csv")) for r in csv.DictReader(open(f))]
+        return {(r["task"], r["seed"]): r for r in rows if not r["task"].endswith(("_bn", "_nb")) and r["truth_part_id"]}
+
+    now = looks_of(out)
+    lines += ["## First look by the goal's part", "",
+              "| goal part | n | with fallback: right part | of which classical | wrong part | nothing | baseline network alone |",
+              "|---|---|---|---|---|---|---|"]
+    base = looks_of(baseline) if baseline else {}
+    by = defaultdict(list)
+    for k, r in now.items():
+        by[r["truth_part_id"]].append((r, base.get(k)))
+    for pid in sorted(by):
+        g = by[pid]
+        n = len(g)
+        right = [r for r, _ in g if r["outcome"].endswith("right_part")]
+        lines.append(f"| {pid} | {n} | {pct(len(right), n)} | {sum(r['detector'] == 'classical' for r in right)} | "
+                     f"{pct(sum(r['outcome'].endswith('wrong_part') for r, _ in g), n)} | "
+                     f"{pct(sum('look_failed' in r['outcome'] for r, _ in g), n)} | "
+                     + (pct(sum(b['outcome'].endswith('right_part') for _, b in g if b), sum(1 for _, b in g if b)) if base else "n/a")
+                     + " |")
+    wrong = Counter((r["truth_part_id"], r["chosen_is"].split(":", 1)[-1], r["detector"])
+                    for r in now.values() if r["outcome"].endswith("wrong_part"))
+    dist = [float(r["chosen_dist_m"]) * 1000 for r in now.values()
+            if r["detector"] == "classical" and r["outcome"].endswith("right_part") and r["chosen_dist_m"]]
+    lines += ["", "Wrong picks (goal part -> chosen part, detector): "
+              + (", ".join(f"{t} -> {c} ({d}) x{n}" for (t, c, d), n in wrong.most_common()) or "none"),
+              f"Position error of classical picks of the right part (estimate xy vs true centre, n={len(dist)}): "
+              f"median {q(dist, .5)} mm, p90 {q(dist, .9)} mm", ""]
+    return "\n".join(lines)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -523,9 +747,19 @@ def main() -> None:
     r.add_argument("--tasks", default="", help="comma list to restrict to")
     r.add_argument("--device", default="cpu")
     r.add_argument("--note", default="", help="free text kept in run.json (policy commit, weights revision)")
+    r.add_argument("--classical", default="", help="fallback_detect.py to score standalone on every camera")
+    r.add_argument("--classical-flags", choices=("on", "off", "keep"), default="keep",
+                   help="set the policy's CLASSICAL_FALLBACK / CLASSICAL_VETO flags (Keanu's patch)")
     p = sub.add_parser("report")
     p.add_argument("out")
+    p.add_argument("--classical", action="store_true", help="the classical detector's tables")
+    p.add_argument("--baseline", default="", help="a run of the same network without the fallback")
     a = ap.parse_args()
+    if a.cmd == "report" and a.classical:
+        text = report_classical(Path(a.out), Path(a.baseline) if a.baseline else None)
+        (Path(a.out) / "classical.md").write_text(text + "\n")
+        print(text)
+        return
     if a.cmd == "report":
         text = report(Path(a.out))
         (Path(a.out) / "summary.md").write_text(text + "\n")

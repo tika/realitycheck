@@ -1,0 +1,577 @@
+{
+ "crops": [
+  {
+   "file": "01-pair_16_36_any-s5-right-nut.png",
+   "task": "pair_16_36_any",
+   "seed": 5,
+   "camera": "right",
+   "part": "nut",
+   "part_id": "nut_m36",
+   "pose": "on_edge",
+   "true_px": 995,
+   "outcome": "confused",
+   "pred": [
+    "nut_m30"
+   ],
+   "classical_parts": [
+    [
+     "washer_m12",
+     0.87
+    ],
+    [
+     "bolt_m24x70",
+     0.84
+    ],
+    [
+     "bolt_m16x50",
+     0.77
+    ],
+    [
+     "washer_m20",
+     0.54
+    ],
+    [
+     "nut_m30",
+     0.41
+    ]
+   ]
+  },
+  {
+   "file": "02-tray_n30_lying-s3-right-target.png",
+   "task": "tray_n30_lying",
+   "seed": 3,
+   "camera": "right",
+   "part": "target",
+   "part_id": "nut_m30",
+   "pose": "lying",
+   "true_px": 903,
+   "outcome": "confused",
+   "pred": [
+    "nut_m36"
+   ],
+   "classical_parts": [
+    [
+     "nut_m30",
+     0.47
+    ],
+    [
+     "nut_m36",
+     0.4
+    ]
+   ]
+  },
+  {
+   "file": "03-pocket_36-s6-right-nut.png",
+   "task": "pocket_36",
+   "seed": 6,
+   "camera": "right",
+   "part": "nut",
+   "part_id": "nut_m36",
+   "pose": "on_edge",
+   "true_px": 867,
+   "outcome": "confused",
+   "pred": [
+    "nut_m30"
+   ],
+   "classical_parts": [
+    [
+     "nut_m30",
+     0.56
+    ],
+    [
+     "nut_m20",
+     0.5
+    ]
+   ]
+  },
+  {
+   "file": "04-pocket_30-s5-right-nut.png",
+   "task": "pocket_30",
+   "seed": 5,
+   "camera": "right",
+   "part": "nut",
+   "part_id": "nut_m30",
+   "pose": "on_edge",
+   "true_px": 862,
+   "outcome": "confused",
+   "pred": [
+    "nut_m36"
+   ],
+   "classical_parts": [
+    [
+     "nut_m24",
+     0.91
+    ],
+    [
+     "washer_m12",
+     0.83
+    ],
+    [
+     "nut_m36",
+     0.66
+    ],
+    [
+     "washer_m20",
+     0.56
+    ]
+   ]
+  },
+  {
+   "file": "05-pocket_24-s3-right-other_nut.png",
+   "task": "pocket_24",
+   "seed": 3,
+   "camera": "right",
+   "part": "other_nut",
+   "part_id": "nut_m30",
+   "pose": "lying",
+   "true_px": 690,
+   "outcome": "confused",
+   "pred": [
+    "nut_m36"
+   ],
+   "classical_parts": [
+    [
+     "nut_m24",
+     0.95
+    ],
+    [
+     "nut_m36",
+     0.45
+    ]
+   ]
+  },
+  {
+   "file": "06-pocket_30-s2-right-nut.png",
+   "task": "pocket_30",
+   "seed": 2,
+   "camera": "right",
+   "part": "nut",
+   "part_id": "nut_m30",
+   "pose": "lying",
+   "true_px": 614,
+   "outcome": "confused",
+   "pred": [
+    "nut_m36"
+   ],
+   "classical_parts": [
+    [
+     "nut_m24",
+     0.92
+    ],
+    [
+     "nut_m36",
+     0.49
+    ],
+    [
+     "washer_m20",
+     0.45
+    ]
+   ]
+  },
+  {
+   "file": "07-pocket_24-s5-right-nut.png",
+   "task": "pocket_24",
+   "seed": 5,
+   "camera": "right",
+   "part": "nut",
+   "part_id": "nut_m24",
+   "pose": "on_edge",
+   "true_px": 538,
+   "outcome": "confused",
+   "pred": [
+    "nut_m36"
+   ],
+   "classical_parts": [
+    [
+     "nut_m30",
+     0.9
+    ],
+    [
+     "washer_m12",
+     0.87
+    ],
+    [
+     "nut_m36",
+     0.58
+    ],
+    [
+     "washer_m20",
+     0.56
+    ]
+   ]
+  },
+  {
+   "file": "08-pocket_30-s6-right-other_nut.png",
+   "task": "pocket_30",
+   "seed": 6,
+   "camera": "right",
+   "part": "other_nut",
+   "part_id": "nut_m24",
+   "pose": "lying",
+   "true_px": 523,
+   "outcome": "confused",
+   "pred": [
+    "nut_m20"
+   ],
+   "classical_parts": [
+    [
+     "nut_m30",
+     0.53
+    ],
+    [
+     "nut_m20",
+     0.5
+    ]
+   ]
+  },
+  {
+   "file": "09-pocket_30-s3-right-other_nut.png",
+   "task": "pocket_30",
+   "seed": 3,
+   "camera": "right",
+   "part": "other_nut",
+   "part_id": "nut_m24",
+   "pose": "lying",
+   "true_px": 435,
+   "outcome": "confused",
+   "pred": [
+    "nut_m30"
+   ],
+   "classical_parts": [
+    [
+     "nut_m30",
+     0.95
+    ],
+    [
+     "nut_m30",
+     0.47
+    ]
+   ]
+  },
+  {
+   "file": "10-pair_16_24_any-s9-right-nut.png",
+   "task": "pair_16_24_any",
+   "seed": 9,
+   "camera": "right",
+   "part": "nut",
+   "part_id": "nut_m24",
+   "pose": "on_edge",
+   "true_px": 404,
+   "outcome": "confused",
+   "pred": [
+    "nut_m20"
+   ],
+   "classical_parts": [
+    [
+     "bolt_m24x70",
+     0.92
+    ],
+    [
+     "bolt_m16x50",
+     0.92
+    ],
+    [
+     "washer_m20",
+     0.81
+    ],
+    [
+     "nut_m12",
+     0.73
+    ],
+    [
+     "nut_m20",
+     0.5
+    ]
+   ]
+  },
+  {
+   "file": "11-tray_n24_lying-s6-right-target.png",
+   "task": "tray_n24_lying",
+   "seed": 6,
+   "camera": "right",
+   "part": "target",
+   "part_id": "nut_m24",
+   "pose": "lying",
+   "true_px": 402,
+   "outcome": "confused",
+   "pred": [
+    "nut_m20"
+   ],
+   "classical_parts": [
+    [
+     "nut_m30",
+     0.86
+    ],
+    [
+     "nut_m20",
+     0.61
+    ]
+   ]
+  },
+  {
+   "file": "12-pocket_24-s2-right-nut.png",
+   "task": "pocket_24",
+   "seed": 2,
+   "camera": "right",
+   "part": "nut",
+   "part_id": "nut_m24",
+   "pose": "lying",
+   "true_px": 392,
+   "outcome": "confused",
+   "pred": [
+    "nut_m30"
+   ],
+   "classical_parts": [
+    [
+     "nut_m30",
+     0.91
+    ],
+    [
+     "washer_m20",
+     0.45
+    ],
+    [
+     "nut_m30",
+     0.43
+    ]
+   ]
+  },
+  {
+   "file": "13-pocket_24-s6-right-nut.png",
+   "task": "pocket_24",
+   "seed": 6,
+   "camera": "right",
+   "part": "nut",
+   "part_id": "nut_m24",
+   "pose": "on_edge",
+   "true_px": 374,
+   "outcome": "confused",
+   "pred": [
+    "nut_m20"
+   ],
+   "classical_parts": [
+    [
+     "nut_m30",
+     0.86
+    ],
+    [
+     "nut_m20",
+     0.68
+    ]
+   ]
+  },
+  {
+   "file": "14-ring_24-s6-right-washer.png",
+   "task": "ring_24",
+   "seed": 6,
+   "camera": "right",
+   "part": "washer",
+   "part_id": "washer_m33",
+   "pose": "lying",
+   "true_px": 360,
+   "outcome": "confused",
+   "pred": [
+    "nut_m30"
+   ],
+   "classical_parts": [
+    [
+     "bolt_m24x70",
+     0.87
+    ],
+    [
+     "bolt_m16x50",
+     0.8
+    ],
+    [
+     "nut_m30",
+     0.4
+    ]
+   ]
+  },
+  {
+   "file": "15-tray_16_leaning-s2-right-target.png",
+   "task": "tray_16_leaning",
+   "seed": 2,
+   "camera": "right",
+   "part": "target",
+   "part_id": "bolt_m16x50",
+   "pose": "leaning",
+   "true_px": 289,
+   "outcome": "confused",
+   "pred": [
+    "nut_m30"
+   ],
+   "classical_parts": [
+    [
+     "bolt_m24x70",
+     0.9
+    ],
+    [
+     "washer_m20",
+     0.5
+    ],
+    [
+     "nut_m30",
+     0.38
+    ]
+   ]
+  },
+  {
+   "file": "16-pocket_24-s0-right-nut.png",
+   "task": "pocket_24",
+   "seed": 0,
+   "camera": "right",
+   "part": "nut",
+   "part_id": "nut_m24",
+   "pose": "on_edge",
+   "true_px": 267,
+   "outcome": "confused",
+   "pred": [
+    "nut_m20"
+   ],
+   "classical_parts": [
+    [
+     "nut_m30",
+     0.9
+    ],
+    [
+     "nut_m20",
+     0.48
+    ]
+   ]
+  },
+  {
+   "file": "17-bolt_and_nut_to_fixture-s8-right-small_bolt.png",
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 8,
+   "camera": "right",
+   "part": "small_bolt",
+   "part_id": "bolt_m16x50",
+   "pose": "leaning",
+   "true_px": 263,
+   "outcome": "confused",
+   "pred": [
+    "nut_m36"
+   ],
+   "classical_parts": [
+    [
+     "nut_m30",
+     0.9
+    ],
+    [
+     "bolt_m24x70",
+     0.82
+    ],
+    [
+     "washer_m20",
+     0.67
+    ],
+    [
+     "nut_m36",
+     0.26
+    ]
+   ]
+  },
+  {
+   "file": "18-pair_16_24_any-s3-right-nut.png",
+   "task": "pair_16_24_any",
+   "seed": 3,
+   "camera": "right",
+   "part": "nut",
+   "part_id": "nut_m24",
+   "pose": "lying",
+   "true_px": 239,
+   "outcome": "confused",
+   "pred": [
+    "nut_m20"
+   ],
+   "classical_parts": [
+    [
+     "bolt_m24x70",
+     0.91
+    ],
+    [
+     "bolt_m16x50",
+     0.85
+    ],
+    [
+     "nut_m20",
+     0.42
+    ]
+   ]
+  },
+  {
+   "file": "19-pair_16_36_any-s9-left-nut.png",
+   "task": "pair_16_36_any",
+   "seed": 9,
+   "camera": "left",
+   "part": "nut",
+   "part_id": "nut_m36",
+   "pose": "on_edge",
+   "true_px": 1646,
+   "outcome": "confused",
+   "pred": [
+    "bolt_m24x70"
+   ],
+   "classical_parts": [
+    [
+     "washer_m12",
+     0.77
+    ],
+    [
+     "bolt_m16x50",
+     0.73
+    ],
+    [
+     "nut_m24",
+     0.41
+    ],
+    [
+     "bolt_m24x70",
+     0.38
+    ]
+   ]
+  },
+  {
+   "file": "20-pair_16_36_any-s5-left-nut.png",
+   "task": "pair_16_36_any",
+   "seed": 5,
+   "camera": "left",
+   "part": "nut",
+   "part_id": "nut_m36",
+   "pose": "on_edge",
+   "true_px": 1533,
+   "outcome": "confused",
+   "pred": [
+    "nut_m30"
+   ],
+   "classical_parts": [
+    [
+     "nut_m30",
+     0.76
+    ],
+    [
+     "bolt_m24x70",
+     0.75
+    ]
+   ]
+  }
+ ],
+ "find_parts_ms": {
+  "wrist": {
+   "n": 20,
+   "median": 37.9,
+   "p90": 54.1
+  },
+  "left": {
+   "n": 20,
+   "median": 35.3,
+   "p90": 49.6
+  },
+  "right": {
+   "n": 20,
+   "median": 40.8,
+   "p90": 79.6
+  }
+ }
+}
