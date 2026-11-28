@@ -42,7 +42,9 @@ image = (
     .env({**GL, "YOLO_OFFLINE": "1",
           "YOLO_CONFIG_DIR": "/tmp/ultralytics", "OMP_NUM_THREADS": "2", "RC_WEIGHTS_DIR": "/weights",
           "RC_SIZE_CHECK": os.environ.get("RC_SIZE_CHECK", "1"),
-          "RC_CLASSICAL_VETO": os.environ.get("RC_CLASSICAL_VETO", "0")})
+          "RC_CLASSICAL_VETO": os.environ.get("RC_CLASSICAL_VETO", "0"),
+          # RC_EXTRA_ENV="RC_LEAN_STACK_PLAN=0,RC_PARSE_CANONICAL=0": more policy switches for the containers
+          **dict(kv.split("=", 1) for kv in os.environ.get("RC_EXTRA_ENV", "").split(",") if "=" in kv)})
     .add_local_dir(str(ENGINE / "rc_engine"), "/engine/rc_engine", ignore=["__pycache__"])
     .add_local_dir(str(REPO / "policy"), "/repo/policy", ignore=["__pycache__"])
     .add_local_dir(str(REPO / "rc_sdk" / "rc_sdk"), "/repo/rc_sdk", ignore=["__pycache__"])

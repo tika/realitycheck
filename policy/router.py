@@ -63,6 +63,7 @@ HOME_Q = np.asarray(CELL["home_q"], float)
 MAX_DELTA = 0.05
 CATCHUP_TOL = 0.002        # rad: a non-synced delegate is asked again once the command is this close to its own
 CATCHUP_MAX_STEPS = 60     # at most this many catch-up steps in a row (contact can keep the command short)
+LEAN_STACK_PLAN = os.environ.get("RC_LEAN_STACK_PLAN", "1") == "1"   # lean_stack's wrist-survey washer plan (see load_lean_stack)
 
 # family -> owners in order of preference: the first one that loaded and accepts the instruction gets the
 # episode; rc_v1 always accepts (and takes anything no listed owner could). Chosen from measured mean points
@@ -262,6 +263,13 @@ def load_lean_stack(weights_root: str):
                     return {"type": "action_chunk", "actions": [action] * 16}
                 return action
 
+        def _stack_size(self, goals, obs):
+            # RC_LEAN_STACK_PLAN=0 (measurement switch, default on): no wrist-survey washer plan; the episode runs
+            # the bundle's own rc_v1 path (goal pictures, its large-bolt hidden_stack), as an unparsed wording did.
+            if not LEAN_STACK_PLAN:
+                return None
+            return super()._stack_size(goals, obs)
+
         def _act(self, st, obs):
             saved = rc_policy.hk
             rc_policy.hk = stack_hk
@@ -269,6 +277,9 @@ def load_lean_stack(weights_root: str):
                 return super()._act(st, obs)
             finally:
                 rc_policy.hk = saved
+                if not getattr(st, "lean_plan_noted", False) and str(getattr(st, "phase", "")).startswith("stack-"):
+                    st.lean_plan_noted = True       # which inner plan ran, for the evaluation tools
+                    st.notes.append("lean_stack: wrist-survey washer plan")
 
     folder = os.path.join(weights_root, "lean_stack")
     files = ("m36_pose.pt", "m30_pose.pt", "stack_pose.npz", "stack_goal.npz", "face_scan.npz")

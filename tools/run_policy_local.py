@@ -72,6 +72,11 @@ def worker(args):
                "end_reason": info.get("end_reason"), "protective_stop": info.get("protective_stop"),
                "phase": getattr(st, "phase", None), "notes": getattr(st, "notes", None),
                "stages": getattr(getattr(st, "mover", None), "log", None)}
+        owner = getattr(st, "owner", None)      # a router delegate's own episode notes (which inner plan ran)
+        inner = getattr(getattr(getattr(policy, "delegates", {}).get(owner), "delegate", None), "episodes", {})
+        inner_st = inner.get(str(ep)) if isinstance(inner, dict) else None
+        if inner_st is not None:
+            row["inner_notes"] = list(getattr(inner_st, "notes", []) or [])[:12]
         if record and frames:
             import base64
             import io
