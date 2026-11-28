@@ -59,13 +59,13 @@ def _segment(env, camera: str, w: int, h: int):
     return seg[..., 0]  # objid; objtype is seg[..., 1] (geoms only here)
 
 
-def _sample(env, task: str, seed: int, out: Path) -> dict:
+def _sample(env, task: str, seed: int, out: Path, options: dict | None = None) -> dict:
     import mujoco
     import numpy as np
     from PIL import Image
     from rc_engine import cell
 
-    obs = env.reset(seed)
+    obs = env.reset(seed, options) if options else env.reset(seed)
     m, d = env.model, env.data
 
     # Parts on the table: the task's parts plus whichever clutter this episode activated.
@@ -122,15 +122,21 @@ def _sample(env, task: str, seed: int, out: Path) -> dict:
 
 
 def _worker(args):
-    task, seeds, out = args
+    task, seeds, out, profile_dir = args
     _setup()
     from rc_engine.tasks.tabletop import TabletopEnv
+    options = None
+    if profile_dir:  # a directory holding profiles/eval.json, served as the "eval" profile
+        from rc_engine.tasks import variation
+        if variation.load_eval_profile(profile_dir) is None:
+            raise SystemExit(f"no profiles/eval.json under {profile_dir}")
+        options = {"profile": "eval"}
     out = Path(out)
     env = TabletopEnv(task)
     rows = []
     for seed in seeds:
         try:
-            rows.append(_sample(env, task, seed, out))
+            rows.append(_sample(env, task, seed, out, options))
         except Exception as exc:  # keep going; report at the end
             rows.append({"id": f"{task}__{seed:05d}", "error": repr(exc)})
     return rows
@@ -143,13 +149,15 @@ def main() -> None:
     ap.add_argument("--seeds", default="0:100", help="start:stop")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--chunk", type=int, default=25)
+    ap.add_argument("--profile-dir", default="", help="directory with profiles/eval.json to render under (stress tests)")
     a = ap.parse_args()
 
     out = Path(os.path.expanduser(a.out))
     (out / "images").mkdir(parents=True, exist_ok=True)
     (out / "masks").mkdir(parents=True, exist_ok=True)
     lo, hi = (int(x) for x in a.seeds.split(":"))
-    jobs = [(t, list(range(s, min(s + a.chunk, hi))), str(out))
+    profile_dir = os.path.expanduser(a.profile_dir) if a.profile_dir else ""
+    jobs = [(t, list(range(s, min(s + a.chunk, hi))), str(out), profile_dir)
             for t in a.tasks.split(",") for s in range(lo, hi, a.chunk)]
     t0, n, errors = time.time(), 0, 0
     with open(out / "labels.jsonl", "a") as f, mp.get_context("spawn").Pool(a.workers) as pool:

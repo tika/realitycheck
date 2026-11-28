@@ -25,7 +25,7 @@ app = modal.App("rc-yolo-train", image=image)
 
 
 @app.function(gpu=GPU, volumes={"/vol": data}, timeout=3600, cpu=8, memory=32768)
-def train(model_name: str, epochs: int, imgsz: int) -> dict:
+def train(model_name: str, epochs: int, imgsz: int, dataset: str = "yolo_v1") -> dict:
     import subprocess
     import time
 
@@ -33,8 +33,8 @@ def train(model_name: str, epochs: int, imgsz: int) -> dict:
 
     work = Path("/tmp/work")
     work.mkdir(exist_ok=True)
-    subprocess.run(["tar", "-xf", "/vol/yolo_v1.tar", "-C", str(work)], check=True)
-    root = work / "yolo_v1"
+    subprocess.run(["tar", "-xf", f"/vol/{dataset}.tar", "-C", str(work)], check=True)
+    root = work / dataset
     for junk in root.rglob("._*"):  # macOS AppleDouble files from a tar made on a Mac
         junk.unlink()
     yaml = root / "data.yaml"
@@ -42,11 +42,12 @@ def train(model_name: str, epochs: int, imgsz: int) -> dict:
 
     t0 = time.time()
     m = YOLO(f"{model_name}.pt")
+    extra = {"fliplr": 0.0} if "pose" in model_name else {}  # mirrored images would swap keypoint identities
     m.train(data=str(yaml), epochs=epochs, imgsz=imgsz, batch=32, workers=8, device=0,
-            project="/tmp/runs", name=model_name, exist_ok=True, plots=False, verbose=False)
+            project="/tmp/runs", name=model_name, exist_ok=True, plots=False, verbose=False, **extra)
     train_s = time.time() - t0
     best = Path(f"/tmp/runs/{model_name}/weights/best.pt")
-    out = Path(f"/vol/models/{model_name}_v1")
+    out = Path(f"/vol/models/{model_name}_{dataset}")
     out.mkdir(parents=True, exist_ok=True)
     (out / "best.pt").write_bytes(best.read_bytes())
     data.commit()
@@ -54,6 +55,8 @@ def train(model_name: str, epochs: int, imgsz: int) -> dict:
     res = tm.val(data=str(yaml), split="test", imgsz=imgsz, batch=32, device=0, plots=False, verbose=False)
     names = res.names
     per_class = {}
+    if "pose" in model_name:
+        res.seg = res.pose  # report keypoint mAP in the same fields
     for i, c in enumerate(res.seg.ap_class_index):
         per_class[names[int(c)]] = {"mask_mAP50": round(float(res.seg.ap50[i]), 3),
                                     "mask_mAP50_95": round(float(res.seg.ap[i]), 3),
@@ -68,7 +71,7 @@ def train(model_name: str, epochs: int, imgsz: int) -> dict:
     for a in arrs:
         tm.predict(a, imgsz=imgsz, device=0, verbose=False)
     ms = (time.time() - t) / len(arrs) * 1000
-    return {"model": model_name, "epochs": epochs, "train_minutes": round(train_s / 60, 1),
+    return {"model": model_name, "dataset": dataset, "epochs": epochs, "train_minutes": round(train_s / 60, 1),
             "test_mask_mAP50": round(float(res.seg.map50), 3), "test_mask_mAP50_95": round(float(res.seg.map), 3),
             "test_box_mAP50": round(float(res.box.map50), 3), "ms_per_frame": round(ms, 1),
             "weights_mb": round(best.stat().st_size / 1e6, 1), "per_class": per_class,
@@ -76,15 +79,15 @@ def train(model_name: str, epochs: int, imgsz: int) -> dict:
 
 
 @app.local_entrypoint()
-def main(models: str = "yolo11n-seg,yolo11s-seg", epochs: int = 40, imgsz: int = 640):
+def main(models: str = "yolo11n-seg,yolo11s-seg", epochs: int = 40, imgsz: int = 640, dataset: str = "yolo_v1"):
     names = models.split(",")
     dest = Path(os.path.expanduser("~/Desktop/hackathons/rc-data/bench"))
     dest.mkdir(parents=True, exist_ok=True)
-    for name, r in zip(names, train.map(names, kwargs={"epochs": epochs, "imgsz": imgsz}, return_exceptions=True)):
+    for name, r in zip(names, train.map(names, kwargs={"epochs": epochs, "imgsz": imgsz, "dataset": dataset}, return_exceptions=True)):
         if isinstance(r, Exception):
             print(f"{name}: FAILED {r!r}")
             continue
-        (dest / f"modal_{name}_v1.json").write_text(json.dumps(r, indent=1))
+        (dest / f"modal_{name}_{dataset}.json").write_text(json.dumps(r, indent=1))
         print(json.dumps({k: v for k, v in r.items() if k != "per_class"}))
         for c, v in r["per_class"].items():
             print(f"   {c:14} mask mAP50 {v['mask_mAP50']:.3f}  mAP50-95 {v['mask_mAP50_95']:.3f}")
