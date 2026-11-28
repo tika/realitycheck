@@ -16,6 +16,7 @@
     loopHandle: null,
     completionCode: null,
     prolificRedirectUrl: null,
+    pendingNextTaskReset: false,
   };
 
   const el = (id) => document.getElementById(id);
@@ -78,6 +79,10 @@
     el("recordMoreBtn").addEventListener("click", () => {
       el("stepComplete").classList.add("hidden");
       el("stepTeleop").classList.remove("hidden");
+      if (state.pendingNextTaskReset) {
+        state.pendingNextTaskReset = false;
+        resetEpisode();
+      }
     });
 
     el("copyCodeBtn").addEventListener("click", async () => {
@@ -340,11 +345,16 @@
     selectNextTask();
     renderProgress();
 
-    if (state.episodesSubmitted === state.config.target_episodes && state.completionCode) {
-      resetEpisode();
+    if (state.episodesSubmitted >= state.config.target_episodes && state.completionCode) {
+      state.pendingNextTaskReset = true;
       showCompletionScreen();
     } else {
-      showAlert(`Episode saved (${msg.episode.num_steps} steps)!`, true);
+      state.pendingNextTaskReset = false;
+      const suffix =
+        state.config.require_task_complete && !msg.episode.task_complete
+          ? " (saved, but task must be completed to count toward Prolific quota)"
+          : "";
+      showAlert(`Episode saved (${msg.episode.num_steps} steps)${suffix}!`, !suffix);
       resetEpisode();
     }
   }

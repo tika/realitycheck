@@ -29,8 +29,8 @@ from rc_sdk.contract import observation_error  # noqa: E402
 
 from collector.app import create_app  # noqa: E402
 from collector.db import CollectorDB  # noqa: E402
-from collector.sim_backend import MockRealityCheckSession  # noqa: E402
-from collector.tasks import load_tasks  # noqa: E402
+from collector.sim_backend import MockRealityCheckSession, get_backend_info  # noqa: E402
+from collector.tasks import get_completion_details, load_tasks  # noqa: E402
 
 
 def _free_port() -> int:
@@ -42,7 +42,7 @@ def _free_port() -> int:
 class SimContractTest(unittest.TestCase):
     def test_mock_sim_matches_rc_sdk_contract_and_gripper_convention(self) -> None:
         sim = MockRealityCheckSession()
-        snap0 = sim.reset("bolt_to_tray", seed=42)
+        snap0 = sim.reset("mock_bolt_to_tray", seed=42)
         self.assertIsNone(observation_error(snap0["observation"]))
         self.assertEqual(snap0["status"]["step"], 0)
         self.assertEqual(snap0["observation"]["proprio"]["gripper"], 1.0)  # 1.0 = open
@@ -77,7 +77,7 @@ class SimContractTest(unittest.TestCase):
 
     def test_nearest_seat_snapping_in_overlap(self) -> None:
         sim = MockRealityCheckSession()
-        sim.reset("m30_bolt_with_clutter", seed=7)
+        sim.reset("mock_m30_bolt_with_clutter", seed=7)
         bolt = next(p for p in sim.parts if p["id"] == "bolt_m30")
         sim.held_part_id = bolt["id"]
         sim.gripper = 0.0
@@ -87,6 +87,25 @@ class SimContractTest(unittest.TestCase):
         snap = sim.step_cartesian(gripper=1.0)
         self.assertEqual(bolt["seated_in"], "hole_m30")
         self.assertTrue(snap["status"]["task_complete"])
+
+    def test_mock_tasks_do_not_reuse_judged_ids_or_hardcoded_code(self) -> None:
+        ids = {t["id"] for t in load_tasks()}
+        self.assertNotIn("bolt_to_tray", ids)
+        self.assertNotIn("bolt_and_nut_to_fixture", ids)
+        for task in load_tasks():
+            low = task["instruction"].lower()
+            self.assertNotIn("blue", low)
+            self.assertNotIn("cyan", low)
+
+        prev_code = os.environ.pop("PROLIFIC_COMPLETION_CODE", None)
+        try:
+            self.assertEqual(get_completion_details(), {})
+        finally:
+            if prev_code is not None:
+                os.environ["PROLIFIC_COMPLETION_CODE"] = prev_code
+
+        backend_name, _ = get_backend_info()
+        self.assertEqual(backend_name, "mock_ur12e")
 
     def test_legacy_db_migration_adds_session_token(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -145,8 +164,21 @@ class CollectorServerTest(unittest.TestCase):
         cls.port = _free_port()
         cls.base_url = f"http://127.0.0.1:{cls.port}"
         cls.ws_url = f"ws://127.0.0.1:{cls.port}"
-        cls._prev_target = os.environ.get("RC_TARGET_EPISODES")
+        cls.admin_token = "test-admin-secret"
+        cls.admin_headers = {"X-Admin-Token": cls.admin_token}
+        cls._saved_env = {
+            k: os.environ.get(k)
+            for k in (
+                "RC_TARGET_EPISODES",
+                "RC_ADMIN_TOKEN",
+                "PROLIFIC_COMPLETION_CODE",
+                "RC_REQUIRE_TASK_COMPLETE",
+            )
+        }
         os.environ["RC_TARGET_EPISODES"] = "1"
+        os.environ["RC_ADMIN_TOKEN"] = cls.admin_token
+        os.environ["PROLIFIC_COMPLETION_CODE"] = "TEST-CODE-99"
+        os.environ["RC_REQUIRE_TASK_COMPLETE"] = "1"
 
         app = create_app(data_dir=cls.data_dir)
         config = uvicorn.Config(app, host="127.0.0.1", port=cls.port, log_level="error")
@@ -168,21 +200,25 @@ class CollectorServerTest(unittest.TestCase):
         cls.server.should_exit = True
         cls.thread.join(timeout=5)
         cls.tmpdir.cleanup()
-        if cls._prev_target is None:
-            os.environ.pop("RC_TARGET_EPISODES", None)
-        else:
-            os.environ["RC_TARGET_EPISODES"] = cls._prev_target
+        for k, v in cls._saved_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
 
     def _get_json(self, path: str, headers: dict[str, str] | None = None) -> dict:
         req = urllib.request.Request(f"{self.base_url}{path}", headers=headers or {})
         with urllib.request.urlopen(req, timeout=5) as resp:
             return json.loads(resp.read().decode("utf-8"))
 
-    def _request_json(self, method: str, path: str, body: dict) -> tuple[int, dict]:
+    def _request_json(
+        self, method: str, path: str, body: dict, headers: dict[str, str] | None = None
+    ) -> tuple[int, dict]:
+        req_headers = {"Content-Type": "application/json", **(headers or {})}
         req = urllib.request.Request(
             f"{self.base_url}{path}",
             data=json.dumps(body).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
+            headers=req_headers,
             method=method,
         )
         try:
@@ -191,7 +227,7 @@ class CollectorServerTest(unittest.TestCase):
         except urllib.error.HTTPError as exc:
             return exc.code, json.loads(exc.read().decode("utf-8"))
 
-    def test_public_config_hides_completion_code(self) -> None:
+    def test_admin_fails_closed_without_token_and_config_hides_code(self) -> None:
         for path in ("/", "/admin", "/static/styles.css", "/static/app.js", "/static/admin.js"):
             with urllib.request.urlopen(f"{self.base_url}{path}", timeout=5) as resp:
                 self.assertEqual(resp.status, 200)
@@ -200,9 +236,23 @@ class CollectorServerTest(unittest.TestCase):
         self.assertNotIn("completion_code", cfg)
         self.assertNotIn("prolific_redirect_url", cfg)
         self.assertEqual(cfg["sim_backend"], "mock_ur12e")
-        self.assertGreaterEqual(len(cfg["tasks"]), 3)
+        self.assertTrue(cfg["require_task_complete"])
 
-    def test_websocket_teleop_action_alignment_and_export(self) -> None:
+        # Unauthenticated admin call rejected with 401
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            urllib.request.urlopen(f"{self.base_url}/api/admin/config", timeout=5)
+        self.assertEqual(ctx.exception.code, 401)
+
+        # Unset RC_ADMIN_TOKEN fails closed with 503
+        os.environ.pop("RC_ADMIN_TOKEN", None)
+        try:
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen(f"{self.base_url}/api/admin/config", timeout=5)
+            self.assertEqual(ctx.exception.code, 503)
+        finally:
+            os.environ["RC_ADMIN_TOKEN"] = self.admin_token
+
+    def test_websocket_teleop_action_alignment_completion_gate_and_export(self) -> None:
         # Consent is required
         code, _ = self._request_json(
             "POST",
@@ -230,7 +280,7 @@ class CollectorServerTest(unittest.TestCase):
         async def _drive_ws() -> dict:
             async with aiohttp.ClientSession() as client:
                 async with client.ws_connect(
-                    f"{self.ws_url}/ws/teleop?token={token}&task_id=bolt_to_tray"
+                    f"{self.ws_url}/ws/teleop?token={token}&task_id=mock_bolt_to_tray"
                 ) as ws:
                     init_msg = await ws.receive_json()
                     self.assertEqual(init_msg["type"], "state")
@@ -255,11 +305,13 @@ class CollectorServerTest(unittest.TestCase):
 
         saved = asyncio.run(_drive_ws())
         ep_id = saved["episode"]["episode_id"]
-        self.assertEqual(saved["episodes_submitted"], 1)
-        self.assertIn("completion_code", saved)
+        # Incomplete episode does NOT earn Prolific completion code when RC_REQUIRE_TASK_COMPLETE=1
+        self.assertEqual(saved["episodes_submitted"], 0)
+        self.assertEqual(saved["total_episodes_saved"], 1)
+        self.assertNotIn("completion_code", saved)
 
         # Verify action alignment: row 0 has step-1 action (close=0.0), row 1 has step-2 action (open=1.0), row 2 has None
-        detail = self._get_json(f"/api/episodes/{ep_id}")
+        detail = self._get_json(f"/api/episodes/{ep_id}", headers=self.admin_headers)
         steps = detail["steps"]
         self.assertEqual(len(steps), 3)
         self.assertEqual(steps[0]["proprio"]["gripper"], 1.0)
@@ -268,22 +320,35 @@ class CollectorServerTest(unittest.TestCase):
         self.assertEqual(steps[1]["action"]["gripper"], 1.0)
         self.assertIsNone(steps[2]["action"])
 
-        with urllib.request.urlopen(f"{self.base_url}/api/episodes/{ep_id}/frame/wrist?step=1", timeout=5) as resp:
+        req_frame = urllib.request.Request(
+            f"{self.base_url}/api/episodes/{ep_id}/frame/wrist?step=1",
+            headers=self.admin_headers,
+        )
+        with urllib.request.urlopen(req_frame, timeout=5) as resp:
             self.assertEqual(resp.status, 200)
             self.assertTrue(resp.read().startswith(b"\xff\xd8"))
 
         # Approve and verify CSV formula escaping + ZIP export
         code, updated = self._request_json(
-            "PATCH", f"/api/episodes/{ep_id}", {"review_status": "approved"}
+            "PATCH",
+            f"/api/episodes/{ep_id}",
+            {"review_status": "approved"},
+            headers=self.admin_headers,
         )
         self.assertEqual(code, 200)
         self.assertEqual(updated["episode"]["review_status"], "approved")
 
-        with urllib.request.urlopen(f"{self.base_url}/api/export/csv?status=approved", timeout=5) as resp:
+        req_csv = urllib.request.Request(
+            f"{self.base_url}/api/export/csv?status=approved", headers=self.admin_headers
+        )
+        with urllib.request.urlopen(req_csv, timeout=5) as resp:
             csv_text = resp.read().decode("utf-8")
             self.assertIn("'=CMD() formula test", csv_text)
 
-        with urllib.request.urlopen(f"{self.base_url}/api/export/zip?status=approved", timeout=5) as resp:
+        req_zip = urllib.request.Request(
+            f"{self.base_url}/api/export/zip?status=approved", headers=self.admin_headers
+        )
+        with urllib.request.urlopen(req_zip, timeout=5) as resp:
             zf_bytes = resp.read()
         with zipfile.ZipFile(io.BytesIO(zf_bytes)) as zf:
             names = set(zf.namelist())
@@ -293,29 +358,24 @@ class CollectorServerTest(unittest.TestCase):
             self.assertIn(f"episodes/{ep_id}/goal_wrist.jpg", names)
             self.assertIn(f"episodes/{ep_id}/frames/step_0001_wrist.jpg", names)
 
-        # Verify admin auth rejects query-string admin_token and accepts HttpOnly login cookie
-        prev_admin = os.environ.get("RC_ADMIN_TOKEN")
-        os.environ["RC_ADMIN_TOKEN"] = "secret-admin-tok"
-        try:
-            with self.assertRaises(urllib.error.HTTPError) as ctx:
-                urllib.request.urlopen(
-                    f"{self.base_url}/api/admin/config?admin_token=secret-admin-tok", timeout=5
-                )
-            self.assertEqual(ctx.exception.code, 401)
-
-            cfg_ok = self._get_json("/api/admin/config", headers={"X-Admin-Token": "secret-admin-tok"})
-            self.assertIn("completion_code", cfg_ok)
-        finally:
-            if prev_admin is None:
-                os.environ.pop("RC_ADMIN_TOKEN", None)
-            else:
-                os.environ["RC_ADMIN_TOKEN"] = prev_admin
+        # Query-string admin_token must be rejected
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            urllib.request.urlopen(
+                f"{self.base_url}/api/admin/config?admin_token={self.admin_token}", timeout=5
+            )
+        self.assertEqual(ctx.exception.code, 401)
 
         # Delete episode
-        del_req = urllib.request.Request(f"{self.base_url}/api/episodes/{ep_id}", method="DELETE")
+        del_req = urllib.request.Request(
+            f"{self.base_url}/api/episodes/{ep_id}",
+            method="DELETE",
+            headers=self.admin_headers,
+        )
         with urllib.request.urlopen(del_req, timeout=5) as resp:
             self.assertEqual(resp.status, 200)
-        self.assertEqual(self._get_json("/api/episodes")["total_matching"], 0)
+        self.assertEqual(
+            self._get_json("/api/episodes", headers=self.admin_headers)["total_matching"], 0
+        )
 
 
 if __name__ == "__main__":

@@ -9,17 +9,17 @@ from typing import Any
 
 DEFAULT_TASKS: list[dict[str, Any]] = [
     {
-        "id": "bolt_to_tray",
-        "title": "Bolt to Tray (Public Task 1)",
-        "instruction": "Pick up the M24 bolt from the table and place it into the blue fixture tray.",
+        "id": "mock_bolt_to_tray",
+        "title": "Mock: Bolt to Tray",
+        "instruction": "Pick up the M24 bolt from the table and place it into the fixture tray.",
         "parts": [
             {"id": "bolt_m24", "kind": "bolt", "size": "M24", "pos": [0.16, -0.09, 0.0], "target_seat": "tray"},
         ],
         "max_steps": 400,
     },
     {
-        "id": "bolt_and_nut_to_fixture",
-        "title": "Bolt & Nut to Fixture (Public Task 2)",
+        "id": "mock_bolt_and_nut_to_fixture",
+        "title": "Mock: Bolt & Nut to Fixture",
         "instruction": "Insert the M24 bolt into the center bolt hole and place the M30 nut into the center hex pocket.",
         "parts": [
             {"id": "bolt_m24", "kind": "bolt", "size": "M24", "pos": [-0.16, -0.08, 0.0], "target_seat": "hole_m24"},
@@ -28,8 +28,8 @@ DEFAULT_TASKS: list[dict[str, Any]] = [
         "max_steps": 600,
     },
     {
-        "id": "m30_bolt_with_clutter",
-        "title": "M30 Bolt to Hole (with Decoy Clutter)",
+        "id": "mock_m30_bolt_with_clutter",
+        "title": "Mock: M30 Bolt to Hole (with Decoy)",
         "instruction": "Pick up only the large M30 bolt (ignore the small M16 decoy) and insert it into the large bolt hole.",
         "parts": [
             {"id": "bolt_m30", "kind": "bolt", "size": "M30", "pos": [-0.17, 0.07, 0.0], "target_seat": "hole_m30"},
@@ -38,9 +38,9 @@ DEFAULT_TASKS: list[dict[str, Any]] = [
         "max_steps": 500,
     },
     {
-        "id": "nut_to_tray",
-        "title": "Hex Nut to Tray",
-        "instruction": "Pick up the M36 hex nut from the table and place it cleanly into the cyan fixture tray.",
+        "id": "mock_nut_to_tray",
+        "title": "Mock: Hex Nut to Tray",
+        "instruction": "Pick up the M36 hex nut from the table and place it cleanly into the fixture tray.",
         "parts": [
             {"id": "nut_m36", "kind": "nut", "size": "M36", "pos": [-0.15, -0.10, 0.0], "target_seat": "tray"},
         ],
@@ -99,6 +99,12 @@ def get_task_by_id(task_id: str) -> dict[str, Any]:
     return tasks[0]
 
 
+def require_task_complete() -> bool:
+    """Whether episodes must pass task_complete before counting toward Prolific completion."""
+    val = os.environ.get("RC_REQUIRE_TASK_COMPLETE", "1").strip().lower()
+    return val not in ("0", "false", "no", "off")
+
+
 def get_public_study_config(*, backend_name: str, backend_label: str) -> dict[str, Any]:
     """Return public study configuration (never includes the Prolific completion code)."""
     tasks = load_tasks()
@@ -112,6 +118,7 @@ def get_public_study_config(*, backend_name: str, backend_label: str) -> dict[st
     return {
         "study_title": os.environ.get("RC_STUDY_TITLE", "Reality Check — 3-Camera Robot Teleop"),
         "target_episodes": target_episodes,
+        "require_task_complete": require_task_complete(),
         "sim_backend": backend_name,
         "sim_backend_label": backend_label,
         "tasks": tasks,
@@ -119,8 +126,10 @@ def get_public_study_config(*, backend_name: str, backend_label: str) -> dict[st
 
 
 def get_completion_details() -> dict[str, str]:
-    """Return Prolific completion code and redirect URL (only sent after target episodes are submitted)."""
-    code = os.environ.get("PROLIFIC_COMPLETION_CODE", "RC-SIM-2026").strip() or "RC-SIM-2026"
+    """Return Prolific completion code and redirect URL when PROLIFIC_COMPLETION_CODE is set."""
+    code = os.environ.get("PROLIFIC_COMPLETION_CODE", "").strip()
+    if not code:
+        return {}
     return {
         "completion_code": code,
         "prolific_redirect_url": f"https://app.prolific.com/submissions/complete?cc={code}",

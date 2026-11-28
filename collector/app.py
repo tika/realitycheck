@@ -26,7 +26,7 @@ from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from collector.db import CollectorDB, utc_now_iso
 from collector.sim_backend import BaseSimSession, create_sim_session, get_backend_info
-from collector.tasks import get_completion_details, get_public_study_config
+from collector.tasks import get_completion_details, get_public_study_config, load_tasks, require_task_complete
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = PACKAGE_DIR / "static"
@@ -56,10 +56,19 @@ def _parse_int(value: Any, default: int = 0, min_val: int = 0, max_val: int = 10
     return max(min_val, min(max_val, parsed))
 
 
+def _allow_unauthenticated_admin() -> bool:
+    return os.environ.get("RC_ALLOW_UNAUTHENTICATED_ADMIN", "").strip().lower() in ("1", "true", "yes")
+
+
 def _check_admin_auth(request: Request) -> JSONResponse | None:
     expected = os.environ.get("RC_ADMIN_TOKEN", "").strip()
     if not expected:
-        return None
+        if _allow_unauthenticated_admin():
+            return None
+        return JSONResponse(
+            {"error": "Admin routes disabled: set RC_ADMIN_TOKEN on the server"},
+            status_code=503,
+        )
     supplied = (
         request.headers.get("x-admin-token")
         or request.cookies.get("rc_admin_token")
@@ -253,7 +262,8 @@ def create_app(data_dir: Path | None = None) -> Starlette:
 
     async def ws_teleop(websocket: WebSocket) -> None:
         token = (websocket.query_params.get("token") or "").strip()
-        task_id = (websocket.query_params.get("task_id") or "bolt_to_tray").strip()
+        default_task = load_tasks()[0]["id"]
+        task_id = (websocket.query_params.get("task_id") or default_task).strip()
         session_rec = db.get_session_by_token(token)
         if not session_rec or not session_rec["consent_given"]:
             await websocket.close(code=4401, reason="Valid participant session token required")
@@ -370,14 +380,20 @@ def create_app(data_dir: Path | None = None) -> Starlette:
                     cfg = get_public_study_config(
                         backend_name=backend_name, backend_label=backend_label
                     )
+                    qualifying_count = (
+                        progress["completed_episodes_submitted"]
+                        if require_task_complete()
+                        else progress["episodes_submitted"]
+                    )
                     payload: dict[str, Any] = {
                         "type": "saved",
                         "episode": record,
-                        "episodes_submitted": progress["episodes_submitted"],
+                        "episodes_submitted": qualifying_count,
+                        "total_episodes_saved": progress["episodes_submitted"],
                         "target_episodes": cfg["target_episodes"],
                         "completed_task_ids": progress["completed_task_ids"],
                     }
-                    if progress["episodes_submitted"] >= cfg["target_episodes"]:
+                    if qualifying_count >= cfg["target_episodes"]:
                         payload.update(get_completion_details())
                     await websocket.send_json(payload)
 
@@ -547,6 +563,11 @@ def create_app(data_dir: Path | None = None) -> Starlette:
 
     async def api_admin_login(request: Request) -> JSONResponse:
         expected = os.environ.get("RC_ADMIN_TOKEN", "").strip()
+        if not expected and not _allow_unauthenticated_admin():
+            return JSONResponse(
+                {"error": "Admin routes disabled: set RC_ADMIN_TOKEN on the server"},
+                status_code=503,
+            )
         try:
             body = await request.json()
         except Exception:

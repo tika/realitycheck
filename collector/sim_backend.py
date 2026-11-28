@@ -15,10 +15,12 @@ from __future__ import annotations
 import base64
 import copy
 import io
+import json
 import math
 import os
 import random
 import sys
+import urllib.request
 import uuid
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -153,7 +155,7 @@ class MockRealityCheckSession(BaseSimSession):
     """Lightweight 3-camera UR12e + Robotiq 2F-140 tabletop simulator."""
 
     backend_name = "mock_ur12e"
-    backend_label = "Browser 3-Cam UR12e Sim (Mock — drop in pack/engine for MuJoCo rc_engine)"
+    backend_label = "Mock 3-Cam UR12e Prototype (NOT judged kinematics — set RC_ENGINE_URL for MuJoCo rc_engine)"
 
     # Workspace bounds for end-effector (meters)
     EE_MIN = (-0.28, -0.22, 0.02)
@@ -162,7 +164,7 @@ class MockRealityCheckSession(BaseSimSession):
 
     def __init__(self) -> None:
         self.episode_id: str = ""
-        self.task: dict[str, Any] = get_task_by_id("bolt_to_tray")
+        self.task: dict[str, Any] = get_task_by_id("mock_bolt_to_tray")
         self.step_idx: int = 0
         self.seed: int = 0
         self.ee_pos: list[float] = list(self.HOME_EE)
@@ -180,7 +182,7 @@ class MockRealityCheckSession(BaseSimSession):
             "values": [0.0] * 6,
             "gripper": 1.0,
         }
-        self.reset("bolt_to_tray")
+        self.reset("mock_bolt_to_tray")
 
     def _ee_to_joints(self, ee: list[float], yaw: float) -> list[float]:
         """Smooth, invertible surrogate IK mapping tabletop ee_pos + yaw to 6 UR12e joints."""
@@ -634,37 +636,109 @@ class MockRealityCheckSession(BaseSimSession):
         }
 
 
-def _find_rc_engine_dir() -> Path | None:
-    """Locate the hackathon contestant pack `engine/` directory if present."""
-    env_dir = os.environ.get("RC_ENGINE_DIR")
-    candidates = [
-        Path(env_dir) if env_dir else None,
-        Path(__file__).resolve().parent.parent / "pack" / "engine",
-        Path(__file__).resolve().parent.parent / "engine",
-    ]
-    for cand in candidates:
-        if cand and (cand / "rc_engine").is_dir():
-            return cand
-    return None
+class RcEngineHttpSession(BaseSimSession):
+    """Client adapter driving a real `rc_engine` HTTP server (`/reset`, `/step`)."""
+
+    backend_name = "rc_engine_http"
+    backend_label = "MuJoCo rc_engine (HTTP)"
+
+    def __init__(self, base_url: str) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.episode_id = ""
+        self.seed = 0
+        self.last_snapshot: dict[str, Any] = {}
+        self.last_action: dict[str, Any] = {"type": "joint_delta", "values": [0.0] * 6, "gripper": 1.0}
+        self.max_steps = 400
+
+    def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
+        req = urllib.request.Request(
+            f"{self.base_url}{path}",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def _wrap_response(self, resp: dict[str, Any], action: dict[str, Any]) -> dict[str, Any]:
+        obs = resp.get("observation") or resp
+        self.episode_id = str(obs.get("episode_id") or self.episode_id)
+        self.last_action = action
+        status = {
+            "backend": self.backend_name,
+            "step": int(obs.get("step", 0)),
+            "max_steps": int(resp.get("max_steps", self.max_steps)),
+            "task_complete": bool(resp.get("success", resp.get("task_complete", False))),
+            "wrong_part_penalty": bool(resp.get("wrong_part_penalty", False)),
+            "held_part_id": resp.get("held_part_id"),
+            "parts": resp.get("parts", []),
+        }
+        self.last_snapshot = {"observation": obs, "action": copy.deepcopy(action), "status": status}
+        return self.last_snapshot
+
+    def reset(self, task_id: str, seed: int | None = None) -> dict[str, Any]:
+        payload: dict[str, Any] = {"task_id": task_id}
+        if seed is not None:
+            payload["seed"] = seed
+        resp = self._post("/reset", payload)
+        self.seed = int(resp.get("seed", seed or 0))
+        return self._wrap_response(
+            resp, {"type": "joint_delta", "values": [0.0] * 6, "gripper": 1.0}
+        )
+
+    def step_cartesian(
+        self,
+        *,
+        dx: float = 0.0,
+        dy: float = 0.0,
+        dz: float = 0.0,
+        dyaw: float = 0.0,
+        gripper: float | None = None,
+    ) -> dict[str, Any]:
+        # Real rc_engine accepts joint_delta; map cartesian input via simple clamped delta or
+        # forward to engine if it supports cartesian IK; callers can also send step_joint_delta directly.
+        cur_g = 1.0
+        if self.last_snapshot:
+            cur_g = float(self.last_snapshot["observation"]["proprio"].get("gripper", 1.0))
+        next_g = cur_g if gripper is None else max(0.0, min(1.0, float(gripper)))
+        deltas = [
+            max(-MAX_JOINT_DELTA, min(MAX_JOINT_DELTA, dx * 2.0)),
+            max(-MAX_JOINT_DELTA, min(MAX_JOINT_DELTA, -dz * 2.0)),
+            max(-MAX_JOINT_DELTA, min(MAX_JOINT_DELTA, dy * 2.0)),
+            0.0,
+            0.0,
+            max(-MAX_JOINT_DELTA, min(MAX_JOINT_DELTA, dyaw)),
+        ]
+        return self.step_joint_delta(deltas, next_g)
+
+    def step_joint_delta(self, values: list[float], gripper: float) -> dict[str, Any]:
+        clipped = [max(-MAX_JOINT_DELTA, min(MAX_JOINT_DELTA, float(v))) for v in values[:6]]
+        while len(clipped) < 6:
+            clipped.append(0.0)
+        next_g = max(0.0, min(1.0, float(gripper)))
+        action = {"type": "joint_delta", "values": [round(v, 6) for v in clipped], "gripper": round(next_g, 4)}
+        resp = self._post("/step", {"episode_id": self.episode_id, "action": action})
+        return self._wrap_response(resp, action)
+
+    def get_snapshot(self) -> dict[str, Any]:
+        return self.last_snapshot
+
+
+def _get_rc_engine_url() -> str:
+    return os.environ.get("RC_ENGINE_URL", "").strip()
 
 
 def get_backend_info() -> tuple[str, str]:
-    engine_dir = _find_rc_engine_dir()
-    if engine_dir is not None:
-        return ("rc_engine", f"MuJoCo rc_engine ({engine_dir})")
+    """Report the backend that `create_sim_session()` will actually instantiate."""
+    engine_url = _get_rc_engine_url()
+    if engine_url:
+        return (RcEngineHttpSession.backend_name, f"{RcEngineHttpSession.backend_label} ({engine_url})")
     return (MockRealityCheckSession.backend_name, MockRealityCheckSession.backend_label)
 
 
 def create_sim_session() -> BaseSimSession:
-    """Instantiate the real `rc_engine` adapter when available, otherwise `MockRealityCheckSession`."""
-    engine_dir = _find_rc_engine_dir()
-    if engine_dir is not None:
-        if str(engine_dir) not in sys.path:
-            sys.path.insert(0, str(engine_dir))
-        try:
-            # Pluggable hook: when the contestant pack's `rc_engine` is present,
-            # wrap it here while preserving the exact BaseSimSession contract.
-            import rc_engine  # type: ignore[import-not-found]  # noqa: F401
-        except Exception:
-            pass
+    """Instantiate `RcEngineHttpSession` when `RC_ENGINE_URL` is set, otherwise `MockRealityCheckSession`."""
+    engine_url = _get_rc_engine_url()
+    if engine_url:
+        return RcEngineHttpSession(engine_url)
     return MockRealityCheckSession()

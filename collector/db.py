@@ -186,13 +186,15 @@ class CollectorDB:
             ).fetchall()
 
         ep_list = [dict(row) for row in episodes]
+        completed = [e for e in ep_list if e["task_complete"]]
         return {
             "session_token": token,
             "prolific_pid": prolific_pid,
             "study_id": study_id,
             "session_id": session_id,
             "episodes_submitted": len(ep_list),
-            "completed_task_ids": [e["task_id"] for e in ep_list],
+            "completed_episodes_submitted": len(completed),
+            "completed_task_ids": [e["task_id"] for e in completed],
             "episodes": ep_list,
         }
 
@@ -218,9 +220,11 @@ class CollectorDB:
                 (prolific_pid, study_id, session_id),
             ).fetchall()
         ep_list = [dict(row) for row in episodes]
+        completed = [e for e in ep_list if e["task_complete"]]
         return {
             "episodes_submitted": len(ep_list),
-            "completed_task_ids": [e["task_id"] for e in ep_list],
+            "completed_episodes_submitted": len(completed),
+            "completed_task_ids": [e["task_id"] for e in completed],
             "episodes": ep_list,
         }
 
