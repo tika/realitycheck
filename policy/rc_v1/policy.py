@@ -28,7 +28,8 @@ from . import hidden_ring as hr
 from . import hidden_stack as hk
 from . import hidden_stand as hs
 from . import insert_plan as ip
-from .fixture import (bolt_insert_stages, bolt_pinch, nut_grasp_axis, nut_place_stages, seat_for,
+from .fixture import (LARGE_NUTS, bolt_insert_stages, bolt_pinch, nut_approach_stages, nut_grasp_axis,
+                      nut_lay_flat_stages, nut_pick_stages, nut_place_stages, seat_for,
                       washer_over_hole_stages)
 from .geometry import CELL, fixture_to_world, keypoint_local3, seat_local
 from .instructions import parse_goals
@@ -337,8 +338,31 @@ class NataliePolicyV1(Policy):
                     st.notes.append(f"goal {st.gi}: {pose} bolt plan")
                     st.phase = "place"
                     return self._act(st, obs)
-            st.mover.load(pick_stages(self.kin, q, *self._pinch(goal, st.target))[:1])
+            if goal["seat"] == "pocket" and st.target.part_id in LARGE_NUTS and st.target.pose == "on_edge":
+                try:
+                    if getattr(st, "nut_laid_goal", None) == st.gi:
+                        raise ValueError("nut remains on edge after set-down")
+                    stages = nut_lay_flat_stages(self.kin, q, st.target)
+                except ValueError as exc:
+                    st.notes.append(f"goal {st.gi}: nut set-down declined ({exc})")
+                    self._next_goal(st)
+                    return self._hold()
+                st.nut_laid_goal = st.gi
+                st.mover.load(stages)
+                st.phase = "nut_relook"
+                return self._act(st, obs)
+            if goal["seat"] == "pocket" and st.target.part_id in LARGE_NUTS:
+                st.mover.load(nut_approach_stages(self.kin, q, st.target))
+            else:
+                st.mover.load(pick_stages(self.kin, q, *self._pinch(goal, st.target))[:1])
             st.phase = "approach"
+
+        if st.phase == "nut_relook":
+            a = st.mover.action(q, opening, st.q_cmd)
+            if a is not None:
+                return self._out(a)
+            st.phase = "look"
+            return self._act(st, obs)
 
         if st.phase == "approach":
             a = st.mover.action(q, opening, st.q_cmd)
@@ -356,7 +380,10 @@ class NataliePolicyV1(Policy):
                     again.flat_yaw = st.target.flat_yaw
                 st.notes.append(f"goal {st.gi}: refined by {np.linalg.norm(again.xy - st.target.xy) * 1000:.0f} mm")
                 st.target = again
-            stages = pick_stages(self.kin, q, *self._pinch(goal, st.target))[1:]
+            if goal["seat"] == "pocket" and st.target.part_id in LARGE_NUTS:
+                stages = nut_pick_stages(self.kin, q, st.target)
+            else:
+                stages = pick_stages(self.kin, q, *self._pinch(goal, st.target))[1:]
             st.grasp_rot = np.asarray(stages[0].rotation, float)
             st.grasp_point = np.asarray(stages[0].target, float)
             st.mover.load(stages)
@@ -369,6 +396,9 @@ class NataliePolicyV1(Policy):
             if not (0.05 < opening < 0.95):
                 st.notes.append(f"goal {st.gi}: grasp missed (opening {opening:.2f})")
             goal = st.goals[st.gi]
+            if goal["seat"] == "pocket" and st.target.part_id in LARGE_NUTS and not bs.holding(opening):
+                self._next_goal(st)
+                return self._hold()
             if goal["seat"] == "tray":
                 x, y, yaw = st.fixture
                 tray = fixture_to_world(keypoint_local3("tray"), x, y, yaw)[:2]
