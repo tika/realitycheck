@@ -1,8 +1,12 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from experiments.augment.pipeline import HELD_OUT, HEIGHT, WIDTH, Job, jobs, parameters, transform
+from experiments.augment.pipeline import (
+    HELD_OUT, HEIGHT, WIDTH, Job, check_timestamps, child_path, fixture_mask, jobs, parameters, transform, verify_shard,
+)
 
 
 class AugmentationTests(unittest.TestCase):
@@ -20,6 +24,7 @@ class AugmentationTests(unittest.TestCase):
         self.assertFalse(np.array_equal(result, image))
 
     def test_held_out_and_unknown_episodes_cannot_be_scheduled(self):
+        self.assertEqual(HELD_OUT, {1, 2, 4, 11, 18, 20, 21, 36, 39, 46, 49, 63, 71, 80, 82, 83, 86, 89})
         self.assertEqual(len(jobs([0, 3], 3, 42)), 6)
         for episode in sorted(HELD_OUT | {-1, 90}):
             with self.subTest(episode=episode):
@@ -27,3 +32,46 @@ class AugmentationTests(unittest.TestCase):
                     jobs([0, episode], 3, 42)
                 with self.assertRaises(ValueError):
                     Job(episode, 1)
+
+    def test_wrist_is_never_warped_and_side_shake_is_opt_in(self):
+        wrist = parameters(Job(3, 1, shake=True), "wrist")
+        self.assertEqual((wrist["shift"], wrist["rotation"], wrist["shake"]), ([0, 0], 0, [0, 0, 0]))
+        side = parameters(Job(3, 1), "left")
+        self.assertNotEqual(side["shift"], [0, 0])
+        self.assertEqual(side["shake"], [0, 0, 0])
+        self.assertNotEqual(parameters(Job(3, 1, shake=True), "left")["shake"], [0, 0, 0])
+
+    def test_same_named_stale_shard_is_rejected(self):
+        relative = Path("videos/observation.images.left/chunk-000/file-000.mp4")
+        with TemporaryDirectory() as tmp:
+            shard = Path(tmp) / relative
+            shard.parent.mkdir(parents=True)
+            shard.write_bytes(b"stale shard with the original filename")
+            with self.assertRaisesRegex(ValueError, "Pinned SHA-256 mismatch"):
+                verify_shard(tmp, relative)
+
+    def test_unsafe_paths_are_rejected_including_symlink_escape(self):
+        with TemporaryDirectory() as root, TemporaryDirectory() as outside:
+            Path(root, "escape").symlink_to(outside, target_is_directory=True)
+            for path in ("../outside.mp4", "/file.mp4", "escape/secret"):
+                with self.subTest(path=path), self.assertRaises(ValueError):
+                    child_path(root, path)
+
+    def test_video_frame_timestamp_cannot_skip_a_row(self):
+        log = "config in time_base: 1/90000\nn: 0 pts: 90000 s:640x360\nn: 1 pts: 94500 s:640x360"
+        check_timestamps(log, 20, 2, "valid")
+        with self.assertRaisesRegex(ValueError, "timestamp or dimensions mismatch"):
+            check_timestamps(log.replace("94500", "99000"), 20, 2, "skipped")
+        with self.assertRaisesRegex(ValueError, "missing or extra"):
+            check_timestamps(log, 20, 3, "missing")
+
+    def test_fixture_tint_preserves_background_and_reaches_weak_connected_color(self):
+        image = np.zeros((HEIGHT, WIDTH, 3), np.uint8)
+        image[:, :] = [80, 72, 64]
+        image[60:120, 60:120] = [25, 190, 220]
+        image[78:102, 115:124] = [24, 35, 42]
+        mask = fixture_mask(image)
+        self.assertTrue(mask[90, 121])
+        result = transform(parameters(Job(3, 1, preset="fixture_tint"), "wrist"))(image, 0)
+        np.testing.assert_array_equal(result[~mask], image[~mask])
+        self.assertFalse(mask[90, 135])
