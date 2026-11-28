@@ -178,7 +178,7 @@ class NataliePolicyV1(Policy):
                     if not same:
                         ests.append(e)
                     elif cam_name == same[0].source and e.conf > same[0].conf:
-                        ests[ests.index(same[0])] = e
+                        ests[next(i for i, o in enumerate(ests) if o is same[0])] = e  # identity: == on arrays raises
         self.classical_notes = []   # what the classical detector changed in this choice (the look logs them)
         ests = self._with_classical(goal, pids, ests, views, cams, fixture)
         if not ests:
