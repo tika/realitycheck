@@ -424,6 +424,79 @@ class SafetyFilter:
         return {"type": "joint_delta", "values": values, "gripper": grip}
 
 
+# ---------------------------------------------------------------------------------------------------- time guard
+# natalie/timeout-guard. The judged runner gives a repetition 90 s of /act time, transport included, and caps each
+# call by what remains (contestants/RULES.md "Limits", docs/api.md "/act budget arithmetic"); a call past the
+# remainder is a policy_timeout. So: (1) no call waits on the policy for more than CALL_WAIT_S: the policy's
+# step runs on a worker thread and, when it is not done in time, this call answers a zero-delta hold at the
+# current grip while the work goes on (the next calls wait for it again; its answer is sent when it is ready,
+# the arm having held still meanwhile); (2) a per-repetition governor estimates the runner's clock (time in
+# act() plus TRANSPORT_S per call) and past CHEAP_AFTER_S gives rc_v1 a short soft budget for its optional
+# fallback loops; past HOLD_AFTER_S it answers 16-step hold chunks only (scored on the state reached), so the
+# estimate cannot reach 90 s. RC_TIME_GUARD=0 turns it off.
+TIME_GUARD = os.environ.get("RC_TIME_GUARD", "1") == "1"
+CALL_WAIT_S = float(os.environ.get("RC_CALL_WAIT_S", "1.0"))
+TRANSPORT_S = float(os.environ.get("RC_TRANSPORT_S", "0.04"))   # per call: a team measured 23 ms p50
+CHEAP_AFTER_S = float(os.environ.get("RC_CHEAP_AFTER_S", "60"))
+HOLD_AFTER_S = float(os.environ.get("RC_HOLD_AFTER_S", "75"))
+CHEAP_SOFT_BUDGET_S = 0.3
+
+
+class _Worker:
+    """One persistent daemon thread that runs the policy's steps (a daemon: it never holds the process open)."""
+
+    def __init__(self):
+        import concurrent.futures as cf
+        import queue
+        import threading
+        self._cf = cf
+        self.jobs = queue.SimpleQueue()
+        threading.Thread(target=self._loop, name="rc-time-guard", daemon=True).start()
+
+    def _loop(self):
+        while True:
+            fn, arg, fut = self.jobs.get()
+            if fut.set_running_or_notify_cancel():
+                try:
+                    fut.set_result(fn(arg))
+                except BaseException as exc:  # noqa: BLE001 - handed to the caller
+                    fut.set_exception(exc)
+
+    def submit(self, fn, arg):
+        fut = self._cf.Future()
+        self.jobs.put((fn, arg, fut))
+        return fut
+
+
+class _Clock:
+    """One repetition's time as the runner counts it (estimated), and the step being worked on."""
+
+    def __init__(self):
+        self.spent, self.calls, self.held = 0.0, 0, 0
+        self.pending = None          # (future, step) of a policy step still running
+        self.grip = 1.0              # the last gripper target sent
+        self.mode = "normal"
+        self.max_call = 0.0
+
+    @property
+    def estimate(self) -> float:
+        return self.spent + self.calls * TRANSPORT_S
+
+
+def _hold(grip: float, n: int = 1) -> dict:
+    one = {"type": "joint_delta", "values": [0.0] * 6, "gripper": float(np.clip(grip, 0.0, 1.0))}
+    return one if n == 1 else {"type": "action_chunk", "actions": [dict(one) for _ in range(n)]}
+
+
+def _last_grip(action, default: float) -> float:
+    try:
+        a = action["actions"][-1] if action.get("type") == "action_chunk" else action
+        g = float(a["gripper"])
+        return g if np.isfinite(g) else default
+    except Exception:
+        return default
+
+
 class RouterPolicy(Policy):
     """Manifest entry_point: "policy.router:RouterPolicy"."""
 
@@ -527,6 +600,72 @@ class RouterPolicy(Policy):
         return fam, "rc_v1"
 
     def act(self, obs: dict[str, Any]) -> dict[str, Any]:
+        """The time guard around _route_act (see "time guard" above): no call waits more than CALL_WAIT_S on the
+        policy, and a repetition's estimated /act time never reaches the runner's 90 s."""
+        if not TIME_GUARD:
+            return self._route_act(obs)
+        t0 = time.monotonic()
+        if not hasattr(self, "_clocks"):
+            self._clocks: dict[str, _Clock] = {}
+            self._worker = _Worker()
+            self._soft_budget = self.rc.ACT_SOFT_BUDGET_S
+        ep = str(obs.get("episode_id"))
+        clock = self._clocks.get(ep)
+        if clock is None:
+            clock = self._clocks[ep] = _Clock()
+            while len(self._clocks) > 8:
+                self._clocks.pop(next(iter(self._clocks)))
+        try:
+            if clock.estimate > HOLD_AFTER_S and clock.mode != "hold":
+                clock.mode = "hold"
+                self._note(ep, f"time guard: about {clock.estimate:.0f}s of /act time used, holding from step "
+                               f"{obs.get('step')} (16-step hold chunks)")
+            elif clock.estimate > CHEAP_AFTER_S and clock.mode == "normal":
+                clock.mode = "cheap"
+                self._note(ep, f"time guard: about {clock.estimate:.0f}s of /act time used at step {obs.get('step')}, "
+                               f"short soft budget for optional perception from here")
+            if clock.mode == "hold":
+                action = _hold(clock.grip, 16)
+            else:
+                budget = CHEAP_SOFT_BUDGET_S if clock.mode == "cheap" else self._soft_budget
+                for pol in [self.rc] + [d.delegate for d in self.delegates.values()]:
+                    if hasattr(pol, "ACT_SOFT_BUDGET_S"):
+                        pol.ACT_SOFT_BUDGET_S = budget
+                if clock.pending is None:
+                    clock.pending = (self._worker.submit(self._route_act, obs), int(obs.get("step", 0)))
+                fut, asked = clock.pending
+                wait = max(0.0, CALL_WAIT_S - (time.monotonic() - t0))
+                try:
+                    action = fut.result(timeout=wait)
+                    clock.pending = None
+                    if asked != int(obs.get("step", 0)):
+                        self._note(ep, f"time guard: step {asked}'s answer sent at step {obs.get('step')} "
+                                       f"({clock.held} hold steps while it ran)", once=False)
+                except self._worker._cf.TimeoutError:
+                    action = _hold(clock.grip)          # still running: hold still, keep the grip
+                    clock.held += 1
+                except Exception as exc:                # _route_act raised (it should not): hold, ask again
+                    clock.pending = None
+                    self._note(ep, f"time guard: step {asked} raised {type(exc).__name__}: {exc}; holding")
+                    action = _hold(clock.grip)
+        except Exception as exc:  # the guard itself must never cost the call
+            print(f"[router] time guard error {type(exc).__name__}: {exc}", flush=True)
+            action = _hold(clock.grip)
+        clock.grip = _last_grip(action, clock.grip)
+        dt = time.monotonic() - t0
+        clock.spent += dt
+        clock.calls += 1
+        clock.max_call = max(clock.max_call, dt)
+        return action
+
+    def _note(self, ep: str, text: str, once: bool = True) -> None:
+        st = self.episodes.get(ep)
+        notes = st.errors if isinstance(st, FilteredEpisode) else getattr(st, "notes", None)
+        print(f"[router] {text}", flush=True)
+        if isinstance(notes, list) and (not once or text not in notes) and len(notes) < 400:
+            notes.append(text)
+
+    def _route_act(self, obs: dict[str, Any]) -> dict[str, Any]:
         ep_id, step = str(obs.get("episode_id")), int(obs.get("step", 0))
         st = self.episodes.get(ep_id)
         if st is None:
