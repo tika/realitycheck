@@ -127,31 +127,87 @@ class PerceptionResult:
         return ~occluders
 
 
-def detect_fixture_hsv(rgb: np.ndarray) -> np.ndarray:
-    """Fast cyan-HSV detector for the fixture block (bool HxW).
-
-    The fixture is saturated cyan (OpenCV H in [80, 108], S >= 75, V >= 60).
-    Keeps the largest connected component and closes small interior holes/text.
-    """
-    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
-    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    raw = ((h >= 80) & (h <= 108) & (s >= 75) & (v >= 60)).astype(np.uint8)
+def _clean_fixture_mask(raw: np.ndarray, min_area: int = 200) -> np.ndarray:
     k_open = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
     k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
     cleaned = cv2.morphologyEx(raw, cv2.MORPH_OPEN, k_open)
     cleaned = cv2.morphologyEx(cleaned, cv2.MORPH_CLOSE, k_close)
     num, labels, stats, _ = cv2.connectedComponentsWithStats(cleaned, connectivity=8)
     if num <= 1:
-        return np.zeros(rgb.shape[:2], dtype=bool)
+        return np.zeros(raw.shape[:2], dtype=bool)
     areas = stats[1:, cv2.CC_STAT_AREA]
     best = 1 + int(np.argmax(areas))
-    if stats[best, cv2.CC_STAT_AREA] < 200:
-        return np.zeros(rgb.shape[:2], dtype=bool)
+    if stats[best, cv2.CC_STAT_AREA] < min_area:
+        return np.zeros(raw.shape[:2], dtype=bool)
     mask = (labels == best).astype(np.uint8)
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     out = np.zeros_like(mask)
     cv2.drawContours(out, contours, -1, 1, -1)
     return out.astype(bool)
+
+
+def _gray_world_wb(rgb: np.ndarray) -> np.ndarray:
+    """Simple gray-world white-balance normalization for real-camera color-temp shifts."""
+    f = rgb.astype(np.float32)
+    means = f.mean(axis=(0, 1))
+    gray = float(means.mean())
+    if gray < 1.0:
+        return rgb
+    scale = gray / np.maximum(means, 1.0)
+    scale = np.clip(scale, 0.65, 1.55)
+    return np.clip(f * scale[None, None, :], 0, 255).astype(np.uint8)
+
+
+def detect_fixture_hsv(rgb: np.ndarray, adaptive: bool = True) -> np.ndarray:
+    """Fast cyan-HSV detector for the fixture block (bool HxW) with adaptive lighting fallback.
+
+    Primary pass uses tight cyan bounds (OpenCV H in [80, 108], S >= 75, V >= 60).
+    When `adaptive=True` and the primary mask is anomalous (< 500 px or > 55% of frame),
+    retries with gray-world white-balanced relaxed bounds (for exposure/WB shifts) or
+    tighter saturation bounds (if whole-frame tint triggered false positives).
+    """
+    h_img, w_img = rgb.shape[:2]
+    max_area = int(0.55 * h_img * w_img)
+
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    raw = ((h >= 80) & (h <= 108) & (s >= 75) & (v >= 60)).astype(np.uint8)
+    mask = _clean_fixture_mask(raw, min_area=200)
+    area = int(mask.sum())
+
+    if not adaptive or (500 <= area <= max_area):
+        return mask
+
+    if area > max_area:
+        # Whole-frame cyan tint / severe WB shift: tighten S and V on WB-normalized image
+        wb = _gray_world_wb(rgb)
+        hsv_wb = cv2.cvtColor(wb, cv2.COLOR_RGB2HSV)
+        raw_tight = (
+            (hsv_wb[..., 0] >= 82)
+            & (hsv_wb[..., 0] <= 106)
+            & (hsv_wb[..., 1] >= 105)
+            & (hsv_wb[..., 2] >= 65)
+        ).astype(np.uint8)
+        tight_mask = _clean_fixture_mask(raw_tight, min_area=200)
+        tight_area = int(tight_mask.sum())
+        if 500 <= tight_area <= max_area:
+            return tight_mask
+        return np.zeros((h_img, w_img), dtype=bool)
+
+    # area < 500: dark exposure, glare, or warm/cool WB shift -> try WB + relaxed HSV
+    wb = _gray_world_wb(rgb)
+    hsv_wb = cv2.cvtColor(wb, cv2.COLOR_RGB2HSV)
+    raw_rel = (
+        (hsv_wb[..., 0] >= 72)
+        & (hsv_wb[..., 0] <= 116)
+        & (hsv_wb[..., 1] >= 45)
+        & (hsv_wb[..., 2] >= 35)
+    ).astype(np.uint8)
+    rel_mask = _clean_fixture_mask(raw_rel, min_area=200)
+    rel_area = int(rel_mask.sum())
+    if 500 <= rel_area <= max_area:
+        return rel_mask
+    return mask
 
 
 class RGBPerception:
@@ -172,6 +228,9 @@ class RGBPerception:
         wpath = Path(weights) if weights is not None else DEFAULT_WEIGHTS
         if not wpath.exists():
             raise FileNotFoundError(f"RGBPerception weights not found: {wpath}")
+        if device == "auto":
+            import torch
+            device = "cuda" if torch.cuda.is_available() else "cpu"
         self.weights_path = wpath
         self.device = device
         self.imgsz = imgsz
@@ -238,18 +297,50 @@ class RGBPerception:
                     )
                 )
 
+        frame_area = h * w
+        max_hsv_area = int(0.55 * frame_area)
+
         if self.fixture_mode == "hsv":
-            hsv_mask = detect_fixture_hsv(rgb)
-            fixture_mask = hsv_mask if hsv_mask.any() else learned_fixture
+            hsv_mask = detect_fixture_hsv(rgb, adaptive=True)
+            hsv_area = int(hsv_mask.sum())
+            hsv_anomalous = (hsv_area < 500) or (hsv_area > max_hsv_area)
+            if hsv_anomalous:
+                fixture_mask = learned_fixture if learned_fixture.any() else hsv_mask
+            elif fixture_conf >= 0.45 and learned_fixture.any():
+                inter = int((hsv_mask & learned_fixture).sum())
+                union = int((hsv_mask | learned_fixture).sum())
+                iou_hl = (inter / union) if union > 0 else 0.0
+                if iou_hl < 0.40:
+                    # HSV likely corrupted by glare/lighting shift; trust learned YOLO fixture
+                    fixture_mask = learned_fixture
+                elif iou_hl < 0.75:
+                    # Blend learned fixture with nearby HSV pixels for crisp boundary + glare fill
+                    dil = cv2.dilate(learned_fixture.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool)
+                    fixture_mask = learned_fixture | (hsv_mask & dil)
+                else:
+                    fixture_mask = hsv_mask
+            else:
+                fixture_mask = hsv_mask
         elif self.fixture_mode == "hybrid":
-            hsv_mask = detect_fixture_hsv(rgb)
-            fixture_mask = learned_fixture if fixture_conf >= 0.35 else hsv_mask
-            if fixture_conf >= 0.35 and hsv_mask.any():
-                # Fill any cyan pixels missed at boundary while staying near learned mask
-                dil = cv2.dilate(learned_fixture.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool)
-                fixture_mask = learned_fixture | (hsv_mask & dil)
+            hsv_mask = detect_fixture_hsv(rgb, adaptive=True)
+            hsv_area = int(hsv_mask.sum())
+            hsv_ok = 500 <= hsv_area <= max_hsv_area
+            if fixture_conf >= 0.35 and learned_fixture.any():
+                if hsv_ok:
+                    inter = int((hsv_mask & learned_fixture).sum())
+                    union = int((hsv_mask | learned_fixture).sum())
+                    iou_hl = (inter / union) if union > 0 else 0.0
+                    if iou_hl >= 0.40:
+                        dil = cv2.dilate(learned_fixture.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool)
+                        fixture_mask = learned_fixture | (hsv_mask & dil)
+                    else:
+                        fixture_mask = learned_fixture
+                else:
+                    fixture_mask = learned_fixture
+            else:
+                fixture_mask = hsv_mask if hsv_ok else (learned_fixture if learned_fixture.any() else hsv_mask)
         else:
-            fixture_mask = learned_fixture if learned_fixture.any() else detect_fixture_hsv(rgb)
+            fixture_mask = learned_fixture if learned_fixture.any() else detect_fixture_hsv(rgb, adaptive=True)
 
         # Deduplicate overlapping part detections (same physical object predicted as two classes)
         parts.sort(key=lambda p: p.conf, reverse=True)

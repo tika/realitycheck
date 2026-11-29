@@ -27,7 +27,7 @@ NEAR_RE = re.compile(r"\b(?:nearer|nearest|closer|closest)\s+(?:to\s+)?the\s+(tr
 FAR_RE = re.compile(r"\b(?:farther|further|farthest|furthest)\s+(?:from\s+)?the\s+(tray|robot|base)\b")
 SMALL_RE = re.compile(r"\b(small|smaller|smallest|short|shorter|shortest|thin|thinner|thinnest|little)\b")
 LARGE_RE = re.compile(r"\b(large|larger|largest|big|bigger|biggest|long|longer|longest|thick|thicker|thickest)\b")
-STAND_RE = re.compile(r"\b(stand|standing|upright|on its head|head down|head-down)\b")
+STAND_RE = re.compile(r"\b(stand|standing|upright|vertical(?:ly)?|upside[\s-]down|inverted|on its head|head down|head-down)\b")
 STACK_RE = re.compile(r"\b(onto|over|around|through|on top of)\b")
 SIZE_BEFORE_RE = re.compile(r"\bm(\d{2})(?:x\d+)?\s+(?:\w+\s+)?$")
 SIZE_AFTER_RE = re.compile(r"^\w+\s+m(\d{2})(?:x\d+)?\b")
@@ -46,18 +46,24 @@ _SYNONYMS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\b(?:hex(?:agonal)?\s+(?:recess|socket|seat|slot)|recess)\b", re.I), "hex pocket"),
     (re.compile(r"\b(?:circular|round|vertical)\s+(?:hole|bore)\b", re.I), "bore"),
     (re.compile(r"\b(bore|hole|pocket)\s+for\s+(?:(?:an?|the)\s+)?(m\d{2})\b", re.I), r"\2 \1"),
-    (re.compile(r"\b(\d{2})\s*(?:mm|millimetres?|millimeters?)\b", re.I), r"m\1"),
+    (re.compile(r"\b(\d{2})[\s-]*(?:mm|millimetres?|millimeters?)\b", re.I), r"m\1"),
     (re.compile(r"\b(m\d{2})\s*[xX]\s*(\d+)\b", re.I), r"\1x\2"),
 )
 
+_ENCIRCLE_RE = re.compile(
+    r"\b(?:encircle|surround|ring)\s+(?:the\s+)?((?:standing\s+|upright\s+|m\d{2}\s+)*bolt)\s+with\s+(?:the\s+)?((?:m\d{2}\s+)*washer)\b",
+    re.I,
+)
+
 _NEG_CLAUSE_RE = re.compile(
-    r"(?:,?\s*\bwithout\s+(?:disturbing|touching|moving)\b[^.;?!]*"
+    r"(?:,?\s*\bwithout\s+(?:disturbing|touching|moving|knocking|tipping)\b[^.;?!]*"
     r"|,\s*\bleaving\b[^.;?!]*\b(?:untouched|alone|on\s+the\s+table)\b[^.;?!]*"
     r"|,\s*\bnot\s+the\b[^.;?!]*)",
     re.I,
 )
 _PROHIBITIVE_SENT_RE = re.compile(
     r"^(?:(?:please|kindly)\s+)?(?:do\s+not|don't|never|avoid|ignore)\b"
+    r"|^(?:(?:please|kindly)\s+)?leave\b[^.;?!]*\b(?:alone|untouched|on\s+the\s+table)\b"
     r"|\bis\s+a\s+decoy\b|\bmust\s+stay\s+untouched\b",
     re.I,
 )
@@ -87,6 +93,7 @@ def _normalise_text(text: str) -> str:
     out = " ".join(kept)
     for pat, repl in _SYNONYMS:
         out = pat.sub(repl, out)
+    out = _ENCIRCLE_RE.sub(r"place the \2 around the \1", out)
     # Handle reversed temporal clauses ("Before A, B" -> "B, then A"; "A after B" -> "B, then A")
     m = _BEFORE_FRONT_RE.match(out)
     if m and PART_RE.search(m.group(1).lower()) and PART_RE.search(m.group(2).lower()):
@@ -139,6 +146,9 @@ def parse_instruction(instruction: str) -> list[dict[str, Any]]:
             pm, sm = PART_RE.search(rest), SEAT_RE.search(rest)
             if pm and (sm is None or pm.start() < sm.start()):
                 on = pm.group(1).rstrip("s")
+            elif re.match(r"^\s*it\b", rest) and clauses:
+                # Pronoun back-reference ("Place the washer over the M30 hole, then insert the bolt through it.")
+                on = clauses[-1]["shape"]
 
         seat_kind = {
             "tray": "tray",
