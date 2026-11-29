@@ -148,6 +148,8 @@ CALL_TIMEOUT_S = float(os.environ.get("RC_ROUTER_CALL_TIMEOUT_S", "6.0"))    # 0
 # predicted joints. RC_CHUNK_HOLDS=0 turns the hold runs off.
 CHUNK_HOLDS = os.environ.get("RC_CHUNK_HOLDS", "1") == "1"
 HOLD_LEAD_SPEED = 0.30     # m/s: a hold run goes as a chunk only while the command's lead implies less than this
+HOLD_TOL = 1e-4            # rad: a queued step this close to the command is a hold (the filter rounds what it sends
+                           # to 6 decimals, so a delegate's own sum drifts from the command by ~1e-6 rad per step)
 DEFER_S = float(os.environ.get("RC_ROUTER_DEFER_S", "0.35"))   # a call already this slow does not also start rc_v1
 MAX_CHUNK = 16
 MAX_INSTRUCTION = 2000   # characters of the instruction the router and its policies are given
@@ -536,6 +538,7 @@ class FilteredEpisode:
         self.max_call_s = 0.0
         self.handed: str | None = None  # why the episode left the specialist
         self.hold_chunks = 0            # hold runs answered as one chunk
+        self.hold_stuck = False         # finished, and catching up to the delegate's command did not get there
         self.free_chunks = 0            # free-space chunks passed through
 
     @property
@@ -619,6 +622,14 @@ class SafetyFilter:
     def act(self, st: FilteredEpisode, obs: dict) -> dict:
         q = np.asarray(obs["proprio"]["joint_pos"], float)
         free = False               # this call's answer is a marked free-space chunk
+        if (CHUNK_HOLDS and not self.raw and st.phase == "hold" and st.hold_stuck and not st.queue
+                and self._lead_speed(q, st.q_cmd - q, st.mover) <= HOLD_LEAD_SPEED):
+            # Finished, and a full catch-up run could not bring the command to what the delegate believes it sent
+            # (the box or a J1/J3 margin keeps it short): the base answered single catch-up steps that move
+            # nothing for the rest of the episode. Hold 16 steps per call where the command is.
+            st.steps += MAX_CHUNK
+            st.hold_chunks += 1
+            return {"type": "action_chunk", "actions": [hold_action(st.grip) for _ in range(MAX_CHUNK)]}
         if (not st.queue and self.sync is None and st.calls and st.catchup < CATCHUP_MAX_STEPS
                 and float(np.max(np.abs(st.q_intent - st.q_cmd))) > CATCHUP_TOL):
             # A delegate that keeps its own command (it cannot be re-synced) is not asked again until the real
@@ -627,8 +638,11 @@ class SafetyFilter:
             st.queue.append((st.q_intent.copy(), st.grip))
             st.catchup += 1
             st.catchup_steps += 1
+            if st.phase == "hold" and st.catchup >= CATCHUP_MAX_STEPS:
+                st.hold_stuck = True
         elif not st.queue:
             st.catchup = 0
+            st.hold_stuck = False
             if self.sync is not None and st.calls:
                 # The delegate replans from the command as it really is (it re-issues what was held back).
                 self.sync(self.delegate, st.q_cmd.copy())
@@ -666,8 +680,10 @@ class SafetyFilter:
         """The front of the queue as one action_chunk when it may go open loop (see CHUNK_HOLDS), else None."""
         if not CHUNK_HOLDS or self.raw or not st.queue:
             return None
+        # a finished delegate: within CATCHUP_TOL is where the base stops catching up too
+        tol = CATCHUP_TOL if st.phase == "hold" else HOLD_TOL
         n = 0
-        while n < len(st.queue) and float(np.max(np.abs(st.queue[n][0] - st.q_cmd))) <= 1e-9:
+        while n < len(st.queue) and float(np.max(np.abs(st.queue[n][0] - st.q_cmd))) <= tol:
             n += 1
         if n and (n >= 2 or st.phase == "hold") and self._lead_speed(q, st.q_cmd - q, st.mover) <= HOLD_LEAD_SPEED:
             grips = [g for _, g in st.queue[:n]]
