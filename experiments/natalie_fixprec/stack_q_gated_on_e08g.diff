@@ -1,0 +1,24 @@
+--- a/policy/posefit/general_controller.py	2026-11-29 07:16:38
++++ b/policy/posefit/general_controller.py	2026-11-29 08:37:59
+@@ -1146,10 +1146,21 @@
+             wz = seat.top_z + 0.5 * part.thickness
+             min_place_z = seat.top_z + CLOSED_TIP_DEPTH + 0.0015
+ 
++            # RC_STACK_Q_TASKS (comma task ids, '*' = all; no task id = on). Engine truth on the stack cells: at the
++            # release the washer sits (-0.23, +0.94) mm (std 0.37 / 0.16) off the hole in the hand frame, the sum of
++            # the final move stopping (-1.10, +0.40) mm short and the washer riding (+1.07, +0.51) mm off its
++            # believed in-hand pose. Aim that consistent offset out.
++            _sq_tid = getattr(self, "task_id", None)
++            _sq_ids = [a.strip() for a in os.environ.get("RC_STACK_Q_TASKS", "1").split(",")]
++            stack_q = (_sq_tid is None or "*" in _sq_ids or str(_sq_tid) in _sq_ids) and os.environ.get("RC_STACK_Q", "1") != "0"
++
+             def washer_target(dz: float):
+                 def _f():
+                     off = env.part_pose(part_id)[0] - arm.pos
+                     tgt = np.r_[target_xy, wz + dz] - off
++                    if stack_q:
++                        R = arm.rot
++                        tgt[:2] -= (-0.00023 * R[:, 0] + 0.00094 * R[:, 1])[:2]
+                     tgt[2] = max(float(tgt[2]), min_place_z)
+                     return tgt
+                 return _f
