@@ -1,0 +1,42 @@
+--- a/policy/posefit/general_controller.py	2026-11-29 07:16:38
++++ b/policy/posefit/general_controller.py	2026-11-29 09:21:57
+@@ -851,9 +851,37 @@
+                 return np.r_[hole[0] + dxy[0], hole[1] + dxy[1], seat.top_z + dz] - off
+             return _f
+ 
++        # RC_STACK_GUARD_TASKS (comma task ids, '*' = all; no task id = on), bolt through a washer only: the washer
++        # is shoved 2-9 mm while the bolt is still held, 9-15 steps before its release, i.e. while the shank goes
++        # through the washer's 34 mm bore (engine truth, stack cells). RC_STACK_GUARD_MODE: 'a' = slow, tight
++        # descent from 15 mm over the washer until the tip is past it (default); 'b' = 0.6 mm alignment hold 8 mm
++        # over the washer, aimed at its believed centre when > 0.5 mm off the hole (measured worse); 'ab' = both.
++        # Only for bolts of >= RC_STACK_GUARD_MIN_DIAM_MM (28 mm: the M30, 2 mm play in the washer bore; the M24's
++        # 5 mm play needs no guard and lost Q with it).
++        _sg_tid = getattr(self, "task_id", None)
++        _sg_ids = [a.strip() for a in os.environ.get("RC_STACK_GUARD_TASKS", "1").split(",")]
++        guard = (bool(on_part) and (_sg_tid is None or "*" in _sg_ids or str(_sg_tid) in _sg_ids)
++                 and float(part.diameter) >= float(os.environ.get("RC_STACK_GUARD_MIN_DIAM_MM", "28")) * 0.001)
++        mode = os.environ.get("RC_STACK_GUARD_MODE", "a") if guard else ""
+         yield from self._go(tip_target(0.035), R1, 0.0, tol=0.005, timeout=90, stall_tol=0.012)
+-        yield from self._go(tip_target(0.010), R1, 0.0, tol=0.0012, timeout=70, speed=0.40, stall_tol=0.005)
+-        yield from self._go(tip_target(-tip_insert), R1, 0.0, tol=0.003, timeout=110, speed=0.34, stall_tol=0.022)
++        aim = (0.0, 0.0)
++        if mode:
++            w_top = float(env._parts[on_part].part.thickness) if on_part in env._parts else 0.005  # noqa: SLF001
++            if "b" in mode and on_part in env._parts:  # noqa: SLF001
++                wxy = np.array(env.part_pose(on_part)[0][:2], dtype=float)
++                if float(np.linalg.norm(wxy - hole)) > 0.0005:
++                    aim = (float(wxy[0] - hole[0]), float(wxy[1] - hole[1]))
++            if "a" in mode:
++                yield from self._go(tip_target(w_top + 0.015, aim), R1, 0.0, tol=0.0012, timeout=60, speed=0.40,
++                                    stall_tol=0.005)
++            if "b" in mode:
++                yield from self._go(tip_target(w_top + 0.008, aim), R1, 0.0, tol=0.0006, timeout=60, speed=0.40,
++                                    stall_tol=0.004)
++            if "a" in mode:
++                yield from self._go(tip_target(-0.004, aim), R1, 0.0, tol=0.0012, timeout=80, speed=0.30, stall_tol=0.006)
++        else:
++            yield from self._go(tip_target(0.010), R1, 0.0, tol=0.0012, timeout=70, speed=0.40, stall_tol=0.005)
++        yield from self._go(tip_target(-tip_insert, aim), R1, 0.0, tol=0.003, timeout=110, speed=0.34, stall_tol=0.022)
+         # If bolt tip caught on the bore rim (e.g. under pose noise), spiral-nudge to seat it
+         if env.bolt_points(part_id)["tip"][2] > seat.top_z - 0.015:
+             spiral = (
