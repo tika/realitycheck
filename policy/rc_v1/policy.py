@@ -449,7 +449,6 @@ class NataliePolicyV1(Policy):
                 if not np.allclose(np.asarray(st.fixture, float), np.asarray(pose, float)):
                     delta_mm = 1000 * np.linalg.norm(np.asarray(st.fixture[:2]) - pose[:2])
                     st.notes.append(f"fixture refined by {delta_mm:.2f} mm")
-            st.fixture = self._registered_fixture(st, views, nominal, st.fixture, float(obs["proprio"].get("gripper", 1.0)))
         cams = self.perc.calibrate_sides(kps, st.fixture, nominal)
         if (READER_RIGHT_REFINE and self.fixture_refiner is not None and st.right_camera is None
                 and st.fixture is not None and not getattr(st, "right_tried", False)):
@@ -564,6 +563,8 @@ class NataliePolicyV1(Policy):
                         if not np.allclose(np.asarray(st.fixture, float), np.asarray(pose, float)):
                             delta_mm = 1000 * np.linalg.norm(np.asarray(st.fixture[:2]) - pose[:2])
                             st.notes.append(f"fixture refined by {delta_mm:.2f} mm")
+                    # The next stage after the keypoints (and check_retry's fixture fallback, where present): the
+                    # geometric registration, when they gave no pose or one that fits the wrist silhouette worse.
                     st.fixture = self._registered_fixture(st, views, nominal, st.fixture, opening)
                 cams = self.perc.calibrate_sides(kps, st.fixture, nominal)
                 if (self.fixture_refiner is not None and st.right_camera is None and st.fixture is not None
