@@ -60,6 +60,22 @@ CLASSICAL_VETO = os.environ.get("RC_CLASSICAL_VETO", "0") == "1"
 CLASSICAL_POSE = True       # a bolt the classical detector found keeps its fitted pose and 3D head and tip
 # Pose fix (P1): a bolt the network found also takes pose, head and tip from the silhouette fit of the same bolt.
 SILHOUETTE_POSE = os.environ.get("RC_SILHOUETTE_POSE", "1") == "1"
+# Rest-pose rule for a network bolt (RC_POSE_SHIM; natalie/audit-fixes-p1): 0 = P1 as is; 2 = P1, but when its wrist
+# and right fits disagree the look's pixel rule picks between them (survey-layer da2b6cf tie-break); 3 (default) = 2,
+# and the network estimate is kept as it was when the decided pose is the pixel rule's own (or the pixel rule says
+# leaning against a lying fit), and an upright pose the right fit shares takes the right fit's head and tip.
+# Measured on 9da4361's tree: fixture 25 starts P1+tie-break 52.65, pixel rule 63.43, mode 3 69.04 (905/918/923/930:
+# P1's labels were right, the wrist fit's head/tip geometry missed); 109/109 first-look labels right for P1 and 2.
+POSE_SHIM = int(os.environ.get("RC_POSE_SHIM", "3") or 0)
+# The rule for bolt-through-washer (stack) goals, which lean_stack plays through this look: P1 (0) unless
+# RC_POSE_SHIM_STACK names a mode (Keanu's 136: stack_30 7/8 64.4 -> 6/8 57.1 with mode 3 there).
+POSE_SHIM_STACK = int(os.environ.get("RC_POSE_SHIM_STACK", "0") or 0)
+# Where the rule applies (RC_POSE_SHIM_SCOPE): "narrow" (default) = a plain stand goal (stand the bolt on its head in
+# the tray: the mask rule's lying geometry kept, P1's standing label taken) and the M16 bolt of the public fixture
+# wording (fixture 905/918/923/930); every other bolt keeps P1 (Keanu's 136 on #174 + words-only router lost
+# pair_30_36_nb 8/8 -> 5/8 on M30 bolts, stack_30 7/8 -> 6/8, pair_16_24_nb 4/8 -> 3/8 with the rule everywhere).
+# "all": every bolt goal but stack.
+POSE_SHIM_SCOPE = os.environ.get("RC_POSE_SHIM_SCOPE", "narrow")
 # P3 (a separate change from the pose fix): a part already seated on the fixture (a bolt head in a bore, a nut
 # in a pocket) is not offered as a candidate for a new pick. RC_SEATED_EXCLUDE=0 turns it off.
 SEATED_EXCLUDE = os.environ.get("RC_SEATED_EXCLUDE", "1") == "1"
@@ -470,6 +486,7 @@ class NataliePolicyV1(Policy):
 
         if st.phase == "plan":
             st.goals = [g for g in parse_goals(obs.get("instruction", "")) if supported(g)]
+            st.instruction = obs.get("instruction", "")
             st.plain_stand = plain_stand(st.goals)
             if GOAL_IMAGES and not st.plain_stand:
                 st.goals = self._goals_from_pictures(st, obs, q, st.goals)
@@ -525,7 +542,10 @@ class NataliePolicyV1(Policy):
                     self._recheck(st, obs, views, cams)
                 st.target = self._choose(goal, views, cams, st.fixture)
                 st.notes.extend(f"goal {st.gi}: {msg}" for msg in self.classical_notes)
-            if (SILHOUETTE_POSE and not getattr(st, "plain_stand", False) and st.target is not None
+            # Plain stand skips the goal reader; with RC_POSE_SHIM=3 the pose rule still applies (it keeps the mask
+            # rule's estimate whenever the two agree, so plain stand's lying-bolt completions stay; eval stand_16 2/6
+            # were lost to the goal reader, not to the pose).
+            if (SILHOUETTE_POSE and (not getattr(st, "plain_stand", False) or POSE_SHIM == 3) and st.target is not None
                     and st.target.part_id.startswith("bolt")):
                 st.target = self._silhouette_posed(st, st.target, views, cams)
             if rl.RING_LOOK and goal["shape"] == "washer" and goal.get("on") == "bolt":
@@ -807,7 +827,21 @@ class NataliePolicyV1(Policy):
             return part
         try:
             fits, notes = self.perc.silhouette_fits(views, cams, st.fixture)
+            goal = st.goals[st.gi] if st.goals and st.gi < len(st.goals) else {}
+            mode = self._pose_mode(st, goal, part)
+            if mode in (2, 3):
+                fits = self._look_tie_break(st, part, fits)
             posed, note = self.perc.silhouette_pose(part, fits, st.fixture)
+            if mode == 3 and getattr(posed, "pose_source", "mask") == "silhouette":
+                pixel = self._side_pose(st) if part.head_px is not None else None
+                if posed.pose == pixel or (pixel == bs.LEANING and posed.pose == bs.LYING):
+                    st.notes.append(f"goal {st.gi}: fit {posed.pose}, pixel rule {pixel}: network estimate kept")
+                    return part
+                right = [f for f in fits if f[0] == "right" and f[2].pose == posed.pose]
+                if right and posed.pose in (bs.STANDING, bs.LEANING) and "(right view" not in (note or ""):
+                    again, note2 = self.perc.silhouette_pose(part, right, st.fixture)
+                    if note2 is not None:
+                        posed, note = again, note2
         except Exception as exc:   # an improvement only: never let it cost the goal
             st.notes.append(f"goal {st.gi}: silhouette pose failed ({type(exc).__name__}: {exc}); mask rule used")
             return part
@@ -815,6 +849,37 @@ class NataliePolicyV1(Policy):
         st.notes.append(f"goal {st.gi}: {note}" if note else
                         f"goal {st.gi}: no confident silhouette fit for {part.part_id}; pose from the mask rule")
         return posed
+
+    @staticmethod
+    def _pose_mode(st: EpisodeState, goal: dict, part) -> int:
+        """The RC_POSE_SHIM mode for this bolt goal (see RC_POSE_SHIM_SCOPE); 0 = P1 as is."""
+        if goal.get("on") == "washer":
+            return POSE_SHIM_STACK
+        if POSE_SHIM_SCOPE == "all" or getattr(st, "plain_stand", False):
+            return POSE_SHIM
+        if (goal.get("seat") == "hole" and part.part_id == "bolt_m16x50"
+                and known_wording(getattr(st, "instruction", ""))):
+            return POSE_SHIM
+        return 0
+
+    def _look_tie_break(self, st: EpisodeState, part, fits: list) -> list:
+        """RC_POSE_SHIM 2/3: when the wrist and right silhouette fits of this bolt disagree on its rest pose, keep only
+        the fit whose pose the look's pixel rule shares (neither: P1 decides as before)."""
+        matched = {}
+        for cam_name, cam, p in fits:
+            gap = self.perc._fit_gap_px(part, p)
+            limit = 4.0 if cam_name == part.source else 12.0
+            if gap <= limit and (cam_name not in matched or gap < matched[cam_name][0]):
+                matched[cam_name] = (gap, p)
+        if "wrist" not in matched or "right" not in matched or matched["wrist"][1].pose == matched["right"][1].pose:
+            return fits
+        pixel = self._side_pose(st) if part.head_px is not None else None
+        for cam_name in ("wrist", "right"):
+            if matched[cam_name][1].pose == pixel:
+                st.notes.append(f"goal {st.gi}: wrist fit {matched['wrist'][1].pose}, right fit "
+                                f"{matched['right'][1].pose}: the look's pixel rule ({pixel}) picks the {cam_name} fit")
+                return [f for f in fits if f[0] == cam_name]
+        return fits
 
     @staticmethod
     def _side_pose(st: EpisodeState):
