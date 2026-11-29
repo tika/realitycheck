@@ -103,6 +103,10 @@ _STAND_GOAL_RE = re.compile(
     r"\bhead\s+(?:at|on|resting on|against)\s+the\s+(?:bottom|floor)\b|\bon end\b|\bstanding\b")
 
 
+_STATE_SENTENCE_RE = re.compile(
+    r"(?:^|(?<=[.;!?]))\s*(?:the|a|one)\s+(?:(?:m\d{2}(?:x\d+)?|\w+)\s+){0,2}(?:bolts?|nuts?|washers?)\s+"
+    r"(?:is|are)\s+(?:currently\s+|already\s+|now\s+)?(?:standing|lying|leaning|upright|vertical|resting|sitting)\b"
+    r"(?![^.;!?]*\btray\b)[^.;!?]*[.;!?]")
 _STAND_GOAL_EXTRA_RE = re.compile(
     r"\bthread(?:s|ed)?(?:\s+end)?\s+(?:is\s+|are\s+)?(?:pointing\s+|facing\s+|sticking\s+)?(?:straight\s+)?up(?:wards?)?\b"
     r"|\b(?:tip|point|end|shaft|stem|shank)\s+(?:is\s+)?(?:pointing\s+|facing\s+|sticking\s+)?(?:straight\s+)?up(?:wards?)?\b"
@@ -217,7 +221,7 @@ def canonical(text: str) -> tuple[str, str] | None:
     if bolt and tray and not (washer or hole or nut or pocket):
         if len(re.findall(r"\bbolts?\b", t)) != 1:
             return None
-        state_cut = _STAND_STATE_RE.sub(" ", t)
+        state_cut = _STAND_STATE_RE.sub(" ", _STATE_SENTENCE_RE.sub(" ", t) if REWRITES else t)
         goal = _STAND_GOAL_RE.search(state_cut) or (POSE_EVIDENCE and _STAND_GOAL_EXTRA_RE.search(state_cut))
         sizes = _sizes(t, r"(?:hex\s+)?bolts?\b") or [int(m.group(1)) for m in re.finditer(r"\bbolt\s+m(\d{2})", t)]
         rel = _relative(t, r"bolts?\b")
