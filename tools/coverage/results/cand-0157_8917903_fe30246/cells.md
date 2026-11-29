@@ -1,8 +1,11 @@
-# Coverage matrix: per cell x profile (natalie/cand-0157: stand + leaning cells @ 8917903 (GPU); other cells @ fe30246 (CPU; 156/203 at 01:57))
+# Coverage matrix: per cell x profile (natalie/cand-0157: stand + leaning cells @ 8917903 (GPU); other cells @ fe30246 (CPU, complete))
 
 | cell | goal | start pose | size | wording | variant | prof | ok/n | mean score | steps | stops | Fmax N | route | failure categories |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | bolts2_16_24_leaning_lying | bolts2 | bolt16:leaning+bolt24:lying | M16 + M24 bolts | size | two bolts, no decoy | eval | 2/2 | 74.2 | 926/885 | 0 | 64 | other -> rc_v1 | - |
+| bolts2_16_30_lying_lying | bolts2 | bolt16:lying+bolt30:lying | M16 + M30 bolts | size | two bolts, no decoy | eval | 1/2 | 40.5 | 1007/1039 | 0 | 30 | other -> rc_v1 | s39: error (policy raised and held: step 1027: ValueError: no safe approach path [at insert_) |
+| bolts2_16_30_lying_lying | bolts2 | bolt16:lying+bolt30:lying | M16 + M30 bolts | size | two bolts, no decoy | public | 1/1 | 73.4 | 1008 | 0 | 28 | other -> rc_v1 | - |
+| bolts2_24_30_standing_lying | bolts2 | bolt24:standing+bolt30:lying | M24 + M30 bolts | size | two bolts, no decoy | eval | 1/2 | 39.3 | 1157/701 | 0 | 63 | other -> rc_v1 | s57: pose misread (g0: policy saw lying, engine start pose standing [1/2 met]) |
 | bore_16_leaning_size | bore | bolt:leaning | M16 | size | decoy bolt | eval | 2/2 | 80.1 | 351/337 | 0 | 25 | bore -> rc_v1 | - |
 | bore_16_lying_pos | bore | bolt:lying | M16 vs M24 | pos | 'nearer the tray/robot' | eval | 2/2 | 83.8 | 338/349 | 0 | 31 | bore -> rc_v1 | - |
 | bore_16_lying_rule_smaller | bore | bolt:lying | M16 vs M24 | rule | 'smaller' | eval | 2/2 | 83.7 | 338/364 | 0 | 31 | bore -> rc_v1 | - |
@@ -26,12 +29,22 @@
 | p2_leaning_lying_rule | fixture | bolt:leaning+nut:lying | M16 bolt + M30 nut (decoy M24) | rule | P2 public shape | public | 1/1 | 75.8 | 680 | 0 | 111 | fixture -> rc_v1 | - |
 | p2_leaning_on_edge_rule | fixture | bolt:leaning+nut:on_edge | M16 bolt + M30 nut (decoy M24) | rule | P2 public shape | eval | 1/2 | 37.9 | 812/860 | 0 | 120 | fixture -> rc_v1 | s68: wrong part (g0: bolt in wrong seat hex_m36 [0/2 met] (+ router family fixture, true other: s) |
 | p2_leaning_on_edge_rule | fixture | bolt:leaning+nut:on_edge | M16 bolt + M30 nut (decoy M24) | rule | P2 public shape | public | 0/1 | 8.7 | 865 | 0 | 62 | fixture -> rc_v1 | s70: insertion missed / not seated (g0: d 66.1 mm, pose_ok False, released True, at_rest True [1/2 met] (+ router fa) |
+| p2_lying_lying_pos | fixture | bolt:lying+nut:lying | M16 bolt + M30 nut (decoy M24) | pos | P2 public shape | eval | 1/2 | 42.9 | 757/927 | 0 | 31 | fixture -> rc_v1 | s63: grasp missed (g1: part barely moved (doneness 0.149, d 149.2 mm, Fmax 31.4 N): planned, picked) |
+| p2_lying_lying_pos | fixture | bolt:lying+nut:lying | M16 bolt + M30 nut (decoy M24) | pos | P2 public shape | public | 1/1 | 75.8 | 881 | 0 | 30 | fixture -> rc_v1 | - |
 | p2_lying_lying_rule | fixture | bolt:lying+nut:lying | M16 bolt + M30 nut (decoy M24) | rule | P2 public shape | eval | 1/2 | 38.6 | 525/879 | 0 | 29 | fixture -> rc_v1 | s0: grasp missed (g0: part barely moved (doneness 0.0, d 338.6 mm, Fmax 27.0 N): planned, picked n) |
 | p2_lying_lying_rule | fixture | bolt:lying+nut:lying | M16 bolt + M30 nut (decoy M24) | rule | P2 public shape | public | 1/1 | 76.0 | 758 | 0 | 30 | fixture -> rc_v1 | - |
+| p2_lying_lying_shorter | fixture | bolt:lying+nut:lying | M16 bolt + M30 nut (decoy M24) | rule | P2 public shape | eval | 1/2 | 38.6 | 520/879 | 0 | 29 | fixture -> rc_v1 | s0: grasp missed (g0: part barely moved (doneness 0.0, d 338.6 mm, Fmax 26.9 N): planned, picked n) |
+| p2_lying_lying_shorter | fixture | bolt:lying+nut:lying | M16 bolt + M30 nut (decoy M24) | rule | P2 public shape | public | 1/1 | 76.0 | 758 | 0 | 30 | fixture -> rc_v1 | - |
 | p2_lying_on_edge_rule | fixture | bolt:lying+nut:on_edge | M16 bolt + M30 nut (decoy M24) | rule | P2 public shape | eval | 1/2 | 41.0 | 941/964 | 0 | 34 | fixture -> rc_v1 | s44: plan declined (goal 1: nut on edge, set-down declined (no safe on-edge nut tipping path) [1/2 m) |
 | p2_lying_on_edge_rule | fixture | bolt:lying+nut:on_edge | M16 bolt + M30 nut (decoy M24) | rule | P2 public shape | public | 1/1 | 74.9 | 790 | 0 | 32 | fixture -> rc_v1 | - |
+| p2like_24_24_larger_standing | fixture | bolt:standing+nut:on_edge | M24 bolt + M24 nut (decoy M16) | rule | P2 shape, 'larger', standing bolt | eval | 0/2 | 3.8 | 490/885 | 0 | 62 | fixture -> rc_v1 | s28: grasp missed (g0: part barely moved (doneness 0.0, d 298.0 mm, Fmax 13.6 N): planned, picked n); s29: part not found (goal 1: look failed (fixture=True, target=False), skipping [1/2 met] (+ router f) |
+| p2like_30_36_larger | fixture | bolt:lying+nut:lying | M30 bolt + M36 nut (decoy M16) | rule | P2 shape, 'larger', M36 nut | eval | 2/2 | 76.4 | 879/844 | 0 | 15 | fixture -> rc_v1 | - |
+| mixed_bore24_washer16 | mixed | bolt:lying+washer:lying | M24 bolt + washer over M16 hole | size | bore + washer over another hole | eval | 0/2 | 9.6 | 908/949 | 0 | 61 | stack -> lean_stack | s28: route wrong (routed stack -> lean_stack, true family other -> rc_v1); s29: route wrong (routed stack -> lean_stack, true family other -> rc_v1) |
 | mixed_bore30_nut24tray | mixed | bolt:standing+nut:on_edge | M30 bolt hole + M24 nut tray | size | bore + nut to tray | eval | 1/2 | 40.2 | 772/1177 | 0 | 59 | other -> rc_v1 | s0: grasp missed (g0: part barely moved (doneness 0.0, d 331.9 mm, Fmax 56.9 N): planned, picked n) |
 | mixed_pocket36_washer_tray | mixed | nut:lying+washer:lying | M36 nut pocket + washer tray | size | pocket + washer to tray | eval | 0/2 | 8.2 | 1125/719 | 0 | 118 | m36 -> rc_v1 | s44: parse wrong (parsed 3 goals [('nut', 'pocket'), ('nut', 'tray'), ('nut', 'tray')], true [('nu); s45: unknown (g0: d 93.4 mm, pose_ok False, released True, at_rest True; phase hold; last note) |
+| mixed_stand24_pocket30 | mixed | bolt:lying+nut:lying | M24 bolt stand + M30 nut pocket | size | stand + pocket | eval | 1/2 | 43.0 | 672/733 | 0 | 60 | other -> rc_v1 | s57: parse wrong (goal images overrode a stand goal, pose 'standing' dropped (plain tray goals): w) |
+| nuts2_24_36_lying_lying | nuts2 | nut24:lying+nut36:lying | M24 + M36 nuts | size | two nuts, no decoy | eval | 2/2 | 81.5 | 485/476 | 0 | 17 | m36 -> rc_v1 | - |
+| nuts2_30_36_on_edge_lying | nuts2 | nut30:on_edge+nut36:lying | M30 + M36 nuts | size | two nuts, no decoy | eval | 0/2 | 7.5 | 739/448 | 0 | 42 | m36 -> rc_v1 | s8: nut tipping failed (g0: nut started on_edge [1/2 met]); s9: grasp missed (g0: part barely moved (doneness 0.0, d 411.2 mm, Fmax 16.3 N): planned, picked n) |
 | pair_16_24_leaning_lying | pair | bolt:leaning+nut:lying | M16 bolt + M24 nut (decoy M24) | size | decoy bolt | eval | 1/2 | 42.2 | 653/902 | 0 | 77 | pair -> rc_v1 | s48: part not found (goal 1: look failed (fixture=True, target=False), skipping [1/2 met]) |
 | pair_16_24_leaning_lying | pair | bolt:leaning+nut:lying | M16 bolt + M24 nut (decoy M24) | size | decoy bolt | public | 1/1 | 82.3 | 691 | 0 | 23 | pair -> rc_v1 | - |
 | pair_16_24_lying_lying | pair | bolt:lying+nut:lying | M16 bolt + M24 nut (decoy M24) | size | decoy bolt | eval | 2/2 | 76.2 | 934/645 | 0 | 30 | pair -> rc_v1 | - |
@@ -39,16 +52,20 @@
 | pair_16_30_lying_lying | pair | bolt:lying+nut:lying | M16 bolt + M30 nut (decoy M24) | size | decoy bolt | public | 1/1 | 79.5 | 774 | 0 | 28 | pair -> rc_v1 | - |
 | pair_16_36_lying_lying | pair | bolt:lying+nut:lying | M16 bolt + M36 nut (decoy M24) | size | decoy bolt | eval | 1/2 | 41.9 | 618/870 | 0 | 253! | m36 -> rc_v1 | s75: grasp missed (goal 1: grasp missed (opening 1.00) [1/2 met]) |
 | pair_16_36_lying_lying_nb | pair | bolt:lying+nut:lying | M16 bolt + M36 nut (decoy M24) | size | decoy bolt, ordered | eval | 2/2 | 75.8 | 635/661 | 0 | 36 | m36 -> rc_v1 | - |
+| pair_16_36_lying_on_edge | pair | bolt:lying+nut:on_edge | M16 bolt + M36 nut (decoy M24) | size | decoy bolt | eval | 1/2 | 41.1 | 660/1019 | 0 | 33 | m36 -> rc_v1 | s18: part not found (goal 1: look failed (fixture=True, target=False), skipping [1/2 met]) |
 | pair_24_24_lying_lying | pair | bolt:lying+nut:lying | M24 bolt + M24 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 78.8 | 730/737 | 0 | 65 | pair -> rc_v1 | - |
+| pair_24_24_lying_on_edge | pair | bolt:lying+nut:on_edge | M24 bolt + M24 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 73.8 | 929/980 | 0 | 64 | pair -> rc_v1 | - |
 | pair_24_30_leaning_on_edge | pair | bolt:leaning+nut:on_edge | M24 bolt + M30 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 76.5 | 910/878 | 0 | 19 | pair -> rc_v1 | - |
 | pair_24_30_leaning_on_edge | pair | bolt:leaning+nut:on_edge | M24 bolt + M30 nut (decoy M16) | size | decoy bolt | public | 0/1 | 7.5 | 664 | 0 | 13 | pair -> rc_v1 | s78: plan declined (silent: g1: never attempted (no plan / skip note for policy goal 1), policy held) |
 | pair_24_30_lying_lying | pair | bolt:lying+nut:lying | M24 bolt + M30 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 74.9 | 761/702 | 0 | 65 | pair -> rc_v1 | - |
 | pair_24_30_lying_lying_ord | pair | bolt:lying+nut:lying | M24 bolt + M30 nut (decoy M16) | size | decoy bolt, ordered | eval | 2/2 | 76.8 | 741/782 | 0 | 63 | pair -> rc_v1 | - |
+| pair_24_30_standing_lying | pair | bolt:standing+nut:lying | M24 bolt + M30 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 76.3 | 1009/1052 | 0 | 62 | pair -> rc_v1 | - |
 | pair_24_36_lying_lying | pair | bolt:lying+nut:lying | M24 bolt + M36 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 78.9 | 762/731 | 0 | 64 | m36 -> rc_v1 | - |
 | pair_24_36_lying_lying | pair | bolt:lying+nut:lying | M24 bolt + M36 nut (decoy M16) | size | decoy bolt | public | 1/1 | 76.0 | 692 | 0 | 62 | m36 -> rc_v1 | - |
 | pair_30_24_lying_lying | pair | bolt:lying+nut:lying | M30 bolt + M24 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 73.1 | 803/865 | 0 | 16 | pair -> rc_v1 | - |
 | pair_30_24_lying_lying | pair | bolt:lying+nut:lying | M30 bolt + M24 nut (decoy M16) | size | decoy bolt | public | 1/1 | 71.7 | 709 | 0 | 26 | pair -> rc_v1 | - |
 | pair_30_30_lying_lying | pair | bolt:lying+nut:lying | M30 bolt + M30 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 73.4 | 761/972 | 0 | 14 | pair -> rc_v1 | - |
+| pair_30_30_standing_on_edge | pair | bolt:standing+nut:on_edge | M30 bolt + M30 nut (decoy M16) | size | decoy bolt | eval | 0/2 | 7.5 | 917/1193 | 0 | 16 | pair -> rc_v1 | s70: grasp missed (g1: part barely moved (doneness 0.0, d 368.0 mm, Fmax 16.4 N): planned, picked n); s71: nut tipping failed (g1: nut started on_edge [1/2 met]) |
 | pair_30_36_leaning_lying | pair | bolt:leaning+nut:lying | M30 bolt + M36 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 75.1 | 681/677 | 0 | 83 | m36 -> rc_v1 | - |
 | pair_30_36_lying_lying | pair | bolt:lying+nut:lying | M30 bolt + M36 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 77.5 | 680/855 | 0 | 14 | m36 -> rc_v1 | - |
 | pocket_24_lying_rule_smaller | pocket | nut:lying | M24 vs M36 nut | rule | 'smaller' | eval | 2/2 | 93.8 | 194/230 | 0 | 16 | pocket -> rc_v1 | - |
@@ -58,6 +75,7 @@
 | pocket_30_lying_pos | pocket | nut:lying | M30 vs M24 nut | pos | 'nearer the tray/robot' | eval | 2/2 | 85.0 | 198/186 | 0 | 12 | pocket -> rc_v1 | - |
 | pocket_30_lying_size | pocket | nut:lying | M30 nut | size | decoy nut | eval | 2/2 | 90.6 | 191/225 | 0 | 12 | pocket -> rc_v1 | - |
 | pocket_30_lying_size | pocket | nut:lying | M30 nut | size | decoy nut | public | 1/1 | 91.4 | 192 | 0 | 12 | pocket -> rc_v1 | - |
+| pocket_30_on_edge_bare | pocket | nut:on_edge | M30 nut | bare | no decoy | eval | 2/2 | 89.4 | 388/387 | 0 | 12 | pocket -> rc_v1 | - |
 | pocket_30_on_edge_size | pocket | nut:on_edge | M30 nut | size | decoy nut | eval | 1/2 | 45.4 | 466/399 | 0 | 41 | pocket -> rc_v1 | s44: nut tipping failed (nut started on_edge (+ router family pocket, true other: same owner rc_v1)) |
 | pocket_36_lying_rule_larger | pocket | nut:lying | M36 vs M30 nut | rule | 'larger' | eval | 2/2 | 91.0 | 200/226 | 0 | 12 | pocket -> rc_v1 | - |
 | pocket_36_lying_size | pocket | nut:lying | M36 nut | size | decoy nut | eval | 2/2 | 92.8 | 191/229 | 0 | 15 | m36 -> rc_v1 | - |
@@ -82,7 +100,11 @@
 | stack_24_standing_size | stack | bolt:standing+washer:lying | M24 vs M16 | size | decoy bolt | public | 1/1 | 74.0 | 1003 | 0 | 89 | stack -> lean_stack | - |
 | stack_30_leaning_size | stack | bolt:leaning+washer:lying | M30 vs M16 | size | decoy bolt | eval | 1/2 | 39.9 | 804/760 | 0 | 65 | stack -> lean_stack | s42: stack/ring specialist failed (lean_stack: g0: d 400.0 mm, pose_ok False, released True, at_rest True [0/2 met]) |
 | stack_30_leaning_size | stack | bolt:leaning+washer:lying | M30 vs M16 | size | decoy bolt | public | 1/1 | 74.4 | 796 | 0 | 64 | stack -> lean_stack | - |
+| stack_30_lying_rule_larger | stack | bolt:lying+washer:lying | M30 vs M24 | rule | 'larger', decoy M24 | eval | 0/2 | 5.3 | 689/829 | 0 | 52 | stack -> lean_stack | s26: stack/ring specialist failed (lean_stack: g1: d 346.5 mm, pose_ok False, released True, at_rest True [1/2 met]); s27: stack/ring specialist failed (lean_stack: g0: d 211.8 mm, pose_ok False, released True, at_rest True [0/2 met]) |
+| stack_30_lying_size | stack | bolt:lying+washer:lying | M30 vs M16 | size | decoy bolt | eval | 1/2 | 42.3 | 728/512 | 0 | 53 | stack -> lean_stack | s51: stack/ring specialist failed (lean_stack: g1: d 572.9 mm, pose_ok False, released True, at_rest True [1/2 met]) |
+| stack_30_lying_size | stack | bolt:lying+washer:lying | M30 vs M16 | size | decoy bolt | public | 1/1 | 75.8 | 737 | 0 | 53 | stack -> lean_stack | - |
 | stack_30_standing_bare | stack | bolt:standing+washer:lying | M30 | bare | no decoy | eval | 1/2 | 41.5 | 719/1012 | 0 | 84 | stack -> lean_stack | s4: stack/ring specialist failed (lean_stack: g1: d 412.6 mm, pose_ok False, released False, at_rest True [1/2 met) |
+| stack_30_standing_size | stack | bolt:standing+washer:lying | M30 vs M16 | size | decoy bolt | eval | 1/2 | 36.8 | 1021/742 | 0 | 48 | stack -> lean_stack | s1: stack/ring specialist failed (lean_stack: g0: d 5.6 mm, pose_ok False, released True, at_rest True [0/2 met]) |
 | stand_16_leaning_rule_smaller | stand | bolt:leaning | M16 vs M30 | rule | 'smaller' | eval | 0/3 | 0.0 | 60/60/60 | 0 | 0 | stand -> rc_v1 | s40: plan declined (goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can); s41: plan declined (goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can); s42: plan declined (goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can) |
 | stand_16_leaning_size | stand | bolt:leaning | M16 | size | decoy bolt | eval | 0/2 | 0.0 | 60/167 | 0 | 0 | stand -> rc_v1 | s24: plan declined (goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can); s25: part not found (goal 0: wrist search found nothing, skipping) |
 | stand_16_leaning_size | stand | bolt:leaning | M16 | size | decoy bolt | public | 0/1 | 0.0 | 60 | 0 | 0 | stand -> rc_v1 | s26: plan declined (goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can) |
@@ -146,6 +168,10 @@
 | tray_n36_lying_size | tray | nut:lying | M36 nut | size | decoy nut | eval | 2/2 | 96.5 | 261/281 | 0 | 139 | tray -> rc_v1 | - |
 | tray_n36_on_edge_size | tray | nut:on_edge | M36 nut | size | decoy nut | eval | 2/2 | 98.5 | 216/256 | 0 | 97 | tray -> rc_v1 | - |
 | tray_w33_lying_rule | tray | washer:lying | M33 vs M20 washer | rule | decoy M20 washer | eval | 2/2 | 94.8 | 293/316 | 0 | 208! | tray -> rc_v1 | - |
+| tray2_b24_n30 | tray2 | bolt:lying+nut:lying | M24 bolt + M30 nut | size | decoy bolt | eval | 2/2 | 83.5 | 667/665 | 0 | 217! | other -> rc_v1, tray -> rc_v1 | - |
+| tray2_b24_n30 | tray2 | bolt:lying+nut:lying | M24 bolt + M30 nut | size | decoy bolt | public | 1/1 | 83.0 | 687 | 0 | 78 | tray -> rc_v1 | - |
+| tray2_b30_w33_standing | tray2 | bolt:standing+washer:lying | M30 bolt + M33 washer | bare | no decoy | eval | 2/2 | 80.7 | 753/869 | 0 | 219! | other -> rc_v1, tray -> rc_v1 | - |
+| tray2_n24_n36 | tray2 | nut_a:on_edge+nut_b:lying | M24 + M36 nut | size | two nuts | eval | 2/2 | 82.6 | 705/713 | 0 | 238! | tray -> rc_v1 | - |
 | washer_hole_16 | washer_hole | washer:lying | M33 over M16 hole | size | no decoy | eval | 1/2 | 37.6 | 357/190 | 0 | 42 | other -> rc_v1 | s38: insertion missed / not seated (d 7.0 mm, pose_ok False, released True, at_rest True) |
 | washer_hole_24 | washer_hole | washer:lying | M33 over M24 hole | size | no decoy | eval | 1/2 | 46.3 | 186/340 | 0 | 42 | other -> rc_v1 | s73: insertion missed / not seated (d 6.1 mm, pose_ok False, released True, at_rest True) |
 | washer_hole_24 | washer_hole | washer:lying | M33 over M24 hole | size | no decoy | public | 1/1 | 92.7 | 185 | 0 | 42 | other -> rc_v1 | - |
