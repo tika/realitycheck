@@ -1,0 +1,46 @@
+--- a/policy/posefit/general_controller.py
++++ b/policy/posefit/general_controller.py
+@@ -573,6 +573,10 @@
+             self._goal_idx = idx
+             part_id, seat_id = g.part_id, g.target_seat
+             part = self.env._parts[part_id].part  # noqa: SLF001
++            if idx > 0 and getattr(self, "_last_goal_hole", False) and self._post_insert_transit_on():
++                yield from self._post_insert_transit(part_id)
++            self._last_goal_hole = bool(seat_id) and part.shape == "bolt" and seat_id in self.env.seats \
++                and self.env.seats[seat_id].kind == "hole_vertical"
+             if not seat_id and g.on:
+                 # Hidden Pattern 2: washer onto a standing bolt
+                 base_id = g.on if g.on in self.env._parts else next(  # noqa: SLF001
+@@ -1196,6 +1200,32 @@
+             return True
+         toks = {t.strip() for t in os.environ.get("RC_RING2_TRANSIT_TASKS", "4").split(",") if t.strip()}
+         return "*" in toks or str(tid) in toks
++
++    def _post_insert_transit_on(self) -> bool:
++        """RC_POST_INSERT_TRANSIT_TASKS (default '4'; '*' = all; task_id None = on)."""
++        tid = getattr(self, "task_id", None)
++        if tid is None:
++            return True
++        toks = {t.strip() for t in os.environ.get("RC_POST_INSERT_TRANSIT_TASKS", "4").split(",") if t.strip()}
++        return "*" in toks or str(tid) in toks
++
++    def _post_insert_transit(self, part_id: str):
++        """After a bolt insert the hand is sideways beside the fixture block; the next goal's first move used to
++        turn it down while travelling, and the sagging open fingertips touched the block top (>150 N stops).
++        Rise straight up, travel level to above the next part, and turn down there instead."""
++        env, arm = self.env, self.arm
++        self.stage = f"{part_id}_transit"
++        xy = np.asarray(env.part_pose(part_id)[0][:2], dtype=float)
++        tall = 0.0
++        for k, tp in env._parts.items():  # noqa: SLF001
++            if tp.part.shape == "bolt":
++                bp = env.bolt_points(k)
++                tall = max(tall, float(bp["head"][2]), float(bp["tip"][2]))
++        tz = max(0.30, float(arm.pos[2]), tall + OPEN_TIP_DEPTH + 0.05)
++        Rc = arm.rot
++        yield from self._go(np.r_[arm.pos[:2], tz], Rc, 1.0, tol=0.015, timeout=60)
++        yield from self._go(np.r_[xy, tz], Rc, 1.0, tol=0.02, timeout=90)
++        yield from arm.turn(np.r_[xy, tz], down_frame(arm.close_dir()), 1.0, n=16)
+ 
+     def _ring2_close_dir(self, xy: np.ndarray, washer_id: str) -> np.ndarray:
+         """Washer closing axis that keeps both open fingers clear of the fixture AND of every other part
