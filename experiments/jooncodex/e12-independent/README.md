@@ -3,6 +3,7 @@
 Each study includes the starting conditions, both episode logs, a full join by task, seed and reset profile, and a per-family summary. The comparison script raises an error if a requested start is missing, repeated or failed at the infrastructure level. A robot failure with an engine score remains in the results.
 
 - [e12 vs e11c on 32 starts](e12-32/README.md)
+- [Grip offset across fixture, stack, ring and compound starts](grip/README.md)
 - [M24 alignment on 16 fresh starts](m24/README.md)
 - [Recovery on all 96 starts](recovery-96/README.md)
 - [Task-3 ring speed on 16 fresh starts](ring-speed/README.md)

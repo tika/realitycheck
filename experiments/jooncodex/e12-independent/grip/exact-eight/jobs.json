@@ -1,0 +1,50 @@
+[
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "family": "fixture",
+  "seed": 1050,
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "family": "fixture",
+  "seed": 1051,
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "family": "fixture",
+  "seed": 1052,
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "family": "fixture",
+  "seed": 1053,
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "stack_30",
+  "family": "stack_30",
+  "seed": 51,
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "stack_30",
+  "family": "stack_30",
+  "seed": 52,
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "stack_30",
+  "family": "stack_30",
+  "seed": 53,
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "stack_30",
+  "family": "stack_30",
+  "seed": 54,
+  "profile": "practice_pr20"
+ }
+]

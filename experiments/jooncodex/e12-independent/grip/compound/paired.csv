@@ -1,0 +1,13 @@
+task,seed,profile,family,base_score,base_success,base_steps,base_quality,base_max_act_s,base_backend,base_stop,base_stop_limit,base_force_n,patch_score,patch_success,patch_steps,patch_quality,patch_max_act_s,patch_backend,patch_stop,patch_stop_limit,patch_force_n,delta_score
+compound_01,21,practice_pr20,compound,3.82,False,1200,0.0,3.114,egl,False,,28.8,3.82,False,1200,0.0,3.147,egl,False,,28.8,0.0
+compound_01,43,practice_pr20,compound,72.93,True,413,0.14394759429481,4.35,egl,False,,29.0,73.77,True,414,0.18535878825684454,4.43,egl,False,,29.0,0.84
+compound_06,21,practice_pr20,compound,78.52,True,321,0.3545475666165219,2.063,egl,False,,31.7,87.02,True,321,0.7084791610791119,2.065,egl,False,,31.7,8.5
+compound_06,43,practice_pr20,compound,82.98,True,305,0.5240940038617586,2.58,egl,False,,54.5,79.79,True,305,0.3953371362786892,2.581,egl,False,,54.5,-3.19
+compound_09,21,practice_pr20,compound,84.29,True,377,0.6585320684694613,3.509,egl,False,,31.7,84.29,True,377,0.6585284829886059,3.489,egl,False,,31.7,0.0
+compound_09,43,practice_pr20,compound,83.89,True,306,0.5620489735576557,4.067,egl,False,,33.7,83.8,True,306,0.5582071610989131,3.857,egl,False,,33.7,-0.09
+compound_11,21,practice_pr20,compound,81.11,True,388,0.5219473762583592,2.645,egl,False,,29.2,83.71,True,388,0.6438157945934475,2.61,egl,False,,29.2,2.6
+compound_11,43,practice_pr20,compound,85.37,True,398,0.7346284785047343,2.64,egl,False,,51.6,85.4,True,397,0.7346078275269535,2.582,egl,False,,51.6,0.03
+compound_16,21,practice_pr20,compound,76.76,True,327,0.28473699252937074,3.451,egl,False,,32.2,76.81,True,327,0.2866088506799579,3.624,egl,False,,32.2,0.05
+compound_16,43,practice_pr20,compound,90.14,True,317,0.8319318573006147,5.525,egl,False,,31.6,92.5,True,317,0.9295998926667247,5.738,egl,False,,31.6,2.36
+compound_23,21,practice_pr20,compound,86.78,True,466,0.9000528695824885,3.521,egl,False,,29.1,87.07,True,465,0.9142000900847115,4.576,egl,False,,29.1,0.29
+compound_23,43,practice_pr20,compound,81.55,True,394,0.5480946730269155,3.985,egl,False,,31.3,81.57,True,393,0.5480672998408413,4.971,egl,False,,31.3,0.02
