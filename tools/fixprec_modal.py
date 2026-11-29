@@ -26,6 +26,15 @@ HERE = Path(__file__).resolve().parents[1]
 ENGINE = Path(os.path.expanduser(os.environ.get("RC_ENGINE_SRC", "~/Desktop/hackathons/rc-pack-new/reality-check-practice/engine")))
 WEIGHTS = Path(os.path.expanduser(os.environ.get("RC_WEIGHTS_DIR", "~/Desktop/hackathons/rc-weights-posefit-v2"))).resolve()
 PRACTICE = Path(os.path.expanduser("~/Desktop/hackathons/rc-data/practice_tasks"))
+# Extra task-JSON folders (e.g. tools/coverage/tasks of natalie/coverage-matrix), searched after PRACTICE.
+TASK_DIRS = [PRACTICE] + [Path(os.path.expanduser(d)) for d in os.environ.get("RC_FP_TASK_DIRS", "").split(":") if d]
+
+
+def _task_file(name: str):
+    for d in TASK_DIRS:
+        if (d / f"{name}.json").exists():
+            return d / f"{name}.json"
+    return None
 WIDE_EVAL = Path(os.path.expanduser("~/Desktop/hackathons/rc-data/wide_profile/profiles/eval.json"))
 MAX_STEPS = 1200
 EVAL_GPU = os.environ.get("RC_EVAL_GPU", "L40S")
@@ -295,8 +304,8 @@ def main(out: str, starts: str, entry: str = "policy.posefit_policy:PoseFitPolic
           flush=True)
     args = []
     for c in chunks:
-        need = sorted({j["task"] for j in c if (PRACTICE / f"{j['task']}.json").exists()})
-        args.append((c, entry, env_kv, [(n, json.loads((PRACTICE / f"{n}.json").read_text())) for n in need]))
+        need = sorted({j["task"] for j in c if _task_file(j["task"]) is not None})
+        args.append((c, entry, env_kv, [(n, json.loads(_task_file(n).read_text())) for n in need]))
     (Path(out) / "meta.json").write_text(json.dumps({"starts": starts, "entry": entry, "env": env_kv,
                                                      "weights": str(WEIGHTS), "gpu": EVAL_GPU,
                                                      "time": time.strftime("%Y-%m-%d %H:%M:%S")}))
