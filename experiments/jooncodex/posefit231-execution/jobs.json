@@ -1,0 +1,1517 @@
+[
+ {
+  "task": "bolt_to_tray",
+  "seed": 11000,
+  "family": "tray",
+  "profile": "pub",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "workshop"
+ },
+ {
+  "task": "bolt_to_tray",
+  "seed": 11007,
+  "family": "tray",
+  "profile": "pub",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "office"
+ },
+ {
+  "task": "bolt_to_tray",
+  "seed": 11008,
+  "family": "tray",
+  "profile": "pub",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "industrial_bay"
+ },
+ {
+  "task": "bolt_to_tray",
+  "seed": 11011,
+  "family": "tray",
+  "profile": "pub",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "real_cell"
+ },
+ {
+  "task": "bolt_to_tray",
+  "seed": 11013,
+  "family": "tray",
+  "profile": "pub",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "workshop"
+ },
+ {
+  "task": "bolt_to_tray",
+  "seed": 11018,
+  "family": "tray",
+  "profile": "pub",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "office"
+ },
+ {
+  "task": "bolt_to_tray",
+  "seed": 11021,
+  "family": "tray",
+  "profile": "pub",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "industrial_bay"
+ },
+ {
+  "task": "bolt_to_tray",
+  "seed": 11026,
+  "family": "tray",
+  "profile": "pub",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "real_cell"
+ },
+ {
+  "task": "bolt_to_tray",
+  "seed": 11027,
+  "family": "tray",
+  "profile": "pub",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "workshop"
+ },
+ {
+  "task": "bolt_to_tray",
+  "seed": 11032,
+  "family": "tray",
+  "profile": "pub",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "office"
+ },
+ {
+  "task": "bolt_to_tray",
+  "seed": 11038,
+  "family": "tray",
+  "profile": "pub",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "industrial_bay"
+ },
+ {
+  "task": "bolt_to_tray",
+  "seed": 11040,
+  "family": "tray",
+  "profile": "pub",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "real_cell"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11197,
+  "family": "fixture",
+  "profile": "eval",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "workshop"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11201,
+  "family": "fixture",
+  "profile": "eval",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "office"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11206,
+  "family": "fixture",
+  "profile": "eval",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "industrial_bay"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11207,
+  "family": "fixture",
+  "profile": "eval",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "real_cell"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11220,
+  "family": "fixture",
+  "profile": "eval",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "workshop"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11224,
+  "family": "fixture",
+  "profile": "eval",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "office"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11236,
+  "family": "fixture",
+  "profile": "eval",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "industrial_bay"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11242,
+  "family": "fixture",
+  "profile": "eval",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "real_cell"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11244,
+  "family": "fixture",
+  "profile": "eval",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "workshop"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11245,
+  "family": "fixture",
+  "profile": "eval",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "office"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11247,
+  "family": "fixture",
+  "profile": "eval",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "industrial_bay"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11252,
+  "family": "fixture",
+  "profile": "eval",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "real_cell"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11258,
+  "family": "fixture",
+  "profile": "wide",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "workshop"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11259,
+  "family": "fixture",
+  "profile": "wide",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "office"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11261,
+  "family": "fixture",
+  "profile": "wide",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "industrial_bay"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11266,
+  "family": "fixture",
+  "profile": "wide",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "real_cell"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11267,
+  "family": "fixture",
+  "profile": "wide",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "workshop"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11268,
+  "family": "fixture",
+  "profile": "wide",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "office"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11270,
+  "family": "fixture",
+  "profile": "wide",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "industrial_bay"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11272,
+  "family": "fixture",
+  "profile": "wide",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "real_cell"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11275,
+  "family": "fixture",
+  "profile": "wide",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "workshop"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11282,
+  "family": "fixture",
+  "profile": "wide",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "office"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11283,
+  "family": "fixture",
+  "profile": "wide",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "industrial_bay"
+ },
+ {
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 11287,
+  "family": "fixture",
+  "profile": "wide",
+  "layout": "pack",
+  "wording": "pack",
+  "room": "real_cell"
+ },
+ {
+  "task": "cal_stack_024",
+  "seed": 11377,
+  "family": "stack",
+  "profile": "wide",
+  "layout": "pad",
+  "wording": "blind",
+  "room": "workshop",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Lay the M33 washer flat on top of the M24 bore. Afterwards, insert the M24 bolt so it passes through the washer."
+ },
+ {
+  "task": "cal_stack_025",
+  "seed": 11378,
+  "family": "stack",
+  "profile": "wide",
+  "layout": "pad",
+  "wording": "blind",
+  "room": "office",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "standing",
+  "text": "Place the washer on top of the M30 bore, then insert the bolt through it."
+ },
+ {
+  "task": "cal_stack_026",
+  "seed": 11379,
+  "family": "stack",
+  "profile": "wide",
+  "layout": "pad",
+  "wording": "blind",
+  "room": "industrial_bay",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "leaning",
+  "text": "Insert the M24 bolt through the washer, with the washer centred over the M24 bore."
+ },
+ {
+  "task": "cal_stand_009",
+  "seed": 11533,
+  "family": "stand",
+  "profile": "pub",
+  "layout": "pad",
+  "wording": "para",
+  "room": "workshop",
+  "b": 16,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Carry the shorter bolt over to the tray and stand it on its head."
+ },
+ {
+  "task": "cal_stand_010",
+  "seed": 11535,
+  "family": "stand",
+  "profile": "pub",
+  "layout": "pad",
+  "wording": "para",
+  "room": "office",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Put the smaller bolt into the tray upright, resting on its head."
+ },
+ {
+  "task": "cal_stand_011",
+  "seed": 11538,
+  "family": "stand",
+  "profile": "pub",
+  "layout": "pad",
+  "wording": "para",
+  "room": "industrial_bay",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Place the larger bolt upright in the tray, head down."
+ },
+ {
+  "task": "cal_stand_036",
+  "seed": 11624,
+  "family": "stand",
+  "profile": "pub",
+  "layout": "off",
+  "wording": "para",
+  "room": "workshop",
+  "b": 16,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Put the smaller of the two bolts in the tray, standing on its head."
+ },
+ {
+  "task": "cal_stand_037",
+  "seed": 11625,
+  "family": "stand",
+  "profile": "pub",
+  "layout": "off",
+  "wording": "para",
+  "room": "office",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Carry the larger bolt over to the tray and stand it on its head."
+ },
+ {
+  "task": "cal_stand_038",
+  "seed": 11629,
+  "family": "stand",
+  "profile": "pub",
+  "layout": "off",
+  "wording": "para",
+  "room": "industrial_bay",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Carry the longer bolt over to the tray and stand it on its head."
+ },
+ {
+  "task": "cal_ring_000",
+  "seed": 11684,
+  "family": "ring",
+  "profile": "pub",
+  "layout": "pad",
+  "wording": "canon",
+  "room": "workshop",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Place the M33 washer around the standing M24 bolt."
+ },
+ {
+  "task": "cal_ring_001",
+  "seed": 11687,
+  "family": "ring",
+  "profile": "pub",
+  "layout": "pad",
+  "wording": "canon",
+  "room": "office",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Place the M33 washer around the standing M30 bolt."
+ },
+ {
+  "task": "cal_ring_002",
+  "seed": 11689,
+  "family": "ring",
+  "profile": "pub",
+  "layout": "pad",
+  "wording": "canon",
+  "room": "industrial_bay",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "standing",
+  "text": "Place the M33 washer around the standing M24 bolt."
+ },
+ {
+  "task": "cal_ring_003",
+  "seed": 11694,
+  "family": "ring",
+  "profile": "eval",
+  "layout": "pad",
+  "wording": "canon",
+  "room": "workshop",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "leaning",
+  "text": "Place the M33 washer around the standing M30 bolt."
+ },
+ {
+  "task": "cal_ring_004",
+  "seed": 11700,
+  "family": "ring",
+  "profile": "eval",
+  "layout": "pad",
+  "wording": "canon",
+  "room": "office",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Place the M33 washer around the standing M24 bolt."
+ },
+ {
+  "task": "cal_ring_005",
+  "seed": 11702,
+  "family": "ring",
+  "profile": "eval",
+  "layout": "pad",
+  "wording": "canon",
+  "room": "industrial_bay",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Place the M33 washer around the standing M30 bolt."
+ },
+ {
+  "task": "cal_ring_018",
+  "seed": 11765,
+  "family": "ring",
+  "profile": "pub",
+  "layout": "pad",
+  "wording": "blind",
+  "room": "workshop",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "standing",
+  "text": "Place the M33 washer around the standing M24 bolt."
+ },
+ {
+  "task": "cal_ring_019",
+  "seed": 11774,
+  "family": "ring",
+  "profile": "pub",
+  "layout": "pad",
+  "wording": "blind",
+  "room": "office",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "leaning",
+  "text": "Put the M33 washer onto the upright M30 bolt so it rests on the bolt head."
+ },
+ {
+  "task": "cal_ring_020",
+  "seed": 11779,
+  "family": "ring",
+  "profile": "pub",
+  "layout": "pad",
+  "wording": "blind",
+  "room": "industrial_bay",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Mount the washer on the upright M30 bolt."
+ },
+ {
+  "task": "cal_ring_021",
+  "seed": 11782,
+  "family": "ring",
+  "profile": "eval",
+  "layout": "pad",
+  "wording": "blind",
+  "room": "workshop",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Put the washer on top of the standing bolt so the shank passes through it."
+ },
+ {
+  "task": "cal_ring_022",
+  "seed": 11798,
+  "family": "ring",
+  "profile": "eval",
+  "layout": "pad",
+  "wording": "blind",
+  "room": "office",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "standing",
+  "text": "Get the washer onto the bolt."
+ },
+ {
+  "task": "cal_ring_023",
+  "seed": 11803,
+  "family": "ring",
+  "profile": "eval",
+  "layout": "pad",
+  "wording": "blind",
+  "room": "industrial_bay",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "leaning",
+  "text": "Place the M33 washer around the standing M24 bolt."
+ },
+ {
+  "task": "cal_ring_027",
+  "seed": 11816,
+  "family": "ring",
+  "profile": "pub",
+  "layout": "off",
+  "wording": "canon",
+  "room": "workshop",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "leaning",
+  "text": "Place the M33 washer around the standing M30 bolt."
+ },
+ {
+  "task": "cal_ring_028",
+  "seed": 11825,
+  "family": "ring",
+  "profile": "pub",
+  "layout": "off",
+  "wording": "canon",
+  "room": "office",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Place the M33 washer around the standing M24 bolt."
+ },
+ {
+  "task": "cal_ring_029",
+  "seed": 11828,
+  "family": "ring",
+  "profile": "pub",
+  "layout": "off",
+  "wording": "canon",
+  "room": "industrial_bay",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Place the M33 washer around the standing M30 bolt."
+ },
+ {
+  "task": "cal_ring_030",
+  "seed": 11830,
+  "family": "ring",
+  "profile": "eval",
+  "layout": "off",
+  "wording": "canon",
+  "room": "workshop",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "standing",
+  "text": "Place the M33 washer around the standing M24 bolt."
+ },
+ {
+  "task": "cal_ring_031",
+  "seed": 11833,
+  "family": "ring",
+  "profile": "eval",
+  "layout": "off",
+  "wording": "canon",
+  "room": "office",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "leaning",
+  "text": "Place the M33 washer around the standing M30 bolt."
+ },
+ {
+  "task": "cal_ring_032",
+  "seed": 11838,
+  "family": "ring",
+  "profile": "eval",
+  "layout": "off",
+  "wording": "canon",
+  "room": "industrial_bay",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Place the M33 washer around the standing M24 bolt."
+ },
+ {
+  "task": "cal_ring_045",
+  "seed": 11882,
+  "family": "ring",
+  "profile": "pub",
+  "layout": "off",
+  "wording": "blind",
+  "room": "workshop",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Seat the washer around the shank of the standing bolt."
+ },
+ {
+  "task": "cal_ring_046",
+  "seed": 11885,
+  "family": "ring",
+  "profile": "pub",
+  "layout": "off",
+  "wording": "blind",
+  "room": "office",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "standing",
+  "text": "Loop the washer over the bolt, leaving the other bolt where it is."
+ },
+ {
+  "task": "cal_ring_047",
+  "seed": 11889,
+  "family": "ring",
+  "profile": "pub",
+  "layout": "off",
+  "wording": "blind",
+  "room": "industrial_bay",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "leaning",
+  "text": "Get the washer onto the bolt."
+ },
+ {
+  "task": "cal_ring_048",
+  "seed": 11892,
+  "family": "ring",
+  "profile": "eval",
+  "layout": "off",
+  "wording": "blind",
+  "room": "workshop",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Drop the M33 washer over the M30 bolt that is standing on its head."
+ },
+ {
+  "task": "cal_ring_049",
+  "seed": 11899,
+  "family": "ring",
+  "profile": "eval",
+  "layout": "off",
+  "wording": "blind",
+  "room": "office",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Seat the washer around the shank of the standing bolt."
+ },
+ {
+  "task": "cal_ring_050",
+  "seed": 11901,
+  "family": "ring",
+  "profile": "eval",
+  "layout": "off",
+  "wording": "blind",
+  "room": "industrial_bay",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "standing",
+  "text": "Loop the washer over the bolt, leaving the other bolt where it is."
+ },
+ {
+  "task": "cal_pair_018",
+  "seed": 11985,
+  "family": "pair",
+  "profile": "pub",
+  "layout": "pad",
+  "wording": "blind",
+  "room": "workshop",
+  "b": 16,
+  "n": 30,
+  "order": "any",
+  "pose": "lying",
+  "text": "Insert the M16 bolt through its bore and seat the M30 nut in its pocket."
+ },
+ {
+  "task": "cal_pair_019",
+  "seed": 11986,
+  "family": "pair",
+  "profile": "pub",
+  "layout": "pad",
+  "wording": "blind",
+  "room": "office",
+  "b": 24,
+  "n": 30,
+  "order": "any",
+  "pose": "standing",
+  "text": "Insert the M24 bolt into its bore and seat the M30 nut in its pocket; the washer stays on the table."
+ },
+ {
+  "task": "cal_pair_020",
+  "seed": 11987,
+  "family": "pair",
+  "profile": "pub",
+  "layout": "pad",
+  "wording": "blind",
+  "room": "industrial_bay",
+  "b": 16,
+  "n": 24,
+  "order": "any",
+  "pose": "leaning",
+  "text": "Put the bolt through the hole and the nut into the hex pocket."
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 100,
+  "family": "stack",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 101,
+  "family": "stack",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 102,
+  "family": "stack",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 103,
+  "family": "stack",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 104,
+  "family": "stack",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 105,
+  "family": "stack",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 106,
+  "family": "stack",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 107,
+  "family": "stack",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 108,
+  "family": "stack",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 109,
+  "family": "stack",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 110,
+  "family": "stack",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 111,
+  "family": "stack",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 200,
+  "family": "stack",
+  "profile": "c6eval",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 201,
+  "family": "stack",
+  "profile": "c6eval",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 202,
+  "family": "stack",
+  "profile": "c6eval",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 203,
+  "family": "stack",
+  "profile": "c6eval",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 204,
+  "family": "stack",
+  "profile": "c6eval",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_washer_bolt_stack",
+  "seed": 205,
+  "family": "stack",
+  "profile": "c6eval",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h3_stand_bolt_tray",
+  "seed": 100,
+  "family": "stand",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h3_stand_bolt_tray",
+  "seed": 101,
+  "family": "stand",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h3_stand_bolt_tray",
+  "seed": 102,
+  "family": "stand",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h3_stand_bolt_tray",
+  "seed": 103,
+  "family": "stand",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h3_stand_bolt_tray",
+  "seed": 104,
+  "family": "stand",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h3_stand_bolt_tray",
+  "seed": 105,
+  "family": "stand",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h3_stand_bolt_tray",
+  "seed": 106,
+  "family": "stand",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h3_stand_bolt_tray",
+  "seed": 107,
+  "family": "stand",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h3_stand_bolt_tray",
+  "seed": 108,
+  "family": "stand",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h3_stand_bolt_tray",
+  "seed": 109,
+  "family": "stand",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h3_stand_bolt_tray",
+  "seed": 110,
+  "family": "stand",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h3_stand_bolt_tray",
+  "seed": 111,
+  "family": "stand",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 100,
+  "family": "pair",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 101,
+  "family": "pair",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 102,
+  "family": "pair",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 103,
+  "family": "pair",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 104,
+  "family": "pair",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 105,
+  "family": "pair",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 106,
+  "family": "pair",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 107,
+  "family": "pair",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 108,
+  "family": "pair",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 109,
+  "family": "pair",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 110,
+  "family": "pair",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 111,
+  "family": "pair",
+  "profile": "c6pub",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h3_stand_bolt_tray",
+  "seed": 200,
+  "family": "stand",
+  "profile": "c6eval",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h3_stand_bolt_tray",
+  "seed": 201,
+  "family": "stand",
+  "profile": "c6eval",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h3_stand_bolt_tray",
+  "seed": 202,
+  "family": "stand",
+  "profile": "c6eval",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 200,
+  "family": "pair",
+  "profile": "c6eval",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 201,
+  "family": "pair",
+  "profile": "c6eval",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 202,
+  "family": "pair",
+  "profile": "c6eval",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 203,
+  "family": "pair",
+  "profile": "c6eval",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 204,
+  "family": "pair",
+  "profile": "c6eval",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "h1_m24_and_m36",
+  "seed": 205,
+  "family": "pair",
+  "profile": "c6eval",
+  "layout": "core6",
+  "wording": "core6",
+  "room": null
+ },
+ {
+  "task": "cal_stack_000",
+  "seed": 11292,
+  "family": "stack",
+  "profile": "pub",
+  "layout": "pad",
+  "wording": "canon",
+  "room": "workshop",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Centre the washer over the M24 bore, then insert the M24 bolt through it."
+ },
+ {
+  "task": "cal_stack_001",
+  "seed": 11301,
+  "family": "stack",
+  "profile": "pub",
+  "layout": "pad",
+  "wording": "canon",
+  "room": "office",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "standing",
+  "text": "Centre the washer over the M30 bore, then insert the M30 bolt through it."
+ },
+ {
+  "task": "cal_stack_002",
+  "seed": 11302,
+  "family": "stack",
+  "profile": "pub",
+  "layout": "pad",
+  "wording": "canon",
+  "room": "industrial_bay",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "leaning",
+  "text": "Centre the washer over the M24 bore, then insert the M24 bolt through it."
+ },
+ {
+  "task": "cal_stack_003",
+  "seed": 11309,
+  "family": "stack",
+  "profile": "eval",
+  "layout": "pad",
+  "wording": "canon",
+  "room": "workshop",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "lying",
+  "text": "Centre the washer over the M30 bore, then insert the M30 bolt through it."
+ },
+ {
+  "task": "cal_stack_004",
+  "seed": 11313,
+  "family": "stack",
+  "profile": "eval",
+  "layout": "pad",
+  "wording": "canon",
+  "room": "office",
+  "b": 24,
+  "n": null,
+  "order": null,
+  "pose": "standing",
+  "text": "Centre the washer over the M24 bore, then insert the M24 bolt through it."
+ },
+ {
+  "task": "cal_stack_005",
+  "seed": 11314,
+  "family": "stack",
+  "profile": "eval",
+  "layout": "pad",
+  "wording": "canon",
+  "room": "industrial_bay",
+  "b": 30,
+  "n": null,
+  "order": null,
+  "pose": "leaning",
+  "text": "Centre the washer over the M30 bore, then insert the M30 bolt through it."
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_16",
+  "seed": 0,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_16",
+  "seed": 1,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_16",
+  "seed": 2,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_16",
+  "seed": 3,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_16",
+  "seed": 4,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_16",
+  "seed": 5,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_16",
+  "seed": 6,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_16",
+  "seed": 7,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_24",
+  "seed": 0,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_24",
+  "seed": 1,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_24",
+  "seed": 2,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_24",
+  "seed": 3,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_24",
+  "seed": 4,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_24",
+  "seed": 5,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_24",
+  "seed": 6,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_24",
+  "seed": 7,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_30",
+  "seed": 0,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_30",
+  "seed": 1,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_30",
+  "seed": 2,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_30",
+  "seed": 3,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_30",
+  "seed": 4,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_30",
+  "seed": 5,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_30",
+  "seed": 6,
+  "profile": "practice_pr20"
+ },
+ {
+  "family": "pr20_stand_j3",
+  "task": "stand_30",
+  "seed": 7,
+  "profile": "practice_pr20"
+ }
+]
