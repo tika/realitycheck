@@ -64,7 +64,11 @@ FIXTURE_REFINE = os.environ.get("RC_FIXTURE_REFINE", "1") == "1"
 # truth): registration 0.1-0.7 mm worst bore, keypoints + refine 0.9-7.4 mm and 1 missing.
 # RC_FIXTURE_REGISTER: "0" off; "1" fallback and check: used when the keypoints give no pose, or when the keypoint
 # pose fits the wrist silhouette clearly worse (IoU REGISTER_MARGIN below); "2" whenever the registration fits.
-FIXTURE_REGISTER = os.environ.get("RC_FIXTURE_REGISTER", "1")
+# Off by default: on eval seeds 0:8 of stand_16/24/30, ring_24/30, pair_16_24_nb, pair_30_36_nb (natalie/stack-eval)
+# mode 1 gave the same 30/56 = 49.1 as off: seed 0 now finds its fixture (IoU 0.991) but then fails later (ring:
+# washer not in the hand; stand: the leaning-bolt approach times out against the fixture turned 31 deg, 387-431 N),
+# so it added three repetitions over 150 N and no points.
+FIXTURE_REGISTER = os.environ.get("RC_FIXTURE_REGISTER", "0")
 REGISTER_MARGIN = 0.025       # IoU: a keypoint pose this much below the registered one is replaced
 REGISTER_MIN_IN_VIEW = 0.6    # share of the registered fixture inside the wrist view, not behind the fingers
 REGISTER_MIN_IOU = 0.95       # the registered pose's own fit (40 eval views: 0.990-0.995)
@@ -421,6 +425,8 @@ class NataliePolicyV1(Policy):
         elif info.get("check_iou", -1.0) < info["iou"] - REGISTER_MARGIN:
             why = f"keypoint pose fits worse (IoU {info.get('check_iou', -1):.3f})"
         else:
+            st.notes.append(f"fixture check: keypoint pose kept (IoU {info.get('check_iou', -1):.3f}, registered "
+                            f"{info['iou']:.3f})")
             return pose
         moved = "" if pose is None else f", {1000 * np.linalg.norm(np.subtract(found[:2], pose[:2])):.1f} mm / " \
                                          f"{np.degrees(found[2] - pose[2]):.1f} deg from it"

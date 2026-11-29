@@ -94,6 +94,12 @@ def worker(args):
     mod, cls = entry.split(":")
     policy = getattr(importlib.import_module(mod), cls)()
     policy.load()
+    if os.environ.get("DIAG_LEAN_PLAN0") == "1":
+        # Measurement only, as natalie/router-robust-routing's RC_LEAN_STACK_PLAN=0: lean_stack never starts its
+        # wrist-survey washer plan, the episode runs its own rc_v1 path (goal pictures + the bundle's stack_hk).
+        for d in getattr(policy, "delegates", {}).values():
+            if hasattr(type(d.delegate), "_stack_size"):
+                type(d.delegate)._stack_size = lambda self, goals, obs: None
     # Record what the stack delegate saw at its survey (estimates only; the policy itself is unchanged).
     for d in getattr(policy, "delegates", {}).values():
         klass = type(d.delegate)
