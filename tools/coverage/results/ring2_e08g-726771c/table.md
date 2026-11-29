@@ -1,4 +1,4 @@
-# Coverage matrix: per-episode table (114 rows)
+# Coverage matrix: per-episode table (120 rows)
 
 candidate: #292 keanucz e08g 726771c, ring2 suite (CPU)
 
@@ -28,6 +28,12 @@ candidate: #292 keanucz e08g 726771c, ring2 suite (CPU)
 | r2_24_p36_on_edge | ring2 | bolt:standing+other:on_edge+washer:lying | ring M24 + nut 36 -> pocket | size | eval | 65 | OK | 79.2 | 516 | 2/2 |  | 42 | - | ok |  | Slide the washer over the standing M24 bolt; also place the M36 nut in its hex pocket. |
 | r2_24_p36_on_edge | ring2 | bolt:standing+other:on_edge+washer:lying | ring M24 + nut 36 -> pocket | size | public | 66 | OK | 85.9 | 467 | 2/2 |  | 31 | - | ok |  | Put the washer onto the M24 bolt standing on its head, and put the M36 nut in its matching hex pocket. |
 | r2_24_p36_on_edge | ring2 | bolt:standing+other:on_edge+washer:lying | ring M24 + nut 36 -> pocket | size | public | 67 | OK | 77.2 | 539 | 2/2 |  | 28 | - | ok |  | Place the washer around the standing M24 bolt and seat the M36 nut in the hex pocket that matches its size. |
+| r2_24_s16_leaning | ring2 | bolt:standing+other:leaning+washer:lying | ring M24 + bolt 16 -> stand | size | eval | 58 | - | 7.5 | 827 | 1/2 |  | 78 | - | insertion missed / not seated | g0: washer ring toss missed the bolt: ends 9.4 mm off [1/2 met] | Place the washer around the standing M24 bolt and stand the M16 bolt on its head in the tray. |
+| r2_24_s16_leaning | ring2 | bolt:standing+other:leaning+washer:lying | ring M24 + bolt 16 -> stand | size | eval | 59 | OK | 84.0 | 642 | 2/2 |  | 48 | - | ok |  | Place the washer around the standing M24 bolt and stand the M16 bolt on its head in the tray. |
+| r2_24_s16_leaning | ring2 | bolt:standing+other:leaning+washer:lying | ring M24 + bolt 16 -> stand | size | eval | 60 | OK | 83.9 | 541 | 2/2 |  | 78 | - | ok |  | Put the washer onto the M24 bolt standing on its head, and set the M16 bolt upright on its head inside the tray. |
+| r2_24_s16_leaning | ring2 | bolt:standing+other:leaning+washer:lying | ring M24 + bolt 16 -> stand | size | eval | 61 | OK | 82.0 | 684 | 2/2 |  | 79 | - | ok |  | Put the washer onto the M24 bolt standing on its head, and set the M16 bolt upright on its head inside the tray. |
+| r2_24_s16_leaning | ring2 | bolt:standing+other:leaning+washer:lying | ring M24 + bolt 16 -> stand | size | public | 62 | OK | 84.6 | 551 | 2/2 |  | 85 | - | ok |  | Place the washer around the standing M24 bolt and stand the M16 bolt on its head in the tray. |
+| r2_24_s16_leaning | ring2 | bolt:standing+other:leaning+washer:lying | ring M24 + bolt 16 -> stand | size | public | 63 | OK | 81.3 | 599 | 2/2 |  | 84 | - | ok |  | Slide the washer over the standing M24 bolt; also place the M16 bolt in the tray, standing on its head. |
 | r2_24_t16_rule | ring2 | bolt:standing+other:lying+washer:lying | ring M24 + bolt 16 -> tray | rule | eval | 0 | OK | 94.4 | 272 | 2/2 |  | 40 | - | ok |  | Put the washer onto the larger bolt, and set the smaller bolt down in the tray. |
 | r2_24_t16_rule | ring2 | bolt:standing+other:lying+washer:lying | ring M24 + bolt 16 -> tray | rule | eval | 1 | OK | 94.1 | 263 | 2/2 |  | 37 | - | ok |  | Place the washer around the larger bolt and put the smaller bolt in the tray. |
 | r2_24_t16_rule | ring2 | bolt:standing+other:lying+washer:lying | ring M24 + bolt 16 -> tray | rule | eval | 2 | OK | 92.8 | 271 | 2/2 |  | 36 | - | ok |  | Place the washer around the larger bolt and put the smaller bolt in the tray. |

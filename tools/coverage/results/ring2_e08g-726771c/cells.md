@@ -10,6 +10,8 @@
 | r2_24_h30_lying | ring2 | bolt:standing+other:lying | ring M24 + bolt 30 -> hole | size | hole | public | 0/2 | 2.1 | 501/480 | 0 | 89 | - | s72: parse wrong (g0: washer planned into bore_m30 (a stack), its goal is onto the standing bolt_m); s73: parse wrong (g0: washer planned into bore_m30 (a stack), its goal is onto the standing bolt_m) |
 | r2_24_p36_on_edge | ring2 | bolt:standing+other:on_edge | ring M24 + nut 36 -> pocket | size | pocket | eval | 4/4 | 79.2 | 471/455/452/516 | 0 | 42 | - | - |
 | r2_24_p36_on_edge | ring2 | bolt:standing+other:on_edge | ring M24 + nut 36 -> pocket | size | pocket | public | 2/2 | 81.6 | 467/539 | 0 | 31 | - | - |
+| r2_24_s16_leaning | ring2 | bolt:standing+other:leaning | ring M24 + bolt 16 -> stand | size | stand | eval | 3/4 | 64.3 | 827/642/541/684 | 0 | 79 | - | s58: insertion missed / not seated (g0: washer ring toss missed the bolt: ends 9.4 mm off [1/2 met]) |
+| r2_24_s16_leaning | ring2 | bolt:standing+other:leaning | ring M24 + bolt 16 -> stand | size | stand | public | 2/2 | 82.9 | 551/599 | 0 | 85 | - | - |
 | r2_24_t16_rule | ring2 | bolt:standing+other:lying | ring M24 + bolt 16 -> tray | rule | tray | eval | 4/4 | 93.2 | 272/263/271/267 | 0 | 40 | - | - |
 | r2_24_t16_rule | ring2 | bolt:standing+other:lying | ring M24 + bolt 16 -> tray | rule | tray | public | 2/2 | 92.9 | 277/263 | 0 | 42 | - | - |
 | r2_24_t30_leaning | ring2 | bolt:standing+other:leaning | ring M24 + bolt 30 -> tray | size | tray | eval | 4/4 | 85.1 | 517/493/492/505 | 0 | 175! | - | - |
