@@ -730,11 +730,19 @@ def estimate_fixture_pose(
     t0 = time.time()
     masks: list[np.ndarray] = []
     for i, fr in enumerate(frames):
-        mk = segment_cyan_fixture(fr.rgb)
-        if mk.sum() < 500 and perc_results is not None and i < len(perc_results):
+        hsv_mk = segment_cyan_fixture(fr.rgb)
+        mk = hsv_mk
+        if perc_results is not None and i < len(perc_results):
             lmk = getattr(perc_results[i], "fixture_mask", None)
+            fconf = float(getattr(perc_results[i], "fixture_conf", 0.0))
             if lmk is not None and int(lmk.sum()) >= 500:
-                mk = filled(lmk)
+                lmk_f = filled(lmk)
+                if int(hsv_mk.sum()) < 500:
+                    mk = lmk_f
+                elif fconf >= 0.50:
+                    ratio = int(hsv_mk.sum()) / max(1, int(lmk_f.sum()))
+                    if ratio < 0.75 or ratio > 1.35:
+                        mk = lmk_f
         masks.append(mk)
 
     rois = []
@@ -1371,7 +1379,7 @@ class OfflineEnvAdapter:
         if part_id not in self._parts or perc is None:
             return False
         part = self._parts[part_id].part
-        prior_pos, _ = self._part_poses[part_id]
+        prior_pos, prior_rot = self._part_poses[part_id]
         cam = self.wrist_cam()
         gmask = self.gripper_mask()
         res = perc.predict(rgb)

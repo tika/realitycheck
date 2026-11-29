@@ -250,9 +250,18 @@ class PoseFitPolicy(Policy):
         # Chunking: 4 steps during open-air turns, 1 step during precision grasp/insert/place/laydown
         is_turn = stage.endswith("_turn")
         k_max = 4 if is_turn else 1
-        # Defensive flange-speed cap (keeps contact forces well under 150 N protective stop)
-        is_contact = any(tok in stage for tok in ("grasp", "place", "insert", "ring_toss", "laydown"))
-        max_flange_spd = 0.28 if is_contact else 0.34
+        # Height-aware flange-speed cap: fast 0.46 m/s on linear free-air transits (hand_z > 0.21 m),
+        # keep _turn at 0.34 m/s so upright bolt turns finish cleanly, and 0.25 m/s close to table/fixture.
+        hand_z = float(self._env._hand_pose()[0][2])
+        is_free_air = (hand_z > 0.21) and not stage.endswith("_insert") and not stage.endswith("_turn")
+        if is_free_air:
+            max_flange_spd = 0.46
+        elif hand_z <= 0.16:
+            max_flange_spd = 0.25
+        elif stage.endswith("_turn"):
+            max_flange_spd = 0.34
+        else:
+            max_flange_spd = 0.28 if any(tok in stage for tok in ("grasp", "place", "insert", "ring_toss", "laydown")) else 0.38
 
         steps: list[tuple[np.ndarray, float]] = []
         first_grip: float | None = None

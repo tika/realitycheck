@@ -363,7 +363,7 @@ function selectRun(id, keepTime=false) {
     <div class="section">
       <h3>Stage Timeline (click to jump)</h3>
       <div class="timeline">
-        ${r.stages.map(s => `<button class="stage-btn ${timeouts.has(s.stage) ? 'timeout' : ''}" onclick="seekTo(${s.video_sec})">
+        ${(r.stages || r.stage_events || []).map(s => `<button class="stage-btn ${timeouts.has(s.stage) ? 'timeout' : ''}" onclick="seekTo(${s.video_sec})">
           <span>${s.stage}</span><span class="t">step ${s.step} · ${s.video_sec}s</span>
         </button>`).join('')}
       </div>
@@ -373,7 +373,7 @@ function selectRun(id, keepTime=false) {
       <div class="section">
         <h3>Initial Perception Diagnostics (t = 0)</h3>
         <div class="diags">
-          ${r.diagnostics.map(d => `<div class="diag-card">
+          ${(r.diagnostics || []).map(d => `<div class="diag-card">
             ${d.crop ? `<img src="/runs/${r.run_id}/${d.crop}" alt="${d.part}" />` : ''}
             <div class="title">${d.part_id || d.part} (${d.state})</div>
             <div class="kv">
