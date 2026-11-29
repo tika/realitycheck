@@ -542,6 +542,9 @@ class NataliePolicyV1(Policy):
                 kps = {c: self.perc.detect_seats(img) for c, img in views.items()}
                 if st.fixture is None:
                     pose = self.perc.fixture_pose(views, nominal, keypoints=kps)
+                    if pose is None:   # RC_FIXTURE_FALLBACK: weaker keypoints, confirmed by the wrist silhouette
+                        from . import fixture_fallback as ffb
+                        pose = ffb.fixture_fallback(self, st, views, nominal, kps)
                     st.fixture = pose
                     if self.fixture_refiner is not None and pose is not None:
                         st.fixture = self.fixture_refiner.fit_pose(views.get("wrist"), nominal["wrist"], pose)
