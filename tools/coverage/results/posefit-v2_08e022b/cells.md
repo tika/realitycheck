@@ -2,8 +2,10 @@
 
 | cell | goal | start pose | size | wording | variant | prof | ok/n | mean score | steps | stops | Fmax N | route | failure categories |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bolts2_16_24_leaning_lying | bolts2 | bolt16:leaning+bolt24:lying | M16 + M24 bolts | size | two bolts, no decoy | eval | 0/2 | 4.7 | 1200/1200 | 0 | 127 | - | s68: time out (g0: d 87.3 mm, pose_ok False, released False, at_rest True [1/2 met]); s69: time out (g0: d 85.1 mm, pose_ok False, released False, at_rest True [0/2 met]) |
 | bolts2_16_30_lying_lying | bolts2 | bolt16:lying+bolt30:lying | M16 + M30 bolts | size | two bolts, no decoy | eval | 1/2 | 37.2 | 1200/559 | 0 | 537! | - | s38: time out (g0: d 369.7 mm, pose_ok False, released True, at_rest True [0/2 met]) |
 | bolts2_16_30_lying_lying | bolts2 | bolt16:lying+bolt30:lying | M16 + M30 bolts | size | two bolts, no decoy | public | 0/1 | 7.5 | 748 | 0 | 64 | - | s40: wrong part (g1: bolt_b in wrong seat bore_m24 [1/2 met] (survey read the parts as: bolt_m24x) |
+| bolts2_24_30_standing_lying | bolts2 | bolt24:standing+bolt30:lying | M24 + M30 bolts | size | two bolts, no decoy | eval | 1/2 | 45.1 | 707/1200 | 0 | 210! | - | s57: time out (g0: d 122.9 mm, pose_ok False, released False, at_rest True [1/2 met]) |
 | bore_16_leaning_size | bore | bolt:leaning | M16 | size | decoy bolt | eval | 2/2 | 88.5 | 341/476 | 0 | 67 | - | - |
 | bore_16_lying_pos | bore | bolt:lying | M16 vs M24 | pos | 'nearer the tray/robot' | eval | 2/2 | 96.3 | 223/221 | 0 | 34 | - | - |
 | bore_16_lying_rule_smaller | bore | bolt:lying | M16 vs M24 | rule | 'smaller' | eval | 2/2 | 94.3 | 223/240 | 0 | 33 | - | - |
@@ -23,6 +25,8 @@
 | bore_30_lying_size | bore | bolt:lying | M30 | size | decoy bolt | eval | 2/2 | 99.8 | 226/207 | 0 | 17 | - | - |
 | bore_30_lying_size | bore | bolt:lying | M30 | size | decoy bolt | public | 1/1 | 90.6 | 207 | 0 | 17 | - | - |
 | bore_30_standing_size | bore | bolt:standing | M30 | size | decoy bolt | eval | 1/2 | 40.8 | 495/574 | 0 | 73 | - | s17: size misread (bolt_m30x100 not among the survey's parts; same-shape parts read: bolt_m24x70, b) |
+| p2_leaning_lying_rule | fixture | bolt:leaning+nut:lying | M16 bolt + M30 nut (decoy M24) | rule | P2 public shape | eval | 0/2 | 0.9 | 1200/1200 | 0 | 130 | - | s52: time out (g0: d 86.2 mm, pose_ok False, released False, at_rest True [0/2 met]); s53: time out (g0: d 88.7 mm, pose_ok False, released False, at_rest True [0/2 met]) |
+| p2_leaning_lying_rule | fixture | bolt:leaning+nut:lying | M16 bolt + M30 nut (decoy M24) | rule | P2 public shape | public | 1/1 | 78.7 | 586 | 0 | 60 | - | - |
 | p2_leaning_on_edge_rule | fixture | bolt:leaning+nut:on_edge | M16 bolt + M30 nut (decoy M24) | rule | P2 public shape | eval | 0/2 | 4.2 | 624/1200 | 0 | 123 | - | s68: pose misread (g0: policy saw lying, engine start pose leaning [1/2 met]); s69: time out (g0: d 87.0 mm, pose_ok False, released False, at_rest True [0/2 met]) |
 | p2_leaning_on_edge_rule | fixture | bolt:leaning+nut:on_edge | M16 bolt + M30 nut (decoy M24) | rule | P2 public shape | public | 0/1 | 9.0 | 877 | 0 | 117 | - | s70: insertion missed / not seated (g1: d 73.8 mm, pose_ok False, released True, at_rest True [1/2 met]) |
 | p2_lying_lying_pos | fixture | bolt:lying+nut:lying | M16 bolt + M30 nut (decoy M24) | pos | P2 public shape | eval | 2/2 | 85.7 | 367/351 | 0 | 54 | - | - |
@@ -88,6 +92,7 @@
 | ring_30_standing_size | ring | bolt:standing+washer:lying | M30 vs M16 | size | decoy bolt lying | public | 1/1 | 84.2 | 138 | 0 | 27 | - | - |
 | stack_24_leaning_size | stack | bolt:leaning+washer:lying | M24 vs M16 | size | decoy bolt | eval | 1/2 | 45.2 | 620/1200 | 0 | 169! | - | s45: time out (g1: d 119.8 mm, pose_ok False, released False, at_rest True [1/2 met]) |
 | stack_24_leaning_size | stack | bolt:leaning+washer:lying | M24 vs M16 | size | decoy bolt | public | 0/1 | 0.0 | 1049 | 0 | 480! | - | s46: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'hole')]) |
+| stack_24_lying_rule_smaller | stack | bolt:lying+washer:lying | M24 vs M30 | rule | 'smaller', decoy M30 | eval | 0/2 | 0.3 | 843/847 | 0 | 139 | - | s72: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'hole')]); s73: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'hole')]) |
 | stack_24_lying_size | stack | bolt:lying+washer:lying | M24 vs M16 | size | decoy bolt | eval | 1/2 | 45.2 | 316/530 | 0 | 69 | - | s55: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'hole')]) |
 | stack_24_lying_size | stack | bolt:lying+washer:lying | M24 vs M16 | size | decoy bolt | public | 1/1 | 81.2 | 333 | 0 | 27 | - | - |
 | stack_24_lying_unordered | stack | bolt:lying+washer:lying | M24 vs M16 | size | decoy bolt, unordered | eval | 2/2 | 93.1 | 308/321 | 0 | 27 | - | - |
@@ -95,6 +100,7 @@
 | stack_24_standing_size | stack | bolt:standing+washer:lying | M24 vs M16 | size | decoy bolt | public | 1/1 | 78.3 | 592 | 0 | 27 | - | - |
 | stack_30_leaning_size | stack | bolt:leaning+washer:lying | M30 vs M16 | size | decoy bolt | eval | 2/2 | 78.5 | 582/603 | 0 | 27 | - | - |
 | stack_30_leaning_size | stack | bolt:leaning+washer:lying | M30 vs M16 | size | decoy bolt | public | 1/1 | 78.4 | 592 | 0 | 31 | - | - |
+| stack_30_lying_rule_larger | stack | bolt:lying+washer:lying | M30 vs M24 | rule | 'larger', decoy M24 | eval | 0/2 | 0.5 | 974/891 | 0 | 144 | - | s26: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'hole')]); s27: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'hole')]) |
 | stack_30_lying_size | stack | bolt:lying+washer:lying | M30 vs M16 | size | decoy bolt | eval | 1/2 | 46.4 | 337/815 | 0 | 104 | - | s51: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'hole')]) |
 | stack_30_lying_size | stack | bolt:lying+washer:lying | M30 vs M16 | size | decoy bolt | public | 1/1 | 74.5 | 332 | 0 | 25 | - | - |
 | stack_30_standing_bare | stack | bolt:standing+washer:lying | M30 | bare | no decoy | eval | 0/2 | 0.0 | 259/262 | 0 | 3 | - | s4: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'hole')]); s5: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'hole')]) |

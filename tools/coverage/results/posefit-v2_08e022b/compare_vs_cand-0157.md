@@ -1,9 +1,11 @@
-# Coverage: cand-0157 vs posefit-v2 (318 common starts)
+# Coverage: cand-0157 vs posefit-v2 (329 common starts)
 
 | cell | start pose | wording | prof | cand-0157 ok/n | mean | posefit-v2 ok/n | mean | d mean | cand-0157 failures | posefit-v2 failures |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bolts2_16_24_leaning_lying | bolt16:leaning+bolt24:lying | size | eval | 2/2 | 74.2 | 0/2 | 4.7 | -69.5 | - | s68: time out (g0: d 87.3 mm, pose_ok False, released False, at_rest True [1/2 met]); s69: time out (g0: d 85.1 mm, pose_ok False, released False, at_rest True [0/2 met]) |
 | bolts2_16_30_lying_lying | bolt16:lying+bolt30:lying | size | eval | 1/2 | 40.5 | 1/2 | 37.2 | -3.4 | s39: error (policy raised and held: step 1027: ValueError: no safe approach path [) | s38: time out (g0: d 369.7 mm, pose_ok False, released True, at_rest True [0/2 met]) |
 | bolts2_16_30_lying_lying | bolt16:lying+bolt30:lying | size | public | 1/1 | 73.4 | 0/1 | 7.5 | -65.9 | - | s40: wrong part (g1: bolt_b in wrong seat bore_m24 [1/2 met] (survey read the parts as:) |
+| bolts2_24_30_standing_lying | bolt24:standing+bolt30:lying | size | eval | 1/2 | 39.3 | 1/2 | 45.1 | +5.9 | s57: pose misread (g0: policy saw lying, engine start pose standing [1/2 met]) | s57: time out (g0: d 122.9 mm, pose_ok False, released False, at_rest True [1/2 met]) |
 | bore_16_leaning_size | bolt:leaning | size | eval | 2/2 | 80.1 | 2/2 | 88.5 | +8.4 | - | - |
 | bore_16_lying_pos | bolt:lying | pos | eval | 2/2 | 83.8 | 2/2 | 96.3 | +12.5 | - | - |
 | bore_16_lying_rule_smaller | bolt:lying | rule | eval | 2/2 | 83.7 | 2/2 | 94.3 | +10.6 | - | - |
@@ -37,6 +39,8 @@
 | p1_bolt_standing | bolt:standing | bare | public | 1/1 | 96.6 | 1/1 | 106.8 | +10.2 | - | - |
 | p1_washer_lying | washer:lying | bare | eval | 2/2 | 98.6 | 2/2 | 105.9 | +7.4 | - | - |
 | p1_washer_lying | washer:lying | bare | public | 1/1 | 94.8 | 1/1 | 106.1 | +11.3 | - | - |
+| p2_leaning_lying_rule | bolt:leaning+nut:lying | rule | eval | 1/2 | 42.4 | 0/2 | 0.9 | -41.5 | s53: grasp missed (g0: part barely moved (doneness 0.0, d 191.5 mm, Fmax 27.4 N): planned) | s52: time out (g0: d 86.2 mm, pose_ok False, released False, at_rest True [0/2 met]); s53: time out (g0: d 88.7 mm, pose_ok False, released False, at_rest True [0/2 met]) |
+| p2_leaning_lying_rule | bolt:leaning+nut:lying | rule | public | 1/1 | 75.8 | 1/1 | 78.7 | +2.9 | - | - |
 | p2_leaning_on_edge_rule | bolt:leaning+nut:on_edge | rule | eval | 1/2 | 37.9 | 0/2 | 4.2 | -33.7 | s68: wrong part (g0: bolt in wrong seat hex_m36 [0/2 met] (+ router family fixture, tru) | s68: pose misread (g0: policy saw lying, engine start pose leaning [1/2 met]); s69: time out (g0: d 87.0 mm, pose_ok False, released False, at_rest True [0/2 met]) |
 | p2_leaning_on_edge_rule | bolt:leaning+nut:on_edge | rule | public | 0/1 | 8.7 | 0/1 | 9.0 | +0.3 | s70: insertion missed / not seated (g0: d 66.1 mm, pose_ok False, released True, at_rest True [1/2 met] (+) | s70: insertion missed / not seated (g1: d 73.8 mm, pose_ok False, released True, at_rest True [1/2 met]) |
 | p2_lying_lying_pos | bolt:lying+nut:lying | pos | eval | 1/2 | 42.9 | 2/2 | 85.7 | +42.8 | s63: grasp missed (g1: part barely moved (doneness 0.149, d 149.2 mm, Fmax 31.4 N): plann) | - |
@@ -96,6 +100,7 @@
 | ring_30_standing_size | bolt:standing+washer:lying | size | public | 1/1 | 99.4 | 1/1 | 84.2 | -15.2 | - | - |
 | stack_24_leaning_size | bolt:leaning+washer:lying | size | eval | 2/2 | 75.5 | 1/2 | 45.2 | -30.3 | - | s45: time out (g1: d 119.8 mm, pose_ok False, released False, at_rest True [1/2 met]) |
 | stack_24_leaning_size | bolt:leaning+washer:lying | size | public | 1/1 | 74.7 | 0/1 | 0.0 | -74.7 | - | s46: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'h) |
+| stack_24_lying_rule_smaller | bolt:lying+washer:lying | rule | eval | 2/2 | 74.9 | 0/2 | 0.3 | -74.6 | - | s72: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'h); s73: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'h) |
 | stack_24_lying_size | bolt:lying+washer:lying | size | eval | 2/2 | 75.1 | 1/2 | 45.2 | -29.8 | - | s55: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'h) |
 | stack_24_lying_size | bolt:lying+washer:lying | size | public | 1/1 | 75.8 | 1/1 | 81.2 | +5.4 | - | - |
 | stack_24_lying_unordered | bolt:lying+washer:lying | size | eval | 2/2 | 75.8 | 2/2 | 93.1 | +17.2 | - | - |
@@ -103,6 +108,7 @@
 | stack_24_standing_size | bolt:standing+washer:lying | size | public | 1/1 | 74.0 | 1/1 | 78.3 | +4.3 | - | - |
 | stack_30_leaning_size | bolt:leaning+washer:lying | size | eval | 1/2 | 39.9 | 2/2 | 78.5 | +38.6 | s42: stack/ring specialist failed (lean_stack: g0: d 400.0 mm, pose_ok False, released True, at_rest True) | - |
 | stack_30_leaning_size | bolt:leaning+washer:lying | size | public | 1/1 | 74.4 | 1/1 | 78.4 | +4.0 | - | - |
+| stack_30_lying_rule_larger | bolt:lying+washer:lying | rule | eval | 0/2 | 5.3 | 0/2 | 0.5 | -4.8 | s26: stack/ring specialist failed (lean_stack: g1: d 346.5 mm, pose_ok False, released True, at_rest True); s27: stack/ring specialist failed (lean_stack: g0: d 211.8 mm, pose_ok False, released True, at_rest True) | s26: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'h); s27: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'h) |
 | stack_30_lying_size | bolt:lying+washer:lying | size | eval | 1/2 | 42.3 | 1/2 | 46.4 | +4.1 | s51: stack/ring specialist failed (lean_stack: g1: d 572.9 mm, pose_ok False, released True, at_rest True) | s51: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'h) |
 | stack_30_lying_size | bolt:lying+washer:lying | size | public | 1/1 | 75.8 | 1/1 | 74.5 | -1.3 | - | - |
 | stack_30_standing_bare | bolt:standing+washer:lying | bare | eval | 1/2 | 41.5 | 0/2 | 0.0 | -41.5 | s4: stack/ring specialist failed (lean_stack: g1: d 412.6 mm, pose_ok False, released False, at_rest Tru) | s4: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'h); s5: parse wrong (parsed 1 goals [('bolt', None)], true [('washer', 'hole'), ('bolt', 'h) |
@@ -176,15 +182,15 @@
 
 | goal type | n | cand-0157 ok | cand-0157 mean | posefit-v2 ok | posefit-v2 mean | d mean |
 | --- | --- | --- | --- | --- | --- | --- |
-| bolts2 | 3 | 2 | 51.5 | 1 | 27.3 | -24.2 |
+| bolts2 | 7 | 5 | 54.5 | 2 | 25.9 | -28.6 |
 | bore | 35 | 29 | 67.1 | 34 | 85.1 | +18.0 |
-| fixture | 19 | 11 | 45.8 | 16 | 70.5 | +24.7 |
+| fixture | 22 | 13 | 46.8 | 17 | 64.5 | +17.7 |
 | mixed | 8 | 2 | 25.2 | 7 | 70.7 | +45.4 |
 | nuts2 | 4 | 2 | 44.5 | 2 | 44.2 | -0.3 |
 | pair | 41 | 34 | 64.4 | 37 | 74.8 | +10.4 |
 | pocket | 23 | 19 | 74.7 | 19 | 78.7 | +4.0 |
 | ring | 16 | 14 | 83.5 | 10 | 57.5 | -26.1 |
-| stack | 21 | 17 | 61.9 | 14 | 55.2 | -6.7 |
+| stack | 25 | 19 | 58.4 | 14 | 46.4 | -12.0 |
 | stand | 83 | 46 | 53.1 | 77 | 89.2 | +36.1 |
 | tray | 49 | 42 | 84.2 | 47 | 97.0 | +12.8 |
 | tray2 | 7 | 7 | 82.4 | 2 | 30.1 | -52.3 |
@@ -194,10 +200,13 @@
 
 | goal type x start pose | n | cand-0157 ok | cand-0157 mean | posefit-v2 ok | posefit-v2 mean | d mean |
 | --- | --- | --- | --- | --- | --- | --- |
+| bolts2 / bolt16:leaning+bolt24:lying | 2 | 2 | 74.2 | 0 | 4.7 | -69.5 |
 | bolts2 / bolt16:lying+bolt30:lying | 3 | 2 | 51.5 | 1 | 27.3 | -24.2 |
+| bolts2 / bolt24:standing+bolt30:lying | 2 | 1 | 39.3 | 1 | 45.1 | +5.9 |
 | bore / bolt:leaning | 8 | 6 | 59.8 | 8 | 83.0 | +23.3 |
 | bore / bolt:lying | 19 | 19 | 81.7 | 19 | 91.4 | +9.7 |
 | bore / bolt:standing | 8 | 4 | 39.7 | 7 | 72.1 | +32.4 |
+| fixture / bolt:leaning+nut:lying | 3 | 2 | 53.5 | 1 | 26.8 | -26.7 |
 | fixture / bolt:leaning+nut:on_edge | 3 | 1 | 28.2 | 0 | 5.8 | -22.4 |
 | fixture / bolt:lying+nut:lying | 11 | 8 | 56.5 | 11 | 84.3 | +27.9 |
 | fixture / bolt:lying+nut:on_edge | 3 | 2 | 52.3 | 3 | 78.7 | +26.4 |
@@ -219,7 +228,7 @@
 | ring / bolt:standing+washer:lying | 14 | 12 | 83.2 | 10 | 65.6 | -17.6 |
 | ring / bolt:standing+washer:lying+decoy:standing | 2 | 2 | 86.0 | 0 | 0.6 | -85.5 |
 | stack / bolt:leaning+washer:lying | 6 | 5 | 63.3 | 4 | 54.3 | -9.0 |
-| stack / bolt:lying+washer:lying | 8 | 7 | 67.3 | 6 | 65.6 | -1.6 |
+| stack / bolt:lying+washer:lying | 12 | 9 | 58.2 | 6 | 43.9 | -14.3 |
 | stack / bolt:standing+washer:lying | 7 | 5 | 54.5 | 4 | 44.0 | -10.5 |
 | stand / bolt:leaning | 27 | 0 | 0.0 | 25 | 81.5 | +81.5 |
 | stand / bolt:lying | 29 | 25 | 80.8 | 29 | 96.3 | +15.5 |
@@ -241,14 +250,14 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | bare | 28 | 27 | 90.6 | 21 | 73.9 | -16.7 |
 | pos | 27 | 18 | 60.6 | 26 | 91.8 | +31.2 |
-| rule | 74 | 44 | 53.9 | 68 | 85.7 | +31.8 |
-| size | 189 | 140 | 63.7 | 155 | 73.9 | +10.1 |
+| rule | 81 | 48 | 53.2 | 69 | 79.4 | +26.1 |
+| size | 193 | 143 | 63.6 | 156 | 72.8 | +9.3 |
 
 ## Totals by profile
 
 | profile | n | cand-0157 ok | cand-0157 mean | posefit-v2 ok | posefit-v2 mean | d mean |
 | --- | --- | --- | --- | --- | --- | --- |
-| eval | 280 | 197 | 62.4 | 237 | 78.1 | +15.7 |
-| public | 38 | 32 | 71.7 | 33 | 78.3 | +6.6 |
+| eval | 290 | 203 | 61.9 | 238 | 75.8 | +13.9 |
+| public | 39 | 33 | 71.8 | 34 | 78.3 | +6.5 |
 
-all: cand-0157 229/318 mean 63.5, >150 N 26; posefit-v2 270/318 mean 78.1, >150 N 16
+all: cand-0157 236/329 mean 63.1, >150 N 26; posefit-v2 272/329 mean 76.1, >150 N 17
