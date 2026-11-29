@@ -1,22 +1,33 @@
 """Simulate before acting: rebuild the perceived scene in MuJoCo and run a candidate plan in it.
 
 Everything here is built from what the policy already ships: the arm and 2F-140 from assets/robot.xml
-(UR12e and Robotiq licences in assets/), the fixture's seats from assets/cell.json, and the parts as
-primitives from their ISO 4017 / 4032 / 7089 dimensions (cell.json `parts`). No engine asset is copied:
-the fixture is our own primitive rebuild (boxes for the slab, tray and block; rings of boxes for each
-bore and its 45 degree mouth chamfer; six walls for each hex pocket and its lead-in).
+(UR12e and Robotiq licences in assets/), the fixture's seats from assets/cell.json, and the parts from
+their ISO 4017 / 4032 / 7089 dimensions (cell.json `parts`). assets/sim_assets.json (tools/export_sim_assets.py)
+adds the 2F-140 link collision hulls (BSD, LICENSE-2F140) and the parts' mass properties and nut hulls
+(SimReady Hardware, CC BY 4.0, attribution in the file). No engine file is copied: the fixture is our own
+primitive rebuild (boxes for the slab, tray and block; 24-sided rings of boxes for each bore and its 45
+degree mouth chamfer; six walls for each hex pocket and its lead-in).
 
 A candidate is what the rc_v1 Mover already runs: a list of Stage (name, world grip-point target, tool
-rotation, gripper 1 open .. 0 closed, step limit, end condition). `simulate()` runs the real Mover in a
+rotation, gripper 1 open .. 0 closed, step limit, end condition). `simulate()` runs a fresh rc_v1 Mover in a
 closed loop against the simulated arm, with the engine's servo law (20 Hz joint deltas, 10 substeps of
-5 ms, 0.1 s servoJ lookahead, PD gains as in robot.xml), and reports the part's pose after each stage.
+5 ms, 0.1 s servoJ lookahead, PD gains as in robot.xml) and its TCP-force protective stop, and reports
+the part's pose after each stage. A plan's lazy stage targets are cloned with their closures, so a
+simulated run never writes into the plan that will really run.
 
-    sim = SimCheck(kin)
+    sim = SimCheck()
     scene = sim.scene(target, fixture)               # target = perception.PartEstimate, fixture = (x, y, yaw)
-    out = sim.simulate(scene, stages, q, opening)    # dict: held, lifted, tilt, final pose, per-stage log, timing
-    best = choose(sim, scene, {"rc_v1": stages, "tilted": other}, q, opening, goal="tray")
+    out = sim.simulate(scene, stages, q, opening)    # dict: lifted, final pose, per-stage log, stop, timing
 
-Off by default; RC_SIM_CHOOSE=1 lets policy.py ask `choose` before a whole plan is loaded.
+In the policy (all off by default):
+  RC_SIM_CHOOSE=1   where rc_v1 loads a whole bolt plan (families insert / stand_tray / standing_tray /
+                    leaning_tray, RC_SIM_FAMILIES), simulate rc_v1's plan and its candidates on the estimate
+                    and K-1 perturbed samples (RC_SIM_K, default 4) over a few held /act calls (0.7 s each)
+                    and run the best; rc_v1's plan is kept unless another does strictly better.
+  RC_SIM_HELD=1     for a leaning bolt's insertion, add the candidate "sim_held": rc_v1's plan lining the bolt
+                    up from its simulated in-hand pose (insert_plan's measure_held hook).
+  RC_SIM_POSES      only engage for these estimated poses, e.g. "leaning".
+Other skills join as candidates with register_candidate(family, name, builder(kin, q, target) -> stages).
 """
 from __future__ import annotations
 
