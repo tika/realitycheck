@@ -293,7 +293,7 @@ def step(pol, st, obs, q, opening):
     """One control step of the ring_search / ring_top phases: an action while the arm is moving, then the look."""
     a = st.mover.action(q, opening, st.q_cmd)
     if a is not None:
-        return pol._out(a)
+        return pol._moved(st, q, opening, a)
     from .perception import decode_jpeg
     image, cam, ring, goal = decode_jpeg(obs["images"]["wrist"]), pol.kin.wrist_camera(q), st.ring, st.goals[st.gi]
     if st.phase == "ring_search":

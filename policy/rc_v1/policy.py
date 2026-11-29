@@ -69,6 +69,12 @@ SEATED_EXCLUDE = os.environ.get("RC_SEATED_EXCLUDE", "1") == "1"
 # re-looks can run away inside one call. RC_REENTRY_MAX / RC_HARD_CALL_S change them (0: off).
 REENTRY_MAX = int(os.environ.get("RC_REENTRY_MAX", "12") or 0)
 HARD_CALL_S = float(os.environ.get("RC_HARD_CALL_S", "2.5") or 0)
+# natalie/chunked-moves: on a free-space Mover stage, answer the step plus up to RC_CHUNK_MAX - 1 more planned open
+# loop (strategy.Mover.plan_chunk) as one action_chunk, so a move costs one /act call per chunk instead of one per
+# step. Contact stages, looks and every stage's first and last steps stay one step per call. Off by default.
+CHUNK_MOVES = os.environ.get("RC_CHUNK_MOVES", "0") == "1"
+CHUNK_MAX = max(1, min(16, int(os.environ.get("RC_CHUNK_MAX", "16") or 16)))
+FREE_CHUNK_KEY = "rc_free_space"   # marks a chunk planned by plan_chunk (the router's filter may pass it through)
 
 
 def bolt_posed(part, fixture):
@@ -280,6 +286,18 @@ class NataliePolicyV1(Policy):
         dq, g = a
         return {"type": "joint_delta", "values": [round(float(v), 6) for v in dq], "gripper": float(g)}
 
+    def _moved(self, st, q, opening: float, a) -> dict:
+        """The Mover's step `a` as an answer; with RC_CHUNK_MOVES on a free-space stage, followed in the same
+        action_chunk by the steps Mover.plan_chunk plans open loop from it."""
+        out = self._out(a)
+        if not CHUNK_MOVES or CHUNK_MAX < 2 or st.mover is None or st.q_cmd is None:
+            return out
+        after = np.asarray(st.q_cmd, float) + np.clip(np.asarray(out["values"], float), -0.05, 0.05)
+        more = st.mover.plan_chunk(q, opening, after, CHUNK_MAX - 1)
+        if not more:
+            return out
+        return {"type": "action_chunk", "actions": [out] + [self._out(m) for m in more], FREE_CHUNK_KEY: True}
+
     def _choose(self, goal: dict, views, cams, fixture):
         pids = KIT_TARGETS[goal["shape"]]
         if goal.get("size_mm"):  # "the M24 bolt": only that size will do
@@ -464,8 +482,18 @@ class NataliePolicyV1(Policy):
             print(f"[rc_v1] {st.notes[-1]}", flush=True)
             st.phase = "hold"
             action = self._hold()
-        if action.get("type") == "joint_delta":
-            st.q_cmd = st.q_cmd + np.clip(np.asarray(action["values"], float), -0.05, 0.05)
+        for a in (action.get("actions") or []) if action.get("type") == "action_chunk" else [action]:
+            st.q_cmd = st.q_cmd + np.clip(np.asarray(a["values"], float), -0.05, 0.05)   # every element applies
+        stats = getattr(st.mover, "chunk_stats", None)
+        if CHUNK_MOVES and stats and stats["chunks"]:
+            text = (f"chunks: {stats['chunks']} open-loop chunks, {stats['steps']} steps, {stats['off_prediction']} "
+                    f"off prediction, max prediction error {stats['max_pred_err_mm']} mm")
+            idx = getattr(st, "chunk_note", None)
+            if idx is None or idx >= len(st.notes) or not st.notes[idx].startswith("chunks:"):
+                st.chunk_note = len(st.notes)
+                st.notes.append(text)
+            else:
+                st.notes[idx] = text
         try:
             last = action["actions"][-1] if action.get("type") == "action_chunk" else action
             st.last_grip = float(last.get("gripper", 1.0))
@@ -509,7 +537,7 @@ class NataliePolicyV1(Policy):
         if st.phase == "go_look":
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
-                return self._out(a)
+                return self._moved(st, q, opening, a)
             st.phase = "look"
 
         if st.phase == "look":
@@ -691,14 +719,14 @@ class NataliePolicyV1(Policy):
         if st.phase == "nut_relook":
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
-                return self._out(a)
+                return self._moved(st, q, opening, a)
             st.phase = "look"
             return self._act(st, obs)
 
         if st.phase == "bolt_relook":
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
-                return self._out(a)
+                return self._moved(st, q, opening, a)
             views = {"wrist": decode_jpeg(obs["images"]["wrist"])}
             cams = {"wrist": self.kin.wrist_camera(q)}
             again = self._wrist_bolt(st, views, cams)
@@ -720,7 +748,7 @@ class NataliePolicyV1(Policy):
                 st.mover.load(pick_stages(self.kin, q, *self._pinch(st.goals[st.gi], st.target))[:1])
                 a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
-                return self._out(a)
+                return self._moved(st, q, opening, a)
             goal = st.goals[st.gi]
             views = {"wrist": decode_jpeg(obs["images"]["wrist"])}
             cams = {"wrist": self.kin.wrist_camera(q)}
@@ -780,7 +808,7 @@ class NataliePolicyV1(Policy):
         if st.phase == "pick":
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
-                return self._out(a)
+                return self._moved(st, q, opening, a)
             if not (0.05 < opening < 0.95):
                 st.notes.append(f"goal {st.gi}: grasp missed (opening {opening:.2f})")
             goal = st.goals[st.gi]
@@ -813,7 +841,7 @@ class NataliePolicyV1(Policy):
         if st.phase == "place":
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
-                return self._out(a)
+                return self._moved(st, q, opening, a)
             st.done_goals.append(st.target.part_id)
             self._next_goal(st)
             if st.phase == "go_look":

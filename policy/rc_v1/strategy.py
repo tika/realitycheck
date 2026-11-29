@@ -34,6 +34,22 @@ RELEASE_OPENING = 0.4
 RELEASE_MARGIN = 0.15            # the tray release opens at least this far past the held opening (a 60 mm washer
                                  # is held at ~0.43: opening to 0.4 kept it in the hand until the final wait stage)
 STALL_RELEASE = 0.03             # lowering that ends this close to its target lets go anyway
+# Open-loop chunks (natalie/chunked-moves, RC_CHUNK_MOVES=1): on a free-space stage (no contact expected, nothing
+# to look at until it ends) the Mover plans the next steps itself and the policy answers them as one action_chunk.
+# The measured joints are predicted with the servo's lag (servoj 0.1 s lookahead: about 40% of the command's lead
+# closes per 50 ms step) and every element goes through the same _safe as in closed loop on the predicted joints
+# (lead cap, J1/J3 margins, safety box on the command), so a chunk follows the closed-loop trajectory; on top, each
+# element's own flange step is capped at CHUNK_SPEED_CAP. A chunk never takes a stage's first step (targets resolve
+# on measured joints), stops CHUNK_STOP_DIST before the stage's end (the stage ends, and the next starts, on
+# measured joints) and stops before any step the box or the J1/J3 margins would change. When the arm is found off
+# the prediction at the next call by more than CHUNK_PRED_TOL (contact, a lagging arm), the rest of that stage runs
+# closed loop.
+FREE_STAGES = frozenset(("approach", "home", "lift", "carry", "transfer", "held-look", "bolt-look", "ring-search",
+                         "ring-top"))
+CHUNK_SPEED_CAP = 0.35           # m/s, the commanded flange speed of any chunk element
+CHUNK_SERVO_GAIN = 0.4           # fraction of the command's lead the arm is predicted to close per step
+CHUNK_STOP_DIST = 0.02           # metres to go at which the chunk ends (the stage's end runs closed loop)
+CHUNK_PRED_TOL = 0.01            # metres: flange off its predicted place at the next call -> stage closed loop
 
 
 @dataclass
@@ -79,9 +95,13 @@ class Mover:
         self.box_ids = [kin.model.body(n).id for n in BOX_BODIES]
         self.after_lift = None   # optional callable(opening) -> bool: False drops the rest (empty grasp)
         self.box_holds = 0
+        self.chunk_pred = None   # (stage index, predicted joints at the next call) after an open-loop chunk
+        self.chunk_off = -1      # stage index found off the prediction: it runs closed loop
+        self.chunk_stats = {"chunks": 0, "steps": 0, "off_prediction": 0, "max_pred_err_mm": 0.0}
 
     def load(self, stages: list[Stage]) -> None:
         self.stages, self.i, self.steps, self.still, self.last_opening = list(stages), 0, 0, 0, None
+        self.chunk_pred, self.chunk_off = None, -1   # stage indices start again
 
     @property
     def done(self) -> bool:
@@ -129,6 +149,74 @@ class Mover:
                 return scale * dq_out
         self.box_holds += 1
         return np.zeros(6)
+
+    def lead_speed(self, q: np.ndarray, lead: np.ndarray) -> float:
+        """Flange speed (m/s) if the arm closed `lead` (joints) in one control step."""
+        kin = self.kin
+        kin.set_joints(q)
+        jp = np.zeros((3, kin.model.nv))
+        kin.mj.mj_jacBody(kin.model, kin.data, jp, None, self.flange)
+        return float(np.linalg.norm(jp[:, :6] @ lead)) / CONTROL_DT
+
+    def _flange_step(self, q: np.ndarray, d: np.ndarray) -> float:
+        """Flange displacement (m) of joint step `d` at joints `q` (linearised)."""
+        return self.lead_speed(q, d) * CONTROL_DT
+
+    def _box_ok(self, cand: np.ndarray) -> bool:
+        self.kin.set_joints(cand)
+        pos = self.kin.data.xpos[self.box_ids]
+        return bool(np.all(pos >= BOX_LO) and np.all(pos <= BOX_HI))
+
+    def plan_chunk(self, q, opening: float, q_cmd, kmax: int) -> list[tuple[np.ndarray, float]]:
+        """Up to `kmax` more steps of the current stage, planned open loop (see FREE_STAGES above), to follow the
+        step `action()` just returned. `q` is the measured joints that step was planned on and `q_cmd` the command
+        after it. Empty when the stage is not a free-space move or the arm was off the last chunk's prediction.
+        The planned steps count as taken (the stage's step count moves on)."""
+        stats = self.chunk_stats
+        pred, self.chunk_pred = self.chunk_pred, None
+        if kmax < 1 or self.done:
+            return []
+        st = self.stages[self.i]
+        q = np.asarray(q, float)
+        if pred is not None and pred[0] == self.i:
+            err = self._flange_step(q, q - pred[1])
+            stats["max_pred_err_mm"] = max(stats["max_pred_err_mm"], round(1000 * err, 1))
+            if err > CHUNK_PRED_TOL:
+                stats["off_prediction"] += 1
+                self.chunk_off = self.i          # off the prediction: this stage goes on closed loop
+        if (st.name not in FREE_STAGES or st.ends_on != "reached" or self.steps < 1 or self.chunk_off == self.i
+                or callable(st.target) or callable(st.rotation)):
+            return []
+        qc = np.asarray(q_cmd, float).copy()
+        qp = q + CHUNK_SERVO_GAIN * (qc - q)     # predicted joints when the next element applies
+        out, steps, holds = [], self.steps, self.box_holds
+        while len(out) < kmax and steps < st.limit:
+            dq, dist, _turn = self.kin.step_towards(qp, opening, st.target, st.rotation)
+            if dist < CHUNK_STOP_DIST:
+                break
+            want = qc + dq
+            if not (J1_RANGE[0] <= want[0] <= J1_RANGE[1] and J3_RANGE[0] <= want[2] <= J3_RANGE[1]):
+                break                             # a margin would clip this step: closed loop from here
+            d = self._safe(qp, dq.copy(), qc)
+            if self.box_holds != holds:           # the box would shorten this step: closed loop from here
+                self.box_holds = holds
+                break
+            step_m = self._flange_step(qc, d)
+            if step_m > CHUNK_SPEED_CAP * CONTROL_DT:
+                d = d * (CHUNK_SPEED_CAP * CONTROL_DT / step_m)
+                if not self._box_ok(qc + d):
+                    break
+            out.append((d, st.gripper))
+            steps += 1
+            qc = qc + d
+            qp = qp + CHUNK_SERVO_GAIN * (qc - qp)   # predicted joints when the next step applies
+        self.steps = steps
+        self.last_opening = opening
+        if out:
+            self.chunk_pred = (self.i, qp)
+            stats["chunks"] += 1
+            stats["steps"] += len(out)
+        return out
 
     def action(self, q, opening: float, q_cmd=None) -> tuple[np.ndarray, float] | None:
         """Joint deltas and gripper target for this step, or None when every stage is finished.

@@ -97,7 +97,7 @@ from .rc_v1.geometry import CELL
 from .rc_v1.instructions import parse_goals
 from .rc_v1.perception import decode_jpeg
 from .rc_v1.policy import EpisodeState, NataliePolicyV1, supported
-from .rc_v1.strategy import J1_RANGE, J3_RANGE, Mover, Stage
+from .rc_v1.strategy import CHUNK_SERVO_GAIN, CHUNK_SPEED_CAP, J1_RANGE, J3_RANGE, Mover, Stage
 
 HOME_Q = np.asarray(CELL["home_q"], float)
 MAX_DELTA = 0.05
@@ -138,6 +138,16 @@ SLOW_CALL_S = float(os.environ.get("RC_ROUTER_SLOW_CALL_S", "4.0"))        # one
 # (lean_stack: 0.5-1.6 s per call at worst, once 2.2 s, on 16 eval stack starts; ring_act 0.2 s)
 DELEGATE_TOTAL_S = float(os.environ.get("RC_ROUTER_DELEGATE_TOTAL_S", "40"))  # specialist seconds per episode
 CALL_TIMEOUT_S = float(os.environ.get("RC_ROUTER_CALL_TIMEOUT_S", "6.0"))    # 0: specialist calls run inline
+# Fewer /act calls (natalie/chunked-moves). Each judged /act call is a new TCP connection to the runtime server
+# (HTTP/1.0, listen(5)); ~250 connections/s through a long run of single-step answers occasionally drops a SYN
+# past the 5 s connect timeout (#187's policy_timeout, keanudevin's TIMEOUT_AUDIT.md). So the filter answers, as
+# one action_chunk: a run of queued pure holds (the delegate's command stays where it is) while the arm is already
+# near its command (no per-step lead check could change a zero step then), and a finished delegate ("hold") a
+# 16-step hold chunk at its grip; and, with RC_CHUNK_MOVES, a free-space chunk the delegate planned open loop
+# (rc_v1's Mover.plan_chunk, marked FREE_CHUNK_KEY) for as long as each element would pass _safe unchanged on the
+# predicted joints. RC_CHUNK_HOLDS=0 turns the hold runs off.
+CHUNK_HOLDS = os.environ.get("RC_CHUNK_HOLDS", "1") == "1"
+HOLD_LEAD_SPEED = 0.30     # m/s: a hold run goes as a chunk only while the command's lead implies less than this
 DEFER_S = float(os.environ.get("RC_ROUTER_DEFER_S", "0.35"))   # a call already this slow does not also start rc_v1
 MAX_CHUNK = 16
 MAX_INSTRUCTION = 2000   # characters of the instruction the router and its policies are given
@@ -525,6 +535,8 @@ class FilteredEpisode:
         self.delegate_s = 0.0           # seconds spent in the specialist's act() this episode
         self.max_call_s = 0.0
         self.handed: str | None = None  # why the episode left the specialist
+        self.hold_chunks = 0            # hold runs answered as one chunk
+        self.free_chunks = 0            # free-space chunks passed through
 
     @property
     def notes(self) -> list[str]:
@@ -532,7 +544,8 @@ class FilteredEpisode:
                 f"filter: {self.steps} steps, {self.calls} delegate calls, {self.scaled} shortened, "
                 f"{self.j_clip} J1/J3-clipped, {self.mover.box_holds} box holds, {self.catchup_steps} catch-up, "
                 f"max wanted lead speed {self.max_lead_speed:.2f} m/s, specialist {self.delegate_s:.1f}s "
-                f"(max call {self.max_call_s:.2f}s)"] + self.errors
+                f"(max call {self.max_call_s:.2f}s), {self.hold_chunks} hold chunks, "
+                f"{self.free_chunks} free-space chunks"] + self.errors
 
 
 def watchdog(st: FilteredEpisode, step: int, q: np.ndarray, opening: float, cfg: dict) -> str | None:
@@ -605,6 +618,7 @@ class SafetyFilter:
 
     def act(self, st: FilteredEpisode, obs: dict) -> dict:
         q = np.asarray(obs["proprio"]["joint_pos"], float)
+        free = False               # this call's answer is a marked free-space chunk
         if (not st.queue and self.sync is None and st.calls and st.catchup < CATCHUP_MAX_STEPS
                 and float(np.max(np.abs(st.q_intent - st.q_cmd))) > CATCHUP_TOL):
             # A delegate that keeps its own command (it cannot be re-synced) is not asked again until the real
@@ -621,6 +635,8 @@ class SafetyFilter:
                 st.q_intent = st.q_cmd.copy()
             out = self._ask(st, obs)
             st.calls += 1
+            free = (rc_policy.CHUNK_MOVES and isinstance(out, dict)
+                    and out.get(rc_policy.FREE_CHUNK_KEY) is True)
             # Every answer must be a usable action (six finite values, a finite grip, 1 to 16 of them): anything
             # else is a specialist failure (the router hands the episode to rc_v1), never a NaN sent on.
             acts = usable_actions(out)
@@ -636,7 +652,63 @@ class SafetyFilter:
                     st.phase = str(self.state_of(self.delegate))
                 except Exception as exc:   # a phase we cannot read is no phase change, never a failure
                     st.phase = f"{st.owner}:state unreadable ({type(exc).__name__})"
-        target, grip = st.queue.pop(0)
+        try:
+            chunk = self._chunk(st, q, free)
+        except Exception as exc:    # the chunking is an optimisation only: single steps on any error
+            chunk = None
+            if not any("chunking failed" in e for e in st.errors):
+                st.errors.append(f"chunking failed ({type(exc).__name__}: {exc}), single steps")
+        if chunk is not None:
+            return chunk
+        return self._one(st, q, *st.queue.pop(0))
+
+    def _chunk(self, st: FilteredEpisode, q: np.ndarray, free: bool) -> dict | None:
+        """The front of the queue as one action_chunk when it may go open loop (see CHUNK_HOLDS), else None."""
+        if not CHUNK_HOLDS or self.raw or not st.queue:
+            return None
+        n = 0
+        while n < len(st.queue) and float(np.max(np.abs(st.queue[n][0] - st.q_cmd))) <= 1e-9:
+            n += 1
+        if n and (n >= 2 or st.phase == "hold") and self._lead_speed(q, st.q_cmd - q, st.mover) <= HOLD_LEAD_SPEED:
+            grips = [g for _, g in st.queue[:n]]
+            del st.queue[:n]
+            if st.phase == "hold" and not st.queue:      # finished: hold 16 steps per call at its grip
+                grips += [grips[-1]] * (MAX_CHUNK - len(grips))
+            st.grip = grips[-1]
+            st.steps += len(grips)
+            st.hold_chunks += 1
+            return {"type": "action_chunk", "actions": [hold_action(g) for g in grips]}
+        if not free or len(st.queue) < 2:
+            return None
+        # A free-space chunk: its first element closed loop as always, then each next one only while _safe on the
+        # predicted joints (servo lag) would send it unchanged (lead cap, J1/J3 margins, box) and its flange step
+        # stays under CHUNK_SPEED_CAP; the rest stays queued, one step per call.
+        acts = [self._one(st, q, *st.queue.pop(0))]
+        mover = st.mover
+        qp = q + CHUNK_SERVO_GAIN * (st.q_cmd - q)
+        while st.queue and len(acts) < MAX_CHUNK:
+            target, grip = st.queue[0]
+            want = np.clip(target - st.q_cmd, -MAX_DELTA, MAX_DELTA)
+            holds = mover.box_holds
+            d = mover._safe(qp, want.copy(), st.q_cmd)
+            if (mover.box_holds != holds or float(np.max(np.abs(d - want))) > 1e-6
+                    or self._lead_speed(st.q_cmd, want, mover) > CHUNK_SPEED_CAP):
+                mover.box_holds = holds
+                break
+            st.queue.pop(0)
+            values = [round(float(v), 6) for v in want]
+            st.q_cmd = st.q_cmd + np.asarray(values)
+            st.steps += 1
+            st.grip = grip
+            acts.append({"type": "joint_delta", "values": values, "gripper": grip})
+            qp = qp + CHUNK_SERVO_GAIN * (st.q_cmd - qp)
+        if len(acts) == 1:
+            return acts[0]
+        st.free_chunks += 1
+        return {"type": "action_chunk", "actions": acts}
+
+    def _one(self, st: FilteredEpisode, q: np.ndarray, target: np.ndarray, grip: float) -> dict:
+        """One queued step through the filter on the measured joints (the per-step path)."""
         st.grip = grip
         want = np.clip(target - st.q_cmd, -MAX_DELTA, MAX_DELTA)
         nxt = st.q_cmd + want
@@ -944,6 +1016,13 @@ class RouterPolicy(Policy):
         action = self.rc._out(a)
         st.q_cmd = st.q_cmd + np.clip(np.asarray(action["values"], float), -MAX_DELTA, MAX_DELTA)
         st.steps += 1
+        if rc_policy.CHUNK_MOVES and rc_policy.CHUNK_MAX > 1:
+            more = [self.rc._out(m) for m in st.returning.plan_chunk(q, opening, st.q_cmd, rc_policy.CHUNK_MAX - 1)]
+            for m in more:
+                st.q_cmd = st.q_cmd + np.clip(np.asarray(m["values"], float), -MAX_DELTA, MAX_DELTA)
+                st.steps += 1
+            if more:
+                action = {"type": "action_chunk", "actions": [action] + more}
         return action
 
     def _hand_back(self, st: FilteredEpisode, ep_id: str, obs: dict, why: str) -> dict:
@@ -1012,7 +1091,9 @@ class RouterPolicy(Policy):
                         self._note(ep, f"time guard: step {asked}'s answer sent at step {obs.get('step')} "
                                        f"({clock.held} hold steps while it ran)", once=False)
                 except self._worker._cf.TimeoutError:
-                    action = _hold(clock.grip)          # still running: hold still, keep the grip
+                    # Still running: hold still, keep the grip. A step stuck past STUCK_S is waited on only 20 ms
+                    # per call, so its holds go 16 steps per call (one call per 0.8 s simulated, not ~250 calls/s).
+                    action = _hold(clock.grip, MAX_CHUNK if stuck and CHUNK_HOLDS else 1)
                     clock.held += 1
                 except Exception as exc:                # _route_act raised (it should not): hold, ask again
                     clock.pending = None
