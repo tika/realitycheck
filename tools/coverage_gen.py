@@ -126,7 +126,7 @@ class Cells:
     def add(self, cid: str, *, goal_type: str, family: str, poses: dict, sizes: str, wording: str, variant: str,
             parts: list, goals: list, instructions: list[str], decoys: list | None = None, ordered: bool = False,
             clutter: list[str] | None = None, swap: bool = True, public: bool = False, weight: float | None = None,
-            note: str = "", n_eval: int = 2):
+            note: str = "", n_eval: int = 2, n_public: int = 1, suite: str = "core"):
         task = {"task_id": cid, "kind": "tabletop", "visibility": "public",
                 "description": f"coverage cell: {goal_type} / {sizes} / start {poses} / {wording} wording / {variant}",
                 "instructions": instructions, "parts": parts, "goals": goals, "ordered": ordered,
@@ -143,7 +143,8 @@ class Cells:
         self.cells.append({"cell": cid, "goal_type": goal_type, "family": family, "n_place": len(goals),
                            "start_pose": "+".join(f"{k}:{v}" for k, v in poses.items()), "sizes": sizes,
                            "wording": wording, "variant": variant, "ordered": ordered, "weight": weight,
-                           "public": public, "seeds_eval": [2 * h + i for i in range(n_eval)], "seeds_public": [2 * h + 2] if public else [],
+                           "public": public, "seeds_eval": [2 * h + i for i in range(n_eval)],
+                           "seeds_public": [2 * h + n_eval + i for i in range(n_public)] if public else [], "suite": suite,
                            "note": note, "task": task})
 
 
@@ -490,6 +491,94 @@ def build() -> list[dict]:
           goals=[{"part": "nut", "seat": HEX[36]}, {"part": "washer", "seat": "tray"}], clutter=["nut_m12", "nut_m16"],
           instructions=["Seat the M36 nut in its hex pocket, then put the washer in the tray.",
                         "Put the washer in the tray and the M36 nut in its matching hex pocket."])
+
+    # ---- suite "ring2": a washer onto a standing bolt PLUS a second goal (none of the cells above pairs them).
+    # Engine rules (tabletop._parse_goal / _check_stacks): the washer goal is {washer, on: bolt}; that bolt must start
+    # 'standing' (no pose mix) and have NO goal of its own, and the M33 washer fits only over the M24 / M30 shank (an
+    # M16 head is 24 mm across, under the 34 mm bore). So "stand the bolt in the tray, then put the washer on it" is
+    # NOT expressible; the second goal is on another part: a second bolt into its hole, to the tray, or stood in the
+    # tray (lying / leaning / standing start), or a nut into its pocket; ordered or not; size / rule / position names;
+    # with or without a decoy bolt (4 parts max). 4 eval + 2 public seeds per cell, 3-4 phrasings each, the last a
+    # novel paraphrase.
+    R4 = [0.88, -0.36]
+    RING_W = {  # ref -> phrasings of the washer goal alone (lower-case start, no full stop), for joining
+        "size": ["place the washer around the standing M{b} bolt", "put the washer onto the M{b} bolt standing on its head",
+                 "slide the washer over the standing M{b} bolt", "drop the washer over the shank of the upright M{b} bolt"],
+        "rule": ["place the washer around the {r} bolt", "put the washer onto the {r} bolt",
+                 "slide the washer over the {r} of the two bolts", "drop the washer over the shank of the {r} bolt"],
+        "pos": ["place the washer around the bolt nearer the {w}", "put the washer onto the bolt nearer the {w}",
+                "slide the washer over the bolt nearer the {w}", "drop the washer over the shank of the bolt nearer the {w}"],
+    }
+    SECOND_W = {  # second goal phrasings; {X} = the other part's name
+        "hole": ["insert {X} into the hole that matches its size", "put {X} in its matching hole", "seat {X} in its hole",
+                 "push {X} home in the hole sized for it"],
+        "tray": ["put {X} in the tray", "set {X} down in the tray", "place {X} in the tray", "drop {X} into the tray"],
+        "stand": ["stand {X} on its head in the tray", "set {X} upright on its head inside the tray",
+                  "place {X} in the tray, standing on its head", "leave {X} in the tray resting on its head, shank up"],
+        "pocket": ["seat {X} in the hex pocket that matches its size", "put {X} in its matching hex pocket",
+                   "place {X} in its hex pocket", "drop {X} into the hex pocket cut for it"],
+    }
+    JOIN = [("{a}, then {b}.", True), ("{a} and {b}.", False), ("{a}, then {b}.", True), ("First {a}; after that, {b}.", True)]
+
+    def ring2(cid, *, b, other, okind, ogoal, opose="lying", ref="size", rule="", where="tray", oref=None, ordered=False,
+              first="ring", decoy=None, swap=True, variant=""):
+        """b: ring bolt size; other: second part size (bolt mm or 'n24' style nut); ogoal hole/tray/stand/pocket."""
+        parts = [part("bolt", BOLTS[b], R1, "standing"), part("washer", "washer_m33", R3)]
+        if okind == "bolt":
+            parts.insert(1, part("other", BOLTS[other], R2, opose))
+            oname = oref or f"the M{other} bolt"
+            oseat = {"hole": BORE[other], "tray": "tray", "stand": "tray"}[ogoal]
+            ogoal_d = {"part": "other", "seat": oseat} | ({"pose": "standing"} if ogoal == "stand" else {})
+        else:
+            parts.insert(1, part("other", NUTS[other], R2, opose))
+            oname = oref or f"the M{other} nut"
+            ogoal_d = {"part": "other", "seat": HEX[other] if ogoal == "pocket" else "tray"}
+        dec = []
+        if decoy:
+            parts.append(part("decoy", BOLTS[decoy], R4))
+            dec = [{"part": "decoy", "not_in": ALL_BORES + ["tray"]}]
+        wgoal = {"part": "washer", "on": "bolt"}
+        goals = [wgoal, ogoal_d] if first == "ring" else [ogoal_d, wgoal]
+        insts = []
+        for i in range(4):
+            a = RING_W[ref][i].format(b=b, r=rule, w=where)
+            o = SECOND_W[ogoal][i].format(X=oname)
+            tmpl, _ = JOIN[i] if ordered else (["{a} and {b}.", "{a}, and {b}.", "{a}; also {b}.", "{a} and {b}."][i], False)
+            x, y = (a, o) if first == "ring" else (o, a)
+            t = tmpl.format(a=x, b=y)
+            insts.append(t[0].upper() + t[1:])
+        poses = {"bolt": "standing", "other": opose}
+        C.add(cid, goal_type="ring2", family="other", poses=poses, sizes=f"ring M{b} + {okind} {other} -> {ogoal}",
+              wording=ref, variant=variant or f"{ogoal}{', ordered ' + first + ' first' if ordered else ''}"
+              + (f", decoy M{decoy}" if decoy else ""), parts=parts, goals=goals, decoys=dec or None, ordered=ordered,
+              clutter=CLUTTER_NUTS if okind == "bolt" else ["washer_m12", "washer_m20"], instructions=insts, swap=swap,
+              public=True, weight=1.5, n_eval=4, n_public=2, suite="ring2")
+
+    # a second bolt into its hole
+    ring2("r2_30_h16_lying", b=30, other=16, okind="bolt", ogoal="hole")
+    ring2("r2_30_h16_leaning", b=30, other=16, okind="bolt", ogoal="hole", opose="leaning")
+    ring2("r2_30_h16_standing", b=30, other=16, okind="bolt", ogoal="hole", opose="standing")
+    ring2("r2_24_h16_lying", b=24, other=16, okind="bolt", ogoal="hole")
+    ring2("r2_24_h30_lying", b=24, other=30, okind="bolt", ogoal="hole")
+    ring2("r2_30_h24_lying_ord", b=30, other=24, okind="bolt", ogoal="hole", ordered=True)
+    ring2("r2_30_h16_lying_boltfirst", b=30, other=16, okind="bolt", ogoal="hole", ordered=True, first="other")
+    ring2("r2_30_h16_rule", b=30, other=16, okind="bolt", ogoal="hole", ref="rule", rule="larger", oref="the smaller bolt")
+    ring2("r2_24_h16_rule_leaning", b=24, other=16, okind="bolt", ogoal="hole", opose="leaning", ref="rule", rule="longer",
+          oref="the shorter bolt")
+    ring2("r2_30_h16_pos", b=30, other=16, okind="bolt", ogoal="hole", ref="pos", where="tray", swap=False)
+    ring2("r2_30_h16_decoy24", b=30, other=16, okind="bolt", ogoal="hole", decoy=24)
+    # a second bolt to the tray / stood in the tray
+    ring2("r2_30_t16_lying", b=30, other=16, okind="bolt", ogoal="tray")
+    ring2("r2_24_t30_leaning", b=24, other=30, okind="bolt", ogoal="tray", opose="leaning")
+    ring2("r2_30_t24_standing", b=30, other=24, okind="bolt", ogoal="tray", opose="standing")
+    ring2("r2_30_t16_ord_trayfirst", b=30, other=16, okind="bolt", ogoal="tray", ordered=True, first="other")
+    ring2("r2_24_t16_rule", b=24, other=16, okind="bolt", ogoal="tray", ref="rule", rule="larger", oref="the smaller bolt")
+    ring2("r2_30_s16_lying", b=30, other=16, okind="bolt", ogoal="stand")
+    ring2("r2_24_s16_leaning", b=24, other=16, okind="bolt", ogoal="stand", opose="leaning")
+    ring2("r2_30_s24_standing", b=30, other=24, okind="bolt", ogoal="stand", opose="standing")
+    # a nut into its pocket
+    ring2("r2_30_p24_lying", b=30, other=24, okind="nut", ogoal="pocket")
+    ring2("r2_24_p36_on_edge", b=24, other=36, okind="nut", ogoal="pocket", opose="on_edge")
 
     for c in C.cells:   # the router family of the true goals (policy/router.py family() on a correct parse)
         t = c["task"]

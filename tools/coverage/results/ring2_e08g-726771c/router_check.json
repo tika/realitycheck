@@ -1,0 +1,2507 @@
+[
+ {
+  "cell": "r2_30_h16_lying",
+  "instruction": "Place the washer around the standing M30 bolt and insert the M16 bolt into the hole that matches its size.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_lying",
+  "instruction": "Put the washer onto the M30 bolt standing on its head, and put the M16 bolt in its matching hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_lying",
+  "instruction": "Slide the washer over the standing M30 bolt; also seat the M16 bolt in its hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_lying",
+  "instruction": "Drop the washer over the shank of the upright M30 bolt and push the M16 bolt home in the hole sized for it.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_leaning",
+  "instruction": "Place the washer around the standing M30 bolt and insert the M16 bolt into the hole that matches its size.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_leaning",
+  "instruction": "Put the washer onto the M30 bolt standing on its head, and put the M16 bolt in its matching hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_leaning",
+  "instruction": "Slide the washer over the standing M30 bolt; also seat the M16 bolt in its hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_leaning",
+  "instruction": "Drop the washer over the shank of the upright M30 bolt and push the M16 bolt home in the hole sized for it.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_standing",
+  "instruction": "Place the washer around the standing M30 bolt and insert the M16 bolt into the hole that matches its size.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_standing",
+  "instruction": "Put the washer onto the M30 bolt standing on its head, and put the M16 bolt in its matching hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_standing",
+  "instruction": "Slide the washer over the standing M30 bolt; also seat the M16 bolt in its hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_standing",
+  "instruction": "Drop the washer over the shank of the upright M30 bolt and push the M16 bolt home in the hole sized for it.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_h16_lying",
+  "instruction": "Place the washer around the standing M24 bolt and insert the M16 bolt into the hole that matches its size.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_h16_lying",
+  "instruction": "Put the washer onto the M24 bolt standing on its head, and put the M16 bolt in its matching hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_h16_lying",
+  "instruction": "Slide the washer over the standing M24 bolt; also seat the M16 bolt in its hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_h16_lying",
+  "instruction": "Drop the washer over the shank of the upright M24 bolt and push the M16 bolt home in the hole sized for it.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_h30_lying",
+  "instruction": "Place the washer around the standing M24 bolt and insert the M30 bolt into the hole that matches its size.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m30",
+    ""
+   ],
+   [
+    "other",
+    "bore_m30",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m30",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_h30_lying",
+  "instruction": "Put the washer onto the M24 bolt standing on its head, and put the M30 bolt in its matching hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m30",
+    ""
+   ],
+   [
+    "other",
+    "bore_m30",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m30",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_h30_lying",
+  "instruction": "Slide the washer over the standing M24 bolt; also seat the M30 bolt in its hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m30",
+    ""
+   ],
+   [
+    "other",
+    "bore_m30",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m30",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_h30_lying",
+  "instruction": "Drop the washer over the shank of the upright M24 bolt and push the M30 bolt home in the hole sized for it.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m30",
+    ""
+   ],
+   [
+    "other",
+    "bore_m30",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m30",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h24_lying_ord",
+  "instruction": "Place the washer around the standing M30 bolt, then insert the M24 bolt into the hole that matches its size.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m24",
+    ""
+   ],
+   [
+    "other",
+    "bore_m24",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m24",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h24_lying_ord",
+  "instruction": "Put the washer onto the M30 bolt standing on its head and put the M24 bolt in its matching hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m24",
+    ""
+   ],
+   [
+    "other",
+    "bore_m24",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m24",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h24_lying_ord",
+  "instruction": "Slide the washer over the standing M30 bolt, then seat the M24 bolt in its hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m24",
+    ""
+   ],
+   [
+    "other",
+    "bore_m24",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m24",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h24_lying_ord",
+  "instruction": "First drop the washer over the shank of the upright M30 bolt; after that, push the M24 bolt home in the hole sized for it.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m24",
+    ""
+   ],
+   [
+    "other",
+    "bore_m24",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m24",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_lying_boltfirst",
+  "instruction": "Insert the M16 bolt into the hole that matches its size, then place the washer around the standing M30 bolt.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "other",
+    "bore_m16",
+    ""
+   ],
+   [
+    "washer",
+    "",
+    "bolt"
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_lying_boltfirst",
+  "instruction": "Put the M16 bolt in its matching hole and put the washer onto the M30 bolt standing on its head.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "other",
+    "bore_m16",
+    ""
+   ],
+   [
+    "washer",
+    "",
+    "bolt"
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_lying_boltfirst",
+  "instruction": "Seat the M16 bolt in its hole, then slide the washer over the standing M30 bolt.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "other",
+    "bore_m16",
+    ""
+   ],
+   [
+    "washer",
+    "",
+    "bolt"
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_lying_boltfirst",
+  "instruction": "First push the M16 bolt home in the hole sized for it; after that, drop the washer over the shank of the upright M30 bolt.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "other",
+    "bore_m16",
+    ""
+   ],
+   [
+    "washer",
+    "",
+    "bolt"
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_rule",
+  "instruction": "Place the washer around the larger bolt and insert the smaller bolt into the hole that matches its size.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_rule",
+  "instruction": "Put the washer onto the larger bolt, and put the smaller bolt in its matching hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_rule",
+  "instruction": "Slide the washer over the larger of the two bolts; also seat the smaller bolt in its hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_rule",
+  "instruction": "Drop the washer over the shank of the larger bolt and push the smaller bolt home in the hole sized for it.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_h16_rule_leaning",
+  "instruction": "Place the washer around the longer bolt and insert the shorter bolt into the hole that matches its size.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_h16_rule_leaning",
+  "instruction": "Put the washer onto the longer bolt, and put the shorter bolt in its matching hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_h16_rule_leaning",
+  "instruction": "Slide the washer over the longer of the two bolts; also seat the shorter bolt in its hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_h16_rule_leaning",
+  "instruction": "Drop the washer over the shank of the longer bolt and push the shorter bolt home in the hole sized for it.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_pos",
+  "instruction": "Place the washer around the bolt nearer the tray and insert the M16 bolt into the hole that matches its size.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_pos",
+  "instruction": "Put the washer onto the bolt nearer the tray, and put the M16 bolt in its matching hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_pos",
+  "instruction": "Slide the washer over the bolt nearer the tray; also seat the M16 bolt in its hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_pos",
+  "instruction": "Drop the washer over the shank of the bolt nearer the tray and push the M16 bolt home in the hole sized for it.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_decoy24",
+  "instruction": "Place the washer around the standing M30 bolt and insert the M16 bolt into the hole that matches its size.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_decoy24",
+  "instruction": "Put the washer onto the M30 bolt standing on its head, and put the M16 bolt in its matching hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_decoy24",
+  "instruction": "Slide the washer over the standing M30 bolt; also seat the M16 bolt in its hole.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_h16_decoy24",
+  "instruction": "Drop the washer over the shank of the upright M30 bolt and push the M16 bolt home in the hole sized for it.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "bore_m16",
+    ""
+   ],
+   [
+    "other",
+    "bore_m16",
+    "washer"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "bore_m16",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_t16_lying",
+  "instruction": "Place the washer around the standing M30 bolt and put the M16 bolt in the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_t16_lying",
+  "instruction": "Put the washer onto the M30 bolt standing on its head, and set the M16 bolt down in the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_t16_lying",
+  "instruction": "Slide the washer over the standing M30 bolt; also place the M16 bolt in the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_t16_lying",
+  "instruction": "Drop the washer over the shank of the upright M30 bolt and drop the M16 bolt into the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_t30_leaning",
+  "instruction": "Place the washer around the standing M24 bolt and put the M30 bolt in the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_t30_leaning",
+  "instruction": "Put the washer onto the M24 bolt standing on its head, and set the M30 bolt down in the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_t30_leaning",
+  "instruction": "Slide the washer over the standing M24 bolt; also place the M30 bolt in the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_t30_leaning",
+  "instruction": "Drop the washer over the shank of the upright M24 bolt and drop the M30 bolt into the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_t24_standing",
+  "instruction": "Place the washer around the standing M30 bolt and put the M24 bolt in the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_t24_standing",
+  "instruction": "Put the washer onto the M30 bolt standing on its head, and set the M24 bolt down in the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_t24_standing",
+  "instruction": "Slide the washer over the standing M30 bolt; also place the M24 bolt in the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_t24_standing",
+  "instruction": "Drop the washer over the shank of the upright M30 bolt and drop the M24 bolt into the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_t16_ord_trayfirst",
+  "instruction": "Put the M16 bolt in the tray, then place the washer around the standing M30 bolt.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "other",
+    "tray",
+    ""
+   ],
+   [
+    "washer",
+    "",
+    "bolt"
+   ]
+  ],
+  "truth": [
+   [
+    "other",
+    "tray",
+    ""
+   ],
+   [
+    "washer",
+    "",
+    "bolt"
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_t16_ord_trayfirst",
+  "instruction": "Set the M16 bolt down in the tray and put the washer onto the M30 bolt standing on its head.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "other",
+    "tray",
+    ""
+   ],
+   [
+    "washer",
+    "",
+    "bolt"
+   ]
+  ],
+  "truth": [
+   [
+    "other",
+    "tray",
+    ""
+   ],
+   [
+    "washer",
+    "",
+    "bolt"
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_t16_ord_trayfirst",
+  "instruction": "Place the M16 bolt in the tray, then slide the washer over the standing M30 bolt.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "other",
+    "tray",
+    ""
+   ],
+   [
+    "washer",
+    "",
+    "bolt"
+   ]
+  ],
+  "truth": [
+   [
+    "other",
+    "tray",
+    ""
+   ],
+   [
+    "washer",
+    "",
+    "bolt"
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_t16_ord_trayfirst",
+  "instruction": "First drop the M16 bolt into the tray; after that, drop the washer over the shank of the upright M30 bolt.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "other",
+    "tray",
+    ""
+   ],
+   [
+    "washer",
+    "",
+    "bolt"
+   ]
+  ],
+  "truth": [
+   [
+    "other",
+    "tray",
+    ""
+   ],
+   [
+    "washer",
+    "",
+    "bolt"
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_t16_rule",
+  "instruction": "Place the washer around the larger bolt and put the smaller bolt in the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_t16_rule",
+  "instruction": "Put the washer onto the larger bolt, and set the smaller bolt down in the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_t16_rule",
+  "instruction": "Slide the washer over the larger of the two bolts; also place the smaller bolt in the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_t16_rule",
+  "instruction": "Drop the washer over the shank of the larger bolt and drop the smaller bolt into the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_s16_lying",
+  "instruction": "Place the washer around the standing M30 bolt and stand the M16 bolt on its head in the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_s16_lying",
+  "instruction": "Put the washer onto the M30 bolt standing on its head, and set the M16 bolt upright on its head inside the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_s16_lying",
+  "instruction": "Slide the washer over the standing M30 bolt; also place the M16 bolt in the tray, standing on its head.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_s16_lying",
+  "instruction": "Drop the washer over the shank of the upright M30 bolt and leave the M16 bolt in the tray resting on its head, shank up.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_s16_leaning",
+  "instruction": "Place the washer around the standing M24 bolt and stand the M16 bolt on its head in the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_s16_leaning",
+  "instruction": "Put the washer onto the M24 bolt standing on its head, and set the M16 bolt upright on its head inside the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_s16_leaning",
+  "instruction": "Slide the washer over the standing M24 bolt; also place the M16 bolt in the tray, standing on its head.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_s16_leaning",
+  "instruction": "Drop the washer over the shank of the upright M24 bolt and leave the M16 bolt in the tray resting on its head, shank up.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_s24_standing",
+  "instruction": "Place the washer around the standing M30 bolt and stand the M24 bolt on its head in the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_s24_standing",
+  "instruction": "Put the washer onto the M30 bolt standing on its head, and set the M24 bolt upright on its head inside the tray.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_s24_standing",
+  "instruction": "Slide the washer over the standing M30 bolt; also place the M24 bolt in the tray, standing on its head.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_s24_standing",
+  "instruction": "Drop the washer over the shank of the upright M30 bolt and leave the M24 bolt in the tray resting on its head, shank up.",
+  "verdict": "WRONG",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "tray",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_p24_lying",
+  "instruction": "Place the washer around the standing M30 bolt and seat the M24 nut in the hex pocket that matches its size.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m24",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m24",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_p24_lying",
+  "instruction": "Put the washer onto the M30 bolt standing on its head, and put the M24 nut in its matching hex pocket.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m24",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m24",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_p24_lying",
+  "instruction": "Slide the washer over the standing M30 bolt; also place the M24 nut in its hex pocket.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m24",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m24",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_30_p24_lying",
+  "instruction": "Drop the washer over the shank of the upright M30 bolt and drop the M24 nut into the hex pocket cut for it.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m24",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m24",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_p36_on_edge",
+  "instruction": "Place the washer around the standing M24 bolt and seat the M36 nut in the hex pocket that matches its size.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m36",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m36",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_p36_on_edge",
+  "instruction": "Put the washer onto the M24 bolt standing on its head, and put the M36 nut in its matching hex pocket.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m36",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m36",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_p36_on_edge",
+  "instruction": "Slide the washer over the standing M24 bolt; also place the M36 nut in its hex pocket.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m36",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m36",
+    ""
+   ]
+  ],
+  "error": ""
+ },
+ {
+  "cell": "r2_24_p36_on_edge",
+  "instruction": "Drop the washer over the shank of the upright M24 bolt and drop the M36 nut into the hex pocket cut for it.",
+  "verdict": "OK",
+  "routed": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m36",
+    ""
+   ]
+  ],
+  "truth": [
+   [
+    "washer",
+    "",
+    "bolt"
+   ],
+   [
+    "other",
+    "hex_m36",
+    ""
+   ]
+  ],
+  "error": ""
+ }
+]

@@ -1,0 +1,82 @@
+{
+ "task_id": "r2_24_p36_on_edge",
+ "kind": "tabletop",
+ "visibility": "public",
+ "description": "coverage cell: ring2 / ring M24 + nut 36 -> pocket / start {'bolt': 'standing', 'other': 'on_edge'} / size wording / pocket",
+ "instructions": [
+  "Place the washer around the standing M24 bolt and seat the M36 nut in the hex pocket that matches its size.",
+  "Put the washer onto the M24 bolt standing on its head, and put the M36 nut in its matching hex pocket.",
+  "Slide the washer over the standing M24 bolt; also place the M36 nut in its hex pocket.",
+  "Drop the washer over the shank of the upright M24 bolt and drop the M36 nut into the hex pocket cut for it."
+ ],
+ "parts": [
+  {
+   "id": "bolt",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.69,
+     -0.17
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "standing"
+   }
+  },
+  {
+   "id": "other",
+   "part": "nut_m36",
+   "spawn": {
+    "xy": [
+     0.67,
+     -0.36
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "on_edge"
+   }
+  },
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.88,
+     -0.16
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "washer",
+   "on": "bolt"
+  },
+  {
+   "part": "other",
+   "seat": "hex_m36"
+  }
+ ],
+ "ordered": false,
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "washer_m20"
+  }
+ ],
+ "spawn_swap": true
+}

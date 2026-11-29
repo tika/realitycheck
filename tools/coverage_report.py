@@ -212,6 +212,16 @@ def classify_exec(r, cell, task, notes, kit, goals, fe, fgoals, real_parts, gi, 
     goal_kits = [kit[g["part"]] for g in goals]
     # a washer-onto-bolt goal aimed at another bolt ('plan into on_<kit>_<i>': PoseFit's notes)
     g0 = goals[gi] if gi < len(goals) else {}
+    if g0.get("on") and not g0.get("seat"):
+        gkw = kit.get(g0["part"], "")
+        for n in notes:
+            m = re.match(rf"goal \d+: \w+ {re.escape(gkw)} .*plan into (\w+)$", n)
+            if m and not m.group(1).startswith("on_"):
+                return "parse wrong", (f"{pre}washer planned into {m.group(1)} (a stack), its goal is onto the standing "
+                                       f"{kit.get(g0['on'])}") + tag
+        fg = fgoals[gi] if gi < len(fgoals) else {}
+        if fg and fg.get("dist_mm") is not None and fg["dist_mm"] < 40:
+            return "insertion missed / not seated", f"{pre}washer ring toss missed the bolt: ends {fg['dist_mm']} mm off" + tag
     if g0.get("on"):
         for n in notes:
             m = re.search(r"plan into on_([a-z0-9_]+?)_\d+$", n)

@@ -1,0 +1,85 @@
+{
+ "task_id": "r2_24_h16_rule_leaning",
+ "kind": "tabletop",
+ "visibility": "public",
+ "description": "coverage cell: ring2 / ring M24 + bolt 16 -> hole / start {'bolt': 'standing', 'other': 'leaning'} / rule wording / hole",
+ "instructions": [
+  "Place the washer around the longer bolt and insert the shorter bolt into the hole that matches its size.",
+  "Put the washer onto the longer bolt, and put the shorter bolt in its matching hole.",
+  "Slide the washer over the longer of the two bolts; also seat the shorter bolt in its hole.",
+  "Drop the washer over the shank of the longer bolt and push the shorter bolt home in the hole sized for it."
+ ],
+ "parts": [
+  {
+   "id": "bolt",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.69,
+     -0.17
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "standing"
+   }
+  },
+  {
+   "id": "other",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.67,
+     -0.36
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "leaning"
+   }
+  },
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.88,
+     -0.16
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "washer",
+   "on": "bolt"
+  },
+  {
+   "part": "other",
+   "seat": "bore_m16"
+  }
+ ],
+ "ordered": false,
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "nut_m16"
+  },
+  {
+   "part": "nut_m20"
+  }
+ ],
+ "spawn_swap": true
+}

@@ -16,6 +16,7 @@
    71
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -35,6 +36,7 @@
    5
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -56,6 +58,7 @@
   "seeds_public": [
    54
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -75,6 +78,7 @@
    5
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -94,6 +98,7 @@
    51
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -113,6 +118,7 @@
    13
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -132,6 +138,7 @@
    17
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -151,6 +158,7 @@
    71
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -170,6 +178,7 @@
    43
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -191,6 +200,7 @@
   "seeds_public": [
    30
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -212,6 +222,7 @@
   "seeds_public": [
    68
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -233,6 +244,7 @@
   "seeds_public": [
    52
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -254,6 +266,7 @@
   "seeds_public": [
    52
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -273,6 +286,7 @@
    39
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -292,6 +306,7 @@
    39
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -311,6 +326,7 @@
    79
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -330,6 +346,7 @@
    27
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -349,6 +366,7 @@
    59
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -368,6 +386,7 @@
    13
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -387,6 +406,7 @@
    27
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -406,6 +426,7 @@
    49
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -425,6 +446,7 @@
    47
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -446,6 +468,7 @@
   "seeds_public": [
    78
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -465,6 +488,7 @@
    13
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -486,6 +510,7 @@
   "seeds_public": [
    26
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -507,6 +532,7 @@
   "seeds_public": [
    48
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -528,6 +554,7 @@
   "seeds_public": [
    12
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -549,6 +576,7 @@
   "seeds_public": [
    2
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -570,6 +598,7 @@
   "seeds_public": [
    44
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -589,6 +618,7 @@
    63
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -610,6 +640,7 @@
   "seeds_public": [
    8
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -630,6 +661,7 @@
    12
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -650,6 +682,7 @@
    22
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -670,6 +703,7 @@
    40
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -690,6 +724,7 @@
    76
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -710,6 +745,7 @@
    74
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -730,6 +766,7 @@
    64
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -750,6 +787,7 @@
    48
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -770,6 +808,7 @@
    42
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -790,6 +829,7 @@
    24
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -810,6 +850,7 @@
    18
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -830,6 +871,7 @@
    16
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -850,6 +892,7 @@
    28
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -870,6 +913,7 @@
    30
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -890,6 +934,7 @@
    2
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -910,6 +955,7 @@
    4
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -930,6 +976,7 @@
    34
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -950,6 +997,7 @@
    46
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -970,6 +1018,7 @@
    42
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -989,6 +1038,7 @@
    15
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1008,6 +1058,7 @@
    73
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1029,6 +1080,7 @@
   "seeds_public": [
    78
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1048,6 +1100,7 @@
    67
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1067,6 +1120,7 @@
    23
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1088,6 +1142,7 @@
   "seeds_public": [
    48
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1107,6 +1162,7 @@
    69
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1126,6 +1182,7 @@
    31
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1147,6 +1204,7 @@
   "seeds_public": [
    44
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1166,6 +1224,7 @@
    17
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1185,6 +1244,7 @@
    73
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1204,6 +1264,7 @@
    75
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1223,6 +1284,7 @@
    57
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1242,6 +1304,7 @@
    9
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1261,6 +1324,7 @@
    5
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1280,6 +1344,7 @@
    41
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1299,6 +1364,7 @@
    75
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1318,6 +1384,7 @@
    79
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1337,6 +1404,7 @@
    39
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1358,6 +1426,7 @@
   "seeds_public": [
    74
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1377,6 +1446,7 @@
    57
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1396,6 +1466,7 @@
    79
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1417,6 +1488,7 @@
   "seeds_public": [
    56
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1438,6 +1510,7 @@
   "seeds_public": [
    54
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1459,6 +1532,7 @@
   "seeds_public": [
    46
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1480,6 +1554,7 @@
   "seeds_public": [
    52
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1499,6 +1574,7 @@
    1
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1520,6 +1596,7 @@
   "seeds_public": [
    44
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1539,6 +1616,7 @@
    27
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1558,6 +1636,7 @@
    73
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1577,6 +1656,7 @@
    15
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1596,6 +1676,7 @@
    5
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1617,6 +1698,7 @@
   "seeds_public": [
    28
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1636,6 +1718,7 @@
    31
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1657,6 +1740,7 @@
   "seeds_public": [
    48
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1676,6 +1760,7 @@
    11
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1695,6 +1780,7 @@
    77
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1714,6 +1800,7 @@
    67
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1733,6 +1820,7 @@
    1
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1754,6 +1842,7 @@
   "seeds_public": [
    80
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1773,6 +1862,7 @@
    27
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1794,6 +1884,7 @@
   "seeds_public": [
    12
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1813,6 +1904,7 @@
    45
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1834,6 +1926,7 @@
   "seeds_public": [
    76
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1853,6 +1946,7 @@
    65
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1872,6 +1966,7 @@
    23
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1891,6 +1986,7 @@
    41
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1910,6 +2006,7 @@
    45
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1929,6 +2026,7 @@
    57
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1948,6 +2046,7 @@
    17
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1969,6 +2068,7 @@
   "seeds_public": [
    2
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -1988,6 +2088,7 @@
    75
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2007,6 +2108,7 @@
    63
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2026,6 +2128,7 @@
    79
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2047,6 +2150,7 @@
   "seeds_public": [
    38
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2068,6 +2172,7 @@
   "seeds_public": [
    72
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2087,6 +2192,7 @@
    23
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2106,6 +2212,7 @@
    61
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2127,6 +2234,7 @@
   "seeds_public": [
    50
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2146,6 +2254,7 @@
    45
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2165,6 +2274,7 @@
    41
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2184,6 +2294,7 @@
    23
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2203,6 +2314,7 @@
    19
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2222,6 +2334,7 @@
    71
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2243,6 +2356,7 @@
   "seeds_public": [
    78
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2262,6 +2376,7 @@
    43
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2281,6 +2396,7 @@
    47
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2302,6 +2418,7 @@
   "seeds_public": [
    2
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2323,6 +2440,7 @@
   "seeds_public": [
    46
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2344,6 +2462,7 @@
   "seeds_public": [
    54
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2365,6 +2484,7 @@
   "seeds_public": [
    70
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2386,6 +2506,7 @@
   "seeds_public": [
    2
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2407,6 +2528,7 @@
   "seeds_public": [
    64
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2426,6 +2548,7 @@
    71
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2445,6 +2568,7 @@
    29
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2466,6 +2590,7 @@
   "seeds_public": [
    68
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2485,6 +2610,7 @@
    59
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2504,6 +2630,7 @@
    49
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2525,6 +2652,7 @@
   "seeds_public": [
    40
   ],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2544,6 +2672,7 @@
    57
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2563,6 +2692,7 @@
    69
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2582,6 +2712,7 @@
    65
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2601,6 +2732,7 @@
    9
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2620,6 +2752,7 @@
    29
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2639,6 +2772,7 @@
    57
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2658,6 +2792,7 @@
    1
   ],
   "seeds_public": [],
+  "suite": "core",
   "note": ""
  },
  {
@@ -2677,6 +2812,532 @@
    45
   ],
   "seeds_public": [],
+  "suite": "core",
+  "note": ""
+ },
+ {
+  "cell": "r2_30_h16_lying",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:lying",
+  "sizes": "ring M30 + bolt 16 -> hole",
+  "wording": "size",
+  "variant": "hole",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   64,
+   65,
+   66,
+   67
+  ],
+  "seeds_public": [
+   68,
+   69
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_30_h16_leaning",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:leaning",
+  "sizes": "ring M30 + bolt 16 -> hole",
+  "wording": "size",
+  "variant": "hole",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   20,
+   21,
+   22,
+   23
+  ],
+  "seeds_public": [
+   24,
+   25
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_30_h16_standing",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:standing",
+  "sizes": "ring M30 + bolt 16 -> hole",
+  "wording": "size",
+  "variant": "hole",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   38,
+   39,
+   40,
+   41
+  ],
+  "seeds_public": [
+   42,
+   43
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_24_h16_lying",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:lying",
+  "sizes": "ring M24 + bolt 16 -> hole",
+  "wording": "size",
+  "variant": "hole",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   10,
+   11,
+   12,
+   13
+  ],
+  "seeds_public": [
+   14,
+   15
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_24_h30_lying",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:lying",
+  "sizes": "ring M24 + bolt 30 -> hole",
+  "wording": "size",
+  "variant": "hole",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   68,
+   69,
+   70,
+   71
+  ],
+  "seeds_public": [
+   72,
+   73
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_30_h24_lying_ord",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:lying",
+  "sizes": "ring M30 + bolt 24 -> hole",
+  "wording": "size",
+  "variant": "hole, ordered ring first",
+  "ordered": true,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "seeds_public": [
+   6,
+   7
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_30_h16_lying_boltfirst",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:lying",
+  "sizes": "ring M30 + bolt 16 -> hole",
+  "wording": "size",
+  "variant": "hole, ordered other first",
+  "ordered": true,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   10,
+   11,
+   12,
+   13
+  ],
+  "seeds_public": [
+   14,
+   15
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_30_h16_rule",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:lying",
+  "sizes": "ring M30 + bolt 16 -> hole",
+  "wording": "rule",
+  "variant": "hole",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   12,
+   13,
+   14,
+   15
+  ],
+  "seeds_public": [
+   16,
+   17
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_24_h16_rule_leaning",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:leaning",
+  "sizes": "ring M24 + bolt 16 -> hole",
+  "wording": "rule",
+  "variant": "hole",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "seeds_public": [
+   6,
+   7
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_30_h16_pos",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:lying",
+  "sizes": "ring M30 + bolt 16 -> hole",
+  "wording": "pos",
+  "variant": "hole",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   66,
+   67,
+   68,
+   69
+  ],
+  "seeds_public": [
+   70,
+   71
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_30_h16_decoy24",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:lying",
+  "sizes": "ring M30 + bolt 16 -> hole",
+  "wording": "size",
+  "variant": "hole, decoy M24",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   44,
+   45,
+   46,
+   47
+  ],
+  "seeds_public": [
+   48,
+   49
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_30_t16_lying",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:lying",
+  "sizes": "ring M30 + bolt 16 -> tray",
+  "wording": "size",
+  "variant": "tray",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   10,
+   11,
+   12,
+   13
+  ],
+  "seeds_public": [
+   14,
+   15
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_24_t30_leaning",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:leaning",
+  "sizes": "ring M24 + bolt 30 -> tray",
+  "wording": "size",
+  "variant": "tray",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "seeds_public": [
+   6,
+   7
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_30_t24_standing",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:standing",
+  "sizes": "ring M30 + bolt 24 -> tray",
+  "wording": "size",
+  "variant": "tray",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   36,
+   37,
+   38,
+   39
+  ],
+  "seeds_public": [
+   40,
+   41
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_30_t16_ord_trayfirst",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:lying",
+  "sizes": "ring M30 + bolt 16 -> tray",
+  "wording": "size",
+  "variant": "tray, ordered other first",
+  "ordered": true,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   74,
+   75,
+   76,
+   77
+  ],
+  "seeds_public": [
+   78,
+   79
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_24_t16_rule",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:lying",
+  "sizes": "ring M24 + bolt 16 -> tray",
+  "wording": "rule",
+  "variant": "tray",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "seeds_public": [
+   4,
+   5
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_30_s16_lying",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:lying",
+  "sizes": "ring M30 + bolt 16 -> stand",
+  "wording": "size",
+  "variant": "stand",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   8,
+   9,
+   10,
+   11
+  ],
+  "seeds_public": [
+   12,
+   13
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_24_s16_leaning",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:leaning",
+  "sizes": "ring M24 + bolt 16 -> stand",
+  "wording": "size",
+  "variant": "stand",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   58,
+   59,
+   60,
+   61
+  ],
+  "seeds_public": [
+   62,
+   63
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_30_s24_standing",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:standing",
+  "sizes": "ring M30 + bolt 24 -> stand",
+  "wording": "size",
+  "variant": "stand",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   74,
+   75,
+   76,
+   77
+  ],
+  "seeds_public": [
+   78,
+   79
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_30_p24_lying",
+  "goal_type": "ring2",
+  "family": "other",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:lying",
+  "sizes": "ring M30 + nut 24 -> pocket",
+  "wording": "size",
+  "variant": "pocket",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "seeds_public": [
+   10,
+   11
+  ],
+  "suite": "ring2",
+  "note": ""
+ },
+ {
+  "cell": "r2_24_p36_on_edge",
+  "goal_type": "ring2",
+  "family": "m36",
+  "n_place": 2,
+  "start_pose": "bolt:standing+other:on_edge",
+  "sizes": "ring M24 + nut 36 -> pocket",
+  "wording": "size",
+  "variant": "pocket",
+  "ordered": false,
+  "weight": 1.5,
+  "public": true,
+  "seeds_eval": [
+   62,
+   63,
+   64,
+   65
+  ],
+  "seeds_public": [
+   66,
+   67
+  ],
+  "suite": "ring2",
   "note": ""
  }
 ]
