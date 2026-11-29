@@ -26,6 +26,9 @@ JUDGED = {
     "159": {"tray": 99.76, "fixture": 60.96, "stack": 77.92, "stand": 46.82, "ring": 22.03, "pair": 58.28, "total": 58.54},
     "174": {"tray": 99.91, "fixture": 59.80, "stack": 57.86, "stand": 46.82, "ring": 67.63, "pair": 58.28, "total": 63.20},
     "187": {"tray": 99.91, "fixture": 43.38, "stack": 56.19, "stand": 46.82, "ring": 67.63, "pair": 58.34, "total": 60.84},
+    # PoseFit: v1 = keanucz/realitycheck-policy 9c71fbc (tika 22fa952), v2 = tika/realitycheck tikadevin/posefit-integrated 08e022b
+    "200": {"tray": 78.24, "fixture": 42.86, "stack": 79.83, "stand": 72.73, "ring": 39.67, "pair": 3.75, "total": 51.88},
+    "231": {"tray": 105.99, "fixture": 80.33, "stack": 82.03, "stand": 96.91, "ring": 70.01, "pair": 64.11, "total": 81.99},
 }
 EPISODES = Path(__file__).resolve().parent / "judge_proxy" / "episodes.json"
 
@@ -252,6 +255,20 @@ def compare(pairs: list[str], subset: str, design: str = "") -> None:
     order_p = [lab for lab, m, _ in sorted(runs, key=lambda x: -total(x[1]))]
     order_j = sorted([lab for lab, _m, _n in runs], key=lambda lab: -JUDGED.get(lab, {}).get("total", 0))
     print(f"\ndirection right {ok}/{n}; proxy order {' > '.join(order_p)}; judged order {' > '.join(order_j)}")
+    import itertools as _it
+    judged_runs = [(lab, m) for lab, m, _n in runs if lab in JUDGED]
+    line = "pairwise order vs judged (pairs of judged submissions the proxy orders the same way; |judged gap| < 2 = tie, skipped):"
+    for t in TASKS + ["total"]:
+        ok = n = 0
+        for (la, ma), (lb, mb) in _it.combinations(judged_runs, 2):
+            pa, pb = (total(ma), total(mb)) if t == "total" else (ma.get(t, 0), mb.get(t, 0))
+            dj = JUDGED[lb][t] - JUDGED[la][t]
+            if abs(dj) < 2:
+                continue
+            n += 1
+            ok += (pb - pa) * dj > 0
+        line += f"  {t} {ok}/{n}"
+    print(line)
     sampling_noise(pairs, subset)
 
 

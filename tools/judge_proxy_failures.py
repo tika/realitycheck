@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Failing (or partial) judge-proxy episodes of one run, with what the policy and the engine said.
+
+  python3 tools/judge_proxy_failures.py <run>/out[+<run2>/out] [--tasks ring,pair] [--below 70]
+
+Per episode under --below points: score / steps / end, the phrasing and the realised scene (part poses, fixture
+offset), the engine's final evaluation per goal (met, distance to its seat, wrong seat), and the policy's own
+account: rc_v1's notes (route, goals, declines, look failures) or PoseFit's controller stage trace, failures and
+routed goals (the runner's 'introspect' and 'stages' fields).
+"""
+from __future__ import annotations
+
+import argparse
+
+import judge_proxy_report as R
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out")
+    ap.add_argument("--tasks", default="")
+    ap.add_argument("--below", type=float, default=70.0)
+    a = ap.parse_args()
+    want = set(a.tasks.split(",")) if a.tasks else None
+    rows = sorted(R.load(a.out), key=lambda r: (R.TASKS.index(r["task"]) if r.get("task") in R.TASKS else 9, r["key"]))
+    n = 0
+    for r in rows:
+        if want and r.get("task") not in want:
+            continue
+        if float(r.get("score") or 0) >= a.below:
+            continue
+        n += 1
+        real = r.get("real") or {}
+        poses = {k: f"{v.get('pose')}@{tuple(round(x, 2) for x in v.get('xy', []))}" for k, v in (real.get("parts") or {}).items()}
+        fe = r.get("final_eval") or {}
+        goals = [f"{g['part']}->{g.get('seat') or 'on ' + str(g.get('on'))}: {'MET' if g['met'] else 'no'} "
+                 f"{g['dist_mm']}mm{' wrong=' + str(g['wrong']) if g.get('wrong') else ''}" for g in fe.get("goals", [])]
+        print(f"\n{r['key']}  {r.get('layout')}  score {float(r.get('score') or 0):.1f}  steps {r.get('steps')}  "
+              f"end {r.get('end_reason') or ('error' if r.get('error') else '-')}  F {(r.get('safety_peaks') or {}).get('tcp_force_n', 0):.0f} N")
+        print(f"  say:   {r.get('instruction')}")
+        print(f"  scene: {poses}  fixture {real.get('fixture')}  clutter {real.get('clutter_n')}  room {real.get('room')}")
+        print(f"  final: {goals}  violations {fe.get('violations')}")
+        if r.get("error"):
+            print(f"  ERROR: {r['error']}")
+        intro = r.get("introspect") or {}
+        if intro.get("detailed_goals") or intro.get("goals"):
+            print(f"  posefit goals: {intro.get('detailed_goals') or intro.get('goals')}  parts {intro.get('parts')}")
+        if intro.get("failures") or intro.get("stage"):
+            print(f"  posefit stage at end: {intro.get('stage')}  failures {intro.get('failures')}")
+        if r.get("stages"):
+            print("  stages: " + " > ".join(f"{s}@{st}" for st, s in r["stages"][:24]))
+        for note in (r.get("notes") or [])[:10]:
+            print(f"  note: {str(note)[:180]}")
+    print(f"\n{n} episodes under {a.below}")
+
+
+if __name__ == "__main__":
+    main()
