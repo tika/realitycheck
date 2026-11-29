@@ -106,12 +106,16 @@ def run(jobs: list, profile: str, entry: str, practice: bool = False, record: in
 @app.local_entrypoint()
 def main(task: str = "bolt_to_tray", seeds: str = "900:1000", profile: str = "", per_container: int = 4,
          name: str = "", entry: str = "policy.rc_v1.policy:NataliePolicyV1", practice: bool = False,
-         record: int = 0, seed_list: str = ""):
+         record: int = 0, seed_list: str = "", jobs: str = ""):
     lo, hi = (int(v) for v in seeds.split(":")[:2])
     tasks = sorted(p.stem for p in PRACTICE.glob("*.json")) if task == "practice" else task.split(",")
-    practice = practice or task == "practice" or any(not t.startswith(("bolt_to_tray", "bolt_and_nut")) for t in tasks)
     seeds_ = [int(v) for v in seed_list.split(",")] if seed_list else list(range(lo, hi))
     chunks = [[(t, s) for s in seeds_[i:i + per_container]] for t in tasks for i in range(0, len(seeds_), per_container)]
+    if jobs:   # explicit "task:seed,task:seed" (coverage cells): consecutive groups of per_container
+        pairs = [(j.split(":")[0], int(j.split(":")[1])) for j in jobs.split(",")]
+        tasks = sorted({t for t, _ in pairs})
+        chunks = [pairs[i:i + per_container] for i in range(0, len(pairs), per_container)]
+    practice = practice or task == "practice" or any(not t.startswith(("bolt_to_tray", "bolt_and_nut")) for t in tasks)
     rows = []
     for res in run.map(chunks, kwargs={"profile": profile, "entry": entry, "practice": practice, "record": record},
                        return_exceptions=True):
