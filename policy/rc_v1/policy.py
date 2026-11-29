@@ -141,6 +141,15 @@ BOLT_SURVEY_ORDER = tuple(os.environ.get("RC_BOLT_SPEC_ORDER", "spec,p1").split(
 # goals 9 more completions, 2 fewer (both on the later nut goal); tray and stand goals 0 more, 1 fewer, and the
 # ~100 survey steps cost their completed episodes 3-7 points of speed bonus.
 BOLT_SPEC_GOALS = os.environ.get("RC_BOLT_SPEC_GOALS", "hole")
+# Stand goals ("stand the bolt on its head in the tray") get the same survey when the look leaves a doubt that
+# can zero the repetition or decline the goal (RC_STAND_SPEC=1; 0 off): a size or position rule (a decoy bolt is
+# in the scene; a wrong one in the tray scores the whole repetition 0), or no confident pose / head / tip from
+# the look. The specialist's size read then confirms the instructed bolt (a confident different size is
+# re-checked against the rule and the other bolts seen; the goal is declined when it no longer fits), and its
+# rest pose with 3D head / tip replaces the look's (fills the mask rule's missing head / tip, and catches
+# leaning or standing bolts the look read as lying). Confident lying/standing looks without a rule skip it.
+STAND_SPEC = os.environ.get("RC_STAND_SPEC", "1") == "1"
+STAND_SPEC_SIZE_P = 0.7    # size read at least this sure counts as a measurement of the bolt's size
 EPISODE_STEPS = 1200
 
 
@@ -686,11 +695,18 @@ class NataliePolicyV1(Policy):
                 return self._hold()
             st.mover.after_lift = bs.holding
             if (self.bolt_spec is not None and goal["shape"] == "bolt" and st.target.part_id.startswith("bolt")
-                    and (BOLT_SPEC_GOALS == "all" or goal["seat"] == "hole")
                     and getattr(st, "bolt_survey_goal", None) != st.gi):
-                st.bolt_survey_goal = st.gi
-                if self._start_bolt_survey(st, obs, q):
-                    return self._act(st, obs)
+                stand_why = self._stand_doubt_safe(st, goal) if STAND_SPEC else None
+                if BOLT_SPEC_GOALS == "all" or goal["seat"] == "hole" or stand_why:
+                    st.bolt_survey_goal = st.gi
+                    if stand_why:
+                        st.stand_spec = {"gi": st.gi, "why": stand_why, "others": [
+                            (np.asarray(e.xy, float), e.part_id) for e in (getattr(self, "last_candidates", None) or [])
+                            if e.part_id.startswith("bolt")
+                            and np.linalg.norm(np.asarray(e.xy, float) - np.asarray(st.target.xy, float)) > 0.03]}
+                    if self._start_bolt_survey(st, obs, q):
+                        return self._act(st, obs)
+                    st.stand_spec = None
             if (BOLT_RELOOK and goal["shape"] == "bolt" and goal["seat"] == "hole" and st.target.source != "wrist"
                     and st.target.part_id in BOLT_RELOOK_IDS and getattr(st, "bolt_relook_goal", None) != st.gi
                     and self._side_pose(st) in (bs.LYING, None)):
@@ -849,7 +865,11 @@ class NataliePolicyV1(Policy):
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
                 return self._out(a)
-            self._finish_bolt_survey(st, obs, q)
+            spec = getattr(st, "stand_spec", None)
+            if spec is not None and spec.get("gi") == st.gi:
+                self._finish_stand_survey(st, obs, q, spec)
+            else:
+                self._finish_bolt_survey(st, obs, q)
             st.mover.load([Stage("home", self.home_point, self.home_rot, 1.0, 220, "reached")])
             st.phase = "bolt_survey_home"
 
@@ -857,6 +877,12 @@ class NataliePolicyV1(Policy):
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
                 return self._out(a)
+            spec = getattr(st, "stand_spec", None)
+            if spec is not None and spec.get("gi") == st.gi and spec.get("decline"):
+                st.notes.append(f"goal {st.gi}: stand declined ({spec['decline']}), skipping")
+                st.stand_spec = None
+                self._next_goal(st)
+                return self._hold()
             st.keep_target = True
             st.phase = "look"
             return self._act(st, obs)
@@ -1062,6 +1088,114 @@ class NataliePolicyV1(Policy):
         st.target = part
         st.notes.append(f"goal {st.gi}: bolt survey ({est.source}) {est.rest_pose} (was {old_pose}), size read {est.extra.get('size')}, "
                         f"moved {moved * 1000:.0f} mm, conf {est.confidence:.2f}, {est.extra.get('ms', 0):.0f} ms")
+
+    def _stand_doubt_safe(self, st: EpisodeState, goal: dict) -> str | None:
+        try:
+            return self._stand_doubt(st, goal)
+        except Exception as exc:   # noqa: BLE001 - the survey is an improvement only
+            st.notes.append(f"goal {st.gi}: stand doubt check failed ({type(exc).__name__}: {exc})")
+            return None
+
+    def _stand_doubt(self, st: EpisodeState, goal: dict) -> str | None:
+        """RC_STAND_SPEC: why this stand-in-tray goal needs the bolt survey (None: the look is sure enough)."""
+        if not (goal.get("pose") == "standing" and goal.get("seat") == "tray" and not goal.get("on")):
+            return None
+        if goal.get("size") in ("small", "large"):
+            return f"size rule {goal['size']}"
+        if goal.get("near"):
+            return f"position rule near {goal['near']}"
+        tgt = st.target
+        mine = [n for n in st.notes if n.startswith(f"goal {st.gi}: ")]
+        if any("fit measured" in n for n in mine):
+            return "the silhouette fit measured another size"
+        if any(" fit " in n and ", right fit " in n for n in mine):
+            return "the wrist and right fits disagree"
+        if (getattr(tgt, "pose_source", "mask") == "silhouette" and tgt.head_xyz is not None
+                and tgt.tip_xyz is not None):
+            return "leaning fit" if tgt.pose == bs.LEANING else None
+        if tgt.head_px is None:
+            return "no head / tip from the look"
+        try:
+            posed = bolt_posed(tgt, st.fixture)
+        except Exception:   # noqa: BLE001 - any failure here is a doubt, never a crash
+            return "pose unclear"
+        if posed.head_xyz is None or posed.tip_xyz is None:
+            return "no 3D head / tip"
+        if posed.pose == bs.LEANING:
+            return "leaning"
+        if any("mask rule" in n for n in mine):
+            return "no confident silhouette fit"
+        return None
+
+    def _finish_stand_survey(self, st: EpisodeState, obs, q, spec: dict) -> None:
+        """RC_STAND_SPEC: the bolt specialist on the survey view of a stand goal's bolt. Confirms the instructed
+        bolt by its size read (declines the goal when a confident read no longer fits the words) and replaces
+        pose, head and tip when its pose is sure; otherwise the look's estimate stays."""
+        import copy
+
+        from . import survey as sv
+        from .bolt_specialist import MIN_VALID
+        from .perception import part_rest_height
+        goal = st.goals[st.gi]
+        named = bool(goal.get("size_mm")) or goal.get("size") in ("small", "large")
+        rough = st.target
+        look = (getattr(rough, "pose", None), rough.part_id)
+        try:
+            img = decode_jpeg(obs["images"]["wrist"])
+            cam = self.kin.wrist_camera(q)
+            aim = np.r_[np.asarray(rough.xy, float), part_rest_height(rough.part_id)]
+            e = self.bolt_spec.estimate(img, cam, aim, None, st.fixture)
+        except Exception as exc:   # a plug-in must never cost the goal
+            st.notes.append(f"goal {st.gi}: stand survey failed ({type(exc).__name__}: {exc}), keeping the look")
+            return
+        if e is None or e["valid"] < MIN_VALID:
+            st.notes.append(f"goal {st.gi}: stand survey ({spec['why']}): specialist abstained "
+                            f"(valid {0.0 if e is None else e['valid']:.2f}), keeping the look")
+            return
+        moved = float(np.linalg.norm(np.asarray(e["xy"], float) - np.asarray(rough.xy, float)))
+        if moved > sv.SURVEY_GATE:
+            st.notes.append(f"goal {st.gi}: stand survey answer {moved * 1000:.0f} mm away, beyond the gate: kept")
+            return
+        size, size_p, pid = e["size"], float(np.max(e["size_p"])), rough.part_id
+        if size != pid:
+            why = None
+            if size_p < STAND_SPEC_SIZE_P:
+                if named:
+                    why = f"size read {size} (p {size_p:.2f}) against the look's {pid}: not sure which bolt this is"
+            elif goal.get("size_mm") and f"_m{goal['size_mm']}x" not in size:
+                why = f"the survey measures {size}, not the instructed M{goal['size_mm']}"
+            elif goal.get("size") in ("small", "large"):
+                others = [o for _, o in spec.get("others", [])]
+                smaller = goal["size"] == "small"
+                if not others:
+                    why = f"the survey measures {size} (look {pid}) and no other bolt was seen to compare"
+                elif not all((SIZE[size] < SIZE[o]) if smaller else (SIZE[size] > SIZE[o]) for o in others):
+                    why = (f"the survey measures {size} (look {pid}), not the {'smaller' if smaller else 'larger'} "
+                           f"against {sorted(others)}")
+            if why:
+                spec["decline"] = why
+                st.notes.append(f"goal {st.gi}: stand survey ({spec['why']}): {why}")
+                return
+            if size_p >= STAND_SPEC_SIZE_P:
+                st.notes.append(f"goal {st.gi}: stand survey relabels {pid} as {size} (p {size_p:.2f})")
+                rough = copy.copy(rough)
+                rough.part_id, pid = size, size
+                if getattr(rough, "pose_source", "mask") == "silhouette":   # its head / tip used the wrong drawing
+                    rough.pose_source, rough.head_xyz, rough.tip_xyz = "mask", None, None
+                st.target = rough
+        try:
+            est = self.bolt_spec(pid, img, cam, q, rough, st.fixture)
+        except Exception as exc:
+            st.notes.append(f"goal {st.gi}: stand survey pose failed ({type(exc).__name__}: {exc}), keeping the look")
+            return
+        if est is None or est.part is None:
+            pose_p = float(np.max(e["pose_p"]))
+            st.notes.append(f"goal {st.gi}: stand survey ({spec['why']}): {pid} confirmed (size p {size_p:.2f}); "
+                            f"pose {e['rest_pose']} unsure (p {pose_p:.2f}, residual {e['residual'] * 1000:.0f} mm), look's pose kept")
+            return
+        st.target = est.part
+        st.notes.append(f"goal {st.gi}: stand survey ({spec['why']}): {est.rest_pose} {pid} (look {look[0]} {look[1]}), "
+                        f"size p {size_p:.2f}, moved {moved * 1000:.0f} mm, conf {est.confidence:.2f}")
 
     def _silhouette_posed(self, st: EpisodeState, part, views, cams):
         """Pose fix (P1): the bolt with pose, head and tip from the classical silhouette fit of the same bolt,
