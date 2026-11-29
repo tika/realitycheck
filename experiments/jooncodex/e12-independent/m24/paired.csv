@@ -1,0 +1,17 @@
+task,seed,profile,family,base_score,base_success,base_steps,base_quality,base_max_act_s,base_backend,base_stop,base_stop_limit,base_force_n,patch_score,patch_success,patch_steps,patch_quality,patch_max_act_s,patch_backend,patch_stop,patch_stop_limit,patch_force_n,delta_score
+stack_24,101,practice_pr20,stack_24,77.08,True,603,0.47421499550141843,2.003,egl,False,,41.4,84.95,True,602,1.0,1.973,egl,False,,41.4,7.87
+stack_24,102,practice_pr20,stack_24,82.75,True,610,0.8637249488216691,1.873,egl,False,,62.5,83.8,True,610,0.9345596013806634,1.888,egl,False,,47.6,1.05
+stack_24,103,practice_pr20,stack_24,87.92,True,345,0.7797675770450193,1.463,egl,False,,62.4,91.62,True,346,0.942219097290557,1.459,egl,False,,41.0,3.7
+stack_24,104,practice_pr20,stack_24,81.43,True,552,0.7056466960591834,1.97,egl,False,,62.3,86.08,True,552,0.9922987719057564,1.929,egl,False,,42.7,4.65
+stack_24,105,practice_pr20,stack_24,76.43,True,603,0.43050996039942874,2.144,egl,False,,62.5,84.53,True,603,0.973239148366544,2.1,egl,False,,37.1,8.1
+stack_24,106,practice_pr20,stack_24,75.24,True,521,0.3077267139358281,2.251,egl,False,,40.0,82.35,True,521,0.7248303521200844,2.204,egl,False,,40.0,7.11
+stack_24,107,practice_pr20,stack_24,84.79,True,603,0.9908041143425091,2.072,egl,False,,53.0,82.5,True,603,0.8374468015817633,2.109,egl,False,,47.7,-2.29
+stack_24,108,practice_pr20,stack_24,79.55,True,323,0.3991724318357786,2.026,egl,False,,47.3,90.63,True,323,0.8620573164339739,2.075,egl,False,,47.3,11.08
+stack_24,109,practice_pr20,stack_24,82.71,True,607,0.8570096985621958,2.08,egl,False,,62.4,84.83,True,607,1.0,2.102,egl,False,,39.3,2.12
+stack_24,110,practice_pr20,stack_24,73.39,True,324,0.1419741409371067,2.149,egl,False,,61.5,80.25,True,324,0.42923970418410956,2.11,egl,False,,43.3,6.86
+stack_24,111,practice_pr20,stack_24,76.46,True,602,0.4318739621402126,2.666,egl,False,,62.3,84.46,True,603,0.9687820472000914,2.646,egl,False,,43.6,8.0
+stack_24,112,practice_pr20,stack_24,82.35,True,611,0.8382064609715109,1.901,egl,False,,62.0,82.84,True,611,0.8709143857893749,1.865,egl,False,,45.7,0.49
+stack_24,113,practice_pr20,stack_24,84.53,True,338,0.6239466334791267,1.849,egl,False,,62.4,92.24,True,339,0.957087638857281,1.493,egl,False,,35.0,7.71
+stack_24,114,practice_pr20,stack_24,80.25,True,603,0.6867350102232658,2.994,egl,False,,62.5,83.85,True,604,0.9292044455122603,2.368,egl,False,,36.0,3.6
+stack_24,115,practice_pr20,stack_24,78.99,True,334,0.3832559098799622,1.789,egl,False,,62.6,87.65,True,335,0.7538494715112516,1.419,egl,False,,39.6,8.66
+stack_24,116,practice_pr20,stack_24,77.57,True,559,0.4722757322933395,1.899,egl,False,,62.2,80.65,True,561,0.6668120419938606,1.873,egl,False,,40.3,3.08
