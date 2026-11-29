@@ -150,6 +150,9 @@ def parse_check(notes, kit, goals):
     true_seats = [SEAT_KIND(g["seat"]) if g.get("seat") else None for g in goals]
     truth_kit = {(kit[g["part"]], g.get("seat") or "") for g in goals}
     why = next((n for n in notes if n.startswith("goal images disagree")), "")
+    if why and "following the pictures" in why and any(g.get("pose") == "standing" for g in goals):
+        return ("goal images overrode a stand goal, pose 'standing' dropped (plain tray goals): "
+                + why.split(": ", 1)[-1][:150]), False
     why = (" (goal images overrode the words: " + why.split(": ", 1)[-1][:120] + ")") if why else ""
     pg = parsed_goals(notes)
     if pg is not None:

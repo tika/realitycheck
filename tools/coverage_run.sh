@@ -39,14 +39,16 @@ if [ -d "$SRC/policy" ]; then
   if [ -d "$SRC/rc_sdk/rc_sdk" ]; then (cd "$SRC" && tar -cf - --exclude __pycache__ rc_sdk) | tar -xf - -C "${H:?}"; fi
   echo "dir $SRC @ $(git -C "$SRC" rev-parse --short HEAD 2>/dev/null || echo '?')" > "${H:?}/SOURCE"
 else
+  # A branch name means its pushed tip (fetched now: candidates move); a sha or an unpushed local ref is used as is.
   SHA=""
-  for r in "$SRC" "origin/$SRC"; do
-    if SHA=$(git -C "$ROOT" rev-parse --verify -q "$r^{commit}"); then break; fi
-    SHA=""
-  done
-  if [ -z "$SHA" ]; then
-    git -C "$ROOT" fetch -q origin "$SRC" || true
+  if git -C "$ROOT" fetch -q origin "$SRC" 2>/dev/null; then
     SHA=$(git -C "$ROOT" rev-parse --verify -q "FETCH_HEAD^{commit}" || true)
+  fi
+  if [ -z "$SHA" ]; then
+    for r in "$SRC" "origin/$SRC"; do
+      if SHA=$(git -C "$ROOT" rev-parse --verify -q "$r^{commit}"); then break; fi
+      SHA=""
+    done
   fi
   [ -n "$SHA" ] || { echo "cannot resolve '$SRC' as a directory or a git ref" >&2; exit 1; }
   git -C "$ROOT" archive "$SHA" policy | tar -xf - -C "${H:?}"
