@@ -23,11 +23,6 @@ import numpy as np
 from rc_sdk.contract import MAX_JOINT_DELTA
 from rc_sdk.policy import Policy
 
-# Ensure experiments/posefit is importable (general_controller imports `task_router` directly)
-_POSEFIT_DIR = str(Path(__file__).resolve().parent.parent / "experiments" / "posefit")
-if _POSEFIT_DIR not in sys.path:
-    sys.path.insert(0, _POSEFIT_DIR)
-
 MAX_CHUNK = 16
 SURVEY_SETTLE_STEPS = 2
 
@@ -103,8 +98,8 @@ class PoseFitPolicy(Policy):
     def load(self) -> None:
         """Load offline YOLO-seg weights from RC_WEIGHTS_DIR and initialize standalone FK model."""
         import torch
-        from offline_env import OfflineEnvAdapter
-        from rgb_perception import RGBPerception
+        from policy.posefit.offline_env import OfflineEnvAdapter
+        from policy.posefit.rgb_perception import RGBPerception
 
         self._env = OfflineEnvAdapter()
         wdir = weights_dir()
@@ -131,7 +126,7 @@ class PoseFitPolicy(Policy):
         )
 
     def _reset_episode(self, episode_id: str, obs: dict[str, Any]) -> None:
-        from offline_env import HOME_Q
+        from policy.posefit.offline_env import HOME_Q
 
         self._episode_id = episode_id
         self._phase = "survey"
@@ -160,8 +155,8 @@ class PoseFitPolicy(Policy):
         return steps
 
     def _finish_survey(self, obs: dict[str, Any]) -> None:
-        from general_controller import GeneralController
-        from offline_env import discover_and_fit_parts, estimate_fixture_pose
+        from policy.posefit.general_controller import GeneralController
+        from policy.posefit.offline_env import discover_and_fit_parts, estimate_fixture_pose
 
         instruction = str(obs.get("instruction", ""))
         if self._perc is not None:
@@ -200,7 +195,7 @@ class PoseFitPolicy(Policy):
             self._refit_done_for = pid
 
     def act(self, obs: dict[str, Any]) -> dict[str, Any]:
-        from offline_env import SURVEY_WAYPOINTS, SurveyFrame
+        from policy.posefit.offline_env import SURVEY_WAYPOINTS, SurveyFrame
 
         if not self.ready or self._env is None:
             self.load()
