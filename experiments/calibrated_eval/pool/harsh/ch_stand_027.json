@@ -1,0 +1,69 @@
+{
+ "task_id": "ch_stand_027",
+ "kind": "tabletop",
+ "visibility": "public",
+ "instructions": [
+  "Stand the bolt on its head in the tray, leaving the washer around the other bolt."
+ ],
+ "parts": [
+  {
+   "id": "small_bolt",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.71,
+     -0.274
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  },
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.453,
+     0.189
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 30,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "small_bolt",
+   "seat": "tray",
+   "pose": "standing"
+  }
+ ],
+ "ordered": false,
+ "decoys": [
+  {
+   "part": "washer",
+   "not_in": [
+    "tray"
+   ]
+  }
+ ],
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "nut_m16"
+  },
+  {
+   "part": "nut_m20"
+  }
+ ]
+}

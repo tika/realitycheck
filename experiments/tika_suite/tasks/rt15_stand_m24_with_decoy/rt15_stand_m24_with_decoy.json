@@ -1,0 +1,64 @@
+{
+ "task_id": "rt15_stand_m24_with_decoy",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "3",
+ "instructions": [
+  "Stand the longer bolt upright on its head in the tray; leave the shorter bolt on the table.",
+  "Set only the M24 bolt vertically on its head inside the tray and do not touch the M16 bolt."
+ ],
+ "parts": [
+  {
+   "id": "b24",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.68,
+     -0.18
+    ],
+    "jitter": [
+     0.025,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 45
+   }
+  },
+  {
+   "id": "b16",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.68,
+     -0.36
+    ],
+    "jitter": [
+     0.025,
+     0.02
+    ],
+    "yaw_deg": 20,
+    "yaw_jitter_deg": 45
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "b24",
+   "seat": "tray",
+   "pose": "standing"
+  }
+ ],
+ "decoys": [
+  {
+   "part": "b16",
+   "not_in": [
+    "tray",
+    "bore_m16",
+    "bore_m24",
+    "bore_m30"
+   ]
+  }
+ ],
+ "ordered": false,
+ "spawn_swap": true
+}

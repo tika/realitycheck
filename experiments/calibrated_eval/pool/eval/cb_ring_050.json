@@ -1,0 +1,61 @@
+{
+ "task_id": "cb_ring_050",
+ "kind": "tabletop",
+ "visibility": "public",
+ "instructions": [
+  "Onto the standing bolt, place the washer."
+ ],
+ "parts": [
+  {
+   "id": "small_bolt",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.541,
+     -0.047
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "standing"
+   }
+  },
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.542,
+     0.33
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 30,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "washer",
+   "on": "small_bolt"
+  }
+ ],
+ "ordered": false,
+ "decoys": [],
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "nut_m16"
+  },
+  {
+   "part": "nut_m20"
+  }
+ ]
+}

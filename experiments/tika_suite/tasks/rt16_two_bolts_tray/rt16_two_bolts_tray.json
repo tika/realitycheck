@@ -1,0 +1,83 @@
+{
+ "task_id": "rt16_two_bolts_tray",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "4",
+ "instructions": [
+  "Place both bolts in the tray; leave the nut on the table.",
+  "Move the M16 bolt and the M24 bolt into the tray and do not touch the nut."
+ ],
+ "parts": [
+  {
+   "id": "b16",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.65,
+     -0.16
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 45
+   }
+  },
+  {
+   "id": "b24",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.65,
+     -0.34
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": 20,
+    "yaw_jitter_deg": 45
+   }
+  },
+  {
+   "id": "n30",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.85,
+     -0.24
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 60
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "b16",
+   "seat": "tray"
+  },
+  {
+   "part": "b24",
+   "seat": "tray"
+  }
+ ],
+ "decoys": [
+  {
+   "part": "n30",
+   "not_in": [
+    "tray",
+    "hex_m24",
+    "hex_m30",
+    "hex_m36"
+   ]
+  }
+ ],
+ "ordered": false,
+ "spawn_swap": true
+}

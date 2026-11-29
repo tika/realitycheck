@@ -1,0 +1,93 @@
+{
+ "task_id": "ch_pair_031",
+ "kind": "tabletop",
+ "visibility": "public",
+ "instructions": [
+  "Seat both parts: the M24 bolt in its bore and the M30 nut in its pocket. Leave the M16 bolt alone."
+ ],
+ "parts": [
+  {
+   "id": "small_bolt",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.788,
+     -0.112
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "standing"
+   }
+  },
+  {
+   "id": "nut",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.602,
+     -0.102
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "on_edge"
+   }
+  },
+  {
+   "id": "other_bolt",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.459,
+     -0.393
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "small_bolt",
+   "seat": "bore_m24"
+  },
+  {
+   "part": "nut",
+   "seat": "hex_m30"
+  }
+ ],
+ "ordered": false,
+ "decoys": [
+  {
+   "part": "other_bolt",
+   "not_in": [
+    "bore_m16",
+    "bore_m24",
+    "bore_m30"
+   ]
+  }
+ ],
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "washer_m16"
+  },
+  {
+   "part": "washer_m20"
+  },
+  {
+   "part": "nut_m12"
+  }
+ ]
+}

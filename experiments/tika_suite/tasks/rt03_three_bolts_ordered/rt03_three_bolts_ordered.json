@@ -1,0 +1,76 @@
+{
+ "task_id": "rt03_three_bolts_ordered",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "3",
+ "instructions": [
+  "Insert all three bolts into their matching bores from longest to shortest.",
+  "Seat the M30 bolt in bore_m30 first, then the M24 bolt in bore_m24, then the M16 bolt in bore_m16."
+ ],
+ "parts": [
+  {
+   "id": "b30",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.86,
+     -0.25
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": 10,
+    "yaw_jitter_deg": 35
+   }
+  },
+  {
+   "id": "b24",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.65,
+     -0.34
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": -20,
+    "yaw_jitter_deg": 35
+   }
+  },
+  {
+   "id": "b16",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.65,
+     -0.14
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": 40,
+    "yaw_jitter_deg": 35
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "b30",
+   "seat": "bore_m30"
+  },
+  {
+   "part": "b24",
+   "seat": "bore_m24"
+  },
+  {
+   "part": "b16",
+   "seat": "bore_m16"
+  }
+ ],
+ "ordered": true,
+ "spawn_swap": true
+}

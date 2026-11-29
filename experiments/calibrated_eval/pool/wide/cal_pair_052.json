@@ -1,0 +1,68 @@
+{
+ "task_id": "cal_pair_052",
+ "kind": "tabletop",
+ "visibility": "public",
+ "instructions": [
+  "Bolt into the fixture bore, nut into the fixture pocket."
+ ],
+ "parts": [
+  {
+   "id": "small_bolt",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.792,
+     -0.055
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "standing"
+   }
+  },
+  {
+   "id": "nut",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.747,
+     0.37
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "small_bolt",
+   "seat": "bore_m16"
+  },
+  {
+   "part": "nut",
+   "seat": "hex_m30"
+  }
+ ],
+ "ordered": false,
+ "decoys": [],
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "washer_m16"
+  },
+  {
+   "part": "washer_m20"
+  },
+  {
+   "part": "nut_m12"
+  }
+ ]
+}

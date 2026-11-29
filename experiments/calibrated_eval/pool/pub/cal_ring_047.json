@@ -1,0 +1,61 @@
+{
+ "task_id": "cal_ring_047",
+ "kind": "tabletop",
+ "visibility": "public",
+ "instructions": [
+  "Get the washer onto the bolt."
+ ],
+ "parts": [
+  {
+   "id": "small_bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.978,
+     0.222
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "standing"
+   }
+  },
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.862,
+     -0.203
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 30,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "washer",
+   "on": "small_bolt"
+  }
+ ],
+ "ordered": false,
+ "decoys": [],
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "nut_m16"
+  },
+  {
+   "part": "nut_m20"
+  }
+ ]
+}

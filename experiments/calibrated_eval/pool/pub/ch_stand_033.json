@@ -1,0 +1,72 @@
+{
+ "task_id": "ch_stand_033",
+ "kind": "tabletop",
+ "visibility": "public",
+ "instructions": [
+  "Stand the M16 bolt on its head inside the tray. Do not move the M30 bolt."
+ ],
+ "parts": [
+  {
+   "id": "small_bolt",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.984,
+     -0.018
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "leaning"
+   }
+  },
+  {
+   "id": "other_bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.886,
+     -0.249
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "small_bolt",
+   "seat": "tray",
+   "pose": "standing"
+  }
+ ],
+ "ordered": false,
+ "decoys": [
+  {
+   "part": "other_bolt",
+   "not_in": [
+    "tray"
+   ]
+  }
+ ],
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "washer_m16"
+  },
+  {
+   "part": "washer_m20"
+  },
+  {
+   "part": "nut_m12"
+  }
+ ]
+}

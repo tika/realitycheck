@@ -1,0 +1,367 @@
+{
+ "trees": [
+  "148",
+  "159",
+  "174",
+  "187",
+  "200"
+ ],
+ "runs": {
+  "148": [
+   "runs/cal1-148"
+  ],
+  "159": [
+   "runs/cal1-159"
+  ],
+  "174": [
+   "runs/cal1-174"
+  ],
+  "187": [
+   "runs/cal1-187"
+  ],
+  "200": [
+   "runs/cal1-200"
+  ]
+ },
+ "families": {
+  "tray": {
+   "weights": {
+    "profile": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   "offset": 0.0,
+   "fit_mae": 5.57,
+   "loo_mae": 5.22,
+   "loo_rmse": 7.91,
+   "loo_discordant": 1,
+   "core6_blend": 0.0,
+   "core6_alone_mae": 6.41,
+   "core6_alone_discordant": 1
+  },
+  "fixture": {
+   "weights": {
+    "profile": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   "offset": 0.0,
+   "fit_mae": 7.37,
+   "loo_mae": 7.88,
+   "loo_rmse": 11.27,
+   "loo_discordant": 3,
+   "core6_blend": 0.0,
+   "core6_alone_mae": 9.19,
+   "core6_alone_discordant": 4
+  },
+  "stack": {
+   "weights": {
+    "layout": [
+     0.75,
+     0.25
+    ],
+    "wording": [
+     0.5,
+     0.0,
+     0.5
+    ],
+    "profile": [
+     0.25,
+     0.0,
+     0.75
+    ]
+   },
+   "offset": 17.1,
+   "fit_mae": 8.26,
+   "loo_mae": 11.46,
+   "loo_rmse": 12.71,
+   "loo_discordant": 1,
+   "core6_blend": 0.5,
+   "core6_alone_mae": 15.96,
+   "core6_alone_discordant": 1
+  },
+  "stand": {
+   "weights": {
+    "layout": [
+     0.75,
+     0.25
+    ],
+    "wording": [
+     0.5,
+     0.0,
+     0.5
+    ],
+    "profile": [
+     0.25,
+     0.0,
+     0.75
+    ]
+   },
+   "offset": 0.0,
+   "fit_mae": 25.93,
+   "loo_mae": 20.38,
+   "loo_rmse": 25.14,
+   "loo_discordant": 3,
+   "core6_blend": 0.75,
+   "core6_alone_mae": 22.7,
+   "core6_alone_discordant": 5
+  },
+  "ring": {
+   "weights": {
+    "layout": [
+     0.75,
+     0.25
+    ],
+    "wording": [
+     0.5,
+     0.0,
+     0.5
+    ],
+    "profile": [
+     0.25,
+     0.0,
+     0.75
+    ]
+   },
+   "offset": -10.19,
+   "fit_mae": 8.65,
+   "loo_mae": 14.97,
+   "loo_rmse": 19.97,
+   "loo_discordant": 1,
+   "core6_blend": 0.0,
+   "core6_alone_mae": 52.1,
+   "core6_alone_discordant": 2
+  },
+  "pair": {
+   "weights": {
+    "layout": [
+     0.75,
+     0.25
+    ],
+    "wording": [
+     0.5,
+     0.0,
+     0.5
+    ],
+    "profile": [
+     0.25,
+     0.0,
+     0.75
+    ]
+   },
+   "offset": 0.0,
+   "fit_mae": 21.32,
+   "loo_mae": 22.04,
+   "loo_rmse": 23.7,
+   "loo_discordant": 1,
+   "core6_blend": 0.0,
+   "core6_alone_mae": 20.85,
+   "core6_alone_discordant": 3
+  }
+ },
+ "mode": "shared",
+ "total": {
+  "fit_mae": 7.97,
+  "loo_mae": 7.35,
+  "loo_rmse": 8.06,
+  "fit_discordant": 3,
+  "loo_discordant": 3,
+  "uniform_discordant": 2
+ },
+ "table": {
+  "148": {
+   "judged": {
+    "tray": 99.68,
+    "fixture": 60.73,
+    "stack": 19.8,
+    "stand": 93.57,
+    "ring": 0.07,
+    "pair": 3.75,
+    "total": 42.03
+   },
+   "fit": {
+    "tray": 91.2,
+    "fixture": 52.7,
+    "stack": 13.9,
+    "stand": 48.7,
+    "ring": 2.7,
+    "pair": 9.2,
+    "total": 32.0
+   },
+   "loo": {
+    "tray": 91.2,
+    "fixture": 52.7,
+    "stack": 10.2,
+    "stand": 49.2,
+    "ring": 5.0,
+    "pair": 9.1,
+    "total": 31.8
+   },
+   "uniform": {
+    "tray": 74.1,
+    "fixture": 53.5,
+    "stack": 6.8,
+    "stand": 33.9,
+    "ring": 7.5,
+    "pair": 13.8,
+    "total": 27.6
+   }
+  },
+  "159": {
+   "judged": {
+    "tray": 99.76,
+    "fixture": 60.96,
+    "stack": 77.92,
+    "stand": 46.82,
+    "ring": 22.03,
+    "pair": 58.28,
+    "total": 58.54
+   },
+   "fit": {
+    "tray": 98.8,
+    "fixture": 60.5,
+    "stack": 63.6,
+    "stand": 52.1,
+    "ring": 0.4,
+    "pair": 32.7,
+    "total": 47.8
+   },
+   "loo": {
+    "tray": 98.8,
+    "fixture": 60.5,
+    "stack": 64.6,
+    "stand": 62.3,
+    "ring": -18.0,
+    "pair": 35.5,
+    "total": 47.0
+   },
+   "uniform": {
+    "tray": 76.2,
+    "fixture": 57.6,
+    "stack": 35.2,
+    "stand": 41.3,
+    "ring": 6.2,
+    "pair": 20.0,
+    "total": 36.0
+   }
+  },
+  "174": {
+   "judged": {
+    "tray": 99.91,
+    "fixture": 59.8,
+    "stack": 57.86,
+    "stand": 46.82,
+    "ring": 67.63,
+    "pair": 58.28,
+    "total": 63.2
+   },
+   "fit": {
+    "tray": 99.3,
+    "fixture": 60.0,
+    "stack": 49.5,
+    "stand": 48.9,
+    "ring": 72.2,
+    "pair": 34.2,
+    "total": 58.3
+   },
+   "loo": {
+    "tray": 99.3,
+    "fixture": 60.0,
+    "stack": 50.7,
+    "stand": 48.9,
+    "ring": 73.3,
+    "pair": 34.2,
+    "total": 58.7
+   },
+   "uniform": {
+    "tray": 82.2,
+    "fixture": 55.5,
+    "stack": 39.4,
+    "stand": 37.3,
+    "ring": 81.4,
+    "pair": 29.4,
+    "total": 52.4
+   }
+  },
+  "187": {
+   "judged": {
+    "tray": 99.91,
+    "fixture": 43.38,
+    "stack": 56.19,
+    "stand": 46.82,
+    "ring": 67.63,
+    "pair": 58.34,
+    "total": 60.84
+   },
+   "fit": {
+    "tray": 99.3,
+    "fixture": 65.7,
+    "stack": 53.9,
+    "stand": 77.2,
+    "ring": 72.1,
+    "pair": 34.5,
+    "total": 65.2
+   },
+   "loo": {
+    "tray": 99.3,
+    "fixture": 65.7,
+    "stack": 50.2,
+    "stand": 75.4,
+    "ring": 75.2,
+    "pair": 29.3,
+    "total": 63.8
+   },
+   "uniform": {
+    "tray": 82.2,
+    "fixture": 59.4,
+    "stack": 40.5,
+    "stand": 52.4,
+    "ring": 81.4,
+    "pair": 33.0,
+    "total": 56.5
+   }
+  },
+  "200": {
+   "judged": {
+    "tray": 78.24,
+    "fixture": 42.86,
+    "stack": 79.83,
+    "stand": 72.73,
+    "ring": 39.67,
+    "pair": 3.75,
+    "total": 51.88
+   },
+   "fit": {
+    "tray": 95.4,
+    "fixture": 48.7,
+    "stack": 70.9,
+    "stand": 80.9,
+    "ring": 49.7,
+    "pair": 31.4,
+    "total": 61.7
+   },
+   "loo": {
+    "tray": 93.7,
+    "fixture": 34.5,
+    "stack": 58.6,
+    "stand": 84.1,
+    "ring": 56.4,
+    "pair": 32.7,
+    "total": 59.5
+   },
+   "uniform": {
+    "tray": 94.4,
+    "fixture": 42.6,
+    "stack": 34.6,
+    "stand": 58.4,
+    "ring": 51.1,
+    "pair": 27.9,
+    "total": 49.4
+   }
+  }
+ }
+}

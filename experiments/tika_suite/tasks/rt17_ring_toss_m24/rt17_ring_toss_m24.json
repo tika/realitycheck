@@ -1,0 +1,52 @@
+{
+ "task_id": "rt17_ring_toss_m24",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "instructions": [
+  "Drop the M33 washer around the shank of the standing M24 bolt without tipping it over.",
+  "Encircle the upright bolt with the washer without knocking it over."
+ ],
+ "parts": [
+  {
+   "id": "b24",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.66,
+     -0.26
+    ],
+    "jitter": [
+     0.025,
+     0.025
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 30,
+    "pose": "standing"
+   }
+  },
+  {
+   "id": "w33",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.84,
+     -0.16
+    ],
+    "jitter": [
+     0.025,
+     0.025
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 30
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "w33",
+   "on": "b24"
+  }
+ ],
+ "ordered": false
+}

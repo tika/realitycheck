@@ -1,0 +1,122 @@
+{
+ "P1": {
+  "group": "core",
+  "task": "bolt_to_tray",
+  "builtin": true
+ },
+ "P2": {
+  "group": "core",
+  "task": "bolt_and_nut_to_fixture",
+  "builtin": true
+ },
+ "H1": {
+  "group": "core",
+  "task": "h1_washer_bolt_stack",
+  "builtin": false
+ },
+ "H2": {
+  "group": "core",
+  "task": "h2_washer_on_bolt",
+  "builtin": false
+ },
+ "H3": {
+  "group": "core",
+  "task": "h3_stand_bolt_tray",
+  "builtin": false
+ },
+ "H4": {
+  "group": "core",
+  "task": "h1_m24_and_m36",
+  "builtin": false
+ },
+ "RT01_shortest_bolt": {
+  "group": "redteam",
+  "task": "rt01_shortest_bolt",
+  "builtin": false
+ },
+ "RT02_middle_bolt": {
+  "group": "redteam",
+  "task": "rt02_middle_bolt",
+  "builtin": false
+ },
+ "RT03_three_bolts_ordered": {
+  "group": "redteam",
+  "task": "rt03_three_bolts_ordered",
+  "builtin": false
+ },
+ "RT04_smallest_nut": {
+  "group": "redteam",
+  "task": "rt04_smallest_nut",
+  "builtin": false
+ },
+ "RT05_two_nuts_pockets": {
+  "group": "redteam",
+  "task": "rt05_two_nuts_pockets",
+  "builtin": false
+ },
+ "RT06_m30_bolt_m24_nut": {
+  "group": "redteam",
+  "task": "rt06_m30_bolt_m24_nut",
+  "builtin": false
+ },
+ "RT07_large_bolt_tray_small_bore": {
+  "group": "redteam",
+  "task": "rt07_large_bolt_tray_small_bore",
+  "builtin": false
+ },
+ "RT08_small_bolt_tray_large_bore": {
+  "group": "redteam",
+  "task": "rt08_small_bolt_tray_large_bore",
+  "builtin": false
+ },
+ "RT09_nut_tray_bolt_bore": {
+  "group": "redteam",
+  "task": "rt09_nut_tray_bolt_bore",
+  "builtin": false
+ },
+ "RT10_washer_bore_only": {
+  "group": "redteam",
+  "task": "rt10_washer_bore_only",
+  "builtin": false
+ },
+ "RT11_washer_bore_and_nut": {
+  "group": "redteam",
+  "task": "rt11_washer_bore_and_nut",
+  "builtin": false
+ },
+ "RT12_stack_m24_ordered": {
+  "group": "redteam",
+  "task": "rt12_stack_m24_ordered",
+  "builtin": false
+ },
+ "RT13_stack_then_nut": {
+  "group": "redteam",
+  "task": "rt13_stack_then_nut",
+  "builtin": false
+ },
+ "RT14_stand_m16_tray": {
+  "group": "redteam",
+  "task": "rt14_stand_m16_tray",
+  "builtin": false
+ },
+ "RT15_stand_m24_with_decoy": {
+  "group": "redteam",
+  "task": "rt15_stand_m24_with_decoy",
+  "builtin": false
+ },
+ "RT16_two_bolts_tray": {
+  "group": "redteam",
+  "task": "rt16_two_bolts_tray",
+  "builtin": false
+ },
+ "RT17_ring_toss_m24": {
+  "group": "redteam",
+  "task": "rt17_ring_toss_m24",
+  "builtin": false
+ },
+ "RT18_four_part_mixed": {
+  "group": "redteam",
+  "task": "rt18_four_part_mixed",
+  "builtin": false
+ }
+}

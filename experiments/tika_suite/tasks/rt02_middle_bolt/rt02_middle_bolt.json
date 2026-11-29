@@ -1,0 +1,86 @@
+{
+ "task_id": "rt02_middle_bolt",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "2",
+ "instructions": [
+  "Pick the middle-sized bolt and insert it into its matching bore; do not move the other bolts.",
+  "Seat the bolt that is neither the shortest nor the longest into the bore that fits it."
+ ],
+ "parts": [
+  {
+   "id": "b16",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.64,
+     -0.16
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 45
+   }
+  },
+  {
+   "id": "b24",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.66,
+     -0.36
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": 30,
+    "yaw_jitter_deg": 45
+   }
+  },
+  {
+   "id": "b30",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.85,
+     -0.22
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": -15,
+    "yaw_jitter_deg": 45
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "b24",
+   "seat": "bore_m24"
+  }
+ ],
+ "decoys": [
+  {
+   "part": "b16",
+   "not_in": [
+    "bore_m16",
+    "bore_m24",
+    "bore_m30"
+   ]
+  },
+  {
+   "part": "b30",
+   "not_in": [
+    "bore_m16",
+    "bore_m24",
+    "bore_m30"
+   ]
+  }
+ ],
+ "ordered": false,
+ "spawn_swap": true
+}

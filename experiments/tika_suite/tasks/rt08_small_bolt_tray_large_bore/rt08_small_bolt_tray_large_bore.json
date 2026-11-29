@@ -1,0 +1,56 @@
+{
+ "task_id": "rt08_small_bolt_tray_large_bore",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "4",
+ "instructions": [
+  "Insert the longer bolt into the widest bore and drop the shorter bolt in the tray.",
+  "The M30 bolt stands in its bore; the M16 bolt goes into the tray."
+ ],
+ "parts": [
+  {
+   "id": "b30",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.68,
+     -0.16
+    ],
+    "jitter": [
+     0.025,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 45
+   }
+  },
+  {
+   "id": "b16",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.68,
+     -0.34
+    ],
+    "jitter": [
+     0.025,
+     0.02
+    ],
+    "yaw_deg": 25,
+    "yaw_jitter_deg": 45
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "b30",
+   "seat": "bore_m30"
+  },
+  {
+   "part": "b16",
+   "seat": "tray"
+  }
+ ],
+ "ordered": false,
+ "spawn_swap": true
+}

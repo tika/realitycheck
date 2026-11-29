@@ -1,0 +1,57 @@
+{
+ "task_id": "rt12_stack_m24_ordered",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "4",
+ "instructions": [
+  "Lay the M33 washer flat over the M24 bore, then insert the M24 bolt through the washer into that bore.",
+  "First center the spacer on the middle hole, then thread the M24 bolt through it."
+ ],
+ "parts": [
+  {
+   "id": "w33",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.82,
+     -0.16
+    ],
+    "jitter": [
+     0.025,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 30
+   }
+  },
+  {
+   "id": "b24",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.66,
+     -0.28
+    ],
+    "jitter": [
+     0.025,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 45
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "w33",
+   "seat": "bore_m24"
+  },
+  {
+   "part": "b24",
+   "seat": "bore_m24",
+   "on": "w33"
+  }
+ ],
+ "ordered": true,
+ "spawn_swap": true
+}

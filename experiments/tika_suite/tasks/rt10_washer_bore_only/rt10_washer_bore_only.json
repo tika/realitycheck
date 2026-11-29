@@ -1,0 +1,43 @@
+{
+ "task_id": "rt10_washer_bore_only",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "2",
+ "instructions": [
+  "Center the M33 washer flat over the M24 bore.",
+  "Place the washer flat over the middle-sized hole on the fixture."
+ ],
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "nut_m16"
+  }
+ ],
+ "parts": [
+  {
+   "id": "w33",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.76,
+     -0.24
+    ],
+    "jitter": [
+     0.03,
+     0.03
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 30
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "w33",
+   "seat": "bore_m24"
+  }
+ ],
+ "ordered": false
+}

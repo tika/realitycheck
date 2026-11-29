@@ -1,0 +1,72 @@
+{
+ "task_id": "rt06_m30_bolt_m24_nut",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "2",
+ "instructions": [
+  "Insert the M30 bolt into its matching hole and seat the M24 nut in its matching hex pocket.",
+  "Put the bolt in the largest bore and the nut in the smallest hex pocket."
+ ],
+ "clutter": [
+  {
+   "part": "washer_m16"
+  },
+  {
+   "part": "washer_m20"
+  }
+ ],
+ "parts": [
+  {
+   "id": "b30",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.68,
+     -0.28
+    ],
+    "jitter": [
+     0.025,
+     0.025
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 45,
+    "pose": {
+     "lying": 3,
+     "leaning": 1
+    }
+   }
+  },
+  {
+   "id": "n24",
+   "part": "nut_m24",
+   "spawn": {
+    "xy": [
+     0.86,
+     -0.16
+    ],
+    "jitter": [
+     0.025,
+     0.025
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 60,
+    "pose": {
+     "lying": 3,
+     "on_edge": 1
+    }
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "b30",
+   "seat": "bore_m30"
+  },
+  {
+   "part": "n24",
+   "seat": "hex_m24"
+  }
+ ],
+ "ordered": false,
+ "spawn_swap": true
+}

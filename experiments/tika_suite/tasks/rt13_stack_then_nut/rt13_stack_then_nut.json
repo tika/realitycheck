@@ -1,0 +1,77 @@
+{
+ "task_id": "rt13_stack_then_nut",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "instructions": [
+  "Place the washer flat over the M30 bore, insert the M30 bolt through the washer, and then seat the M30 nut in its hex pocket.",
+  "Stack the M30 bolt through the M33 washer at bore_m30 first; after that seat the nut in hex_m30."
+ ],
+ "parts": [
+  {
+   "id": "w33",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.8,
+     -0.14
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 30
+   }
+  },
+  {
+   "id": "b30",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.66,
+     -0.3
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 40
+   }
+  },
+  {
+   "id": "n30",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.86,
+     -0.28
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 60
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "w33",
+   "seat": "bore_m30"
+  },
+  {
+   "part": "b30",
+   "seat": "bore_m30",
+   "on": "w33"
+  },
+  {
+   "part": "n30",
+   "seat": "hex_m30"
+  }
+ ],
+ "ordered": true,
+ "spawn_swap": false
+}

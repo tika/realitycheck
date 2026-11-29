@@ -34,6 +34,10 @@ TASKS = os.environ.get("RC_TASKS_SRC", "")
 GPU = os.environ.get("RC_MODAL_GPU", "") or None        # e.g. L40S: renders with EGL; unset: CPU rendering
 # Several types, comma separated (for example "L40S,A10G,L4"), let Modal take whichever is free first: L40S alone can queue for minutes.
 GPU_CHOICE = [g for g in (GPU or "L40S").split(",") if g]
+# Any free GPU type will do (EGL rendering and the small vision models run on all of them): widen the list so
+# runs do not queue behind one scarce type. RC_MODAL_GPU_STRICT=1 keeps exactly the list given.
+if os.environ.get("RC_MODAL_GPU_STRICT") != "1":
+    GPU_CHOICE += [g for g in ("L40S", "A10G", "L4", "A100", "H100", "T4") if g not in GPU_CHOICE]
 EVERY = 4                                                # keep one frame per this many control steps
 FPS = 20                                                 # played back at the control rate, so EVERY times real speed
 
@@ -112,6 +116,7 @@ def play(policy, task: str, seed: int, max_steps: int = 1200) -> dict:
     episode, obs = reset["episode_id"], reset["observation"]
     stills = {f"start-{view}": obs["images"][view] for view in ("right", "wrist")}
     act_seconds, last, steps, held, kept = 0.0, {}, 0, 0, 0
+    slowest, slow_calls = 0.0, 0   # the judges time out a single /act call (docs/api.md: at most 5 s, may be shorter)
     for _ in range(max_steps):
         if steps % EVERY == 0:
             for view in ("right", "wrist"):
@@ -121,6 +126,8 @@ def play(policy, task: str, seed: int, max_steps: int = 1200) -> dict:
         tick = time.time()
         action = policy.act(envelope)
         act_seconds += time.time() - tick
+        slowest = max(slowest, time.time() - tick)
+        slow_calls += (time.time() - tick) > 1.0
         last = post("/step", {"episode_id": episode, "step": envelope["step"], "action": action})
         steps += 1
         if last.get("done"):
@@ -145,7 +152,7 @@ def play(policy, task: str, seed: int, max_steps: int = 1200) -> dict:
     why = "success" if last.get("success") else (f"protective stop: {stop}" if stop else f"not completed, policy phase {getattr(state, 'phase', None)}")
     return {
         "row": {"task": task, "seed": seed, "success": bool(last.get("success")), "score": round(float(last.get("score") or 0), 1),
-                "steps": steps, "done": bool(last.get("done")), "act_s": round(act_seconds, 1), "wall_s": round(time.time() - started, 1),
+                "steps": steps, "done": bool(last.get("done")), "act_s": round(act_seconds, 1), "max_call_s": round(slowest, 2), "calls_over_1s": slow_calls, "wall_s": round(time.time() - started, 1),
                 "protective_stop": stop, "safety_peaks": peaks, "over_real_arm_limit": over,
                 "instruction": obs.get("instruction", ""), "message": why,
                 "notes": str(getattr(state, "notes", ""))[:400]},

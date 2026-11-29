@@ -1,0 +1,36 @@
+{
+ "task_id": "rt14_stand_m16_tray",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "2",
+ "instructions": [
+  "Stand the M16 bolt upright on its head inside the tray.",
+  "Set the short bolt vertically on its hex head in the tray."
+ ],
+ "parts": [
+  {
+   "id": "b16",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.68,
+     -0.26
+    ],
+    "jitter": [
+     0.03,
+     0.03
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 45
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "b16",
+   "seat": "tray",
+   "pose": "standing"
+  }
+ ],
+ "ordered": false
+}
