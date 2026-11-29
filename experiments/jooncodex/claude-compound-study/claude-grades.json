@@ -1,0 +1,698 @@
+[
+ {
+  "n": 1,
+  "group": "compound",
+  "expected": [
+   [
+    "F",
+    "bore_m30",
+    "",
+    ""
+   ],
+   [
+    "B",
+    "",
+    "G",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "F",
+    "bore_m30",
+    "",
+    ""
+   ],
+   [
+    "B",
+    "",
+    "G",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 2,
+  "group": "control",
+  "expected": [
+   [
+    "B",
+    "",
+    "D",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "B",
+    "",
+    "D",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 3,
+  "group": "control",
+  "expected": [
+   [
+    "G",
+    "hex_m36",
+    "",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "G",
+    "hex_m36",
+    "",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 4,
+  "group": "control",
+  "expected": [
+   [
+    "E",
+    "bore_m30",
+    "",
+    ""
+   ],
+   [
+    "H",
+    "bore_m30",
+    "E",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "E",
+    "bore_m30",
+    "",
+    ""
+   ],
+   [
+    "H",
+    "bore_m30",
+    "E",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 5,
+  "group": "compound",
+  "expected": [
+   [
+    "C",
+    "",
+    "F",
+    ""
+   ],
+   [
+    "A",
+    "tray",
+    "",
+    "standing"
+   ]
+  ],
+  "actual": [
+   [
+    "C",
+    "",
+    "F",
+    ""
+   ],
+   [
+    "A",
+    "tray",
+    "",
+    "standing"
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 6,
+  "group": "compound",
+  "expected": [
+   [
+    "E",
+    "",
+    "A",
+    ""
+   ],
+   [
+    "H",
+    "bore_m16",
+    "",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "E",
+    "",
+    "A",
+    ""
+   ],
+   [
+    "H",
+    "bore_m16",
+    "",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 7,
+  "group": "control",
+  "expected": [
+   [
+    "D",
+    "tray",
+    "",
+    "standing"
+   ]
+  ],
+  "actual": [
+   [
+    "D",
+    "tray",
+    "",
+    "standing"
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 8,
+  "group": "compound",
+  "expected": [
+   [
+    "B",
+    "tray",
+    "",
+    "standing"
+   ],
+   [
+    "C",
+    "",
+    "F",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "B",
+    "tray",
+    "",
+    "standing"
+   ],
+   [
+    "C",
+    "",
+    "F",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 9,
+  "group": "compound",
+  "expected": [
+   [
+    "E",
+    "",
+    "C",
+    ""
+   ],
+   [
+    "D",
+    "bore_m24",
+    "",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "E",
+    "",
+    "C",
+    ""
+   ],
+   [
+    "D",
+    "bore_m24",
+    "",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 10,
+  "group": "compound",
+  "expected": [
+   [
+    "D",
+    "tray",
+    "",
+    "standing"
+   ],
+   [
+    "F",
+    "",
+    "H",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "D",
+    "tray",
+    "",
+    "standing"
+   ],
+   [
+    "F",
+    "",
+    "H",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 11,
+  "group": "compound",
+  "expected": [
+   [
+    "E",
+    "bore_m16",
+    "",
+    ""
+   ],
+   [
+    "B",
+    "",
+    "D",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "E",
+    "bore_m16",
+    "",
+    ""
+   ],
+   [
+    "B",
+    "",
+    "D",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 12,
+  "group": "compound",
+  "expected": [
+   [
+    "B",
+    "tray",
+    "",
+    "standing"
+   ],
+   [
+    "D",
+    "",
+    "H",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "B",
+    "tray",
+    "",
+    "standing"
+   ],
+   [
+    "D",
+    "",
+    "H",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 13,
+  "group": "control",
+  "expected": [
+   [
+    "H",
+    "tray",
+    "",
+    "standing"
+   ]
+  ],
+  "actual": [
+   [
+    "H",
+    "tray",
+    "",
+    "standing"
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 14,
+  "group": "compound",
+  "expected": [
+   [
+    "C",
+    "",
+    "G",
+    ""
+   ],
+   [
+    "D",
+    "tray",
+    "",
+    "standing"
+   ]
+  ],
+  "actual": [
+   [
+    "C",
+    "",
+    "G",
+    ""
+   ],
+   [
+    "D",
+    "tray",
+    "",
+    "standing"
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 15,
+  "group": "control",
+  "expected": [
+   [
+    "D",
+    "",
+    "C",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "D",
+    "",
+    "C",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 16,
+  "group": "compound",
+  "expected": [
+   [
+    "H",
+    "",
+    "G",
+    ""
+   ],
+   [
+    "C",
+    "bore_m30",
+    "",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "H",
+    "",
+    "G",
+    ""
+   ],
+   [
+    "C",
+    "bore_m30",
+    "",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 17,
+  "group": "control",
+  "expected": [
+   [
+    "E",
+    "bore_m30",
+    "",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "E",
+    "bore_m30",
+    "",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 18,
+  "group": "control",
+  "expected": [
+   [
+    "F",
+    "bore_m30",
+    "",
+    ""
+   ],
+   [
+    "G",
+    "bore_m30",
+    "F",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "F",
+    "bore_m30",
+    "",
+    ""
+   ],
+   [
+    "G",
+    "bore_m30",
+    "F",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 19,
+  "group": "control",
+  "expected": [
+   [
+    "D",
+    "bore_m16",
+    "",
+    ""
+   ],
+   [
+    "B",
+    "hex_m24",
+    "",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "D",
+    "bore_m16",
+    "",
+    ""
+   ],
+   [
+    "B",
+    "hex_m24",
+    "",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 20,
+  "group": "compound",
+  "expected": [
+   [
+    "D",
+    "",
+    "B",
+    ""
+   ],
+   [
+    "F",
+    "tray",
+    "",
+    "standing"
+   ]
+  ],
+  "actual": [
+   [
+    "D",
+    "",
+    "B",
+    ""
+   ],
+   [
+    "F",
+    "tray",
+    "",
+    "standing"
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 21,
+  "group": "control",
+  "expected": [
+   [
+    "E",
+    "bore_m24",
+    "",
+    ""
+   ],
+   [
+    "B",
+    "hex_m30",
+    "",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "E",
+    "bore_m24",
+    "",
+    ""
+   ],
+   [
+    "B",
+    "hex_m30",
+    "",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 22,
+  "group": "control",
+  "expected": [
+   [
+    "D",
+    "bore_m16",
+    "",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "D",
+    "bore_m16",
+    "",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 23,
+  "group": "compound",
+  "expected": [
+   [
+    "A",
+    "bore_m24",
+    "",
+    ""
+   ],
+   [
+    "C",
+    "",
+    "F",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "A",
+    "bore_m24",
+    "",
+    ""
+   ],
+   [
+    "C",
+    "",
+    "F",
+    ""
+   ]
+  ],
+  "exact": true
+ },
+ {
+  "n": 24,
+  "group": "control",
+  "expected": [
+   [
+    "G",
+    "hex_m30",
+    "",
+    ""
+   ]
+  ],
+  "actual": [
+   [
+    "G",
+    "hex_m30",
+    "",
+    ""
+   ]
+  ],
+  "exact": true
+ }
+]

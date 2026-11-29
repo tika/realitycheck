@@ -1,0 +1,1100 @@
+[
+ {
+  "group": "compound",
+  "text": "First insert the M30 bolt into the M30 bore, then place the washer over the standing M24 bolt.",
+  "inventory": [
+   {
+    "id": "B",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.86,
+     -0.14
+    ]
+   },
+   {
+    "id": "F",
+    "type": "bolt_m30x100",
+    "pose": "lying",
+    "xy": [
+     0.68,
+     -0.36
+    ]
+   },
+   {
+    "id": "G",
+    "type": "bolt_m24x70",
+    "pose": "standing",
+    "xy": [
+     0.67,
+     -0.18
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "F",
+    "bore_m30",
+    "",
+    ""
+   ],
+   [
+    "B",
+    "",
+    "G",
+    ""
+   ]
+  ],
+  "ordered": true,
+  "source": "independent synthetic counterfactual",
+  "n": 1
+ },
+ {
+  "group": "control",
+  "text": "Place the washer around the standing M30 bolt.",
+  "inventory": [
+   {
+    "id": "C",
+    "type": "bolt_m16x50",
+    "pose": "lying",
+    "xy": [
+     0.67,
+     -0.36
+    ]
+   },
+   {
+    "id": "D",
+    "type": "bolt_m30x100",
+    "pose": "standing",
+    "xy": [
+     0.69,
+     -0.17
+    ]
+   },
+   {
+    "id": "B",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.88,
+     -0.16
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "B",
+    "",
+    "D",
+    ""
+   ]
+  ],
+  "ordered": false,
+  "source": "tools/coverage/tasks/ring_30_standing_size.json",
+  "n": 2
+ },
+ {
+  "group": "control",
+  "text": "Seat the M36 nut in the hex pocket that matches its size.",
+  "inventory": [
+   {
+    "id": "G",
+    "type": "nut_m36",
+    "pose": "on_edge",
+    "xy": [
+     0.69,
+     -0.17
+    ]
+   },
+   {
+    "id": "C",
+    "type": "nut_m24",
+    "pose": "lying",
+    "xy": [
+     0.67,
+     -0.36
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "G",
+    "hex_m36",
+    "",
+    ""
+   ]
+  ],
+  "ordered": false,
+  "source": "tools/coverage/tasks/pocket_36_on_edge_size.json",
+  "n": 3
+ },
+ {
+  "group": "control",
+  "text": "Centre the washer over the M30 hole, then insert the M30 bolt through it.",
+  "inventory": [
+   {
+    "id": "E",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.88,
+     -0.16
+    ]
+   },
+   {
+    "id": "H",
+    "type": "bolt_m30x100",
+    "pose": "lying",
+    "xy": [
+     0.69,
+     -0.17
+    ]
+   },
+   {
+    "id": "B",
+    "type": "bolt_m16x50",
+    "pose": "lying",
+    "xy": [
+     0.67,
+     -0.36
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "E",
+    "bore_m30",
+    "",
+    ""
+   ],
+   [
+    "H",
+    "bore_m30",
+    "E",
+    ""
+   ]
+  ],
+  "ordered": true,
+  "source": "tools/coverage/tasks/stack_30_lying_size.json",
+  "n": 4
+ },
+ {
+  "group": "compound",
+  "text": "First place the washer over the standing M30 bolt, then stand the M16 bolt upright in the tray.",
+  "inventory": [
+   {
+    "id": "A",
+    "type": "bolt_m16x50",
+    "pose": "lying",
+    "xy": [
+     0.68,
+     -0.36
+    ]
+   },
+   {
+    "id": "C",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.86,
+     -0.14
+    ]
+   },
+   {
+    "id": "F",
+    "type": "bolt_m30x100",
+    "pose": "standing",
+    "xy": [
+     0.67,
+     -0.18
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "C",
+    "",
+    "F",
+    ""
+   ],
+   [
+    "A",
+    "tray",
+    "",
+    "standing"
+   ]
+  ],
+  "ordered": true,
+  "source": "independent synthetic counterfactual",
+  "n": 5
+ },
+ {
+  "group": "compound",
+  "text": "First place the washer over the standing M30 bolt, then insert the M16 bolt into the M16 bore.",
+  "inventory": [
+   {
+    "id": "E",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.86,
+     -0.14
+    ]
+   },
+   {
+    "id": "A",
+    "type": "bolt_m30x100",
+    "pose": "standing",
+    "xy": [
+     0.67,
+     -0.18
+    ]
+   },
+   {
+    "id": "H",
+    "type": "bolt_m16x50",
+    "pose": "lying",
+    "xy": [
+     0.68,
+     -0.36
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "E",
+    "",
+    "A",
+    ""
+   ],
+   [
+    "H",
+    "bore_m16",
+    "",
+    ""
+   ]
+  ],
+  "ordered": true,
+  "source": "independent synthetic counterfactual",
+  "n": 6
+ },
+ {
+  "group": "control",
+  "text": "Stand the M24 bolt on its head in the tray.",
+  "inventory": [
+   {
+    "id": "D",
+    "type": "bolt_m24x70",
+    "pose": "standing",
+    "xy": [
+     0.69,
+     -0.17
+    ]
+   },
+   {
+    "id": "C",
+    "type": "bolt_m16x50",
+    "pose": "lying",
+    "xy": [
+     0.67,
+     -0.36
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "D",
+    "tray",
+    "",
+    "standing"
+   ]
+  ],
+  "ordered": false,
+  "source": "tools/coverage/tasks/stand_24_standing_size.json",
+  "n": 7
+ },
+ {
+  "group": "compound",
+  "text": "First stand the M30 bolt upright in the tray, then place the washer over the standing M24 bolt.",
+  "inventory": [
+   {
+    "id": "B",
+    "type": "bolt_m30x100",
+    "pose": "lying",
+    "xy": [
+     0.68,
+     -0.36
+    ]
+   },
+   {
+    "id": "C",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.86,
+     -0.14
+    ]
+   },
+   {
+    "id": "F",
+    "type": "bolt_m24x70",
+    "pose": "standing",
+    "xy": [
+     0.67,
+     -0.18
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "B",
+    "tray",
+    "",
+    "standing"
+   ],
+   [
+    "C",
+    "",
+    "F",
+    ""
+   ]
+  ],
+  "ordered": true,
+  "source": "independent synthetic counterfactual",
+  "n": 8
+ },
+ {
+  "group": "compound",
+  "text": "First place the washer over the standing M16 bolt, then insert the M24 bolt into the M24 bore.",
+  "inventory": [
+   {
+    "id": "C",
+    "type": "bolt_m16x50",
+    "pose": "standing",
+    "xy": [
+     0.67,
+     -0.18
+    ]
+   },
+   {
+    "id": "D",
+    "type": "bolt_m24x70",
+    "pose": "lying",
+    "xy": [
+     0.68,
+     -0.36
+    ]
+   },
+   {
+    "id": "E",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.86,
+     -0.14
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "E",
+    "",
+    "C",
+    ""
+   ],
+   [
+    "D",
+    "bore_m24",
+    "",
+    ""
+   ]
+  ],
+  "ordered": true,
+  "source": "independent synthetic counterfactual",
+  "n": 9
+ },
+ {
+  "group": "compound",
+  "text": "First stand the M24 bolt upright in the tray, then place the washer over the standing M16 bolt.",
+  "inventory": [
+   {
+    "id": "D",
+    "type": "bolt_m24x70",
+    "pose": "lying",
+    "xy": [
+     0.68,
+     -0.36
+    ]
+   },
+   {
+    "id": "H",
+    "type": "bolt_m16x50",
+    "pose": "standing",
+    "xy": [
+     0.67,
+     -0.18
+    ]
+   },
+   {
+    "id": "F",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.86,
+     -0.14
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "D",
+    "tray",
+    "",
+    "standing"
+   ],
+   [
+    "F",
+    "",
+    "H",
+    ""
+   ]
+  ],
+  "ordered": true,
+  "source": "independent synthetic counterfactual",
+  "n": 10
+ },
+ {
+  "group": "compound",
+  "text": "First insert the M16 bolt into the M16 bore, then place the washer over the standing M30 bolt.",
+  "inventory": [
+   {
+    "id": "D",
+    "type": "bolt_m30x100",
+    "pose": "standing",
+    "xy": [
+     0.67,
+     -0.18
+    ]
+   },
+   {
+    "id": "B",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.86,
+     -0.14
+    ]
+   },
+   {
+    "id": "E",
+    "type": "bolt_m16x50",
+    "pose": "lying",
+    "xy": [
+     0.68,
+     -0.36
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "E",
+    "bore_m16",
+    "",
+    ""
+   ],
+   [
+    "B",
+    "",
+    "D",
+    ""
+   ]
+  ],
+  "ordered": true,
+  "source": "independent synthetic counterfactual",
+  "n": 11
+ },
+ {
+  "group": "compound",
+  "text": "First stand the M16 bolt upright in the tray, then place the washer over the standing M30 bolt.",
+  "inventory": [
+   {
+    "id": "B",
+    "type": "bolt_m16x50",
+    "pose": "lying",
+    "xy": [
+     0.68,
+     -0.36
+    ]
+   },
+   {
+    "id": "D",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.86,
+     -0.14
+    ]
+   },
+   {
+    "id": "H",
+    "type": "bolt_m30x100",
+    "pose": "standing",
+    "xy": [
+     0.67,
+     -0.18
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "B",
+    "tray",
+    "",
+    "standing"
+   ],
+   [
+    "D",
+    "",
+    "H",
+    ""
+   ]
+  ],
+  "ordered": true,
+  "source": "independent synthetic counterfactual",
+  "n": 12
+ },
+ {
+  "group": "control",
+  "text": "Stand the M24 bolt on its head in the tray.",
+  "inventory": [
+   {
+    "id": "H",
+    "type": "bolt_m24x70",
+    "pose": "lying",
+    "xy": [
+     0.69,
+     -0.17
+    ]
+   },
+   {
+    "id": "A",
+    "type": "bolt_m16x50",
+    "pose": "lying",
+    "xy": [
+     0.67,
+     -0.36
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "H",
+    "tray",
+    "",
+    "standing"
+   ]
+  ],
+  "ordered": false,
+  "source": "tools/coverage/tasks/stand_24_lying_size.json",
+  "n": 13
+ },
+ {
+  "group": "compound",
+  "text": "First place the washer over the standing M24 bolt, then stand the M30 bolt upright in the tray.",
+  "inventory": [
+   {
+    "id": "C",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.86,
+     -0.14
+    ]
+   },
+   {
+    "id": "D",
+    "type": "bolt_m30x100",
+    "pose": "lying",
+    "xy": [
+     0.68,
+     -0.36
+    ]
+   },
+   {
+    "id": "G",
+    "type": "bolt_m24x70",
+    "pose": "standing",
+    "xy": [
+     0.67,
+     -0.18
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "C",
+    "",
+    "G",
+    ""
+   ],
+   [
+    "D",
+    "tray",
+    "",
+    "standing"
+   ]
+  ],
+  "ordered": true,
+  "source": "independent synthetic counterfactual",
+  "n": 14
+ },
+ {
+  "group": "control",
+  "text": "Place the washer around the standing M24 bolt.",
+  "inventory": [
+   {
+    "id": "E",
+    "type": "bolt_m16x50",
+    "pose": "lying",
+    "xy": [
+     0.67,
+     -0.36
+    ]
+   },
+   {
+    "id": "D",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.88,
+     -0.16
+    ]
+   },
+   {
+    "id": "C",
+    "type": "bolt_m24x70",
+    "pose": "standing",
+    "xy": [
+     0.69,
+     -0.17
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "D",
+    "",
+    "C",
+    ""
+   ]
+  ],
+  "ordered": false,
+  "source": "tools/coverage/tasks/ring_24_standing_size.json",
+  "n": 15
+ },
+ {
+  "group": "compound",
+  "text": "First place the washer over the standing M24 bolt, then insert the M30 bolt into the M30 bore.",
+  "inventory": [
+   {
+    "id": "C",
+    "type": "bolt_m30x100",
+    "pose": "lying",
+    "xy": [
+     0.68,
+     -0.36
+    ]
+   },
+   {
+    "id": "H",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.86,
+     -0.14
+    ]
+   },
+   {
+    "id": "G",
+    "type": "bolt_m24x70",
+    "pose": "standing",
+    "xy": [
+     0.67,
+     -0.18
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "H",
+    "",
+    "G",
+    ""
+   ],
+   [
+    "C",
+    "bore_m30",
+    "",
+    ""
+   ]
+  ],
+  "ordered": true,
+  "source": "independent synthetic counterfactual",
+  "n": 16
+ },
+ {
+  "group": "control",
+  "text": "Insert the M30 bolt into the hole that matches its size.",
+  "inventory": [
+   {
+    "id": "D",
+    "type": "bolt_m16x50",
+    "pose": "lying",
+    "xy": [
+     0.67,
+     -0.36
+    ]
+   },
+   {
+    "id": "E",
+    "type": "bolt_m30x100",
+    "pose": "standing",
+    "xy": [
+     0.69,
+     -0.17
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "E",
+    "bore_m30",
+    "",
+    ""
+   ]
+  ],
+  "ordered": false,
+  "source": "tools/coverage/tasks/bore_30_standing_size.json",
+  "n": 17
+ },
+ {
+  "group": "control",
+  "text": "Centre the washer over the M30 hole, then insert the M30 bolt through it.",
+  "inventory": [
+   {
+    "id": "H",
+    "type": "bolt_m16x50",
+    "pose": "lying",
+    "xy": [
+     0.67,
+     -0.36
+    ]
+   },
+   {
+    "id": "F",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.88,
+     -0.16
+    ]
+   },
+   {
+    "id": "G",
+    "type": "bolt_m30x100",
+    "pose": "standing",
+    "xy": [
+     0.69,
+     -0.17
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "F",
+    "bore_m30",
+    "",
+    ""
+   ],
+   [
+    "G",
+    "bore_m30",
+    "F",
+    ""
+   ]
+  ],
+  "ordered": true,
+  "source": "tools/coverage/tasks/stack_30_standing_size.json",
+  "n": 18
+ },
+ {
+  "group": "control",
+  "text": "Insert the M16 bolt into the hole that matches its size, then seat the M24 nut in the hex pocket that matches its size.",
+  "inventory": [
+   {
+    "id": "B",
+    "type": "nut_m24",
+    "pose": "lying",
+    "xy": [
+     0.88,
+     -0.16
+    ]
+   },
+   {
+    "id": "D",
+    "type": "bolt_m16x50",
+    "pose": "leaning",
+    "xy": [
+     0.69,
+     -0.17
+    ]
+   },
+   {
+    "id": "G",
+    "type": "bolt_m24x70",
+    "pose": "lying",
+    "xy": [
+     0.67,
+     -0.36
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "D",
+    "bore_m16",
+    "",
+    ""
+   ],
+   [
+    "B",
+    "hex_m24",
+    "",
+    ""
+   ]
+  ],
+  "ordered": false,
+  "source": "tools/coverage/tasks/pair_16_24_leaning_lying.json",
+  "n": 19
+ },
+ {
+  "group": "compound",
+  "text": "First place the washer over the standing M16 bolt, then stand the M24 bolt upright in the tray.",
+  "inventory": [
+   {
+    "id": "B",
+    "type": "bolt_m16x50",
+    "pose": "standing",
+    "xy": [
+     0.67,
+     -0.18
+    ]
+   },
+   {
+    "id": "F",
+    "type": "bolt_m24x70",
+    "pose": "lying",
+    "xy": [
+     0.68,
+     -0.36
+    ]
+   },
+   {
+    "id": "D",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.86,
+     -0.14
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "D",
+    "",
+    "B",
+    ""
+   ],
+   [
+    "F",
+    "tray",
+    "",
+    "standing"
+   ]
+  ],
+  "ordered": true,
+  "source": "independent synthetic counterfactual",
+  "n": 20
+ },
+ {
+  "group": "control",
+  "text": "Insert the M24 bolt into the hole that matches its size, then seat the M30 nut in the hex pocket that matches its size.",
+  "inventory": [
+   {
+    "id": "D",
+    "type": "bolt_m16x50",
+    "pose": "lying",
+    "xy": [
+     0.67,
+     -0.36
+    ]
+   },
+   {
+    "id": "E",
+    "type": "bolt_m24x70",
+    "pose": "standing",
+    "xy": [
+     0.69,
+     -0.17
+    ]
+   },
+   {
+    "id": "B",
+    "type": "nut_m30",
+    "pose": "lying",
+    "xy": [
+     0.88,
+     -0.16
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "E",
+    "bore_m24",
+    "",
+    ""
+   ],
+   [
+    "B",
+    "hex_m30",
+    "",
+    ""
+   ]
+  ],
+  "ordered": false,
+  "source": "tools/coverage/tasks/pair_24_30_standing_lying.json",
+  "n": 21
+ },
+ {
+  "group": "control",
+  "text": "Insert the M16 bolt into the hole that matches its size.",
+  "inventory": [
+   {
+    "id": "E",
+    "type": "bolt_m24x70",
+    "pose": "lying",
+    "xy": [
+     0.67,
+     -0.36
+    ]
+   },
+   {
+    "id": "D",
+    "type": "bolt_m16x50",
+    "pose": "standing",
+    "xy": [
+     0.69,
+     -0.17
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "D",
+    "bore_m16",
+    "",
+    ""
+   ]
+  ],
+  "ordered": false,
+  "source": "tools/coverage/tasks/bore_16_standing_size.json",
+  "n": 22
+ },
+ {
+  "group": "compound",
+  "text": "First insert the M24 bolt into the M24 bore, then place the washer over the standing M16 bolt.",
+  "inventory": [
+   {
+    "id": "F",
+    "type": "bolt_m16x50",
+    "pose": "standing",
+    "xy": [
+     0.67,
+     -0.18
+    ]
+   },
+   {
+    "id": "A",
+    "type": "bolt_m24x70",
+    "pose": "lying",
+    "xy": [
+     0.68,
+     -0.36
+    ]
+   },
+   {
+    "id": "C",
+    "type": "washer_m33",
+    "pose": "lying",
+    "xy": [
+     0.86,
+     -0.14
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "A",
+    "bore_m24",
+    "",
+    ""
+   ],
+   [
+    "C",
+    "",
+    "F",
+    ""
+   ]
+  ],
+  "ordered": true,
+  "source": "independent synthetic counterfactual",
+  "n": 23
+ },
+ {
+  "group": "control",
+  "text": "Seat the M30 nut in the hex pocket that matches its size.",
+  "inventory": [
+   {
+    "id": "H",
+    "type": "nut_m24",
+    "pose": "lying",
+    "xy": [
+     0.67,
+     -0.36
+    ]
+   },
+   {
+    "id": "G",
+    "type": "nut_m30",
+    "pose": "on_edge",
+    "xy": [
+     0.69,
+     -0.17
+    ]
+   }
+  ],
+  "expected": [
+   [
+    "G",
+    "hex_m30",
+    "",
+    ""
+   ]
+  ],
+  "ordered": false,
+  "source": "tools/coverage/tasks/pocket_30_on_edge_size.json",
+  "n": 24
+ }
+]

@@ -1,0 +1,9 @@
+# Claude and the compound-task router
+
+On the synthetic task-4-configured panel the #292 baseline completed 0/12 and Natalie’s v2 completed 8/12. Mean score changed from 3.4 to 57.15. Protective stops changed from 0 to 3. All three new force crossings occurred during the subsequent washer grasp on insertion-first instructions.
+
+Claude Sonnet 5.5 returned the exact goal bindings on all 20 retained planning cases, using a supplied inventory with randomized identifiers. The original 24 included four physically invalid configurations. The four replacements were independently checked with both deterministic routers. An expired Claude login prevented a fresh model response on those replacements. Its cached plans plus #292 execution completed five of eight eligible practice-alias starts, identical in score on each seed to the v1 router. The cached diagnostic can fall back to the base router on an ambiguous detection. It did not drive joints directly.
+
+The [default task-4 summary](id4-summary.json), [ID-4 rows with stages](id4-results.jsonl), [practice-alias comparisons](paired.csv), [cached-teacher results](teacher.jsonl) and [strategy](strategy.md) are the handoff. The runners preserve local staging paths. The physics packs and rows are included. The two seeds per wording and shared layouts limit the scope of any generalization claim. Nothing in this study is a judged result.
+
+Base is keanucz/realitycheck-policy 726771cf0a816051d8b5df5195c45fed0ad50f11 with v2 segmentation weights. First router patch is tika/realitycheck e8f0ccaa. The second is the isolated patch at d16b0dc. All physical comparisons enforce force stops. The task-4-configured run changes the visible routing identifier on our authored public packs to exercise the actual deployment flags. No judge inputs or hidden task definitions were used.
