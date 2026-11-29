@@ -726,14 +726,15 @@ class SafetyFilter:
                     st.phase = str(self.state_of(self.delegate))
                 except Exception as exc:   # a phase we cannot read is no phase change, never a failure
                     st.phase = f"{st.owner}:state unreadable ({type(exc).__name__})"
-        if st.phase == "hold" and float(np.max(np.abs(st.q_intent - st.q_cmd))) <= 1e-4:   # the filter rounds to 1e-6: exact equality never held (chunked-moves a3d68de)
-            # The delegate has finished and the command has caught up: one 16-step hold chunk per /act, not one
-            # step (a finished lean_stack episode made ~1150 single-step calls; #187's policy_timeout was a connect
-            # timeout on the HTTP/1.0, listen(5) runtime: keanudevin TIMEOUT_AUDIT.md).
-            st.queue.clear()
-            st.steps += 16
-            hold = {"type": "joint_delta", "values": [0.0] * 6, "gripper": float(st.grip)}
-            return {"type": "action_chunk", "actions": [dict(hold) for _ in range(16)]}
+        # A finished delegate whose command has caught up (within CATCHUP_TOL, where catch-up stops too: the filter
+        # rounds every delta to 6 decimals, so an exact check never held) answers one 16-step hold chunk per /act,
+        # not one step: a finished lean_stack episode made ~1150 single-step calls, and #187's policy_timeout was a
+        # connect timeout on the HTTP/1.0, listen(5) runtime (keanudevin TIMEOUT_AUDIT.md). The first step is a zero
+        # step through the filter on the measured joints (it backs a blocked arm's command off as a per-step hold
+        # would); the other 15 keep that command (natalie/chunked-moves a3d68de + 9374ef7, hold part only).
+        hold_chunk = st.phase == "hold" and float(np.max(np.abs(st.q_intent - st.q_cmd))) <= CATCHUP_TOL
+        if hold_chunk:
+            st.queue[:] = [(st.q_cmd.copy(), st.grip)]
         target, grip = st.queue.pop(0)
         st.grip = grip
         want = np.clip(target - st.q_cmd, -MAX_DELTA, MAX_DELTA)
@@ -747,7 +748,12 @@ class SafetyFilter:
         values = [round(float(v), 6) for v in dq]
         st.q_cmd = st.q_cmd + np.asarray(values)
         st.steps += 1
-        return {"type": "joint_delta", "values": values, "gripper": grip}
+        step = {"type": "joint_delta", "values": values, "gripper": grip}
+        if hold_chunk:
+            st.steps += 15
+            hold = {"type": "joint_delta", "values": [0.0] * 6, "gripper": float(grip)}
+            return {"type": "action_chunk", "actions": [step] + [dict(hold) for _ in range(15)]}
+        return step
 
 
 def _episode_phase(pol, default: str) -> str:
