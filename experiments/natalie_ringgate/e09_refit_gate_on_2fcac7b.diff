@@ -1,0 +1,44 @@
+diff --git a/policy/posefit/general_controller.py b/policy/posefit/general_controller.py
+index fe9abda..0b7a861 100644
+--- a/policy/posefit/general_controller.py
++++ b/policy/posefit/general_controller.py
+@@ -1045,6 +1045,9 @@ class GeneralController:
+         lift_z = 0.26
+ 
+         seat_fix = self._task_gated("RC_NUT_SEAT_TASKS", "4") and os.environ.get("RC_NUT_SEAT", "1") != "0"
++        # The close-radius, yaw-keeping nut re-fit in offline_env runs only when this gate is on, so other
++        # task ids keep the #292 re-fit byte for byte.
++        env._nut_seat_refit = bool(seat_fix)
+         if abs(env.part_pose(part_id)[1][2, 2]) < 0.50:
+             yield from self._lay_down_nut(part_id)
+             if seat_fix:
+diff --git a/policy/posefit/offline_env.py b/policy/posefit/offline_env.py
+index 5110ec9..966e78b 100644
+--- a/policy/posefit/offline_env.py
++++ b/policy/posefit/offline_env.py
+@@ -1171,6 +1171,7 @@ class OfflineEnvAdapter:
+         self.reset_state(HOME_Q, "")
+ 
+     def reset_state(self, q0: Sequence[float], instruction: str) -> None:
++        self._nut_seat_refit = False
+         self.target = np.asarray(q0, dtype=float).copy()
+         self.data.qpos[:NUM_JOINTS] = self.target
+         self.data.qvel[:NUM_JOINTS] = 0.0
+@@ -1405,7 +1406,7 @@ class OfflineEnvAdapter:
+         # A nut is only re-fitted after its own lay-down (2-13 mm off), so look close: with the 14 cm radius a
+         # decoy nut ~10 cm away was matched (pocket_24_on_edge_size s24, pocket_30_on_edge_size s23). No class
+         # check: the laid-down M24 is sometimes detected as another size.
+-        best_dist = 0.05 if part.shape == "nut" else 0.14
++        best_dist = 0.05 if (part.shape == "nut" and getattr(self, "_nut_seat_refit", False)) else 0.14
+         z_approx = _approx_part_z(part.part_id, "lying" if part.shape == "bolt" else "flat")
+         for det in res.parts:
+             if _part_family(det.part_class) != part.shape:
+@@ -1432,7 +1433,7 @@ class OfflineEnvAdapter:
+             return False
+         st_name, z0, R0 = templates[0]
+         ya, yp = _yaw_grid_for(part.shape, st_name)
+-        if part.shape == "nut":
++        if part.shape == "nut" and getattr(self, "_nut_seat_refit", False):
+             # Keep the lay-down's flat yaw (the jaws held the flats; the nut slides off, it does not turn) and
+             # re-fit only x, y: a free single-view hexagon yaw came out ~13 deg off, enough to seat the nut
+             # crooked on the pocket rim (bolt_and_nut_to_fixture s904).
