@@ -1,0 +1,13 @@
+task,seed,profile,family,base_score,base_success,base_steps,base_quality,base_max_act_s,base_backend,base_stop,base_stop_limit,base_force_n,patch_score,patch_success,patch_steps,patch_quality,patch_max_act_s,patch_backend,patch_stop,patch_stop_limit,patch_force_n,delta_score
+compound_01,21,practice_pr20,compound,3.82,False,1200,0.0,3.13,egl,False,,28.8,3.82,False,574,0.0,4.571,egl,True,tcp_force_n,234.8,0.0
+compound_01,43,practice_pr20,compound,72.93,True,413,0.14394759429481,4.387,egl,False,,29.0,72.83,True,413,0.13860277654505598,5.492,egl,False,,29.0,-0.1
+compound_06,21,practice_pr20,compound,78.52,True,321,0.3545475666165219,2.102,egl,False,,31.7,78.52,True,321,0.3545475666165219,2.119,egl,False,,31.7,0.0
+compound_06,43,practice_pr20,compound,82.98,True,305,0.5240940038617586,2.603,egl,False,,54.5,82.98,True,305,0.5240940038617586,2.617,egl,False,,54.5,0.0
+compound_09,21,practice_pr20,compound,84.29,True,377,0.6585320684694613,3.624,egl,False,,31.7,84.29,True,377,0.6585320684694613,3.534,egl,False,,31.7,0.0
+compound_09,43,practice_pr20,compound,83.89,True,306,0.5620489735576557,4.026,egl,False,,33.7,83.89,True,306,0.5620489735576557,3.954,egl,False,,33.7,0.0
+compound_11,21,practice_pr20,compound,81.11,True,388,0.5219473762583592,2.661,egl,False,,29.2,81.11,True,388,0.5219473762583592,2.613,egl,False,,29.2,0.0
+compound_11,43,practice_pr20,compound,85.37,True,398,0.7346284785047343,2.62,egl,False,,51.6,85.37,True,398,0.7346284785047343,2.649,egl,False,,51.6,0.0
+compound_16,21,practice_pr20,compound,76.76,True,327,0.28473699252937074,3.584,egl,False,,32.2,76.76,True,327,0.28473699252937074,3.454,egl,False,,32.2,0.0
+compound_16,43,practice_pr20,compound,90.14,True,317,0.8319318573006147,5.641,egl,False,,31.6,90.14,True,317,0.8319318573006147,5.514,egl,False,,31.6,0.0
+compound_23,21,practice_pr20,compound,86.78,True,466,0.9000528695824885,3.538,egl,False,,29.1,86.75,True,466,0.8984265160518132,4.292,egl,False,,29.1,-0.03
+compound_23,43,practice_pr20,compound,81.55,True,394,0.5480946730269155,3.937,egl,False,,31.3,81.55,True,394,0.5480946728382291,4.843,egl,False,,31.3,0.0
