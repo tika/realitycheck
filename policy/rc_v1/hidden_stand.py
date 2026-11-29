@@ -90,7 +90,7 @@ def _plan_standing(kin, q, part, seat, bolt, head, tip):
     if SOFT_STANDING:
         # RC_STAND_SOFT_STANDING: the same soft touch-down as the turned bolt's (a shank pinched lower than planned
         # meets the floor early, and the one 'lower' stage to 4 mm below the plan then pushed 180-350 N on eval
-        # stand_16_standing_* starts): fast to 3 cm above the planned floor contact, then 6 mm steps, and stay
+        # stand_16_standing_* starts): 18 mm, then 12 mm, then (last 3 cm) 6 mm steps, and stay
         # where the hand stalls.
         state = {}
         final = float(target[2]) - .004
@@ -103,12 +103,14 @@ def _plan_standing(kin, q, part, seat, bolt, head, tip):
                                          and float(here[2]) - state["target_z"] > STALL_SHORT)):
                 state["stalled"] = True
                 return np.r_[target[:2], here[2]]
-            step = SOFT_STEP if here[2] - final < SOFT_ZONE else 3 * DESCENT_STEP
+            above = here[2] - final
+            step = SOFT_STEP if above < SOFT_ZONE else DESCENT_STEP if above < 2 * SOFT_ZONE else 1.5 * DESCENT_STEP
             state["target_z"] = float(max(final, here[2] - step))
             return np.r_[target[:2], state["target_z"]]
 
-        stages += [Stage("lower-fast", np.r_[target[:2], final + SOFT_ZONE], rotation, 0., 90, "reached")]
-        stages += [Stage(f"lower-{k + 1}", step_down, rotation, 0., DESCENT_STEPS + 3, "count") for k in range(10)]
+        # Stepwise from the carry height (a single fast stage to 3 cm above the plan still hit the floor at
+        # 219 N on eval stand_16_standing_size 12: that M16 was pinched > 3 cm lower than planned).
+        stages += [Stage(f"lower-{k + 1}", step_down, rotation, 0., DESCENT_STEPS + 3, "count") for k in range(26)]
     else:
         stages += [Stage("lower", target - .004 * UP, rotation, 0., 90, "reached"),
                    Stage("lower-settle", target - .004 * UP, rotation, 0., 8, "count")]
