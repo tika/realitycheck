@@ -20,7 +20,7 @@ import numpy as np
 from . import bolt_strategies as bs
 from .geometry import CELL, seat_local
 
-STAND_LAYDOWN = os.environ.get("RC_STAND_LAYDOWN", "1") == "1"   # on: eval stand 0:8 15 -> 17, 61.0 -> 67.8, F>150 2 -> 2
+STAND_LAYDOWN = os.environ.get("RC_STAND_LAYDOWN", "0") == "1"   # off: eval stand 0:8 15 -> 17 on, but leaning coverage 24 starts: 3 converted, 9 over 150 N (up to 636 N)
 NO_LEAN_LAY = ("bolt_m16x50",)
 MIN_STEPS_LEFT = 650     # the lay-down (~250 steps), the return home and the lying stand plan (~350)
 DROP_OUT = 0.09          # metres out from the block face the bolt leans on
