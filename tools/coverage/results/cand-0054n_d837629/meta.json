@@ -1,0 +1,56 @@
+{
+ "entry": "policy.router:RouterPolicy",
+ "harness": "<run dir>/harness",
+ "weights": "~/Desktop/hackathons/rc-weights-2148",
+ "gpu": "L40S",
+ "extra_env": {},
+ "n": 283,
+ "containers": 14,
+ "max_containers": 8,
+ "eval_profile": {
+  "profile": "eval",
+  "light": {
+   "azimuth_deg": 35,
+   "elevation_deg": [
+    55,
+    78
+   ],
+   "intensity": [
+    0.85,
+    1.15
+   ],
+   "kelvin": [
+    4800,
+    6800
+   ],
+   "ambient": [
+    0.9,
+    1.1
+   ]
+  },
+  "table_tint": 0.06,
+  "fixture_shade": 0.06,
+  "part_shade": 0.04,
+  "camera_jitter": {
+   "pos_m": 0.05,
+   "rot_deg": 3.0
+  },
+  "sky_rotation": true,
+  "rooms": [
+   "workshop",
+   "office",
+   "industrial_bay",
+   "real_cell"
+  ],
+  "fixture_pose": {
+   "xy_m": 0.06,
+   "yaw_deg": 35
+  },
+  "clutter": {
+   "max": 3,
+   "touching": true
+  },
+  "notes": "natalie's stress profile at the engine's caps (variation.py: fixture <= 6 cm / 35 deg, camera <= 5 cm). Not the organisers' eval profile, which is private."
+ },
+ "started": "2026-11-28 23:58:09"
+}

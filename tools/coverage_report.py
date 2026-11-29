@@ -3,14 +3,15 @@
 
   python3 tools/coverage_report.py <run>/out [--cells tools/coverage/cells.json] [--source "ref ... @ sha"]
 
-Reads <out>/rows.jsonl (tools/coverage_modal.py) and the cell metadata; writes <out>/table.md, <out>/table.csv and
-<out>/summary.md, and prints the summary. Plain python3, no dependencies.
+Reads <out>/rows.jsonl (tools/coverage_modal.py) and the cell metadata; writes <out>/table.md (per episode), <out>/cells.md
+(per cell x profile), <out>/table.csv and <out>/summary.md, and prints the summary. Plain python3, no dependencies.
 
 Failure category (first rule that matches, for a row that did not complete; 2-placement rows describe the first
 goal not met, in the task's goal order):
   error                 the harness or the policy raised (row 'error')
   protective stop       the engine ended the repetition (safety box / joint / speed)
-  route wrong           the router's family ('route: <family> -> <owner>') is not the family of the true goals
+  route wrong           the router's owner ('route: <family> -> <owner>') is not the owner of the true goals' family
+                        (a family mismatch with the same owner is only noted in 'detail')
   parse wrong           the parsed goals ('goals: [...]') differ from the truth in count / shape / seat kind, or the
                         goal-image reader ('goals from goal images: ...') named another part or seat
   wrong part            the engine saw a decoy or a goal part in a wrong seat (final evaluation), or the policy's
@@ -19,11 +20,13 @@ goal not met, in the task's goal order):
   part not found        'found nothing' / 'not found' / 'saw no' / look failed with target=False
   pose misread          the policy's start pose for the goal part (plan note or silhouette fit) != the engine's
   grasp missed          'grasp missed' / 'not in the hand after the second pick' (checked before declines: the
-                        policy gives up after the missed grasp)
+                        policy gives up after the missed grasp), or a plan was made but the TCP never touched
+                        anything (Fmax < 1 N) before the policy held (approach mislocated)
   nut tipping failed    'nut on edge, tipping it flat' and the nut goal unmet
   stack/ring specialist failed   a delegate (lean_stack, ring_act, ...) owned the episode and it did not finish
-  insertion missed / not seated  the goal part ended within 40 mm of its seated pose but not met (pose / release /
+  insertion missed / not seated  the goal part ended within 80 mm of its seated pose but not met (pose / release /
                         rest / quality in 'detail')
+  dropped / not delivered        a plan ran and moved the part (doneness >= 0.15) but it ended > 80 mm from the seat
   time out              1,200 steps used with the goal part still away from its seat
   unknown               none of the above (the policy finished, the part is elsewhere)
 Points lost per failed row = (85 - score) x cell weight (1.5 likely-hidden families, 1.0 public look-alikes, 0.5
@@ -40,6 +43,8 @@ from collections import defaultdict
 from pathlib import Path
 
 REF_POINTS = 85.0
+OWNER_OF: dict[str, str] = {}   # true family -> the owner the router gave it on correctly-routed rows (set in main)
+NOT_FOUND = r"found nothing|not found|saw no |target=False|no \w+ detected|nothing seen|no candidate"
 SEAT_KIND = lambda s: "tray" if s == "tray" else ("hole" if s.startswith("bore") else ("pocket" if s.startswith("hex") else None))  # noqa: E731
 
 
@@ -118,27 +123,79 @@ def classify(r, cell, task):
     if r.get("protective_stop"):
         return "protective stop", json.dumps(r["protective_stop"])[:160]
     fam, owner = route_of(notes)
+    route_note = ""
     if fam is not None and fam != cell["family"]:
-        return "route wrong", f"routed {fam} -> {owner}, true family {cell['family']}"
+        want_owner = OWNER_OF.get(cell["family"])
+        if want_owner is None or want_owner != owner:
+            return "route wrong", f"routed {fam} -> {owner}, true family {cell['family']} -> {want_owner or '?'}"
+        route_note = f" (+ router family {fam}, true {cell['family']}: same owner {owner})"
+    viol = fe.get("violations") or []
+    pmsg, extra_only = parse_check(notes, kit, goals)
+    secondary = ""
+    if pmsg:
+        if not extra_only or viol:
+            return "parse wrong", pmsg + (f"; engine: {'; '.join(viol)}" if viol else "")
+        secondary = f" (+ parse: phantom extra goal, {pmsg[:120]})"
+    for n in notes:
+        if re.match(r"step \d+: \w+(Error|Exception)", n):
+            return "error", "policy raised and held: " + n[:160] + secondary
+    cat, detail = classify_exec(r, cell, task, notes, kit, goals, fe, fgoals, real_parts, gi, pre, tag, owner)
+    return cat, detail + secondary + route_note
+
+
+def parse_check(notes, kit, goals):
+    """(message, extra_only): how the policy's goals differ from the truth; extra_only = every true goal is
+    in the policy's list and the difference is only extra (phantom) goals."""
+    true_shapes = [kit[g["part"]].split("_")[0] for g in goals]
+    true_seats = [SEAT_KIND(g["seat"]) if g.get("seat") else None for g in goals]
+    truth_kit = {(kit[g["part"]], g.get("seat") or "") for g in goals}
+    why = next((n for n in notes if n.startswith("goal images disagree")), "")
+    why = (" (goal images overrode the words: " + why.split(": ", 1)[-1][:120] + ")") if why else ""
     pg = parsed_goals(notes)
     if pg is not None:
-        true_shapes = [kit[g["part"]].split("_")[0] for g in goals]
-        got_shapes = [g[0] for g in pg]
-        true_seats = [SEAT_KIND(g["seat"]) if g.get("seat") else None for g in goals]
-        got_seats = [g[3] if len(g) > 3 else None for g in pg]
-        if len(pg) != len(goals) or sorted(true_shapes) != sorted(got_shapes):
-            return "parse wrong", f"parsed {pg}, true {list(zip(true_shapes, true_seats))}"
-        pairs = sorted(zip(got_shapes, got_seats), key=str)
-        want = sorted(zip(true_shapes, true_seats), key=str)
-        if any(a[1] and b[1] and a[1] != b[1] for a, b in zip(pairs, want)):
-            return "parse wrong", f"seat kinds parsed {pg}, true {list(zip(true_shapes, true_seats))}"
+        got = [(g[0], g[3] if len(g) > 3 else None) for g in pg]
+        want = list(zip(true_shapes, true_seats))
+        if len(pg) != len(goals) or sorted(true_shapes) != sorted(g[0] for g in got):
+            rest = list(got)
+            subset = True
+            for w in want:
+                hit = next((x for x in rest if x[0] == w[0] and (not x[1] or not w[1] or x[1] == w[1])), None)
+                if hit is None:
+                    subset = False
+                    break
+                rest.remove(hit)
+            return f"parsed {len(pg)} goals {got}, true {want}{why}", subset and len(pg) > len(goals)
+        pairs = sorted(got, key=str)
+        if any(a[1] and b[1] and a[1] != b[1] for a, b in zip(pairs, sorted(want, key=str))):
+            return f"seat kinds parsed {got}, true {want}", False
     gr = goal_image_read(notes)
     if gr is not None:
-        truth = {(kit[g["part"]], g.get("seat") or "") for g in goals}
         got = {(a, b) for a, b in gr}
-        bad = [p for p in got if p not in truth and not any(p[0] == t[0] and (not p[1] or not t[1]) for t in truth)]
+        bad = [p for p in got if p not in truth_kit and not any(p[0] == t[0] and (not p[1] or not t[1]) for t in truth_kit)]
         if bad:
-            return "parse wrong", f"goal images read {gr}, true {sorted(truth)}"
+            return f"goal images read {gr}, true {sorted(truth_kit)}", truth_kit <= got
+    for n in notes:
+        if n.startswith("goal images disagree with the instruction"):
+            m = re.search(r"pictures (.*?); following the pictures", n)
+            pics = {tuple(x.strip().split(" -> ")) for x in (m.group(1).split(";") if m else [])}
+            if pics and pics != truth_kit:
+                return "goal images overrode the words wrongly: " + n[len("goal images disagree with the instruction: "):][:150], truth_kit <= pics
+    return "", False
+
+
+def classify_exec(r, cell, task, notes, kit, goals, fe, fgoals, real_parts, gi, pre, tag, owner):
+    """The execution part of `classify` (after error / stop / route / parse). Notes are read for the policy's own
+    goal index of the first unmet goal (its kit id in a 'goal <i>: ...' note; else the task's index), plus the
+    episode-level notes that name no goal."""
+    gkit0 = kit.get(goals[gi]["part"], "") if gi < len(goals) else ""
+    pidx = gi
+    for n in notes:
+        m = re.match(r"goal (\d+): .*\b" + re.escape(gkit0) + r"\b", n) if gkit0 else None
+        if m:
+            pidx = int(m.group(1))
+            break
+    all_notes = notes
+    notes = [n for n in notes if not re.match(r"goal \d+:", n) or n.startswith(f"goal {pidx}:")]
     viol = fe.get("violations") or []
     wrong = [(g["part"], g["wrong"]) for g in fgoals if g.get("wrong")]
     if viol or wrong:
@@ -153,9 +210,11 @@ def classify(r, cell, task):
             return "grasp missed", n[:160] + tag
     for n in notes:
         if "declined" in n or ", skipping" in n:
+            if re.search(NOT_FOUND, n):
+                return "part not found", n[:200] + tag
             return "plan declined", n[:200] + tag
     for n in notes:
-        if re.search(r"found nothing|not found|saw no |target=False|no \w+ detected|nothing seen", n):
+        if re.search(NOT_FOUND, n):
             return "part not found", n[:200] + tag
     # pose read by the policy vs the engine's start pose of the first unmet goal's part
     gpart = goals[gi]["part"] if gi < len(goals) else goals[0]["part"]
@@ -163,29 +222,45 @@ def classify(r, cell, task):
     gkit = kit.get(gpart, "")
     seen_pose = None
     for n in notes:
-        m = re.match(rf"goal {gi}: (lying|standing|leaning) {re.escape(gkit)} ", n)
+        m = re.match(rf"goal {pidx}: (lying|standing|leaning) {re.escape(gkit)} ", n)
         if m:
             seen_pose = m.group(1)
-        m = re.match(rf"goal {gi}: bolt pose from silhouette fit: (lying|standing|leaning)", n)
-        if m and seen_pose is None:
+        m = (re.match(rf"goal {pidx}: bolt pose from silhouette fit: (lying|standing|leaning)", n)
+             or re.match(rf"goal {pidx}: (lying|standing|leaning) bolt plan", n)
+             or re.match(rf"goal {pidx}: bolt orientation: .*?(lying|standing|leaning)\)?$", n))
+        if m:
             seen_pose = m.group(1)
     if true_pose and seen_pose and gkit.startswith("bolt") and seen_pose != true_pose:
         return "pose misread", f"{pre}policy saw {seen_pose}, engine start pose {true_pose}" + tag
     for n in notes:
         if "grasp missed" in n:
             return "grasp missed", n[:160] + tag
-    if gkit.startswith("nut") and any("tipping it flat" in n and n.startswith(f"goal {gi}:") for n in notes):
+    if gkit.startswith("nut") and any("tipping it flat" in n and n.startswith(f"goal {pidx}:") for n in notes):
         return "nut tipping failed", f"{pre}nut started {true_pose}" + tag
+    fmax = (r.get("safety_peaks") or {}).get("tcp_force_n")
+    planned = any(re.search(rf"goal {pidx}: .*plan( into \w+)?$", n) for n in notes)
     g = fgoals[gi] if gi < len(fgoals) else {}
-    near = g and g.get("dist_mm") is not None and g["dist_mm"] < 40
+    touched = any(n.startswith(f"goal {pidx}:") for n in notes)
+    if (planned or touched) and r.get("phase") == "hold" and (not owner or owner == "rc_v1"):
+        if fmax is not None and fmax < 1.0:
+            return "grasp missed", f"{pre}no contact at all (Fmax {fmax} N): planned, never touched the part, held" + tag
+        if g and g.get("doneness") is not None and g["doneness"] < 0.15:
+            return "grasp missed", (f"{pre}part barely moved (doneness {g['doneness']}, d {g.get('dist_mm')} mm, "
+                                    f"Fmax {fmax} N): planned, picked nothing, held") + tag
+    near = g and g.get("dist_mm") is not None and g["dist_mm"] < 80
     why = ""
     if g:
         why = (f"{pre}d {g.get('dist_mm')} mm, pose_ok {g.get('pose_ok')}, released {g.get('released')}, "
                f"at_rest {g.get('at_rest')}")
     if owner and owner != "rc_v1":
         return "stack/ring specialist failed", f"{owner}: {why}" + tag
+    if r.get("phase") == "hold" and not any(n.startswith(f"goal {pidx}:") for n in notes):
+        return "plan declined", (f"silent: {pre or 'the goal '}never attempted (no plan / skip note for policy goal {pidx}), "
+                                 f"policy held from about step {max(0, (r.get('steps') or 0) - 60)}") + tag
     if near:
         return "insertion missed / not seated", why + tag
+    if planned and r.get("phase") == "hold" and g and (g.get("doneness") or 0) >= 0.15:
+        return "dropped / not delivered", f"{why}, doneness {g.get('doneness')}: picked and moved, left away from the seat" + tag
     if r.get("steps", 0) >= 1200:
         return "time out", why + tag
     return "unknown", (why + f"; phase {r.get('phase')}; last note: {notes[-1][:100] if notes else '-'}") + tag
@@ -199,6 +274,13 @@ def main() -> None:
     a = ap.parse_args()
     out = Path(a.out).expanduser()
     cells, tasks, rows = load(out, Path(a.cells))
+    votes: dict = defaultdict(lambda: defaultdict(int))
+    for r in rows:
+        cid = r.get("task") or ""
+        fam, owner = route_of(notes_of(r))
+        if cid in cells and fam == cells[cid]["family"] and owner:
+            votes[fam][owner] += 1
+    OWNER_OF.update({f: max(v, key=v.get) for f, v in votes.items()})
     table = []
     for r in rows:
         cid = r.get("task") or (r.get("key") or "").split(":")[0]
@@ -255,6 +337,24 @@ def main() -> None:
                              t["goals_met"], t["stop"] or "", f"{f:.0f}{'!' if f and f > 150 else ''}" if f is not None else "",
                              t["route"], t["category"], t["detail"][:140], t["instruction"]]))
     (out / "table.md").write_text("\n".join(lines) + "\n")
+
+    # one line per cell x profile (seeds pooled)
+    cl = [f"# Coverage matrix: per cell x profile ({a.source})", "",
+          md_row(["cell", "goal", "start pose", "size", "wording", "variant", "prof", "ok/n", "mean score", "steps",
+                  "stops", "Fmax N", "route", "failure categories"]), md_row(["---"] * 14)]
+    grp = defaultdict(list)
+    for t in table:
+        grp[(t["goal_type"], t["cell"], t["profile"])].append(t)
+    for (_g, cid, prof), ts in sorted(grp.items()):
+        t0 = ts[0]
+        fm = max((t["fmax"] or 0) for t in ts)
+        cats_ = "; ".join(f"s{t['seed']}: {t['category']}" + (f" ({t['detail'][:80]})" if t["detail"] else "")
+                          for t in ts if not t["ok"])
+        cl.append(md_row([cid, t0["goal_type"], t0["start_pose"], t0["sizes"], t0["wording"], t0["variant"], prof,
+                          f"{sum(t['ok'] for t in ts)}/{len(ts)}", f"{sum(t['score'] for t in ts) / len(ts):.1f}",
+                          "/".join(str(t["steps"]) for t in ts), sum(1 for t in ts if t["stop"]),
+                          f"{fm:.0f}{'!' if fm > 150 else ''}", ", ".join(sorted({t['route'] for t in ts})), cats_ or "-"]))
+    (out / "cells.md").write_text("\n".join(cl) + "\n")
 
     # ---------------- aggregates
     S = []
