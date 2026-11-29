@@ -1,0 +1,330 @@
+--- a/policy/posefit_policy.py
++++ b/policy/posefit_policy.py
+@@ -12,8 +12,11 @@
+ from __future__ import annotations
+ 
+ import base64
++import dataclasses
++import math
+ import os
+ import sys
++import time
+ from pathlib import Path
+ from typing import Any
+ 
+@@ -26,7 +29,29 @@
+ MAX_CHUNK = 16
+ SURVEY_SETTLE_STEPS = 2
+ 
++# Post-script recovery (RC_RECOVERY, RC_RECOVERY_TASKS): a repetition ends on success, so still being asked
++# to act RECOVERY_IDLE_STEPS after the script finished means the task is not complete. Then: lift, re-survey
++# from the wrist (keeping the first fixture estimate), re-fit, and re-run only the goals whose part is
++# clearly away from its seat. Never re-picks a part that looks seated, never touches a non-goal class.
++RECOVERY_IDLE_STEPS = 32          # completing reps end 1-3 steps after "done" (bench: 2390 completing eps)
++RECOVERY_MAX_START_STEP = 950
++RECOVERY_MAX = 2
++RECOVERY_WALL_START_S = 60.0      # do not start a recovery past this cumulative /act time
++RECOVERY_WALL_STOP_S = 75.0       # freeze an ongoing recovery past this (the limit is 90 s)
++RECOVERY_LIFT_Z = 0.33
++RECOVERY_SURVEY_SPEED = 0.42      # m/s flange cap on the way back to the survey poses (free-air cap 0.46)
++RECOVERY_SEAT_AWAY = 0.030        # hole/pocket: re-run only when every candidate is farther than this
++RECOVERY_TRAY_AWAY = 0.015        # tray: re-run only when farther than this outside the tray
++RECOVERY_WASHER_AWAY = 0.045      # washer-on-bolt: re-run only when the washer is this far from the bolt
+ 
++
++def recovery_enabled(task_id: Any) -> bool:
++    if os.environ.get("RC_RECOVERY", "1").strip().lower() in ("", "0", "false", "off", "no"):
++        return False
++    toks = {t.strip() for t in os.environ.get("RC_RECOVERY_TASKS", "*").split(",") if t.strip()}
++    return "*" in toks or str(task_id) in toks
++
++
+ def weights_dir() -> Path:
+     return Path(os.environ.get("RC_WEIGHTS_DIR") or "/weights")
+ 
+@@ -98,7 +123,20 @@
+         self._rescan_wp_idx: int = 0
+         self._rescan_done: bool = False
+         self._refit_done_for: str | None = None
++        self._reset_recovery()
+ 
++    def _reset_recovery(self) -> None:
++        self._act_wall = 0.0
++        self._done_step: int | None = None
++        self._rec_count = 0
++        self._rec_phase: str | None = None
++        self._rec_gen = None
++        self._rec_wp = 0
++        self._rec_frames: list[Any] = []
++        self._rec_stall = 0
++        self._rec_exhausted = False
++        self._rec_goals: list[Any] | None = None
++
+     def load(self) -> None:
+         """Load offline YOLO-seg weights from RC_WEIGHTS_DIR and initialize standalone FK model."""
+         import torch
+@@ -144,6 +182,7 @@
+         self._rescan_done = False
+         self._ctrl = None
+         self._refit_done_for = None
++        self._reset_recovery()
+         q0 = obs.get("proprio", {}).get("joint_pos", HOME_Q)
+         self._env.reset_state(HOME_Q if int(obs.get("step", 0)) == 0 else q0, str(obs.get("instruction", "")))
+ 
+@@ -256,8 +295,229 @@
+             rgb = decode_jpeg_rgb(obs["images"]["wrist"])
+             self._env.refit_part_from_wrist(pid, rgb, self._perc)
+             self._refit_done_for = pid
++
++    # ------------------------------------------------------------------ post-script recovery
++    def _should_recover(self, step: int) -> bool:
++        return (
++            self._perc is not None
++            and not self._rec_exhausted
++            and self._rec_count < RECOVERY_MAX
++            and self._done_step is not None
++            and step - self._done_step >= RECOVERY_IDLE_STEPS
++            and step < RECOVERY_MAX_START_STEP
++            and self._act_wall < RECOVERY_WALL_START_S
++            and recovery_enabled(getattr(self, "_task_id", ""))
++        )
++
++    def _rec_abort(self, why: str) -> None:
++        print(f"[recovery] ep={self._episode_id} abort: {why}", flush=True)
++        self._rec_phase = None
++        self._rec_gen = None
++        self._rec_exhausted = True
++        self._ctrl.stage = "done"
++
++    def _recovery_step(self, obs: dict[str, Any], step: int) -> dict[str, Any] | None:
++        """One /act of the recovery sequence; None once a new controller (or "done") has taken over."""
++        from policy.posefit.offline_env import SURVEY_WAYPOINTS, SurveyFrame
++
++        if self._rec_phase == "lift":
++            if self._rec_gen is None:
++                pos, rot = self._env._hand_pose()
++                zt = max(float(pos[2]), RECOVERY_LIFT_Z)
++                self._rec_gen = self._ctrl.arm.move(np.r_[pos[:2], zt], rot, 1.0, tol=0.01, timeout=40, stall_tol=0.02)
++                self._ctrl.stage = "recover_lift"
++            steps: list[tuple[np.ndarray, float]] = []
++            for i in range(4):
++                try:
++                    dq, _g = next(self._rec_gen)
++                except StopIteration:
++                    self._rec_gen = None
++                    self._rec_phase = "survey"
++                    self._rec_wp = 0
++                    self._ctrl.stage = "recover_survey"
++                    break
++                dq = np.asarray(dq, dtype=float)
++                spd = self._env.flange_speed(self._env.data.qpos[:6], dq)
++                if spd > 0.30:
++                    dq = dq * (0.30 / spd)
++                steps.append((self._env.on_action_step(dq, 1.0, advance_sim_q=(i + 1) < 4), 1.0))
++            if steps:
++                return make_action_chunk(steps)
++
++        if self._rec_phase == "survey":
++            wp_name, wp_q = SURVEY_WAYPOINTS[self._rec_wp]
++            if float(np.max(np.abs(wp_q - self._env.target))) > 1e-4:
++                before = self._env.target.copy()
++                chunk = self._rec_survey_chunk(wp_q)
++                if float(np.max(np.abs(self._env.target - before))) < 1e-6:
++                    self._rec_stall += 1
++                    if self._rec_stall >= 3:
++                        self._rec_abort("survey stalled")
++                        return make_action_chunk([([0.0] * 6, 1.0)] * MAX_CHUNK)
++                return make_action_chunk(chunk) if chunk else make_action_chunk([([0.0] * 6, 1.0)] * MAX_CHUNK)
++            self._rec_frames.append(
++                SurveyFrame(
++                    name=wp_name,
++                    step=step,
++                    q=np.asarray(obs["proprio"]["joint_pos"], dtype=float),
++                    rgb=decode_jpeg_rgb(obs["images"]["wrist"]),
++                    cam=self._env.wrist_cam(),
++                    gripper_mask=self._env.gripper_mask(),
++                )
++            )
++            self._rec_wp += 1
++            if self._rec_wp < len(SURVEY_WAYPOINTS):
++                return make_action_chunk(self._rec_survey_chunk(SURVEY_WAYPOINTS[self._rec_wp][1]))
++            self._rec_phase = None
++            try:
++                started = self._recovery_replan(obs, step)
++            except Exception as exc:  # never let recovery crash an episode
++                self._rec_abort(f"replan error {exc!r}")
++                return make_action_chunk([([0.0] * 6, 1.0)] * MAX_CHUNK)
++            if not started:
++                return make_action_chunk([([0.0] * 6, 1.0)] * MAX_CHUNK)
++            return None
++        return None
++
++    def _rec_survey_chunk(self, q_goal: np.ndarray) -> list[tuple[np.ndarray, float]]:
++        """Like _plan_survey_chunk (same J3 / flange-y guards) with a 0.42 m/s flange cap instead of 0.30."""
++        from policy.posefit.offline_env import SURVEY_MAX_FLANGE_Y, SURVEY_SAFE_J3_RANGE
++
++        env = self._env
++        steps: list[tuple[np.ndarray, float]] = []
++        for _ in range(MAX_CHUNK):
++            cur = env.target.copy()
++            if float(np.max(np.abs(q_goal - cur))) < 1e-4:
++                break
++            dq = np.clip(q_goal - cur, -MAX_JOINT_DELTA, MAX_JOINT_DELTA)
++            dq[2] = float(np.clip(cur[2] + dq[2], SURVEY_SAFE_J3_RANGE[0], SURVEY_SAFE_J3_RANGE[1])) - cur[2]
++            v = env.flange_speed(cur + dq, dq)
++            if v > RECOVERY_SURVEY_SPEED:
++                dq = dq * (RECOVERY_SURVEY_SPEED / v) * 0.98
++            if env.flange_pos(cur + dq)[1] >= SURVEY_MAX_FLANGE_Y:
++                dq = np.zeros(6)
++            steps.append((env.on_action_step(dq, 1.0, advance_sim_q=False), 1.0))
++        if float(np.max(np.abs(q_goal - env.target))) < 1e-4:
++            for _ in range(min(SURVEY_SETTLE_STEPS, MAX_CHUNK - len(steps))):
++                steps.append((env.on_action_step(np.zeros(6), 1.0, advance_sim_q=False), 1.0))
++        return steps
+ 
++    def _recovery_replan(self, obs: dict[str, Any], step: int) -> bool:
++        from policy.posefit.general_controller import GeneralController
++        from policy.posefit.offline_env import KIT_SPECS, discover_and_fit_parts
++
++        instruction = str(obs.get("instruction", ""))
++        env = self._env
++        seats = env.seats  # from the FIRST survey's fixture estimate
++        if self._rec_goals is None:
++            goals = []
++            for g in self._ctrl.detailed_goals:
++                cls = env._parts[g.part_id].part.part_id if g.part_id in env._parts else None
++                on_cls = env._parts[g.on].part.part_id if (g.on and g.on in env._parts) else None
++                last_xy = env._part_poses[g.part_id][0][:2].copy() if g.part_id in env._part_poses else None
++                goals.append((g, cls, on_cls, last_xy))
++            self._rec_goals = goals
++        perc_res = [self._perc.predict(fr.rgb) for fr in self._rec_frames]
++        disc = discover_and_fit_parts(self._rec_frames, perc_res, self._survey_fix_est, instruction=instruction)
++        self._rec_frames = []
++        cls_of = {d.name: KIT_SPECS[d.part_class].part_id for d in disc}
++
++        def seat_dist(d: Any, seat: Any) -> float:
++            if seat.kind == "tray":
++                c, s_ = math.cos(seat.yaw), math.sin(seat.yaw)
++                v = d.pos[:2] - np.asarray(seat.xy, dtype=float)
++                lx, ly = c * v[0] + s_ * v[1], -s_ * v[0] + c * v[1]
++                return float(np.hypot(max(0.0, abs(lx) - seat.half[0]), max(0.0, abs(ly) - seat.half[1])))
++            return float(np.linalg.norm(d.pos[:2] - np.asarray(seat.xy, dtype=float)))
++
++        def in_any_seat(d: Any) -> bool:
++            return any(st.kind != "tray" and seat_dist(d, st) <= RECOVERY_SEAT_AWAY for st in seats.values())
++
++        def near(d: Any, ref: Any) -> float:
++            return float(np.linalg.norm(d.pos[:2] - ref)) if ref is not None else 0.0
++
++        redo, notes, used = [], [], set()
++        for g, cls, on_cls, last_xy in self._rec_goals:
++            cands = [d for d in disc if cls_of[d.name] == cls and d.name not in used]
++            if cls is None or not cands:
++                notes.append(f"{g.part_id}:undetected")
++                continue
++            if not g.target_seat and g.on:
++                bolts = [d for d in disc if cls_of[d.name] == on_cls] if on_cls else []
++                if not bolts:
++                    notes.append(f"{g.part_id}:no_base")
++                    continue
++                pairs = [(float(np.linalg.norm(w.pos[:2] - b.pos[:2])), w, b) for w in cands for b in bolts]
++                dmin, _w, base = min(pairs, key=lambda t: t[0])
++                if dmin <= RECOVERY_WASHER_AWAY or base.state != "standing":
++                    notes.append(f"{g.part_id}:ok({dmin * 1000:.0f}mm,{base.state})")
++                    continue
++                pick = min(cands, key=lambda d: near(d, last_xy))
++                used.add(pick.name)
++                redo.append(dataclasses.replace(g, part_id=pick.name, on=base.name))
++                notes.append(f"{g.part_id}:REDO->{pick.name}({dmin * 1000:.0f}mm)")
++                continue
++            seat = seats.get(g.target_seat)
++            if seat is None:
++                notes.append(f"{g.part_id}:no_seat")
++                continue
++            dists = [(seat_dist(d, seat), d) for d in cands]
++            dmin, nearest = min(dists, key=lambda t: t[0])
++            if seat.kind == "tray":
++                if dmin <= RECOVERY_TRAY_AWAY:
++                    if not (g.pose == "standing" and nearest.state == "lying"):
++                        notes.append(f"{g.part_id}:ok(tray,{nearest.state})")
++                        used.add(nearest.name)
++                        continue
++                    pick = nearest
++                else:
++                    free = [d for _, d in dists if not in_any_seat(d)]
++                    if not free:
++                        notes.append(f"{g.part_id}:in_other_seat")
++                        continue
++                    pick = min(free, key=lambda d: seat_dist(d, seat))
++            else:
++                if dmin <= RECOVERY_SEAT_AWAY:
++                    notes.append(f"{g.part_id}:ok({dmin * 1000:.0f}mm)")
++                    used.add(nearest.name)
++                    continue
++                free = [d for _, d in dists if not in_any_seat(d)]
++                if not free:
++                    notes.append(f"{g.part_id}:in_other_seat")
++                    continue
++                pick = min(free, key=lambda d: near(d, last_xy))
++            used.add(pick.name)
++            redo.append(dataclasses.replace(g, part_id=pick.name))
++            notes.append(f"{g.part_id}:REDO->{pick.name}({dmin * 1000:.0f}mm,{pick.state})")
++        print(f"[recovery] ep={self._episode_id} step={step} n={self._rec_count} parts="
++              f"{[(d.name, d.state, [round(float(v), 3) for v in d.pos[:2]]) for d in disc]} goals={notes}", flush=True)
++        if not redo:
++            self._rec_exhausted = True  # nothing visibly wrong: stay still
++            self._ctrl.stage = "done"
++            return False
++        env.set_scene(instruction, self._survey_fix_est, disc)
++        env._held_part = None
++        env._held_local = None
++        env._pre_grasp_pose = None
++        env._last_released_part = None
++        self._refit_done_for = None
++        ctrl = GeneralController(env)
++        ctrl.task_id = getattr(self, "_task_id", None)
++        ctrl.detailed_goals = redo
++        ctrl.goals = [(g.part_id, g.target_seat) for g in redo]
++        ctrl._gen = ctrl._script()
++        self._ctrl = ctrl
++        self._done_step = None
++        return True
++
+     def act(self, obs: dict[str, Any]) -> dict[str, Any]:
++        t0 = time.perf_counter()
++        try:
++            return self._act(obs)
++        finally:
++            self._act_wall += time.perf_counter() - t0
++
++    def _act(self, obs: dict[str, Any]) -> dict[str, Any]:
+         from policy.posefit.offline_env import SURVEY_WAYPOINTS, SurveyFrame
+ 
+         if not self.ready or self._env is None:
+@@ -354,8 +614,26 @@
+ 
+         self._maybe_refit_after_laydown(obs)
+ 
++        if self._rec_phase is not None:
++            out = self._recovery_step(obs, step)
++            if out is not None:
++                return out
+         stage = self._ctrl.stage
+         if stage == "done":
++            if self._done_step is None:
++                self._done_step = step
++            if self._should_recover(step):
++                self._rec_count += 1
++                self._rec_phase = "lift"
++                print(f"[recovery] ep={self._episode_id} start #{self._rec_count} at step {step} "
++                      f"(done at {self._done_step}, act {self._act_wall:.1f}s)", flush=True)
++                out = self._recovery_step(obs, step)
++                if out is not None:
++                    return out
++                stage = self._ctrl.stage
++            if stage == "done":
++                return make_action_chunk([([0.0] * 6, 1.0)] * MAX_CHUNK)
++        if self._rec_count and self._act_wall > RECOVERY_WALL_STOP_S:
+             return make_action_chunk([([0.0] * 6, 1.0)] * MAX_CHUNK)
+ 
+         # Chunking: 4 steps during open-air turns, 1 step during precision grasp/insert/place/laydown
