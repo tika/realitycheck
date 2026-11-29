@@ -1,3 +1,7 @@
+# Integration status
+
+Hold both `7d59bcf` and `7041e2c`. Both lost stack seed 11302 in the full HTTP harness and exceeded the one-point family regression threshold. See [first HTTP comparison](held/7d59bcf/summary.json) and [second HTTP comparison](held/7041e2c/summary.json). The direct GPU comparison below is superseded for integration decisions.
+
 # PoseFit execution gate
 
 Policy commit `7d59bcf260b15feb3856934dbfeedfde07e662f1` on `08e022b7eb04d340ca90c5d4e4f98a8eef73ce68`. Both arms use the weight blob `6839e10f31d09d2ac7d14119129a8df9ab978f6f` from `2a1a6d67206311d0a8572ab3b7ff13093d1d9bed`.

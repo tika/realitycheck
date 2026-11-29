@@ -1,0 +1,181 @@
+{
+  "gate": false,
+  "stats": {
+    "baseline": {
+      "success": 132,
+      "over_150": 14,
+      "max_act": 5.754,
+      "stops": 1
+    },
+    "candidate": {
+      "success": 135,
+      "over_150": 12,
+      "max_act": 1.453,
+      "stops": 0
+    }
+  },
+  "raw": {
+    "baseline": {
+      "tray": {
+        "n": 12,
+        "success": 12,
+        "score": 103.669,
+        "mean_paired_steps": 175.5,
+        "over_150": 0
+      },
+      "fixture": {
+        "n": 24,
+        "success": 15,
+        "score": 52.994,
+        "mean_paired_steps": 429.21,
+        "over_150": 5
+      },
+      "stack": {
+        "n": 27,
+        "success": 26,
+        "score": 78.029,
+        "mean_paired_steps": 422.92,
+        "over_150": 1
+      },
+      "stand": {
+        "n": 21,
+        "success": 21,
+        "score": 95.316,
+        "mean_paired_steps": 317.19,
+        "over_150": 1
+      },
+      "ring": {
+        "n": 24,
+        "success": 17,
+        "score": 64.795,
+        "mean_paired_steps": 145.65,
+        "over_150": 1
+      },
+      "pair": {
+        "n": 21,
+        "success": 18,
+        "score": 69.965,
+        "mean_paired_steps": 531.61,
+        "over_150": 6
+      },
+      "pr20_stand_j3": {
+        "n": 24,
+        "success": 23,
+        "score": 90.69,
+        "mean_paired_steps": 342.78,
+        "over_150": 0
+      }
+    },
+    "candidate": {
+      "tray": {
+        "n": 12,
+        "success": 12,
+        "score": 103.596,
+        "mean_paired_steps": 176.42,
+        "over_150": 0
+      },
+      "fixture": {
+        "n": 24,
+        "success": 16,
+        "score": 56.404,
+        "mean_paired_steps": 431.86,
+        "over_150": 3
+      },
+      "stack": {
+        "n": 27,
+        "success": 25,
+        "score": 76.195,
+        "mean_paired_steps": 426.8,
+        "over_150": 1
+      },
+      "stand": {
+        "n": 21,
+        "success": 21,
+        "score": 95.264,
+        "mean_paired_steps": 318.38,
+        "over_150": 1
+      },
+      "ring": {
+        "n": 24,
+        "success": 19,
+        "score": 75.28,
+        "mean_paired_steps": 147.76,
+        "over_150": 1
+      },
+      "pair": {
+        "n": 21,
+        "success": 19,
+        "score": 72.984,
+        "mean_paired_steps": 533.44,
+        "over_150": 6
+      },
+      "pr20_stand_j3": {
+        "n": 24,
+        "success": 23,
+        "score": 90.487,
+        "mean_paired_steps": 344.61,
+        "over_150": 0
+      }
+    }
+  },
+  "predicted": {
+    "baseline": {
+      "tray": 100.0,
+      "fixture": 55.0,
+      "stack": 80.1,
+      "stand": 95.1,
+      "ring": 67.2,
+      "pair": 27.7,
+      "TOTAL": 70.01
+    },
+    "candidate": {
+      "tray": 100.0,
+      "fixture": 56.7,
+      "stack": 81.8,
+      "stand": 95.0,
+      "ring": 73.8,
+      "pair": 49.4,
+      "TOTAL": 75.81
+    }
+  },
+  "gained": [
+    [
+      "bolt_and_nut_to_fixture",
+      11272,
+      "wide"
+    ],
+    [
+      "cal_ring_023",
+      11803,
+      "eval"
+    ],
+    [
+      "bolt_and_nut_to_fixture",
+      11275,
+      "wide"
+    ],
+    [
+      "cal_pair_019",
+      11986,
+      "pub"
+    ],
+    [
+      "cal_ring_004",
+      11700,
+      "eval"
+    ]
+  ],
+  "lost": [
+    [
+      "cal_stack_002",
+      11302,
+      "pub"
+    ],
+    [
+      "bolt_and_nut_to_fixture",
+      11266,
+      "wide"
+    ]
+  ],
+  "new_force": []
+}

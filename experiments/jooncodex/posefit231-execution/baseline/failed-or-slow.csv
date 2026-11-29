@@ -1,0 +1,67 @@
+family,task,seed,profile,completed,steps,largest_active_stage,steps_in_stage,goal_conditions,grasp_retries,controller_timeouts
+fixture,bolt_and_nut_to_fixture,11197,eval,True,534,nut_m30_0_laydown,205,"[True, True]",0,[]
+fixture,bolt_and_nut_to_fixture,11206,eval,False,1200,bolt_m16x50_0_insert,642,"[False, True]",0,['bolt_m16x50_0_insert']
+fixture,bolt_and_nut_to_fixture,11220,eval,True,520,bolt_m16x50_0_laydown,181,"[True, True]",0,['bolt_m16x50_0_insert']
+fixture,bolt_and_nut_to_fixture,11236,eval,False,1200,nut_m30_0_laydown,251,"[False, True]",0,[]
+fixture,bolt_and_nut_to_fixture,11244,eval,False,1200,bolt_m16x50_0_insert,801,"[False, False]",0,"['bolt_m16x50_0_insert', 'bolt_m16x50_0_insert', 'bolt_m16x50_0_insert']"
+fixture,bolt_and_nut_to_fixture,11252,eval,False,1200,bolt_m16x50_0_grasp,270,"[False, True]",3,[]
+fixture,bolt_and_nut_to_fixture,11258,wide,True,531,bolt_m16x50_0_laydown,181,"[True, True]",0,[]
+fixture,bolt_and_nut_to_fixture,11261,wide,False,1200,bolt_m16x50_0_insert,874,"[False, False]",0,"['bolt_m16x50_0_insert', 'bolt_m16x50_0_insert', 'bolt_m16x50_0_insert']"
+fixture,bolt_and_nut_to_fixture,11266,wide,True,804,bolt_m16x50_0_turn,77,"[True, True]",0,[]
+fixture,bolt_and_nut_to_fixture,11268,wide,False,1200,bolt_m16x50_0_insert,873,"[False, False]",0,"['bolt_m16x50_0_insert', 'bolt_m16x50_0_insert', 'bolt_m16x50_0_insert']"
+fixture,bolt_and_nut_to_fixture,11270,wide,True,524,nut_m30_0_laydown,203,"[True, True]",0,[]
+fixture,bolt_and_nut_to_fixture,11272,wide,False,1200,nut_m30_0_grasp,748,"[True, False]",3,"['bolt_m16x50_0_insert', 'bolt_m16x50_0_insert', 'nut_m30_0_grasp', 'nut_m30_0_grasp', 'nut_m30_0_grasp', 'nut_m30_0_grasp', 'nut_m30_0_grasp', 'nut_m30_0_grasp', 'nut_m30_0_grasp', 'nut_m30_0_grasp', 'nut_m30_0_grasp']"
+fixture,bolt_and_nut_to_fixture,11275,wide,False,623,bolt_m16x50_0_laydown,188,"[True, False]",0,"['bolt_m16x50_0_insert', 'bolt_m16x50_0_insert']"
+fixture,bolt_and_nut_to_fixture,11282,wide,False,1200,bolt_m16x50_0_insert,633,"[False, True]",0,['bolt_m16x50_0_insert']
+fixture,bolt_and_nut_to_fixture,11287,wide,True,779,bolt_m16x50_0_laydown,189,"[True, True]",0,[]
+pair,cal_pair_018,11985,pub,True,584,nut_m30_0_laydown,191,"[True, True]",0,[]
+pair,cal_pair_019,11986,pub,False,1200,bolt_m24x70_0_laydown,295,"[True, False]",0,['bolt_m24x70_0_laydown']
+pair,cal_pair_020,11987,pub,False,1200,bolt_m16x50_0_insert,873,"[False, False]",0,"['bolt_m16x50_0_insert', 'bolt_m16x50_0_insert', 'bolt_m16x50_0_insert']"
+pair,h1_m24_and_m36,100,c6pub,True,686,bolt_m24x70_0_laydown,193,"[True, True]",0,[]
+pair,h1_m24_and_m36,102,c6pub,True,564,bolt_m24x70_0_laydown,173,"[True, True]",0,[]
+pair,h1_m24_and_m36,103,c6pub,True,558,nut_m36_0_laydown,199,"[True, True]",0,[]
+pair,h1_m24_and_m36,105,c6pub,True,687,bolt_m24x70_0_laydown,197,"[True, True]",0,[]
+pair,h1_m24_and_m36,107,c6pub,False,1200,nut_m36_0_laydown,272,"[True, False]",0,[]
+pair,h1_m24_and_m36,108,c6pub,True,606,nut_m36_0_laydown,264,"[True, True]",0,[]
+pair,h1_m24_and_m36,111,c6pub,True,611,nut_m36_0_laydown,265,"[True, True]",0,[]
+pair,h1_m24_and_m36,200,c6eval,True,550,nut_m36_0_laydown,202,"[True, True]",0,[]
+pair,h1_m24_and_m36,201,c6eval,True,922,nut_m36_0_laydown,257,"[True, True]",0,[]
+pair,h1_m24_and_m36,204,c6eval,True,685,bolt_m24x70_0_laydown,195,"[True, True]",0,[]
+pair,h1_m24_and_m36,205,c6eval,True,616,nut_m36_0_laydown,272,"[True, True]",0,[]
+pr20_stand_j3,stand_16,0,practice_pr20,True,530,bolt_m16x50_0_stand_place,222,[True],0,"['bolt_m16x50_0_stand_place', 'bolt_m16x50_0_stand_place']"
+pr20_stand_j3,stand_16,5,practice_pr20,True,481,bolt_m16x50_0_stand_place,221,[True],0,"['bolt_m16x50_0_stand_place', 'bolt_m16x50_0_stand_place']"
+pr20_stand_j3,stand_16,7,practice_pr20,True,476,bolt_m16x50_0_stand_place,219,[True],0,"['bolt_m16x50_0_stand_place', 'bolt_m16x50_0_stand_place']"
+pr20_stand_j3,stand_24,0,practice_pr20,True,527,bolt_m24x70_0_stand_place,219,[True],0,"['bolt_m24x70_0_stand_place', 'bolt_m24x70_0_stand_place']"
+pr20_stand_j3,stand_24,5,practice_pr20,True,481,bolt_m24x70_0_stand_place,221,[True],0,"['bolt_m24x70_0_stand_place', 'bolt_m24x70_0_stand_place']"
+pr20_stand_j3,stand_24,7,practice_pr20,True,478,bolt_m24x70_0_stand_place,220,[True],0,"['bolt_m24x70_0_stand_place', 'bolt_m24x70_0_stand_place']"
+pr20_stand_j3,stand_30,0,practice_pr20,True,528,bolt_m30x100_0_stand_place,219,[True],0,"['bolt_m30x100_0_stand_place', 'bolt_m30x100_0_stand_place']"
+pr20_stand_j3,stand_30,1,practice_pr20,True,467,bolt_m24x70_0_laydown,174,[True],0,['bolt_m24x70_0_stand_place']
+pr20_stand_j3,stand_30,3,practice_pr20,True,468,bolt_m24x70_0_laydown,177,[True],0,['bolt_m24x70_0_stand_place']
+pr20_stand_j3,stand_30,5,practice_pr20,True,486,bolt_m30x100_0_stand_place,221,[True],0,"['bolt_m30x100_0_stand_place', 'bolt_m30x100_0_stand_place']"
+pr20_stand_j3,stand_30,6,practice_pr20,False,1200,bolt_m30x100_0_stand_place,207,[False],0,"['bolt_m30x100_0_stand_place', 'bolt_m30x100_0_stand_place']"
+pr20_stand_j3,stand_30,7,practice_pr20,True,479,bolt_m30x100_0_stand_place,219,[True],0,"['bolt_m30x100_0_stand_place', 'bolt_m30x100_0_stand_place']"
+ring,cal_ring_004,11700,eval,False,1200,washer_m33_0_ring_toss,303,[False],0,[]
+ring,cal_ring_020,11779,pub,False,1200,survey,23,[False],0,[]
+ring,cal_ring_021,11782,eval,False,1200,bolt_m30x100_0_laydown,291,[False],0,['bolt_m30x100_0_laydown']
+ring,cal_ring_023,11803,eval,False,1200,washer_m33_0_ring_toss,160,[False],0,[]
+ring,cal_ring_027,11816,pub,False,1200,washer_m33_0_grasp,448,[False],3,"['washer_m33_0_grasp', 'washer_m33_0_grasp', 'washer_m33_0_grasp', 'washer_m33_0_ring_toss', 'washer_m33_0_ring_toss', 'washer_m33_0_ring_toss']"
+ring,cal_ring_028,11825,pub,False,1200,washer_m33_0_ring_toss,271,[False],0,[]
+ring,cal_ring_049,11899,eval,False,1200,washer_m33_0_grasp,765,[False],3,"['washer_m33_0_grasp', 'washer_m33_0_grasp', 'washer_m33_0_grasp', 'washer_m33_0_grasp', 'washer_m33_0_grasp', 'washer_m33_0_grasp', 'washer_m33_0_grasp', 'washer_m33_0_grasp', 'washer_m33_0_grasp', 'washer_m33_0_ring_toss', 'washer_m33_0_ring_toss', 'washer_m33_0_ring_toss']"
+stack,cal_stack_001,11301,pub,False,1200,bolt_m30x100_0_laydown,290,"[False, False]",0,['bolt_m30x100_0_laydown']
+stack,cal_stack_002,11302,pub,True,652,bolt_m24x70_0_laydown,191,"[True, True]",0,[]
+stack,cal_stack_004,11313,eval,True,594,bolt_m24x70_0_laydown,294,"[True, True]",0,['bolt_m24x70_0_laydown']
+stack,cal_stack_005,11314,eval,True,486,bolt_m30x100_0_laydown,185,"[True, True]",0,[]
+stack,cal_stack_025,11378,wide,True,623,bolt_m30x100_0_laydown,289,"[True, True]",0,['bolt_m30x100_0_laydown']
+stack,cal_stack_026,11379,wide,True,541,bolt_m24x70_0_laydown,192,"[True, True]",0,[]
+stack,h1_washer_bolt_stack,100,c6pub,True,630,bolt_m30x100_0_laydown,303,"[True, True]",0,[]
+stack,h1_washer_bolt_stack,103,c6pub,True,468,bolt_m30x100_0_laydown,184,"[True, True]",0,[]
+stack,h1_washer_bolt_stack,107,c6pub,True,622,bolt_m30x100_0_laydown,301,"[True, True]",0,[]
+stack,h1_washer_bolt_stack,111,c6pub,True,595,bolt_m30x100_0_laydown,250,"[True, True]",0,[]
+stack,h1_washer_bolt_stack,200,c6eval,True,473,bolt_m30x100_0_laydown,185,"[True, True]",0,[]
+stack,h1_washer_bolt_stack,204,c6eval,True,598,bolt_m30x100_0_laydown,198,"[True, True]",0,[]
+stand,cal_stand_036,11624,pub,True,578,bolt_m16x50_0_stand_grasp,408,[True],1,"['bolt_m16x50_0_stand_grasp', 'bolt_m16x50_0_stand_grasp', 'bolt_m16x50_0_stand_grasp', 'bolt_m16x50_0_stand_place']"
+stand,h3_stand_bolt_tray,100,c6pub,True,480,bolt_m30x100_0_laydown,304,[True],0,[]
+stand,h3_stand_bolt_tray,102,c6pub,True,493,bolt_m30x100_0_laydown,187,[True],0,['bolt_m30x100_0_stand_place']
+stand,h3_stand_bolt_tray,105,c6pub,True,586,bolt_m30x100_0_laydown,300,[True],0,"['bolt_m30x100_0_stand_place', 'bolt_m30x100_0_stand_place']"
+stand,h3_stand_bolt_tray,107,c6pub,True,476,bolt_m30x100_0_laydown,301,[True],0,[]
+stand,h3_stand_bolt_tray,201,c6eval,True,482,bolt_m30x100_0_stand_place,219,[True],0,"['bolt_m30x100_0_stand_place', 'bolt_m30x100_0_stand_place']"

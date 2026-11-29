@@ -1,0 +1,13 @@
+task,seed,stage,estimated_part,actual_nut,normalized_opening_at_start_of_placement
+h1_m24_and_m36,101,nut_m36_0_place,nut_m36_0,nut_m36,0.418
+h1_m24_and_m36,104,nut_m36_0_place,nut_m36_0,nut_m36,0.418
+h1_m24_and_m36,106,nut_m36_0_place,nut_m36_0,nut_m36,0.418
+h1_m24_and_m36,103,nut_m36_0_place,nut_m36_0,nut_m36,0.419
+cal_pair_018,11985,nut_m30_0_place,nut_m30_0,nut_m30,0.358
+h1_m24_and_m36,102,nut_m36_0_place,nut_m36_0,nut_m36,0.418
+h1_m24_and_m36,100,nut_m36_0_place,nut_m36_0,nut_m36,0.418
+h1_m24_and_m36,105,nut_m36_0_place,nut_m36_0,nut_m36,0.418
+cal_pair_019,11986,nut_m36_0_place,nut_m36_0,nut_m30,0.357
+bolt_and_nut_to_fixture,11201,nut_m30_0_place,nut_m30_0,nut_m30,0.357
+bolt_and_nut_to_fixture,11197,nut_m30_0_place,nut_m30_0,nut_m30,0.358
+bolt_and_nut_to_fixture,11206,nut_m30_0_place,nut_m30_0,nut_m30,0.358

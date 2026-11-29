@@ -1,0 +1,16 @@
+calibrated on judged trees ['148', '159', '174', '187', '200']; range = pool sampling 80% band widened by the leave-one-tree-out RMSE
+tray     predicted judged  100.0  range  91.2 - 100.0   (n=12)
+fixture  predicted judged   58.1  range  42.5 -  73.7   (n=24)
+stack    predicted judged   80.4  range  68.0 -  92.9   (n=9)
+stand    predicted judged   95.0  range  70.3 - 100.0   (n=6)
+ring     predicted judged   73.8  range  58.5 -  88.5   (n=24)
+pair     predicted judged   49.5  range  24.7 -  74.3   (n=3)
+TOTAL    predicted judged  75.78  range  68.9 -  82.6 (calibration LOO MAE on the total 4.95)
+
+raw slices (mean score, n):
+  fixture  all 59.2 (24)  profile=eval 57.0 (12)  profile=wide 61.5 (12)
+  tray     all 103.6 (12)  profile=pub 103.6 (12)
+  pair     all 49.5 (3)  layout=pad 49.5 (3)  wording=blind 49.5 (3)  profile=pub 49.5 (3)
+  ring     all 75.1 (24)  layout=pad 81.7 (12)  layout=off 68.6 (12)  wording=canon 77.5 (12)  wording=blind 72.8 (12)  profile=pub 74.8 (12)  profile=eval 75.5 (12)
+  stack    all 66.2 (9)  layout=pad 66.2 (9)  wording=canon 59.6 (6)  wording=blind 79.4 (3)  profile=pub 34.5 (3)  profile=eval 84.8 (3)  profile=wide 79.4 (3)
+  stand    all 95.6 (6)  layout=pad 97.0 (3)  layout=off 94.3 (3)  wording=para 95.6 (6)  profile=pub 95.6 (6)
