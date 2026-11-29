@@ -45,6 +45,7 @@ LOOKAHEAD_ALPHA = PHYSICS_DT / 0.1
 ARM_KP = np.array([2000.0, 2000.0, 2000.0, 500.0, 500.0, 500.0])
 ARM_KV = np.array([237.0, 232.0, 105.0, 13.0, 11.0, 10.0])
 JOINT_STEP_CLAMP = 0.05
+TCP_FORCE_LIMIT = 150.0                  # N: the protective stop (contestants/SAFETY.md)
 
 PART_FRICTION = [1.2, 0.04, 0.001]       # parts against the table and pads (engine values)
 FIXTURE_FRICTION = [0.4, 0.02, 0.001]    # printed PLA; priority 1 so part-fixture contacts use it
@@ -425,6 +426,24 @@ class SimCheck:
         mover.load(clone_stages(stages))
         mover.after_lift = after_lift
         stage_log, steps, timed_out, last_stage, error = [], 0, False, None, None
+        peak_force, stopped = 0.0, None
+        gripper_geom = np.array([(m.body(int(m.geom_bodyid[i])).name or "").startswith("gripper/") for i in range(m.ngeom)])
+        f6 = np.zeros(6)
+
+        def tcp_force():
+            """The engine's TCP force sample (arm_limits.SafetyMeter): |sum of contact forces on gripper geoms
+            from every other geom| (a grasp's squeeze cancels)."""
+            n = int(d.ncon)
+            if not n:
+                return 0.0
+            geoms = np.asarray(d.contact.geom[:n])
+            g1, g2 = gripper_geom[geoms[:, 0]], gripper_geom[geoms[:, 1]]
+            total = np.zeros(3)
+            for i in np.flatnonzero(g1 != g2):
+                mj.mj_contactForce(m, d, int(i), f6)
+                world = np.asarray(d.contact.frame[i]).reshape(3, 3).T @ f6[:3]
+                total += world if g2[i] else -world
+            return float(np.linalg.norm(total))
 
         def opening_now():
             return float(np.clip((d.qpos[g["qadr"]] - g["grip_closed_q"]) / (g["grip_open_q"] - g["grip_closed_q"]), 0, 1))
@@ -468,11 +487,19 @@ class SimCheck:
             target = target + values
             qd_des = values / CONTROL_DT
             d.ctrl[g["actuator"]] = g["grip_closed_ctrl"] + grip * (g["grip_open_ctrl"] - g["grip_closed_ctrl"])
+            force = 0.0
             for _ in range(SUBSTEPS):
                 servo += LOOKAHEAD_ALPHA * (target - servo)
                 d.ctrl[:6] = servo + (ARM_KV / ARM_KP) * qd_des
                 mj.mj_step(m, d)
+                force += tcp_force()
             steps += 1
+            force /= SUBSTEPS                      # the engine's control-step mean of the substep samples
+            if force > peak_force:
+                peak_force = force
+            if force > TCP_FORCE_LIMIT:
+                stopped = f"tcp_force_n {force:.0f} N at step {steps}"
+                break
         R = d.xmat[bid].reshape(3, 3)
         lift = next((s for s in stage_log if s["stage"] == "lift"), None)
         out = {
@@ -486,6 +513,7 @@ class SimCheck:
             "stages": stage_log, "steps": steps, "sim_s": round(steps * CONTROL_DT, 2),
             "wall_s": round(time.perf_counter() - t0, 3), "build_s": round(self.build_s, 3),
             "timed_out": timed_out, "finished": mover.done, "error": error,
+            "peak_tcp_force_n": round(peak_force, 1), "protective_stop": stopped,
         }
         if keep_data:
             out["d"], out["m"] = d, m
@@ -508,11 +536,13 @@ def in_tray(out: dict, fixture) -> bool:
     pos = np.asarray(out["final_pos"])
     local = _rotz(-fyaw) @ (pos - [fx, fy, 0.0])
     (x0, x1), y = FIXTURE["tray_x"], FIXTURE["tray_y"]
-    return bool(x0 < local[0] < x1 and abs(local[1]) < y and pos[2] < 0.06)
+    return bool(x0 < local[0] < x1 and abs(local[1]) < y and pos[2] < 0.075)   # an M30 stands at 0.063
 
 
 def predicted_ok(out: dict, goal: str, fixture, seat_name: str | None = None) -> bool:
     """Did the candidate do its job in simulation (goal: 'tray' | 'bore' | 'pocket' | 'grasp')."""
+    if out.get("protective_stop") or out.get("error"):
+        return False
     if goal == "grasp":
         return bool(out["held_after_lift"])
     if goal == "tray":
