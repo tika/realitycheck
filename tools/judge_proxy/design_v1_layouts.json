@@ -1,0 +1,9605 @@
+{
+"source": "origin/natalie/domain-sweep reports/domain_sweep/designs/design_v1.json (layouts only)",
+"episodes": [
+{
+"family": "pair_nb",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.8635,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.666,
+-0.0465
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.666,
+-0.0635
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.8465,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.666,
+-0.034
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.834,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.8465,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.666,
+-0.0465
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.8635,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.834,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.8635,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.666,
+-0.0635
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.8465,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.8465,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.666,
+-0.034
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.834,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.666,
+-0.034
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.666,
+-0.0465
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.834,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.666,
+-0.0635
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.666,
+-0.034
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.666,
+-0.0465
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.8635,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.666,
+-0.0465
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.666,
+-0.034
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.834,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.666,
+-0.0465
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.666,
+-0.0465
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.834,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.666,
+-0.034
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.8465,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.8635,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.666,
+-0.034
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.666,
+-0.0635
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.8465,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.666,
+-0.0635
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.88,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stand",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "right_edge",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.686,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.666,
+-0.034
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.8635,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.67,
+-0.36
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "stack",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.8635,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.52,
+-0.08
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_bn",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "corner_far",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.9379,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.88,
+-0.16
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.5,
+-0.3
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "fixture_front",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.834,
+0.15
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m30",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "far_front",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+1.0,
+-0.149
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.45,
+-0.18
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.75,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_any",
+"zone": "near_fixture",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.666,
+-0.034
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "leaning"
+}
+},
+{
+"id": "nut",
+"part": "nut_m36",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "on_edge"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "corner_near",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.416,
+-0.404
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.6,
+-0.25
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m16x50",
+"spawn": {
+"xy": [
+0.8,
+-0.05
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "ring",
+"zone": "near_robot",
+"task": {
+"parts": [
+{
+"id": "washer",
+"part": "washer_m33",
+"spawn": {
+"xy": [
+0.416,
+-0.159
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 30,
+"pose": "lying"
+}
+},
+{
+"id": "small_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "standing"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+},
+{
+"family": "pair_nb",
+"zone": "nominal",
+"task": {
+"parts": [
+{
+"id": "small_bolt",
+"part": "bolt_m30x100",
+"spawn": {
+"xy": [
+0.69,
+-0.17
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "nut",
+"part": "nut_m24",
+"spawn": {
+"xy": [
+0.55,
+-0.4
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+},
+{
+"id": "other_bolt",
+"part": "bolt_m24x70",
+"spawn": {
+"xy": [
+0.95,
+-0.26
+],
+"jitter": [
+0.01,
+0.01
+],
+"yaw_jitter_deg": 90,
+"pose": "lying"
+}
+}
+]
+}
+}
+]
+}

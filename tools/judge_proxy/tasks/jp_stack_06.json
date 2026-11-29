@@ -1,0 +1,69 @@
+{
+ "task_id": "jp_stack_06",
+ "kind": "tabletop",
+ "visibility": "public",
+ "instruction": "Insert the bolt through the washer into the hole that matches its size; lay the washer over that hole first.",
+ "parts": [
+  {
+   "id": "small_bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.9379,
+     -0.404
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": {
+     "lying": 2,
+     "leaning": 1,
+     "standing": 1
+    }
+   }
+  },
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.69,
+     -0.17
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": {
+     "lying": 1
+    }
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "washer",
+   "seat": "bore_m30"
+  },
+  {
+   "part": "small_bolt",
+   "seat": "bore_m30",
+   "on": "washer"
+  }
+ ],
+ "ordered": true,
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "nut_m16"
+  },
+  {
+   "part": "nut_m20"
+  }
+ ]
+}

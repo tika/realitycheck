@@ -1,0 +1,95 @@
+{
+ "task_id": "jp_stack_09",
+ "kind": "tabletop",
+ "visibility": "public",
+ "instruction": "Set the washer over the matching hole for the smaller bolt and put the smaller bolt through it into the hole.",
+ "parts": [
+  {
+   "id": "small_bolt",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.416,
+     -0.159
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": {
+     "lying": 2,
+     "leaning": 1,
+     "standing": 1
+    }
+   }
+  },
+  {
+   "id": "other_bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.95,
+     -0.26
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  },
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.6,
+     -0.25
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": {
+     "lying": 1
+    }
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "washer",
+   "seat": "bore_m24"
+  },
+  {
+   "part": "small_bolt",
+   "seat": "bore_m24",
+   "on": "washer"
+  }
+ ],
+ "ordered": true,
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "nut_m16"
+  },
+  {
+   "part": "nut_m20"
+  }
+ ],
+ "decoys": [
+  {
+   "part": "other_bolt",
+   "not_in": [
+    "bore_m16",
+    "bore_m24",
+    "bore_m30"
+   ]
+  }
+ ]
+}

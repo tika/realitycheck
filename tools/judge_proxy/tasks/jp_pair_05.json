@@ -1,0 +1,92 @@
+{
+ "task_id": "jp_pair_05",
+ "kind": "tabletop",
+ "visibility": "public",
+ "instruction": "Seat the nut standing on a flat in its hex pocket, then put the M24 bolt in its hole.",
+ "parts": [
+  {
+   "id": "small_bolt",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.416,
+     -0.159
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": {
+     "lying": 2,
+     "leaning": 1,
+     "standing": 1
+    }
+   }
+  },
+  {
+   "id": "other_bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.6,
+     -0.25
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  },
+  {
+   "id": "nut",
+   "part": "nut_m36",
+   "spawn": {
+    "xy": [
+     0.88,
+     -0.36
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "on_edge"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "small_bolt",
+   "seat": "bore_m24"
+  },
+  {
+   "part": "nut",
+   "seat": "hex_m36"
+  }
+ ],
+ "ordered": false,
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "washer_m16"
+  },
+  {
+   "part": "washer_m20"
+  }
+ ],
+ "decoys": [
+  {
+   "part": "other_bolt",
+   "not_in": [
+    "bore_m16",
+    "bore_m24",
+    "bore_m30"
+   ]
+  }
+ ]
+}

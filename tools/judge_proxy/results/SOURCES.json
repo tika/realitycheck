@@ -1,0 +1,110 @@
+{
+ "159": {
+  "tree": "7f926c0",
+  "episodes": 101,
+  "runs": [
+   {
+    "run": "159-gpu_20261129_010128",
+    "gpu": "L40S",
+    "weights": "/Users/nataliechan/Desktop/hackathons/rc-weights-2148",
+    "n": 8
+   },
+   {
+    "run": "159-gpu_20261129_011655",
+    "gpu": "L40S",
+    "weights": "/Users/nataliechan/Desktop/hackathons/rc-weights-2148.nosync",
+    "n": 70
+   },
+   {
+    "run": "159-pad2_20261129_014050",
+    "gpu": "L40S",
+    "weights": "/Users/nataliechan/Desktop/hackathons/rc-weights-2148.nosync",
+    "n": 23
+   }
+  ]
+ },
+ "174": {
+  "tree": "267b447",
+  "episodes": 101,
+  "runs": [
+   {
+    "run": "174-gpu_20261129_004315",
+    "gpu": "L40S",
+    "weights": "/Users/nataliechan/Desktop/hackathons/rc-weights-2148",
+    "n": 68
+   },
+   {
+    "run": "174-ext_20261129_013118",
+    "gpu": "L40S",
+    "weights": "/Users/nataliechan/Desktop/hackathons/rc-weights-2148.nosync",
+    "n": 10
+   },
+   {
+    "run": "174-pad2_20261129_014542",
+    "gpu": "L40S",
+    "weights": "/Users/nataliechan/Desktop/hackathons/rc-weights-2148.nosync",
+    "n": 23
+   }
+  ]
+ },
+ "187": {
+  "tree": "fa7a341 (cand-2355-r)",
+  "episodes": 101,
+  "runs": [
+   {
+    "run": "187-cpu_20261129_010535",
+    "gpu": "cpu",
+    "weights": "/Users/nataliechan/Desktop/hackathons/rc-weights-2148",
+    "n": 8
+   },
+   {
+    "run": "187-gpu_20261129_011648",
+    "gpu": "L40S",
+    "weights": "/Users/nataliechan/Desktop/hackathons/rc-weights-2148.nosync",
+    "n": 70
+   },
+   {
+    "run": "187-pad2_20261129_013943",
+    "gpu": "L40S",
+    "weights": "/Users/nataliechan/Desktop/hackathons/rc-weights-2148.nosync",
+    "n": 23
+   }
+  ]
+ },
+ "0157": {
+  "tree": "3a7df4c (natalie/cand-0157, rc-weights-bolt)",
+  "episodes": 101,
+  "runs": [
+   {
+    "run": "0157-3a7df4c_20261129_012608",
+    "gpu": "L40S",
+    "weights": "/Users/nataliechan/Desktop/hackathons/rc-weights-bolt.nosync",
+    "n": 78
+   },
+   {
+    "run": "0157-pad2_20261129_013951",
+    "gpu": "L40S",
+    "weights": "/Users/nataliechan/Desktop/hackathons/rc-weights-bolt.nosync",
+    "n": 23
+   }
+  ]
+ },
+ "148": {
+  "tree": "58fc8df (keanucz/realitycheck-policy, router)",
+  "episodes": 101,
+  "runs": [
+   {
+    "run": "148-gpu_20261129_013123",
+    "gpu": "L40S",
+    "weights": "/Users/nataliechan/Desktop/hackathons/rc-weights-2148.nosync",
+    "n": 78
+   },
+   {
+    "run": "148-pad2_20261129_014902",
+    "gpu": "L40S",
+    "weights": "/Users/nataliechan/Desktop/hackathons/rc-weights-2148.nosync",
+    "n": 23
+   }
+  ]
+ }
+}

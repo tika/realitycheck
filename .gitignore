@@ -24,3 +24,6 @@ coord/__pycache__/
 pack/
 # per-teammate setup notes holding their tokens
 coord/.invite-*
+
+# judge proxy: the blind wording set stays out of the repo (tools/judge_proxy_gen.py reads RC_JP_BLIND)
+tools/judge_proxy/blind_wordings.json
