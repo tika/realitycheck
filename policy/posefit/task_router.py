@@ -1009,6 +1009,13 @@ def route_task_detailed(
         if seat_id != "tray":
             used_seats.add(seat_id)
 
+    # Ring + second bolt with no stated order: put the washer on the standing bolt first. Going to the washer right
+    # after an insertion is where the >150 N peaks were (washer grasp after the bolt insert); the order is ours to
+    # choose only when the wording states none. Off unless RC_ROUTER_RING2_WASHER_FIRST=1 (and the ring2 gate is on).
+    if (ring2_split and os.environ.get("RC_ROUTER_RING2_WASHER_FIRST", "0") == "1"
+            and not any(c.get("ordered") for c in clauses)):
+        ring_goals = [g for g in routed if g.shape == "washer" and g.on and not g.target_seat]
+        routed = ring_goals + [g for g in routed if g not in ring_goals]
     # Normalize stacked washer+bolt over a bore while preserving any additional non-stack goals (e.g. stack + nut)
     bolt_on_washer = next((g for g in routed if g.shape == "bolt" and g.on and ("washer" in g.on or any(p["id"] == g.on and p["shape"] == "washer" for p in parts))), None)
     if bolt_on_washer is not None:
