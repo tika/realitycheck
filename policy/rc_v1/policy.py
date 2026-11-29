@@ -80,6 +80,12 @@ POSE_SHIM_SCOPE = os.environ.get("RC_POSE_SHIM_SCOPE", "narrow")
 # P3 (a separate change from the pose fix): a part already seated on the fixture (a bolt head in a bore, a nut
 # in a pocket) is not offered as a candidate for a new pick. RC_SEATED_EXCLUDE=0 turns it off.
 SEATED_EXCLUDE = os.environ.get("RC_SEATED_EXCLUDE", "1") == "1"
+# Time guard (natalie/timeout-guard): one act() call re-enters _act (a phase hands over to the next in the same
+# step) at most REENTRY_MAX times and starts no new phase after HARD_CALL_S; past either it answers a zero-delta
+# hold at the grip it last sent and the next call goes on from the phase reached, so no cycle of looks and
+# re-looks can run away inside one call. RC_REENTRY_MAX / RC_HARD_CALL_S change them (0: off).
+REENTRY_MAX = int(os.environ.get("RC_REENTRY_MAX", "12") or 0)
+HARD_CALL_S = float(os.environ.get("RC_HARD_CALL_S", "2.5") or 0)
 
 
 def bolt_posed(part, fixture):
@@ -484,6 +490,7 @@ class NataliePolicyV1(Policy):
                 st.cache.pop(min(st.cache))
             return action
         self._deadline = time.monotonic() + self.ACT_SOFT_BUDGET_S
+        self._entries, self._hard_deadline = 0, time.monotonic() + HARD_CALL_S if HARD_CALL_S > 0 else float("inf")
         try:
             action = self._act(st, obs)
         except Exception as exc:  # never crash the episode: hold still and say why in the log
@@ -495,12 +502,25 @@ class NataliePolicyV1(Policy):
             action = self._hold()
         if action.get("type") == "joint_delta":
             st.q_cmd = st.q_cmd + np.clip(np.asarray(action["values"], float), -0.05, 0.05)
+        try:
+            last = action["actions"][-1] if action.get("type") == "action_chunk" else action
+            st.last_grip = float(last.get("gripper", 1.0))
+        except Exception:
+            pass
         st.cache[step] = action
         if len(st.cache) > 64:
             st.cache.pop(min(st.cache))
         return action
 
     def _act(self, st: EpisodeState, obs) -> dict:
+        self._entries = getattr(self, "_entries", 0) + 1
+        if ((REENTRY_MAX and self._entries > REENTRY_MAX)
+                or time.monotonic() > getattr(self, "_hard_deadline", float("inf"))):
+            if not getattr(st, "time_guard_noted", False):
+                st.time_guard_noted = True
+                st.notes.append(f"step {obs.get('step')}: time guard: phase {st.phase} goes on next call "
+                                f"({self._entries - 1} phase steps this call)")
+            return {"type": "joint_delta", "values": [0.0] * 6, "gripper": float(getattr(st, "last_grip", 1.0))}
         prop = obs["proprio"]
         q, opening = np.asarray(prop["joint_pos"], float), float(prop["gripper"])
 
