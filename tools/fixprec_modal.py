@@ -76,7 +76,8 @@ def _belief(policy) -> dict:
             out["hand_R"] = _r(hr.ravel(), 4)
             hp_name = getattr(env, "_held_part", None)
             if hp_name is not None:
-                pos, _rot = env.part_pose(hp_name)
+                pos, prot = env.part_pose(hp_name)
+                out["held_R"] = _r(prot.ravel(), 4)
                 out["held"] = str(hp_name)
                 out["held_cls"] = str(env._parts[hp_name].part.part_id)
                 out["held_xyz"] = _r(1000 * pos)

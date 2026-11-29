@@ -61,7 +61,8 @@ def evaluate(self):
                 pos, rot = self.part_pose(g.goal.part)
                 rec = {"p": g.goal.part, "s": g.goal.seat, "xyz": _mm(pos),
                        "yaw": round(math.degrees(math.atan2(float(rot[1, 0]), float(rot[0, 0]))), 2),
-                       "met": bool(g.met), "q": round(float(g.quality), 3)}
+                       "met": bool(g.met), "q": round(float(g.quality), 3),
+                       "R": [round(float(x), 4) for x in rot.ravel()]}
                 try:
                     ms = self.goal_measures(g.goal)
                 except Exception:  # noqa: BLE001
