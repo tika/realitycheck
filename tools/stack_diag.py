@@ -56,14 +56,19 @@ def run(jobs: list, profile: str, entry: str, record: int = 0, env: dict | None 
     import subprocess
     import time
     import urllib.request
-    os.makedirs("/tmp/pack", exist_ok=True)
-    for t in {j[0] for j in jobs}:
-        if os.path.exists(f"/practice/{t}.json"):
-            shutil.copy(f"/practice/{t}.json", f"/tmp/pack/{t}.json")
-    if profile == "eval":
-        os.makedirs("/tmp/pack/profiles", exist_ok=True)
-        shutil.copy("/profile/profiles/eval.json", "/tmp/pack/profiles/eval.json")
-    cmd = [sys.executable, "-m", "rc_engine", "--port", "8090", "--task-packs", "/tmp/pack"]
+    practice = any(not j[0].startswith(("bolt_to_tray", "bolt_and_nut")) for j in jobs)
+    if practice:   # a pack holding only this container's practice tasks (and the eval profile)
+        os.makedirs("/tmp/pack", exist_ok=True)
+        for t in {j[0] for j in jobs}:
+            if os.path.exists(f"/practice/{t}.json"):
+                shutil.copy(f"/practice/{t}.json", f"/tmp/pack/{t}.json")
+        if profile == "eval":
+            os.makedirs("/tmp/pack/profiles", exist_ok=True)
+            shutil.copy("/profile/profiles/eval.json", "/tmp/pack/profiles/eval.json")
+        packs = "/tmp/pack"
+    else:          # the two public tasks are built in; the eval profile comes with its pack folder
+        packs = "/profile" if profile == "eval" else ""
+    cmd = [sys.executable, "-m", "rc_engine", "--port", "8090"] + (["--task-packs", packs] if packs else [])
     eng = subprocess.Popen(cmd, cwd="/engine", stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
     for _ in range(180):
         try:
@@ -85,11 +90,20 @@ def run(jobs: list, profile: str, entry: str, record: int = 0, env: dict | None 
 @app.local_entrypoint()
 def main(task: str = "stack_24,stack_30", seeds: str = "0:8", profile: str = "eval", per_container: int = 2,
          name: str = "stack_diag", entry: str = "policy.router:RouterPolicy", record: int = 0, env: str = "",
-         seed_list: str = "", max_steps: int = 1200):
+         seed_list: str = "", max_steps: int = 1200, containers: int = 0):
     lo, hi = (int(v) for v in seeds.split(":")[:2])
     seeds_ = [int(v) for v in seed_list.split(",")] if seed_list else list(range(lo, hi))
     env_d = dict(kv.split("=", 1) for kv in env.split(",") if "=" in kv)
     chunks = [[(t, s) for s in seeds_[i:i + per_container]] for t in task.split(",") for i in range(0, len(seeds_), per_container)]
+    if containers > 0:   # every (task, seed) spread round-robin over this many containers (the practice tasks of
+        jobs = [(t, s) for t in task.split(",") for s in seeds_]   # one container share its pack)
+        pub = [j for j in jobs if j[0].startswith(("bolt_to_tray", "bolt_and_nut"))]
+        prac = [j for j in jobs if j not in pub]
+        chunks = []
+        for group in (prac, pub):   # public and practice tasks need different engine packs
+            if group:
+                n = max(1, round(containers * len(group) / len(jobs)))
+                chunks += [group[i::n] for i in range(n)]
     rows = []
     for res in run.map(chunks, kwargs={"profile": "" if profile == "public" else profile, "entry": entry, "record": record,
                                        "env": env_d, "max_steps": max_steps}, return_exceptions=True):
@@ -108,6 +122,10 @@ def main(task: str = "stack_24,stack_30", seeds: str = "0:8", profile: str = "ev
         jpeg = (r.get("survey") or {}).pop("jpeg", None)
         if jpeg:
             (out / f"{tag}_survey.jpg").write_bytes(_b64.b64decode(jpeg))
+        for cam_ in ("wrist", "left", "right"):
+            fj = (r.get("first_views") or {}).pop(f"jpeg_{cam_}", None)
+            if fj:
+                (out / f"{tag}_step0_{cam_}.jpg").write_bytes(_b64.b64decode(fj))
         raw = (r.get("survey") or {}).pop("jpeg_raw", None)
         if raw:
             (out / f"{tag}_survey_raw.jpg").write_bytes(_b64.b64decode(raw))

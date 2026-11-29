@@ -131,6 +131,7 @@ def worker(args):
         survey_truth = None
         peaks: dict = {}
         first_truth = None
+        first_views: dict = {}
         for _ in range(max_steps):
             env_obs = {**obs, "episode_id": ep, "step": obs.get("step", n), "task_id": obs.get("task_id", task)}
             action = policy.act(env_obs)
@@ -140,6 +141,8 @@ def worker(args):
             gt = truth(pose, size)
             if first_truth is None:
                 first_truth = gt
+                first_views = {"q": env_obs["proprio"]["joint_pos"], "gripper": env_obs["proprio"].get("gripper"),
+                               **{f"jpeg_{k}": v for k, v in env_obs["images"].items()}}
             owner, inner = _inner(policy, str(ep))
             if inner is not None:
                 mv = getattr(inner, "mover", None)
@@ -191,7 +194,7 @@ def worker(args):
                "phase": getattr(st, "phase", None), "notes": getattr(st, "notes", None),
                "owner": owner, "inner_notes": list(getattr(inner, "notes", []) or []) if inner is not None else None,
                "inner_log": list(getattr(getattr(inner, "mover", None), "log", []) or []) if inner is not None else None,
-               "survey": survey, "events": events, "start": first_truth, "final": final,
+               "survey": survey, "events": events, "start": first_truth, "first_views": first_views, "final": final,
                "safety_peaks": {k: round(v, 1) for k, v in peaks.items()}}
         if record and frames:
             import io
