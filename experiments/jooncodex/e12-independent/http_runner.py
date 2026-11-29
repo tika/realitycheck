@@ -8,10 +8,10 @@ from pathlib import Path
 
 import modal
 
-ENGINE_SRC = os.environ["POSEFIT_ENGINE"]
-REPO_PF_SRC = os.environ["POSEFIT_POLICY"]
-WEIGHTS_SRC = os.environ["POSEFIT_WEIGHTS"]
-PRACTICE_SRC = os.environ["POSEFIT_PRACTICE"]
+ENGINE_SRC = os.environ["POSEFIT_ENGINE"] if modal.is_local() else "/engine"
+REPO_PF_SRC = os.environ["POSEFIT_POLICY"] if modal.is_local() else "/repo_pf"
+WEIGHTS_SRC = os.environ["POSEFIT_WEIGHTS"] if modal.is_local() else "/weights"
+PRACTICE_SRC = os.environ["POSEFIT_PRACTICE"] if modal.is_local() else "/practice_pr20"
 RING_SRC = os.environ.get("POSEFIT_R2_PACK", PRACTICE_SRC)
 
 image = (
@@ -42,7 +42,6 @@ image = (
         ignore=["__pycache__"],
     )
     .add_local_dir(WEIGHTS_SRC, "/weights")
-    .add_local_file(f"{PRACTICE_GEN_SRC}/matrix.py", "/tools/matrix.py")
 )
 
 image = image.add_local_dir(PRACTICE_SRC, "/practice_pr20").add_local_dir(RING_SRC, "/r2pack")

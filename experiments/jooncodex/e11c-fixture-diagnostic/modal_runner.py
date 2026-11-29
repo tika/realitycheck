@@ -7,11 +7,11 @@ from pathlib import Path
 
 import modal
 
-ENGINE_SRC = os.environ["RC_DIAG_ENGINE"]
-POOL_SRC = os.environ["RC_DIAG_POOL"]
-REPO_PF_SRC = os.environ["RC_DIAG_POLICY"]
-WEIGHTS_SRC = os.environ["RC_DIAG_WEIGHTS"]
-PRACTICE_SRC = os.environ["RC_DIAG_PRACTICE"]
+ENGINE_SRC = os.environ["RC_DIAG_ENGINE"] if modal.is_local() else "/engine"
+POOL_SRC = os.environ["RC_DIAG_POOL"] if modal.is_local() else "/pool"
+REPO_PF_SRC = os.environ["RC_DIAG_POLICY"] if modal.is_local() else "/repo_pf"
+WEIGHTS_SRC = os.environ["RC_DIAG_WEIGHTS"] if modal.is_local() else "/weights"
+PRACTICE_SRC = os.environ["RC_DIAG_PRACTICE"] if modal.is_local() else "/practice_pr20"
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
