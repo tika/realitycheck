@@ -181,18 +181,23 @@ class Mover:
                                          and self.soft_dists[-1 - k] - dist < SOFT_STALL_GAIN)):
                     # Contact: the command leads but the measured flange no longer follows. Take the command back to
                     # the measured joints first (the lead left in it is the push, and it stays after a plan stops),
-                    # then end the stage: a lower lets go, a descend closes (both within SOFT_RELEASE), else stop.
+                    # then a lower within SOFT_RELEASE lets go (else the plan stops); a descend goes on at the capped lead.
                     if lead > 2e-4 and not self.soft_unload:
                         self.soft_unload = True
                         return np.clip(q - q_cmd, -0.05, 0.05), st.gripper
                     self.soft_unload = False
-                    if dist < SOFT_RELEASE:
+                    if st.name != "lower":
+                        # A descend keeps going at the capped lead (closing early lost stand_24 3 and tray_24_standing 3
+                        # in v2): it ends reached or at its timeout as before, only without the full-lead push.
+                        self.soft_dists = []
+                    elif dist < SOFT_RELEASE:
                         self.soft_releases += 1
-                        self._finish(dist, "stalled-release" if st.name == "lower" else "contact")
+                        self._finish(dist, "stalled-release")   # touched down: let go here, no further push
                         continue
-                    self._finish(dist, "timeout")               # blocked far from the target: stop, unloaded
-                    self.stages = self.stages[: self.i]
-                    return None
+                    else:
+                        self._finish(dist, "timeout")           # blocked far from the target: stop, unloaded
+                        self.stages = self.stages[: self.i]
+                        return None
             if self.steps >= st.limit:
                 if st.ends_on == "reached" and not (st.name == "lower" and dist < STALL_RELEASE):
                     self._finish(dist, "timeout")
