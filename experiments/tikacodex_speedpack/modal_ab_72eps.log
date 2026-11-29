@@ -1,0 +1,51 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tika/main/ap-L5OHQlOCGpoBOBJ0sEmgSM
+✓ Created objects.
+├── 🔨 Created mount /tmp/modal_ab_speedpack.py
+├── 🔨 Created mount 
+│   /Users/tika/Developer/reality-check-env/starter/rc_sdk/rc_sdk
+├── 🔨 Created mount 
+│   /Users/tika/Developer/worktrees/posefit-tray-ring-speed/experiments/posefit/
+│   hidden_proxies
+├── 🔨 Created mount /tmp/rc-speedpack
+├── 🔨 Created mount /Users/tika/Developer/reality-check-env/engine/rc_engine
+└── 🔨 Created function eval_task.
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+[posefit] loaded (weights=/workspace/track_b_rgb_perception/models_v2/yolo11s-seg_img960_mr4_ep60/best.pt, device=cuda:0, perc=True)
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+[posefit] loaded (weights=/workspace/track_b_rgb_perception/models_v2/yolo11s-seg_img960_mr4_ep60/best.pt, device=cuda:0, perc=True)
+[posefit] loaded (weights=/workspace/track_b_rgb_perception/models_v2/yolo11s-seg_img960_mr4_ep60/best.pt, device=cuda:0, perc=True)Creating new Ultralytics Settings v0.0.8 file ✅
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+
+[posefit] loaded (weights=/workspace/track_b_rgb_perception/models_v2/yolo11s-seg_img960_mr4_ep60/best.pt, device=cuda:0, perc=True)
+[posefit] loaded (weights=/workspace/track_b_rgb_perception/models_v2/yolo11s-seg_img960_mr4_ep60/best.pt, device=cuda:0, perc=True)
+[posefit] loaded (weights=/workspace/track_b_rgb_perception/models_v2/yolo11s-seg_img960_mr4_ep60/best.pt, device=cuda:0, perc=True)
+
+Task                Pass B->C       Score B->C   Delta        Q B->C    Steps B->C   Stop    MaxF B->C
+------------------------------------------------------------------------------------------------------
+P1_tray            16->16/16  104.25->105.04   +0.78  1.00->1.00    166->  158   0-> 0   57.8-> 57.4
+RT16_2bolts_tray    8-> 8/8    96.26-> 97.38   +1.12  1.00->1.00    275->  254   0-> 0   49.4-> 49.2
+H3_stand           16->16/16   92.94-> 94.80   +1.86  1.00->1.00    367->  328   0-> 0   40.7-> 40.8
+RT15_stand_m24      8-> 8/8    95.35-> 98.34   +2.99  1.00->1.00    293->  241   0-> 0   52.9-> 55.9
+H2_ring_m30        16->16/16   93.24-> 97.31   +4.06  0.76->0.75    142->  133   0-> 0   33.3-> 33.1
+RT17_ring_m24       8-> 8/8   102.06->102.59   +0.53  0.92->0.91    151->  140   0-> 0   33.2-> 33.4
+
+ALL (72 paired eps): pass 72->72 | mean 97.17->99.17 | stops 0->0 | >150N 0->0
+LOSSES (>2pt, 6): [('H2_ring_m30', 105, 101.37, 81.01, None), ('H2_ring_m30', 106, 101.39, 96.59, None), ('H2_ring_m30', 8100, 93.29, 86.96, None), ('H2_ring_m30', 8103, 94.96, 92.37, None), ('RT17_ring_m24', 100, 101.73, 99.3, None), ('RT17_ring_m24', 101, 105.0, 101.09, None)]
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/tika/main/ap-L5OHQlOCGpoBOBJ0sEmgSM
