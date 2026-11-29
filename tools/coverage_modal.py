@@ -61,8 +61,10 @@ image = (
     .add_local_dir(str(HERE / "rc_sdk" / "rc_sdk"), "/repo/rc_sdk", ignore=["__pycache__"])
     .add_local_dir(str(HERE / "tools"), "/repo/tools", ignore=["__pycache__", "coverage"])
 )
-for _sub in sorted(p.name for p in WEIGHTS.iterdir() if p.is_dir()) if WEIGHTS.is_dir() else []:
-    image = image.add_local_dir(str(WEIGHTS / _sub), f"/weights/{_sub}")
+# The whole weights folder is /weights (subfolders as rc_v1/, ring_act/, ... and files at its root, as PoseFit's
+# rgb_seg_v2_best.pt), as the judged runner mounts the model repository.
+if WEIGHTS.is_dir():
+    image = image.add_local_dir(str(WEIGHTS.resolve()), "/weights", ignore=[".git", ".gitattributes"])
 app = modal.App("rc-coverage", image=image)
 
 
@@ -82,10 +84,79 @@ def _load_policy(entry: str):
     return pol
 
 
-def _stage_now(policy, ep) -> str:
-    """'<phase>/<mover stage>' of the episode's policy state (rc_v1: e.g. 'place/descend'); the router's delegates
-    give their phase only. Best effort: '' when the policy exposes neither."""
+_POSEFIT: dict = {}   # PoseFit (policy.posefit_policy): the last survey's discovered parts, captured below
+
+
+def _instrument(policy) -> None:
+    """PoseFit keeps no notes: record what its survey discovered (part class, resting state, fit cost) by wrapping
+    policy.posefit.offline_env.discover_and_fit_parts (imported at call time by _finish_survey). Others: nothing."""
+    if not hasattr(policy, "_ctrl") or not hasattr(policy, "_phase"):
+        return
     try:
+        import policy.posefit.offline_env as oe
+    except Exception:  # noqa: BLE001
+        return
+    if getattr(oe.discover_and_fit_parts, "_cov_wrapped", False):
+        return
+    orig = oe.discover_and_fit_parts
+
+    def wrapped(*a, **kw):
+        out = orig(*a, **kw)
+        _POSEFIT["discovered"] = list(out or [])
+        return out
+
+    wrapped._cov_wrapped = True
+    oe.discover_and_fit_parts = wrapped
+
+
+def _posefit_notes(policy, trace: list) -> list[str] | None:
+    """Notes in the shapes tools/coverage_report.py reads (rc_v1's), built from PoseFit's state: its routed goals
+    ('goals: [...]' and one 'goal <i>: <state> <kit> ... plan' line each), what the survey found, the controller's
+    failed stages ('grasp missed' for a *_grasp stage), and the stage trace."""
+    if not hasattr(policy, "_ctrl") or not hasattr(policy, "_phase"):
+        return None
+    notes = [f"posefit phase {policy._phase}"]
+    disc = _POSEFIT.get("discovered") or []
+    state = {d.name: getattr(d, "state", "?") for d in disc}
+    kit = {d.name: getattr(d, "part_class", "?") for d in disc}
+    notes.append("posefit detected: " + ", ".join(
+        f"{kit[d.name]} {state[d.name]} (cost {getattr(d, 'cost', 0):.3f}, conf {getattr(d, 'conf', 0):.2f})" for d in disc))
+    ctrl = policy._ctrl
+    if ctrl is None:
+        notes.append("posefit survey not finished: no controller")
+        return notes
+    seat_kind = {"bore": "hole", "hex": "pocket", "tray": "tray"}
+    goals = list(getattr(ctrl, "detailed_goals", []) or [])
+    tup = []
+    for g in goals:
+        shape = (kit.get(g.part_id, "") or getattr(g, "shape", "")).split("_")[0] or getattr(g, "shape", "")
+        sk = next((v for k, v in seat_kind.items() if str(g.target_seat or "").startswith(k)), None)
+        tup.append((shape, None, None, sk))
+    notes.append(f"goals: {tup}")
+    for i, g in enumerate(goals):
+        st = state.get(g.part_id, "?")
+        st = "on_edge" if st in ("edge", "on_edge") else st
+        notes.append(f"goal {i}: {st} {kit.get(g.part_id, g.part_id)} {'standing-pose ' if getattr(g, 'pose', None) else ''}"
+                     f"plan into {g.target_seat or ('on_' + str(g.on))}")
+    by_part = {g.part_id: i for i, g in enumerate(goals)}
+    for f in getattr(ctrl, "failures", []) or []:
+        pid = next((k for k in by_part if str(f).startswith(k + "_")), None)
+        i = by_part.get(pid, 0)
+        if str(f).endswith("_grasp") or "grasp" in str(f):
+            notes.append(f"goal {i}: grasp missed (posefit stage {f} failed)")
+        else:
+            notes.append(f"goal {i}: posefit stage {f} did not converge")
+    notes.append(f"posefit final stage {getattr(ctrl, 'stage', '?')}; stages " + " ".join(f"{a}:{b}" for a, b in trace[-14:]))
+    return notes
+
+
+def _stage_now(policy, ep) -> str:
+    """'<phase>/<mover stage>' of the episode's policy state (rc_v1: e.g. 'place/descend'; PoseFit: e.g.
+    'execute/bolt_m24x70_0_insert'); the router's delegates give their phase only. '' when there is neither."""
+    try:
+        if hasattr(policy, "_ctrl") and hasattr(policy, "_phase"):
+            ctrl = policy._ctrl
+            return f"{policy._phase}/{getattr(ctrl, 'stage', '-')}" if ctrl is not None else str(policy._phase)
         st = getattr(policy, "episodes", {}).get(str(ep))
         ph = getattr(st, "phase", None)
         mv = getattr(st, "mover", None)
@@ -105,6 +176,9 @@ def _play(policy, port: int, task: str, seed: int, profile: str) -> dict:
     r = _post(port, "/reset", body)
     ep, obs = r["episode_id"], r["observation"]
     act_s, last, n, held = 0.0, {}, 0, 0
+    _POSEFIT.clear()
+    trace: list = []          # [engine step, stage] at each stage change
+    done_calls = 0
     peaks: dict = {}
     peak_step: dict = {}
     peak_stage: dict = {}
@@ -115,15 +189,18 @@ def _play(policy, port: int, task: str, seed: int, profile: str) -> dict:
         action = policy.act(env)
         act_s += time.time() - t
         stage = _stage_now(policy, ep)
+        if not trace or trace[-1][1] != stage:
+            trace.append([int(env["step"]), stage])
         s = _post(port, "/step", {"episode_id": ep, "step": env["step"], "action": action})
         n += 1
         last = s
+        eng_step = int(s.get("step") or n)   # an action chunk advances several engine steps per call
         for k, v in ((s.get("info") or {}).get("safety_peaks") or {}).items():
             if isinstance(v, (int, float)) and v > peaks.get(k, -1.0):
-                peaks[k], peak_step[k] = float(v), n
+                peaks[k], peak_step[k] = float(v), eng_step
                 peak_stage[k] = stage
                 if k == "tcp_force_n" and v > 100 and len(force_trace) < 40:
-                    force_trace.append([n, round(float(v), 1), stage])
+                    force_trace.append([eng_step, round(float(v), 1), stage])
         if s.get("done"):
             break
         obs = s["observation"]
@@ -131,13 +208,26 @@ def _play(policy, port: int, task: str, seed: int, profile: str) -> dict:
         held = held + 1 if getattr(st_now, "phase", None) == "hold" else 0
         if held >= 60:
             break
+        # PoseFit: a finished script answers zero chunks; 10 more calls (~160 steps) cover the success hold
+        done_calls = done_calls + 1 if stage.endswith("/done") else 0
+        if done_calls >= 10:
+            break
     info = last.get("info") or {}
     st = getattr(policy, "episodes", {}).get(str(ep))
     notes = getattr(st, "notes", None)
+    try:
+        pf = _posefit_notes(policy, trace)
+    except Exception as exc:  # noqa: BLE001  (notes are diagnostics: never lose the row for them)
+        pf = [f"posefit notes failed: {type(exc).__name__}: {exc}"]
+    if pf is not None:
+        notes = pf
     return {"task": task, "seed": seed, "success": bool(last.get("success")), "score": round(float(last.get("score") or 0), 1),
-            "doneness": last.get("doneness"), "quality": last.get("quality"), "steps": n, "done": bool(last.get("done")),
+            "doneness": last.get("doneness"), "quality": last.get("quality"), "steps": int(last.get("step") or n),
+            "calls": n, "done": bool(last.get("done")),
             "act_s": round(act_s, 1), "wall_s": round(time.time() - t0, 1), "end_reason": info.get("end_reason"),
-            "protective_stop": info.get("protective_stop"), "phase": getattr(st, "phase", None),
+            "protective_stop": info.get("protective_stop"),
+            "phase": getattr(st, "phase", None) if pf is None else ("hold" if trace and trace[-1][1].endswith("/done") else trace[-1][1] if trace else None),
+            "stage_trace": trace[-40:],
             "notes": list(notes) if notes is not None else None,
             "safety_peaks": {k: round(v, 1) for k, v in peaks.items()}, "safety_peak_step": peak_step,
             "safety_peak_stage": peak_stage, "force_trace": force_trace,
@@ -188,6 +278,7 @@ def run(episodes: list, tasks: dict, profile_doc, entry: str) -> list[dict]:
                 if policy is None:
                     t = time.time()
                     policy = _load_policy(entry)
+                    _instrument(policy)
                     load_s = round(time.time() - t, 1)
                 row = _play(policy, 8090, ep["task_id"], ep["seed"], ep["profile"])
             except Exception as exc:  # one crash loses one episode; start the next from a fresh policy

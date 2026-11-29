@@ -204,10 +204,28 @@ def classify_exec(r, cell, task, notes, kit, goals, fe, fgoals, real_parts, gi, 
     viol = fe.get("violations") or []
     wrong = [(g["part"], g["wrong"]) for g in fgoals if g.get("wrong")]
     if viol or wrong:
-        return "wrong part", pre + "; ".join(viol + [f"{p} in wrong seat {w}" for p, w in wrong]) + tag
+        why = ""
+        det = next((n for n in all_notes if n.startswith("posefit detected:")), None)
+        if det is not None and gi < len(goals) and kit.get(goals[gi]["part"], "") not in det:
+            why = f" (survey read the parts as: {det[len('posefit detected: '):][:120]})"
+        return "wrong part", pre + "; ".join(viol + [f"{p} in wrong seat {w}" for p, w in wrong]) + tag + why
     goal_kits = [kit[g["part"]] for g in goals]
+    # a washer-onto-bolt goal aimed at another bolt ('plan into on_<kit>_<i>': PoseFit's notes)
+    g0 = goals[gi] if gi < len(goals) else {}
+    if g0.get("on"):
+        for n in notes:
+            m = re.search(r"plan into on_([a-z0-9_]+?)_\d+$", n)
+            if m and m.group(1) in kit.values() and m.group(1) != kit.get(g0["on"]):
+                return "wrong part", f"{pre}washer aimed at {m.group(1)}, the goal bolt is {kit.get(g0['on'])}" + tag
+    # the survey read the goal part as another size of the same shape (PoseFit's detected list)
+    det = next((n for n in all_notes if n.startswith("posefit detected:")), None)
+    gk0 = kit.get(g0.get("part", ""), "")
+    if det is not None and gk0 and gk0 not in det:
+        same = [k for k in re.findall(r"([a-z]+_m\d+(?:x\d+)?) \w+ \(cost", det) if k.split("_")[0] == gk0.split("_")[0]]
+        if same:
+            return "size misread", f"{pre}{gk0} not among the survey's parts; same-shape parts read: {', '.join(same)}" + tag
     for n in notes:
-        m = re.match(r"goal (\d+): (lying|standing|leaning|on_edge|on edge) (\w+) .*plan", n)
+        m = re.match(r"goal (\d+): (lying|standing|leaning|on_edge|on edge|flat) (\w+) .*plan", n)
         if m and m.group(3) in kit.values() and m.group(3) not in goal_kits:
             return "wrong part", f"plan targets {m.group(3)} (goals: {goal_kits}): {n[:120]}"
     for n in notes:
@@ -224,21 +242,26 @@ def classify_exec(r, cell, task, notes, kit, goals, fe, fgoals, real_parts, gi, 
         if re.search(NOT_FOUND, n) and not re.search(r"from the look pose|keeping the estimate|keeping it", n) \
                 and not any(re.search(r"plan( into \w+)?$", m) for m in notes[i + 1:]):
             return "part not found", n[:200] + tag
+    # PoseFit (no per-goal search notes): its survey's detected part list must hold the goal part's kit
+    det = next((n for n in all_notes if n.startswith("posefit detected:")), None)
+    gk = kit.get(goals[gi]["part"], "") if gi < len(goals) else ""
+    if det is not None and gk and gk not in det:
+        return "part not found", f"{pre}survey did not detect {gk}: {det[len('posefit detected: '):][:150]}" + tag
     # pose read by the policy vs the engine's start pose of the first unmet goal's part
     gpart = goals[gi]["part"] if gi < len(goals) else goals[0]["part"]
     true_pose = (real_parts.get(gpart) or {}).get("pose")
     gkit = kit.get(gpart, "")
     seen_pose = None
     for n in notes:
-        m = re.match(rf"goal {pidx}: (lying|standing|leaning) {re.escape(gkit)} ", n)
+        m = re.match(rf"goal {pidx}: (lying|standing|leaning|on_edge|flat) {re.escape(gkit)} ", n)
         if m:
-            seen_pose = m.group(1)
+            seen_pose = "lying" if m.group(1) == "flat" else m.group(1)
         m = (re.match(rf"goal {pidx}: bolt pose from silhouette fit: (lying|standing|leaning)", n)
              or re.match(rf"goal {pidx}: (lying|standing|leaning) bolt plan", n)
              or re.match(rf"goal {pidx}: bolt orientation: .*?(lying|standing|leaning)\)?$", n))
         if m:
             seen_pose = m.group(1)
-    if true_pose and seen_pose and gkit.startswith("bolt") and seen_pose != true_pose:
+    if true_pose and seen_pose and gkit.startswith(("bolt", "nut")) and seen_pose != true_pose:
         return "pose misread", f"{pre}policy saw {seen_pose}, engine start pose {true_pose}" + tag
     for n in notes:
         if "grasp missed" in n:
