@@ -106,5 +106,29 @@
     "n": 23
    }
   ]
+ },
+ "231": {
+  "tree": "08e022b (tika/realitycheck tikadevin/posefit-integrated, PoseFit v2, rc-weights-posefit-v2)",
+  "episodes": 101,
+  "runs": [
+   {
+    "run": "231-posefit2_20261129_031130",
+    "gpu": "L40S",
+    "weights": "/Users/nataliechan/Desktop/hackathons/rc-weights-posefit-v2.nosync",
+    "n": 101
+   }
+  ]
+ },
+ "200": {
+  "tree": "9c71fbc (keanucz/realitycheck-policy tika-22fa952, PoseFit v1, HF keanucz/realitycheck-tika-policy 06fa9b5)",
+  "episodes": 101,
+  "runs": [
+   {
+    "run": "200-posefit1_20261129_031136",
+    "gpu": "L40S",
+    "weights": "/Users/nataliechan/Desktop/hackathons/rc-weights-posefit-v1.nosync",
+    "n": 101
+   }
+  ]
  }
 }

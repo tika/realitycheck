@@ -15,11 +15,42 @@ import argparse
 import judge_proxy_report as R
 
 
+def diagnose(r: dict) -> str:
+    """One-line reason for a PoseFit episode: routing (goals vs the task file) first, then where it stopped."""
+    import json
+    from pathlib import Path
+    try:
+        task = json.loads((Path(__file__).resolve().parent / "judge_proxy" / "tasks" / f"{r['task_id']}.json").read_text())
+    except Exception:  # noqa: BLE001
+        return "?"
+    kit = {p["id"]: p["part"] for p in task["parts"]}
+    want = [(kit[g["part"]], g.get("seat") or f"on {kit.get(g.get('on'), g.get('on'))}") for g in task["goals"]]
+    intro = r.get("introspect") or {}
+    got = [(str(g.get("part_id", "")).rsplit("_", 1)[0],
+            g.get("target_seat") if g.get("target_seat") not in (None, "None", "") else
+            f"on {str(g.get('on', '')).rsplit('_', 1)[0]}") for g in (intro.get("detailed_goals") or [])]
+    if not got:
+        return f"no goals routed (wanted {want})"
+    if sorted(got) != sorted(want):
+        return f"wrong goals routed: wanted {want}, routed {got}"
+    fe = r.get("final_eval") or {}
+    if fe.get("violations"):
+        return f"right goals, but {fe['violations']}"
+    stages = r.get("stages") or []
+    last = stages[-1][1] if stages else intro.get("stage")
+    fails = intro.get("failures") or []
+    if last != "done":
+        return f"right goals; stopped in {last} (retries: {len(fails)} {sorted(set(fails))[:3]})"
+    missed = [g["part"] for g in fe.get("goals", []) if not g["met"]]
+    return f"right goals, script finished, not placed: {missed} (retries: {sorted(set(fails))[:3]})"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
     ap.add_argument("--tasks", default="")
     ap.add_argument("--below", type=float, default=70.0)
+    ap.add_argument("--brief", action="store_true", help="one line per episode: key, score, layout, diagnosis")
     a = ap.parse_args()
     want = set(a.tasks.split(",")) if a.tasks else None
     rows = sorted(R.load(a.out), key=lambda r: (R.TASKS.index(r["task"]) if r.get("task") in R.TASKS else 9, r["key"]))
@@ -30,6 +61,9 @@ def main() -> None:
         if float(r.get("score") or 0) >= a.below:
             continue
         n += 1
+        if a.brief:
+            print(f"{r['key']:20s} {float(r.get('score') or 0):5.1f} {str(r.get('layout'))[:20]:20s} {diagnose(r)[:170]}")
+            continue
         real = r.get("real") or {}
         poses = {k: f"{v.get('pose')}@{tuple(round(x, 2) for x in v.get('xy', []))}" for k, v in (real.get("parts") or {}).items()}
         fe = r.get("final_eval") or {}
@@ -50,6 +84,8 @@ def main() -> None:
             print(f"  posefit stage at end: {intro.get('stage')}  failures {intro.get('failures')}")
         if r.get("stages"):
             print("  stages: " + " > ".join(f"{s}@{st}" for st, s in r["stages"][:24]))
+        if intro:
+            print(f"  diagnosis: {diagnose(r)}")
         for note in (r.get("notes") or [])[:10]:
             print(f"  note: {str(note)[:180]}")
     print(f"\n{n} episodes under {a.below}")
