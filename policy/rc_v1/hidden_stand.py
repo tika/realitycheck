@@ -82,14 +82,39 @@ def _plan_standing(kin, q, part, seat, bolt, head, tip):
     target = np.r_[np.asarray(seat[:2]), float(seat[2]) + FLOOR_CLEAR + grip_above_bottom]
     carry = np.r_[target[:2], max(hover[2], target[2] + .08)]
     opening = bolt.held_opening
-    return ([Stage("approach", hover, rotation, 1., 150, "reached"),
-             Stage("descend", point, rotation, 1., 100, "reached"),
-             Stage("close", point, rotation, 0., 25, "count"),
-             Stage("lift", hover, rotation, 0., 105, "reached"),
-             Stage("carry", carry, rotation, 0., 200, "reached"),
-             Stage("lower", target - .004 * UP, rotation, 0., 90, "reached"),
-             Stage("lower-settle", target - .004 * UP, rotation, 0., 8, "count")]
-            + _release_stages(path, opening, bolt.release_opening, rotation, float(seat[2]), back_out=False))
+    stages = [Stage("approach", hover, rotation, 1., 150, "reached"),
+              Stage("descend", point, rotation, 1., 100, "reached"),
+              Stage("close", point, rotation, 0., 25, "count"),
+              Stage("lift", hover, rotation, 0., 105, "reached"),
+              Stage("carry", carry, rotation, 0., 200, "reached")]
+    if SOFT_STANDING:
+        # RC_STAND_SOFT_STANDING: the same soft touch-down as the turned bolt's (a shank pinched lower than planned
+        # meets the floor early, and the one 'lower' stage to 4 mm below the plan then pushed 180-350 N on eval
+        # stand_16_standing_* starts): 18 mm, then 12 mm, then (last 3 cm) 6 mm steps, and stay
+        # where the hand stalls.
+        state = {}
+        final = float(target[2]) - .004
+
+        def step_down(kin, q, log):
+            kin.set_joints(q)
+            here = kin.grip_point(opening)
+            last = log[-1] if log else {}
+            if (state.get("stalled") or (str(last.get("stage", "")).startswith("lower-") and "target_z" in state
+                                         and float(here[2]) - state["target_z"] > STALL_SHORT)):
+                state["stalled"] = True
+                return np.r_[target[:2], here[2]]
+            above = here[2] - final
+            step = SOFT_STEP if above < SOFT_ZONE else DESCENT_STEP if above < 2 * SOFT_ZONE else 1.5 * DESCENT_STEP
+            state["target_z"] = float(max(final, here[2] - step))
+            return np.r_[target[:2], state["target_z"]]
+
+        # Stepwise from the carry height (a single fast stage to 3 cm above the plan still hit the floor at
+        # 219 N on eval stand_16_standing_size 12: that M16 was pinched > 3 cm lower than planned).
+        stages += [Stage(f"lower-{k + 1}", step_down, rotation, 0., DESCENT_STEPS + 3, "count") for k in range(26)]
+    else:
+        stages += [Stage("lower", target - .004 * UP, rotation, 0., 90, "reached"),
+                   Stage("lower-settle", target - .004 * UP, rotation, 0., 8, "count")]
+    return stages + _release_stages(path, opening, bolt.release_opening, rotation, float(seat[2]), back_out=False)
 
 
 def plan_stand_in_tray(kin, q, part, seat, fixture) -> list[Stage]:
@@ -145,7 +170,7 @@ def _turn_and_stand(kin, bolt, rotation, seat, geometry) -> list[Stage]:
         if cached is not None:
             state["cached_turn"] = (actual_q.copy(), cached)
             return here
-        for xy_offset in ((.04, -.12), (-.06, -.11), (.04, .12), (-.08, .08)):
+        for xy_offset in ((.04, -.12), (-.06, -.11), (.04, .12), (-.08, .08)) + (TURN_MORE if MORE_TURNS else ()):
             waypoint = np.r_[floor[:2] + xy_offset, STAND_LIFT_Z]
             transfer_q = path.solve(actual_q, opening, waypoint, rotation)
             if transfer_q is None or not path.segment(actual_q, transfer_q, opening, .185):
@@ -203,6 +228,12 @@ def _turn_and_stand(kin, bolt, rotation, seat, geometry) -> list[Stage]:
 
 
 SOFT_LOWER = os.environ.get("RC_STAND_SOFT", "1") == "1"
+# RC_STAND_TURN_MORE=1: when neither the lift point nor the four transfer points above allow a safe head-down
+# turn, try these too (further out over the tray and on its far side) before giving up (eval
+# stand_24_leaning_rule_larger 40 raised 'no safe head-down turn after lift' with the bolt in the hand).
+MORE_TURNS = os.environ.get("RC_STAND_TURN_MORE", "1") == "1"
+SOFT_STANDING = os.environ.get("RC_STAND_SOFT_STANDING", "1") == "1"   # soft touch-down for an already standing bolt
+TURN_MORE = ((0., -.16), (.08, -.06), (-.10, -.04), (.08, .06), (0., .16), (-.04, -.18))
 STALL_SHORT = .004      # metres: a lowering stage that ended this far above its target has met the floor
 SOFT_STEP = .006        # metres per stage over the last SOFT_ZONE above the planned floor
 SOFT_ZONE = .03
