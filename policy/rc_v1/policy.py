@@ -430,9 +430,9 @@ class NataliePolicyV1(Policy):
         if st.fixture is None:
             # Same fixture pose as the look phase: keypoints, then the wrist-view refine (the look phase skips
             # its own refine once st.fixture is set, so without this the goal reader turned the refine off).
+            # (No fixture fallback here: with it the goal reader read eval seed 0's stand goals as two plain tray
+            # goals, "following the pictures", and the leaning tray plan pushed 393-419 N. The look phase has it.)
             pose = self.perc.fixture_pose(views, nominal, keypoints=kps)
-            if pose is None:   # never decline (RC_FIXTURE_FALLBACK): a weaker fixture box, confirmed by the wrist
-                pose = cr.fixture_fallback(self, st, views, nominal, kps)
             st.fixture = pose
             if self.fixture_refiner is not None and pose is not None:
                 st.fixture = self.fixture_refiner.fit_pose(views.get("wrist"), nominal["wrist"], pose)
