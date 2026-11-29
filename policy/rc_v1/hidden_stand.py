@@ -145,7 +145,7 @@ def _turn_and_stand(kin, bolt, rotation, seat, geometry) -> list[Stage]:
         if cached is not None:
             state["cached_turn"] = (actual_q.copy(), cached)
             return here
-        for xy_offset in ((.04, -.12), (-.06, -.11), (.04, .12), (-.08, .08)):
+        for xy_offset in ((.04, -.12), (-.06, -.11), (.04, .12), (-.08, .08)) + (TURN_MORE if MORE_TURNS else ()):
             waypoint = np.r_[floor[:2] + xy_offset, STAND_LIFT_Z]
             transfer_q = path.solve(actual_q, opening, waypoint, rotation)
             if transfer_q is None or not path.segment(actual_q, transfer_q, opening, .185):
@@ -203,6 +203,11 @@ def _turn_and_stand(kin, bolt, rotation, seat, geometry) -> list[Stage]:
 
 
 SOFT_LOWER = os.environ.get("RC_STAND_SOFT", "1") == "1"
+# RC_STAND_TURN_MORE=1: when neither the lift point nor the four transfer points above allow a safe head-down
+# turn, try these too (further out over the tray and on its far side) before giving up (eval
+# stand_24_leaning_rule_larger 40 raised 'no safe head-down turn after lift' with the bolt in the hand).
+MORE_TURNS = os.environ.get("RC_STAND_TURN_MORE", "1") == "1"
+TURN_MORE = ((0., -.16), (.08, -.06), (-.10, -.04), (.08, .06), (0., .16), (-.04, -.18))
 STALL_SHORT = .004      # metres: a lowering stage that ended this far above its target has met the floor
 SOFT_STEP = .006        # metres per stage over the last SOFT_ZONE above the planned floor
 SOFT_ZONE = .03
