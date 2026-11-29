@@ -44,7 +44,8 @@ def main() -> None:
             print(f"  ERROR: {r['error']}")
         intro = r.get("introspect") or {}
         if intro.get("detailed_goals") or intro.get("goals"):
-            print(f"  posefit goals: {intro.get('detailed_goals') or intro.get('goals')}  parts {intro.get('parts')}")
+            dg = [f"{g.get('part_id')}->{g.get('target_seat') or 'on ' + str(g.get('on'))}{' (' + g['pose'] + ')' if g.get('pose') not in (None, 'None', '') else ''}" for g in (intro.get('detailed_goals') or [])]
+            print(f"  posefit goals: {dg or intro.get('goals')}  survey found {sorted((intro.get('parts') or {}).keys())}")
         if intro.get("failures") or intro.get("stage"):
             print(f"  posefit stage at end: {intro.get('stage')}  failures {intro.get('failures')}")
         if r.get("stages"):
