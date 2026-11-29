@@ -1,4 +1,4 @@
-# Coverage matrix: per cell x profile (ref natalie/cand-0054-final @ 49f659d (stand rule/pos cells only; superseded base))
+# Coverage matrix: per cell x profile (natalie/cand-0054-final @ 49f659d (superseded))
 
 | cell | goal | start pose | size | wording | variant | prof | ok/n | mean score | steps | stops | Fmax N | route | failure categories |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -9,7 +9,7 @@
 | stand_16_standing_pos_tray | stand | bolt:standing | M16 vs M24 | pos | 'nearer the tray' | eval | 2/3 | 66.2 | 436/174/212 | 0 | 349! | stand -> rc_v1 | s44: wrong part (decoy decoy in tray) |
 | stand_16_standing_rule_smaller | stand | bolt:standing | M16 vs M24 | rule | 'smaller' | eval | 3/3 | 100.8 | 212/214/178 | 0 | 193! | stand -> rc_v1 | - |
 | stand_24_leaning_pos_robot | stand | bolt:leaning | M24 vs M30 | pos | 'nearer the robot' | eval | 1/3 | 27.7 | 687/648/329 | 0 | 268! | stand -> rc_v1 | s33: wrong part (decoy decoy in tray); s34: plan declined (goal 0: lay-flat (stand family): plan declined (a leaning bolt needs a lay-flat ) |
-| stand_24_leaning_rule_larger | stand | bolt:leaning | M24 vs M16 | rule | 'larger' | eval | 0/3 | 0.0 | 339/259/203 | 0 | 222! | stand -> rc_v1 | s38: plan declined (goal 0: lay-flat (stand family): plan declined (a leaning bolt needs a lay-flat ); s39: part not found (goal 0: part not found from the look pose; wrist search over ['far', 'right'] (s); s40: error (policy raised and held: step 143: ValueError: no safe head-down turn after lift ) |
+| stand_24_leaning_rule_larger | stand | bolt:leaning | M24 vs M16 | rule | 'larger' | eval | 0/3 | 0.0 | 339/259/203 | 0 | 222! | stand -> rc_v1 | s38: plan declined (goal 0: lay-flat (stand family): plan declined (a leaning bolt needs a lay-flat ); s39: grasp missed (no contact at all (Fmax 0.0 N): planned, never touched the part, held); s40: error (policy raised and held: step 143: ValueError: no safe head-down turn after lift ) |
 | stand_24_leaning_rule_shorter | stand | bolt:leaning | M24 vs M30 | rule | 'shorter' | eval | 0/3 | 0.0 | 334/420/425 | 0 | 214! | stand -> rc_v1 | s14: plan declined (goal 0: lay-flat (stand family): plan declined (a leaning bolt needs a lay-flat ); s15: wrong part (decoy decoy in tray); s16: wrong part (decoy decoy in tray) |
 | stand_24_lying_pos | stand | bolt:lying | M24 vs M16 | pos | 'nearer the tray/robot' | eval | 2/3 | 62.6 | 327/60/324 | 0 | 29 | stand -> rc_v1 | s75: plan declined (goal 0: plan declined (bolt insertion needs calibrated head_xyz and tip_xyz for ) |
 | stand_24_standing_rule_larger | stand | bolt:standing | M24 vs M16 | rule | 'larger' | eval | 2/3 | 61.4 | 155/236/177 | 0 | 120 | stand -> rc_v1 | s62: grasp missed (no contact at all (Fmax 0.2 N): planned, never touched the part, held) |

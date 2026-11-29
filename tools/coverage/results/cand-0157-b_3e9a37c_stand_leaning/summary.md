@@ -110,6 +110,10 @@ Points lost = (85 - score) x cell weight / the cell's rows (1.5 likely-hidden: s
 - stack_24_leaning_size: eval:44 2.9 stack/ring specialist failed; eval:45 3.3 stack/ring specialist failed; public:46 4.2 stack/ring specialist failed
 - stand_30_leaning_pos_tray: eval:40 2.0 pose misread; eval:41 0.0 pose misread; eval:42 0.0 pose misread
 
+## Policy time guard (hold steps answered while a slow /act step ran)
+
+0 of 103 rows had more than 1 time-guard hold step (1 at step 0 is the usual first-call cost); max act_s 4.1 s per episode. CPU-container rows can differ from GPU rows here only through these holds.
+
 ## Rows over 150 N or with a protective stop
 
 Peak = the step the episode's running max TCP force was set, of the episode's steps; stage = the policy's goal index / phase / mover stage at that step (only rows from runs with stage capture); trace = each rise of the running max above 100 N as step:N(stage).

@@ -1,6 +1,6 @@
 # Coverage matrix: per-episode table (54 rows)
 
-candidate: ref natalie/cand-0054-final @ 49f659d (stand rule/pos cells only; superseded base)
+candidate: natalie/cand-0054-final @ 49f659d (superseded)
 
 | cell | goal | start | size | wording | prof | seed | ok | score | steps | met | stop | Fmax N | route | category | detail | instruction played |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ candidate: ref natalie/cand-0054-final @ 49f659d (stand rule/pos cells only; sup
 | stand_24_leaning_pos_robot | stand | bolt:leaning | M24 vs M30 | pos | eval | 33 | - | 0.0 | 648 | 0/1 |  | 253! | stand -> rc_v1 | wrong part | decoy decoy in tray | Place the bolt nearer the robot in the tray, standing on its head. |
 | stand_24_leaning_pos_robot | stand | bolt:leaning | M24 vs M30 | pos | eval | 34 | - | 0.0 | 329 | 0/1 |  | 238! | stand -> rc_v1 | plan declined | goal 0: lay-flat (stand family): plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood in the tray); laying the  | Set the bolt nearer the robot upright on its head inside the tray. |
 | stand_24_leaning_rule_larger | stand | bolt:leaning | M24 vs M16 | rule | eval | 38 | - | 0.0 | 339 | 0/1 |  | 222! | stand -> rc_v1 | plan declined | goal 0: lay-flat (stand family): plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood in the tray); laying the  | Set the larger bolt upright on its head inside the tray. |
-| stand_24_leaning_rule_larger | stand | bolt:leaning | M24 vs M16 | rule | eval | 39 | - | 0.0 | 259 | 0/1 |  | 0 | stand -> rc_v1 | part not found | goal 0: part not found from the look pose; wrist search over ['far', 'right'] (seen so far: ['bolt_m24x70', 'bolt_m24x70']) | Stand the larger bolt on its head in the tray. |
+| stand_24_leaning_rule_larger | stand | bolt:leaning | M24 vs M16 | rule | eval | 39 | - | 0.0 | 259 | 0/1 |  | 0 | stand -> rc_v1 | grasp missed | no contact at all (Fmax 0.0 N): planned, never touched the part, held | Stand the larger bolt on its head in the tray. |
 | stand_24_leaning_rule_larger | stand | bolt:leaning | M24 vs M16 | rule | eval | 40 | - | 0.0 | 203 | 0/1 |  | 28 | stand -> rc_v1 | error | policy raised and held: step 143: ValueError: no safe head-down turn after lift [at hidden_stand.py:153 <- strategy.py:148 <- policy.py:1001 | Set the larger bolt upright on its head inside the tray. |
 | stand_24_leaning_rule_shorter | stand | bolt:leaning | M24 vs M30 | rule | eval | 14 | - | 0.0 | 334 | 0/1 |  | 214! | stand -> rc_v1 | plan declined | goal 0: lay-flat (stand family): plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood in the tray); laying the  | Stand the shorter bolt on its head in the tray. |
 | stand_24_leaning_rule_shorter | stand | bolt:leaning | M24 vs M30 | rule | eval | 15 | - | 0.0 | 420 | 0/1 |  | 29 | stand -> rc_v1 | wrong part | decoy decoy in tray | Stand the shorter bolt on its head in the tray. |

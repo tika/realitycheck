@@ -1,6 +1,6 @@
 # Coverage matrix summary
 
-candidate: ref natalie/cand-0054-final @ 49f659d (stand rule/pos cells only; superseded base)
+candidate: natalie/cand-0054-final @ 49f659d (superseded)
 
 18 cells, 54 episodes, 31 completed (57%), mean score 54.2; protective stops 0; episodes over 150 N 13 (max 394 N).
 
@@ -46,11 +46,11 @@ Points lost = (85 - score) x cell weight / the cell's rows (1.5 likely-hidden: s
 | category | rows | eval rows | weighted pts lost | cells (rows) |
 | --- | --- | --- | --- | --- |
 | plan declined | 9 | 9 | 381.6 | stand_16_leaning_rule_smaller(1), stand_24_leaning_pos_robot(1), stand_24_leaning_rule_larger(1), stand_24_leaning_rule_shorter(1), stand_24_lying_pos(1), stand_24_standing_rule_shorter(1), stand_30_leaning_pos_tray(1), stand_30_leaning_rule_longer(1), stand_30_lying_pos_robot(1) |
-| grasp missed | 4 | 4 | 170.0 | stand_16_lying_rule_smaller(2), stand_24_standing_rule_larger(1), stand_30_standing_rule_longer(1) |
+| grasp missed | 5 | 5 | 212.5 | stand_16_lying_rule_smaller(2), stand_24_leaning_rule_larger(1), stand_24_standing_rule_larger(1), stand_30_standing_rule_longer(1) |
 | wrong part | 4 | 4 | 170.0 | stand_24_leaning_rule_shorter(2), stand_16_standing_pos_tray(1), stand_24_leaning_pos_robot(1) |
-| part not found | 2 | 2 | 85.0 | stand_24_leaning_rule_larger(1), stand_30_leaning_rule_longer(1) |
 | pose misread | 2 | 2 | 85.0 | stand_30_leaning_pos_tray(1), stand_30_standing_rule_longer(1) |
 | error | 1 | 1 | 42.5 | stand_24_leaning_rule_larger(1) |
+| part not found | 1 | 1 | 42.5 | stand_30_leaning_rule_longer(1) |
 | dropped / not delivered | 1 | 1 | 41.5 | stand_30_lying_rule_larger(1) |
 
 ## Decline reasons (plan declined rows, grouped)
@@ -61,11 +61,15 @@ Points lost = (85 - score) x cell weight / the cell's rows (1.5 likely-hidden: s
 
 ## Cells scoring exactly 0 on every row (declines / decoy zeroes)
 
-- stand_24_leaning_rule_larger (stand, bolt:leaning, rule): eval:38 plan declined - goal 0: lay-flat (stand family): plan declined (a leaning bolt needs a lay-flat and re-pic; eval:39 part not found - goal 0: part not found from the look pose; wrist search over ['far', 'right'] (seen so far; eval:40 error - policy raised and held: step 143: ValueError: no safe head-down turn after lift [at hidden
+- stand_24_leaning_rule_larger (stand, bolt:leaning, rule): eval:38 plan declined - goal 0: lay-flat (stand family): plan declined (a leaning bolt needs a lay-flat and re-pic; eval:39 grasp missed - no contact at all (Fmax 0.0 N): planned, never touched the part, held; eval:40 error - policy raised and held: step 143: ValueError: no safe head-down turn after lift [at hidden
 - stand_24_leaning_rule_shorter (stand, bolt:leaning, rule): eval:14 plan declined - goal 0: lay-flat (stand family): plan declined (a leaning bolt needs a lay-flat and re-pic; eval:15 wrong part - decoy decoy in tray; eval:16 wrong part - decoy decoy in tray
 
 ## Cells failing on every row
 
+
+## Policy time guard (hold steps answered while a slow /act step ran)
+
+0 of 54 rows had more than 1 time-guard hold step (1 at step 0 is the usual first-call cost); max act_s 2.6 s per episode. CPU-container rows can differ from GPU rows here only through these holds.
 
 ## Rows over 150 N or with a protective stop
 
