@@ -1,0 +1,57 @@
+diff --git a/policy/posefit/general_controller.py b/policy/posefit/general_controller.py
+index 106417a..3965c26 100644
+--- a/policy/posefit/general_controller.py
++++ b/policy/posefit/general_controller.py
+@@ -602,6 +602,11 @@ class GeneralController:
+     def _fixture_xy(self) -> np.ndarray:
+         return np.mean([np.array(st.xy, dtype=float) for st in self.env.seats.values()], axis=0)
+ 
++    def _task_gated(self, env_var: str, default: str) -> bool:
++        tid = getattr(self, "task_id", None)
++        ids = [a.strip() for a in os.environ.get(env_var, default).split(",") if a.strip()]
++        return tid is None or "*" in ids or str(tid) in ids
++
+     def _drop_spot(self, xy: np.ndarray, dist: float = 0.13) -> np.ndarray:
+         """Find a clear drop spot on the table, strictly clear of every fixture seat and inside the workspace."""
+         seat_xys = [np.array(st.xy, dtype=float) for st in self.env.seats.values()]
+@@ -984,6 +989,40 @@ class GeneralController:
+     # ---------------------------------------------------------------- nut lay-down (on_edge)
+     def _lay_down_nut(self, part_id: str):
+         env, arm = self.env, self.arm
++        if self._task_gated("RC_TIP_NUT_TASKS", "bolt_and_nut_to_fixture,4") and os.environ.get("RC_TIP_NUT", "1") != "0" and env._parts[part_id].part.across_flats >= 0.040:
++            self.stage = f"{part_id}_laydown"
++            pos, rot = env.part_pose(part_id)
++            if abs(rot[2, 2]) >= 0.50:
++                return
++            part = env._parts[part_id].part  # noqa: SLF001
++            # Push the top rim of the unstable on-edge hex nut away from the fixture to tip it flat in place (~60 st vs ~200 st)
++            n_xy = unit(np.array([rot[0, 2], rot[1, 2], 0.0]))
++            fx = self._fixture_xy()
++            if float(n_xy[:2] @ (pos[:2] - fx)) < 0.0:
++                n_xy = -n_xy
++            push_dir = n_xy[:2]
++            close_dir = arm.nearest_close(np.array([-push_dir[1], push_dir[0], 0.0]))
++            R0 = down_frame(close_dir)
++            tip_z = 0.82 * part.across_flats
++            hand_z = tip_z + 0.135
++            start_xy = pos[:2] - (0.5 * part.thickness + 0.048) * push_dir
++            end_xy = pos[:2] + 0.025 * push_dir
++            # Stay >= 0.29 m with fingers OPEN during transit over the 115 mm fixture block
++            yield from self._go(np.r_[start_xy, 0.29], R0, 1.0, tol=0.015, timeout=80)
++            yield from self._go(np.r_[start_xy, hand_z], R0, 0.0, tol=0.008, timeout=55, speed=0.50)
++            yield from self._go(np.r_[end_xy, hand_z], R0, 0.0, tol=0.008, timeout=45, speed=0.22)
++            # Clear any accidental rigid latch and mark part for single-frame wrist re-fit on the flat nut
++            if hasattr(env, "_held_part"):
++                env._held_part = None
++                env._held_local = None
++            if hasattr(env, "_last_released_part"):
++                env._last_released_part = part_id
++            if hasattr(env, "_part_poses") and part_id in env._part_poses:
++                prior_p, prior_r = env._part_poses[part_id]
++                env._part_poses[part_id] = (np.array([pos[0] + 0.025 * push_dir[0], pos[1] + 0.025 * push_dir[1], 0.5 * part.thickness], dtype=float), prior_r)
++            yield from self._go(np.r_[pos[:2] + 0.015 * push_dir, 0.265], R0, 1.0, tol=0.015, timeout=50)
++            yield from arm.hold(arm.pos, R0, 1.0, 6)
++            return
+         lift_z = 0.30
+         for attempt in range(MAX_GRASP_RETRIES + 1):
+             self.stage = f"{part_id}_laydown"

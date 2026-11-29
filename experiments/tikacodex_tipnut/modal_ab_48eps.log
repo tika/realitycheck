@@ -1,0 +1,56 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tika/main/ap-4UupwM4LOC1RM5h0h7N6EY
+✓ Created objects.
+├── 🔨 Created mount /tmp/modal_ab_tipnut.py
+├── 🔨 Created mount 
+│   /Users/tika/Developer/reality-check-env/starter/rc_sdk/rc_sdk
+├── 🔨 Created mount 
+│   /Users/tika/Developer/worktrees/posefit-tray-ring-speed/experiments/posefit/
+│   hidden_proxies
+├── 🔨 Created mount /tmp/rc-tipnut
+├── 🔨 Created mount /Users/tika/Developer/reality-check-env/engine/rc_engine
+└── 🔨 Created function eval_task.
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+[posefit] loaded (weights=/workspace/track_b_rgb_perception/models_v2/yolo11s-seg_img960_mr4_ep60/best.pt, device=cuda:0, perc=True)
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+[posefit] loaded (weights=/workspace/track_b_rgb_perception/models_v2/yolo11s-seg_img960_mr4_ep60/best.pt, device=cuda:0, perc=True)
+[posefit] loaded (weights=/workspace/track_b_rgb_perception/models_v2/yolo11s-seg_img960_mr4_ep60/best.pt, device=cuda:0, perc=True)
+[posefit] loaded (weights=/workspace/track_b_rgb_perception/models_v2/yolo11s-seg_img960_mr4_ep60/best.pt, device=cuda:0, perc=True)
+
+Task            Pass B->C       Score B->C   Delta        Q B->C    Steps B->C   Stop EdgeN
+--------------------------------------------------------------------------------------------
+P2_fx_a        11->12/12   73.62-> 80.57   +6.95  0.49->0.55    451->  440   1-> 0      3
+P2_fx_b         9->10/12   62.21-> 69.16   +6.95  0.40->0.50    560->  495   1-> 1      4
+RT04_nut24     11-> 8/12   86.49-> 66.29  -20.21  0.71->0.54    294->  503   0-> 0      3
+RT05_2nuts     12->12/12   85.27-> 87.29   +2.02  0.68->0.69    384->  313   0-> 0      5
+
+EDGE-ONLY (15 paired eps): pass 12->11 | mean 64.65->61.22 | steps 599->648 | stops 1->0
+  EDGE P2_fx_a s900:  79.62(613st,stop=None) ->  83.84(466st,stop=None)
+  EDGE P2_fx_a s904:   2.08(499st,stop={'limit': 'tcp_force_n', 'value': 155.0, 'step': 499}) ->  81.18(592st,stop=None)
+  EDGE P2_fx_a s908:  79.97(544st,stop=None) ->  80.03(459st,stop=None)
+  EDGE P2_fx_b s912:  78.45(532st,stop=None) ->  82.31(421st,stop=None)
+  EDGE P2_fx_b s916:   7.50(1200st,stop=None) ->  80.61(681st,stop=None)
+  EDGE P2_fx_b s917:  75.64(598st,stop=None) ->  82.04(450st,stop=None)
+  EDGE P2_fx_b s921:   7.50(1200st,stop=None) ->   7.50(1200st,stop=None)
+  EDGE RT04_nut24 s100:  83.92(410st,stop=None) ->   4.17(1200st,stop=None)
+  EDGE RT04_nut24 s105:  89.13(332st,stop=None) ->   4.20(1200st,stop=None)
+  EDGE RT04_nut24 s107:  81.75(347st,stop=None) ->   3.96(1200st,stop=None)
+  EDGE RT05_2nuts s100:  75.47(594st,stop=None) ->  79.40(342st,stop=None)
+  EDGE RT05_2nuts s103:  79.98(462st,stop=None) ->  78.88(349st,stop=None)
+  EDGE RT05_2nuts s105:  70.98(537st,stop=None) ->  90.76(342st,stop=None)
+  EDGE RT05_2nuts s107:  78.28(640st,stop=None) ->  79.09(464st,stop=None)
+  EDGE RT05_2nuts s111:  79.50(470st,stop=None) ->  80.30(354st,stop=None)
+Stopping app - local entrypoint completed.
+Runner terminated.
+✓ App completed. View run at 
+https://modal.com/apps/tika/main/ap-4UupwM4LOC1RM5h0h7N6EY
