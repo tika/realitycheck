@@ -9,7 +9,7 @@
 # tools/coverage_report.py writes table.md, table.csv and summary.md into $RC_COV_DIR/<stamp>/out.
 # Knobs: RC_WEIGHTS_DIR, RC_EVAL_GPU (L40S), RC_COV_PER (episodes per container, 24), RC_COV_ENTRY
 # (policy.router:RouterPolicy), RC_COV_ONLY (cell ids, comma-separated), RC_COV_PROFILES (eval,public),
-# RC_COV_SEED_OFFSET (0; e.g. 200 for 2 more starts per cell), RC_COV_MIN_WEIGHT (0; 1.5 = likely-hidden families only),
+# RC_COV_KEYS (exact starts cell:seed:profile, comma-separated), RC_COV_SEED_OFFSET (0; e.g. 200 for 2 more starts per cell), RC_COV_MIN_WEIGHT (0; 1.5 = likely-hidden families only),
 # RC_COV_DIR (~/Desktop/hackathons/rc-data/coverage), RC_BENCH_ENV ("RC_X=1,..." policy env flags; default none),
 # MODAL (~/Desktop/hackathons/rc-venv/bin/modal), PY (~/Desktop/hackathons/rc-venv/bin/python).
 set -euo pipefail
@@ -26,6 +26,7 @@ ONLY="${RC_COV_ONLY:-}"
 PROFILES="${RC_COV_PROFILES:-eval,public}"
 SEED_OFFSET="${RC_COV_SEED_OFFSET:-0}"
 MIN_WEIGHT="${RC_COV_MIN_WEIGHT:-0}"
+KEYS="${RC_COV_KEYS:-}"
 COV_DIR="${RC_COV_DIR:-$HOME/Desktop/hackathons/rc-data/coverage}"
 RUN="${COV_DIR:?}/$(date +%Y%m%d_%H%M%S)"
 H="${RUN:?}/harness"
@@ -62,7 +63,7 @@ cp "${H:?}/SOURCE" "${RUN:?}/SOURCE"
 set +e
 ( cd "${H:?}" && RC_EVAL_GPU="$GPU" RC_WEIGHTS_DIR="$WEIGHTS" "$MODAL" run tools/coverage_modal.py \
     --out "$RUN/out" --entry "$ENTRY" --per-container "$PER" --profiles "$PROFILES" --seed-offset "$SEED_OFFSET" --min-weight "$MIN_WEIGHT" \
-    ${ONLY:+--only "$ONLY"} ) \
+    ${ONLY:+--only "$ONLY"} ${KEYS:+--keys "$KEYS"} ) \
     > "$RUN/modal.log" 2>&1
 rc=$?
 set -e

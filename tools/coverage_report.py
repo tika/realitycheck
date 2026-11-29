@@ -281,6 +281,8 @@ def main() -> None:
     for o in outs:
         cells, tasks, rs = load(o, Path(a.cells))
         rows += rs
+    last = {r.get("key"): i for i, r in enumerate(rows)}   # a start run in several dirs: the later dir's row
+    rows = [r for i, r in enumerate(rows) if last[r.get("key")] == i]
     out = Path(a.dest).expanduser() if a.dest else outs[0]
     out.mkdir(parents=True, exist_ok=True)
     votes: dict = defaultdict(lambda: defaultdict(int))
@@ -314,6 +316,9 @@ def main() -> None:
             "steps": r.get("steps"), "goals_met": f"{fe.get('counted', '?')}/{cell['n_place']}",
             "stop": (r.get("protective_stop") or {}).get("limit", "") if isinstance(r.get("protective_stop"), dict) else (r.get("protective_stop") or ""),
             "fmax": peaks.get("tcp_force_n"), "route": f"{fam} -> {owner}" if fam else "-",
+            "fpeak_step": (r.get("safety_peak_step") or {}).get("tcp_force_n"),
+            "fpeak_stage": (r.get("safety_peak_stage") or {}).get("tcp_force_n", ""),
+            "force_trace": r.get("force_trace") or [],
             "category": cat, "detail": detail, "phase": r.get("phase"), "clutter_n": real.get("clutter_n"),
             "fixture": real.get("fixture"), "notes": " | ".join(notes)})
     # per-cell rows count for the points weighting
@@ -443,9 +448,25 @@ def main() -> None:
         ts = by_cell[c]
         S.append(f"- {c}: " + "; ".join(f"{t['profile']}:{t['seed']} {t['score']:.1f} {t['category']}" for t in ts))
     S.append("\n## Rows over 150 N or with a protective stop\n")
-    for t in table:
-        if (t["fmax"] or 0) > 150 or t["stop"]:
-            S.append(f"- {t['cell']}:{t['seed']}:{t['profile']} Fmax {t['fmax']} stop {t['stop'] or '-'} ok {t['ok']}")
+    S.append("Peak = the step the episode's running max TCP force was set, of the episode's steps; stage = the policy's "
+             "goal index / phase / mover stage at that step (only rows from runs with stage capture); trace = each rise "
+             "of the running max above 100 N as step:N(stage).\n")
+    over = [t for t in table if (t["fmax"] or 0) > 150 or t["stop"]]
+    stage_count = defaultdict(int)
+    for t in sorted(over, key=lambda t: -(t["fmax"] or 0)):
+        tr = " ".join(f"{a}:{b:.0f}" + (f"({c})" if c else "") for a, b, c in t["force_trace"][-4:])
+        S.append(f"- {t['cell']}:{t['seed']}:{t['profile']} ({t['goal_type']}, {t['start_pose']}) Fmax {t['fmax']} N at step "
+                 f"{t['fpeak_step']}/{t['steps']} stage {t['fpeak_stage'] or '?'} ok {t['ok']} stop {t['stop'] or '-'}"
+                 + (f"; trace {tr}" if tr else ""))
+        stage_count[(t["fpeak_stage"] or "?").split("/", 1)[-1]] += 1
+    if over:
+        S.append("\nover-150 N rows by stage at the peak: "
+                 + ", ".join(f"{k} {v}" for k, v in sorted(stage_count.items(), key=lambda kv: -kv[1])))
+        gt = defaultdict(lambda: [0, 0])
+        for t in table:
+            gt[t["goal_type"]][1] += 1
+            gt[t["goal_type"]][0] += (t["fmax"] or 0) > 150
+        S.append("over-150 N rows by goal type: " + ", ".join(f"{k} {a}/{b}" for k, (a, b) in sorted(gt.items()) if a))
     txt = "\n".join(S) + "\n"
     (out / "summary.md").write_text(txt)
     print(txt)

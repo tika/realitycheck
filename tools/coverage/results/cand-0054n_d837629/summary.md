@@ -2,7 +2,7 @@
 
 candidate: ref natalie/cand-0054n @ d837629ea
 
-122 cells, 283 episodes, 194 completed (69%), mean score 60.9; protective stops 0; episodes over 150 N 23 (max 279 N).
+136 cells, 329 episodes, 216 completed (66%), mean score 58.9; protective stops 0; episodes over 150 N 30 (max 396 N).
 
 ## By goal type
 
@@ -17,7 +17,7 @@ candidate: ref natalie/cand-0054n @ d837629ea
 | pocket | 16/20 | 71.4 | 3/3 | 88.4 | 19/23 | 83% | 41 | 0 |
 | ring | 12/14 | 78.8 | 2/2 | 95.8 | 14/16 | 88% | 60 | 0 |
 | stack | 6/20 | 25.6 | 4/5 | 60.8 | 10/25 | 40% | 84 | 0 |
-| stand | 20/30 | 62.9 | 4/7 | 54.7 | 24/37 | 65% | 279! | 0 |
+| stand | 42/76 | 53.3 | 4/7 | 54.7 | 46/83 | 55% | 396! | 0 |
 | tray | 36/44 | 80.7 | 4/5 | 77.9 | 40/49 | 82% | 232! | 0 |
 | tray2 | 6/6 | 82.5 | 1/1 | 84.3 | 7/7 | 100% | 251! | 0 |
 | washer_hole | 2/8 | 24.4 | 1/1 | 75.9 | 3/9 | 33% | 43 | 0 |
@@ -56,9 +56,9 @@ candidate: ref natalie/cand-0054n @ d837629ea
 | stack / bolt:leaning+washer:lying | 0/4 | 3.0 | 1/2 | 38.8 | 1/6 | 17% | 66 | 0 |
 | stack / bolt:lying+washer:lying | 4/10 | 33.8 | 2/2 | 76.3 | 6/12 | 50% | 64 | 0 |
 | stack / bolt:standing+washer:lying | 2/6 | 27.2 | 1/1 | 73.6 | 3/7 | 43% | 84 | 0 |
-| stand / bolt:leaning | 0/8 | 0.0 | 0/3 | 0.0 | 0/11 | 0% | 102 | 0 |
-| stand / bolt:lying | 13/14 | 86.6 | 3/3 | 94.0 | 16/17 | 94% | 64 | 0 |
-| stand / bolt:standing | 7/8 | 84.2 | 1/1 | 100.8 | 8/9 | 89% | 279! | 0 |
+| stand / bolt:leaning | 0/24 | 0.0 | 0/3 | 0.0 | 0/27 | 0% | 396! | 0 |
+| stand / bolt:lying | 21/26 | 75.7 | 3/3 | 94.0 | 24/29 | 83% | 201! | 0 |
+| stand / bolt:standing | 21/26 | 80.0 | 1/1 | 100.8 | 22/27 | 81% | 351! | 0 |
 | tray / bolt:leaning | 4/8 | 49.0 | 1/2 | 48.0 | 5/10 | 50% | 153! | 0 |
 | tray / bolt:lying | 12/12 | 101.7 | 1/1 | 102.1 | 13/13 | 100% | 81 | 0 |
 | tray / bolt:standing | 8/8 | 95.1 | 1/1 | 96.6 | 9/9 | 100% | 204! | 0 |
@@ -74,15 +74,15 @@ candidate: ref natalie/cand-0054n @ d837629ea
 
 |  | eval ok/n | eval mean | public ok/n | public mean | all ok/n | rate | Fmax | stops |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| bolt:leaning | 10/24 | 38.3 | 1/5 | 19.2 | 11/29 | 38% | 153! | 0 |
+| bolt:leaning | 10/40 | 23.0 | 1/5 | 19.2 | 11/45 | 24% | 396! | 0 |
 | bolt:leaning+nut:lying | 2/6 | 32.1 | 1/2 | 44.6 | 3/8 | 38% | 165! | 0 |
 | bolt:leaning+nut:on_edge | 0/4 | 6.1 | 0/2 | 4.5 | 0/6 | 0% | 131 | 0 |
 | bolt:leaning+washer:lying | 0/4 | 3.0 | 1/2 | 38.8 | 1/6 | 17% | 66 | 0 |
-| bolt:lying | 41/42 | 89.7 | 7/7 | 89.8 | 48/49 | 98% | 81 | 0 |
+| bolt:lying | 49/54 | 83.8 | 7/7 | 89.8 | 56/61 | 92% | 201! | 0 |
 | bolt:lying+nut:lying | 26/34 | 61.2 | 7/7 | 77.9 | 33/41 | 80% | 245! | 0 |
 | bolt:lying+nut:on_edge | 4/6 | 53.4 | 0/1 | 7.5 | 4/7 | 57% | 64 | 0 |
 | bolt:lying+washer:lying | 4/12 | 29.7 | 2/2 | 76.3 | 6/14 | 43% | 64 | 0 |
-| bolt:standing | 19/24 | 72.7 | 2/2 | 98.7 | 21/26 | 81% | 279! | 0 |
+| bolt:standing | 33/42 | 75.0 | 2/2 | 98.7 | 35/44 | 80% | 351! | 0 |
 | bolt:standing+nut:lying | 2/2 | 75.5 | - | - | 2/2 | 100% | 74 | 0 |
 | bolt:standing+nut:on_edge | 1/6 | 18.1 | - | - | 1/6 | 17% | 58 | 0 |
 | bolt:standing+washer:lying | 16/22 | 64.9 | 3/3 | 88.4 | 19/25 | 76% | 228! | 0 |
@@ -101,8 +101,8 @@ candidate: ref natalie/cand-0054n @ d837629ea
 |  | eval ok/n | eval mean | public ok/n | public mean | all ok/n | rate | Fmax | stops |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | bare | 22/24 | 85.1 | 4/4 | 97.4 | 26/28 | 93% | 279! | 0 |
-| pos | 10/10 | 87.4 | 1/1 | 77.9 | 11/11 | 100% | 64 | 0 |
-| rule | 28/46 | 54.7 | 3/5 | 50.8 | 31/51 | 61% | 218! | 0 |
+| pos | 18/26 | 63.4 | 1/1 | 77.9 | 19/27 | 70% | 351! | 0 |
+| rule | 42/76 | 51.4 | 3/5 | 50.8 | 45/81 | 56% | 396! | 0 |
 | size | 104/164 | 56.1 | 22/29 | 64.0 | 126/193 | 65% | 251! | 0 |
 
 ## By routed owner
@@ -114,7 +114,7 @@ candidate: ref natalie/cand-0054n @ d837629ea
 | pair -> rc_v1 | 14/24 | 48.4 | 2/4 | 39.5 | 16/28 | 57% | 83 | 0 |
 | ring -> rc_v1 | 12/14 | 78.8 | 2/2 | 95.8 | 14/16 | 88% | 60 | 0 |
 | stack -> lean_stack | 6/18 | 28.0 | 4/5 | 60.8 | 10/23 | 43% | 84 | 0 |
-| stand -> rc_v1 | 20/30 | 62.9 | 4/7 | 54.7 | 24/37 | 65% | 279! | 0 |
+| stand -> rc_v1 | 42/76 | 53.3 | 4/7 | 54.7 | 46/83 | 55% | 396! | 0 |
 | tray -> rc_v1 | 38/46 | 80.8 | 4/5 | 77.9 | 42/51 | 82% | 251! | 0 |
 
 ## Failure categories by weighted points lost
@@ -123,22 +123,22 @@ Points lost = (85 - score) x cell weight / the cell's rows (1.5 likely-hidden: s
 
 | category | rows | eval rows | weighted pts lost | cells (rows) |
 | --- | --- | --- | --- | --- |
-| grasp missed | 23 | 20 | 860.2 | tray_b16_leaning_size(3), p2_leaning_lying_rule(2), pair_16_24_leaning_lying(2), bolts2_16_24_leaning_lying(1), bore_24_standing_rule_longer(1), bore_30_standing_size(1), p2_leaning_on_edge_rule(1), p2like_24_24_larger_standing(1), pair_16_36_lying_lying(1), pair_30_24_lying_lying(1), pair_30_30_standing_on_edge(1), pocket_36_on_edge_size(1), ring_30_standing_nut_decoy(1), ring_30_standing_size(1), stand_30_standing_size(1), tray_b24_leaning_size(1), tray_n24_on_edge_size(1), tray_n30_lying_size(1), tray_n30_on_edge_size(1) |
-| plan declined | 20 | 17 | 825.2 | stand_24_leaning_size(3), bore_16_standing_size(2), pocket_24_on_edge_size(2), stand_16_leaning_size(2), stand_24_leaning_rule_larger(2), stand_30_leaning_size(2), bolts2_16_24_leaning_lying(1), p2_leaning_on_edge_rule(1), p2_lying_lying_rule(1), p2_lying_lying_shorter(1), p2_lying_on_edge_rule(1), pair_16_30_lying_lying(1), pair_24_30_lying_lying(1) |
+| plan declined | 33 | 30 | 1335.2 | stand_24_leaning_pos_robot(3), stand_24_leaning_rule_larger(3), stand_24_leaning_size(3), bore_16_standing_size(2), pocket_24_on_edge_size(2), stand_16_leaning_rule_smaller(2), stand_16_leaning_size(2), stand_24_leaning_rule_shorter(2), stand_30_leaning_pos_tray(2), stand_30_leaning_rule_longer(2), stand_30_leaning_size(2), bolts2_16_24_leaning_lying(1), p2_leaning_on_edge_rule(1), p2_lying_lying_rule(1), p2_lying_lying_shorter(1), p2_lying_on_edge_rule(1), pair_16_30_lying_lying(1), pair_24_30_lying_lying(1), stand_30_lying_pos_robot(1) |
+| grasp missed | 25 | 22 | 945.1 | tray_b16_leaning_size(3), p2_leaning_lying_rule(2), pair_16_24_leaning_lying(2), bolts2_16_24_leaning_lying(1), bore_24_standing_rule_longer(1), bore_30_standing_size(1), p2_leaning_on_edge_rule(1), p2like_24_24_larger_standing(1), pair_16_36_lying_lying(1), pair_30_24_lying_lying(1), pair_30_30_standing_on_edge(1), pocket_36_on_edge_size(1), ring_30_standing_nut_decoy(1), ring_30_standing_size(1), stand_16_lying_rule_smaller(1), stand_30_standing_rule_longer(1), stand_30_standing_size(1), tray_b24_leaning_size(1), tray_n24_on_edge_size(1), tray_n30_lying_size(1), tray_n30_on_edge_size(1) |
 | stack/ring specialist failed | 13 | 12 | 656.4 | stack_24_leaning_size(3), stack_30_leaning_size(2), stack_30_lying_rule_larger(2), stack_30_standing_bare(2), stack_30_standing_size(2), stack_24_lying_size(1), stack_30_lying_size(1) |
-| insertion missed / not seated | 14 | 13 | 370.8 | mixed_bore24_washer16(2), washer_hole_16(2), washer_hole_30(2), bore_24_leaning_size(1), p2_lying_on_edge_rule(1), mixed_stand24_pocket30(1), pair_16_30_lying_lying(1), pair_24_30_leaning_on_edge(1), tray_b30_leaning_size(1), washer_hole_24(1), washer_hole_30_rule(1) |
+| parse wrong | 12 | 12 | 436.8 | stand_30_lying_rule_larger(2), mixed_bore30_nut24tray(1), mixed_pocket36_washer_tray(1), mixed_stand24_pocket30(1), stand_16_leaning_rule_smaller(1), stand_16_standing_pos_robot(1), stand_16_standing_rule_smaller(1), stand_24_standing_rule_larger(1), stand_30_leaning_pos_tray(1), stand_30_leaning_rule_longer(1), stand_30_lying_rule_longer(1) |
+| insertion missed / not seated | 13 | 12 | 351.9 | mixed_bore24_washer16(2), washer_hole_16(2), washer_hole_30(2), bore_24_leaning_size(1), p2_lying_on_edge_rule(1), pair_16_30_lying_lying(1), pair_24_30_leaning_on_edge(1), tray_b30_leaning_size(1), washer_hole_24(1), washer_hole_30_rule(1) |
+| wrong part | 5 | 4 | 136.4 | p2_leaning_on_edge_rule(1), p2_lying_on_edge_rule(1), nuts2_30_36_on_edge_lying(1), stand_24_leaning_rule_shorter(1), tray_n24_on_edge_size(1) |
 | route wrong | 2 | 2 | 121.4 | stack_24_lying_unordered(2) |
 | part not found | 3 | 3 | 119.3 | p2like_24_24_larger_standing(1), pair_16_24_leaning_lying(1), stand_16_leaning_size(1) |
 | pose misread | 2 | 2 | 106.2 | bore_24_leaning_rule_shorter(1), stand_30_leaning_size(1) |
-| parse wrong | 3 | 3 | 102.5 | mixed_bore30_nut24tray(1), mixed_pocket36_washer_tray(1), stand_30_lying_rule_longer(1) |
 | nut tipping failed | 3 | 3 | 97.7 | nuts2_30_36_on_edge_lying(1), pair_30_30_standing_on_edge(1), pocket_30_on_edge_size(1) |
-| wrong part | 4 | 3 | 93.9 | p2_leaning_on_edge_rule(1), p2_lying_on_edge_rule(1), nuts2_30_36_on_edge_lying(1), tray_n24_on_edge_size(1) |
 | dropped / not delivered | 2 | 2 | 76.5 | pair_24_30_leaning_on_edge(2) |
 
 ## Decline reasons (plan declined rows, grouped)
 
-- 8x `a leaning bolt needs a lay-flat and re-pick before it can be stood in the tray`: stand_16_leaning_size, stand_24_leaning_rule_larger, stand_24_leaning_size, stand_30_leaning_size
-- 4x `fixture=False, target=True`: p2_lying_lying_rule, p2_lying_lying_shorter, pair_16_30_lying_lying, stand_24_leaning_size
+- 20x `a leaning bolt needs a lay-flat and re-pick before it can be stood in the tray`: stand_16_leaning_rule_smaller, stand_16_leaning_size, stand_24_leaning_pos_robot, stand_24_leaning_rule_larger, stand_24_leaning_rule_shorter, stand_24_leaning_size, stand_30_leaning_pos_tray, stand_30_leaning_rule_longer, stand_30_leaning_size
+- 5x `fixture=False, target=True`: p2_lying_lying_rule, p2_lying_lying_shorter, pair_16_30_lying_lying, stand_24_leaning_size, stand_30_lying_pos_robot
 - 2x `no safe leaning grasp approach`: bolts2_16_24_leaning_lying, p2_leaning_on_edge_rule
 - 2x `standing insertion requires tipping and reacquiring the bolt`: bore_16_standing_size
 - 2x `no plan / skip note for policy goal 0`: pocket_24_on_edge_size
@@ -149,9 +149,14 @@ Points lost = (85 - score) x cell weight / the cell's rows (1.5 likely-hidden: s
 
 - bore_16_standing_size (bore, bolt:standing, size): eval:66 plan declined - goal 0: insertion declined (standing insertion requires tipping and reacquiring the bolt),; eval:67 plan declined - goal 0: insertion declined (standing insertion requires tipping and reacquiring the bolt),
 - pocket_24_on_edge_size (pocket, nut:on_edge, size): eval:26 plan declined - silent: the goal never attempted (no plan / skip note for policy goal 0), policy held from; eval:27 plan declined - silent: the goal never attempted (no plan / skip note for policy goal 0), policy held from
+- stand_16_leaning_rule_smaller (stand, bolt:leaning, rule): eval:40 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood ; eval:41 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood ; eval:42 parse wrong - goal images overrode a stand goal, pose 'standing' dropped (plain tray goals): words [('bo
 - stand_16_leaning_size (stand, bolt:leaning, size): eval:24 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood ; eval:25 part not found - goal 0: wrist search found nothing, skipping; public:26 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood 
-- stand_24_leaning_rule_larger (stand, bolt:leaning, rule): eval:38 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood ; eval:39 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood 
+- stand_24_leaning_pos_robot (stand, bolt:leaning, pos): eval:32 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood ; eval:33 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood ; eval:34 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood 
+- stand_24_leaning_rule_larger (stand, bolt:leaning, rule): eval:38 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood ; eval:39 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood ; eval:40 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood 
+- stand_24_leaning_rule_shorter (stand, bolt:leaning, rule): eval:14 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood ; eval:15 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood ; eval:16 wrong part - decoy decoy in tray
 - stand_24_leaning_size (stand, bolt:leaning, size): eval:0 plan declined - goal 0: look failed (fixture=False, target=True), skipping; eval:1 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood ; public:2 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood 
+- stand_30_leaning_pos_tray (stand, bolt:leaning, pos): eval:40 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood ; eval:41 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood ; eval:42 parse wrong - goal images overrode a stand goal, pose 'standing' dropped (plain tray goals): words [('bo
+- stand_30_leaning_rule_longer (stand, bolt:leaning, rule): eval:28 parse wrong - goal images overrode a stand goal, pose 'standing' dropped (plain tray goals): words [('bo; eval:29 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood ; eval:30 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood 
 - stand_30_leaning_size (stand, bolt:leaning, size): eval:6 pose misread - policy saw lying, engine start pose leaning; eval:7 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood ; public:8 plan declined - goal 0: plan declined (a leaning bolt needs a lay-flat and re-pick before it can be stood 
 - tray_b16_leaning_size (tray, bolt:leaning, size): eval:52 grasp missed - part barely moved (doneness 0.0, d 175.5 mm, Fmax 64.7 N): planned, picked nothing, held; eval:53 grasp missed - part barely moved (doneness 0.0, d 174.2 mm, Fmax 59.6 N): planned, picked nothing, held; public:54 grasp missed - part barely moved (doneness 0.0, d 175.1 mm, Fmax 95.6 N): planned, picked nothing, held
 
@@ -177,26 +182,38 @@ Points lost = (85 - score) x cell weight / the cell's rows (1.5 likely-hidden: s
 
 ## Rows over 150 N or with a protective stop
 
-- p2_leaning_lying_rule:53:eval Fmax 164.7 stop - ok False
-- pair_16_36_lying_lying:75:eval Fmax 245.4 stop - ok False
-- stand_16_standing_bare:72:eval Fmax 201.5 stop - ok True
-- stand_16_standing_bare:73:eval Fmax 279.0 stop - ok True
-- stand_16_standing_size:12:eval Fmax 245.8 stop - ok True
-- p1_bolt_leaning:52:public Fmax 153.2 stop - ok True
-- p1_bolt_standing:67:eval Fmax 183.0 stop - ok True
-- p1_washer_lying:50:eval Fmax 179.5 stop - ok True
-- p1_washer_lying:51:eval Fmax 231.7 stop - ok True
-- p1_washer_lying:52:public Fmax 189.0 stop - ok True
-- tray_b16_standing_size:4:eval Fmax 161.2 stop - ok True
-- tray_b16_standing_size:5:eval Fmax 168.3 stop - ok True
-- tray_b24_standing_size:50:eval Fmax 203.9 stop - ok True
-- tray_b24_standing_size:51:eval Fmax 179.0 stop - ok True
-- tray_b30_leaning_size:42:eval Fmax 150.3 stop - ok False
-- tray_n36_lying_size:27:eval Fmax 165.5 stop - ok True
-- tray_w33_lying_rule:46:eval Fmax 217.5 stop - ok True
-- tray_w33_lying_rule:47:eval Fmax 184.4 stop - ok True
-- tray2_b24_n30:67:eval Fmax 217.9 stop - ok True
-- tray2_b30_w33_standing:58:eval Fmax 227.9 stop - ok True
-- tray2_b30_w33_standing:59:eval Fmax 159.8 stop - ok True
-- tray2_n24_n36:48:eval Fmax 251.1 stop - ok True
-- tray2_n24_n36:49:eval Fmax 232.0 stop - ok True
+Peak = the step the episode's running max TCP force was set, of the episode's steps; stage = the policy's goal index / phase / mover stage at that step (only rows from runs with stage capture); trace = each rise of the running max above 100 N as step:N(stage).
+
+- stand_30_leaning_rule_longer:28:eval (stand, bolt:leaning) Fmax 396.4 N at step 341/470 stage ? ok False stop -
+- stand_16_standing_pos_tray:45:eval (stand, bolt:standing) Fmax 351.0 N at step 158/194 stage ? ok True stop -
+- stand_16_standing_bare:73:eval (stand, bolt:standing) Fmax 279.0 N at step 160/216 stage ? ok True stop -
+- tray2_n24_n36:48:eval (tray2, nut_a:on_edge+nut_b:lying) Fmax 251.1 N at step 174/667 stage ? ok True stop -
+- stand_16_standing_size:12:eval (stand, bolt:standing) Fmax 245.8 N at step 157/279 stage ? ok True stop -
+- pair_16_36_lying_lying:75:eval (pair, bolt:lying+nut:lying) Fmax 245.4 N at step 654/757 stage ? ok False stop -
+- tray2_n24_n36:49:eval (tray2, nut_a:on_edge+nut_b:lying) Fmax 232.0 N at step 145/691 stage ? ok True stop -
+- p1_washer_lying:51:eval (tray, washer:lying) Fmax 231.7 N at step 156/172 stage ? ok True stop -
+- tray2_b30_w33_standing:58:eval (tray2, bolt:standing+washer:lying) Fmax 227.9 N at step 187/763 stage ? ok True stop -
+- tray2_b24_n30:67:eval (tray2, bolt:lying+nut:lying) Fmax 217.9 N at step 561/660 stage ? ok True stop -
+- tray_w33_lying_rule:46:eval (tray, washer:lying) Fmax 217.5 N at step 191/293 stage ? ok True stop -
+- tray_b24_standing_size:50:eval (tray, bolt:standing) Fmax 203.9 N at step 268/314 stage ? ok True stop -
+- stand_16_standing_pos_tray:46:eval (stand, bolt:standing) Fmax 203.3 N at step 168/218 stage ? ok True stop -
+- stand_16_standing_rule_smaller:46:eval (stand, bolt:standing) Fmax 203.3 N at step 168/218 stage ? ok True stop -
+- stand_16_standing_bare:72:eval (stand, bolt:standing) Fmax 201.5 N at step 162/217 stage ? ok True stop -
+- stand_30_lying_rule_larger:72:eval (stand, bolt:lying) Fmax 201.4 N at step 451/779 stage ? ok False stop -
+- p1_washer_lying:52:public (tray, washer:lying) Fmax 189.0 N at step 200/301 stage ? ok True stop -
+- tray_w33_lying_rule:47:eval (tray, washer:lying) Fmax 184.4 N at step 214/317 stage ? ok True stop -
+- stand_16_standing_pos_robot:3:eval (stand, bolt:standing) Fmax 183.9 N at step 154/275 stage ? ok True stop -
+- stand_16_standing_rule_smaller:47:eval (stand, bolt:standing) Fmax 183.3 N at step 190/213 stage ? ok True stop -
+- p1_bolt_standing:67:eval (tray, bolt:standing) Fmax 183.0 N at step 261/279 stage ? ok True stop -
+- p1_washer_lying:50:eval (tray, washer:lying) Fmax 179.5 N at step 208/305 stage ? ok True stop -
+- tray_b24_standing_size:51:eval (tray, bolt:standing) Fmax 179.0 N at step 285/328 stage ? ok True stop -
+- tray_b16_standing_size:5:eval (tray, bolt:standing) Fmax 168.3 N at step 287/332 stage ? ok True stop -
+- tray_n36_lying_size:27:eval (tray, nut:lying) Fmax 165.5 N at step 176/273 stage ? ok True stop -
+- p2_leaning_lying_rule:53:eval (fixture, bolt:leaning+nut:lying) Fmax 164.7 N at step 93/581 stage ? ok False stop -
+- tray_b16_standing_size:4:eval (tray, bolt:standing) Fmax 161.2 N at step 283/304 stage ? ok True stop -
+- tray2_b30_w33_standing:59:eval (tray2, bolt:standing+washer:lying) Fmax 159.8 N at step 194/866 stage ? ok True stop -
+- p1_bolt_leaning:52:public (tray, bolt:leaning) Fmax 153.2 N at step 225/281 stage ? ok True stop -
+- tray_b30_leaning_size:42:eval (tray, bolt:leaning) Fmax 150.3 N at step 179/470 stage ? ok False stop -
+
+over-150 N rows by stage at the peak: ? 30
+over-150 N rows by goal type: fixture 1/22, pair 1/41, stand 10/83, tray 13/49, tray2 5/7

@@ -5,7 +5,7 @@ builds it and calls
 
   RC_EVAL_GPU=L40S RC_WEIGHTS_DIR=~/Desktop/hackathons/rc-weights-2148 ~/Desktop/hackathons/rc-venv/bin/modal run \
       tools/coverage_modal.py --out <dir> [--entry policy.router:RouterPolicy] [--per-container 24] \
-      [--only cell,cell] [--profiles eval,public] [--seed-offset 200] [--min-weight 1.5]   (RC_COV_MAX_CONTAINERS=8)
+      [--only cell,cell] [--profiles eval,public] [--seed-offset 200] [--min-weight 1.5] [--keys cell:seed:eval,...]   (RC_COV_MAX_CONTAINERS=8)
 --seed-offset adds to every cell's seeds (an even offset keeps the spawn_swap parity) for more starts of the same
 cells; --min-weight keeps only cells of at least that weight (1.5 = the likely-hidden families).
 
@@ -81,6 +81,20 @@ def _load_policy(entry: str):
     return pol
 
 
+def _stage_now(policy, ep) -> str:
+    """'<phase>/<mover stage>' of the episode's policy state (rc_v1: e.g. 'place/descend'); the router's delegates
+    give their phase only. Best effort: '' when the policy exposes neither."""
+    try:
+        st = getattr(policy, "episodes", {}).get(str(ep))
+        ph = getattr(st, "phase", None)
+        mv = getattr(st, "mover", None)
+        name = mv.stages[mv.i].name if mv is not None and mv.i < len(mv.stages) else None
+        gi = getattr(st, "gi", None)
+        return "/".join(str(x) for x in (f"g{gi}" if gi is not None else None, ph, name) if x is not None)
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def _play(policy, port: int, task: str, seed: int, profile: str) -> dict:
     """One episode, as tools/run_policy_local.worker plays it (same envelope, peaks, hold shortcut)."""
     body = {"task_id": task, "seed": seed}
@@ -92,17 +106,23 @@ def _play(policy, port: int, task: str, seed: int, profile: str) -> dict:
     act_s, last, n, held = 0.0, {}, 0, 0
     peaks: dict = {}
     peak_step: dict = {}
+    peak_stage: dict = {}
+    force_trace: list = []   # [step, running max TCP force, stage] each time the max rises above 100 N
     for _ in range(MAX_STEPS):
         env = {**obs, "episode_id": ep, "step": obs.get("step", n), "task_id": obs.get("task_id", task)}
         t = time.time()
         action = policy.act(env)
         act_s += time.time() - t
+        stage = _stage_now(policy, ep)
         s = _post(port, "/step", {"episode_id": ep, "step": env["step"], "action": action})
         n += 1
         last = s
         for k, v in ((s.get("info") or {}).get("safety_peaks") or {}).items():
             if isinstance(v, (int, float)) and v > peaks.get(k, -1.0):
                 peaks[k], peak_step[k] = float(v), n
+                peak_stage[k] = stage
+                if k == "tcp_force_n" and v > 100 and len(force_trace) < 40:
+                    force_trace.append([n, round(float(v), 1), stage])
         if s.get("done"):
             break
         obs = s["observation"]
@@ -119,6 +139,7 @@ def _play(policy, port: int, task: str, seed: int, profile: str) -> dict:
             "protective_stop": info.get("protective_stop"), "phase": getattr(st, "phase", None),
             "notes": list(notes) if notes is not None else None,
             "safety_peaks": {k: round(v, 1) for k, v in peaks.items()}, "safety_peak_step": peak_step,
+            "safety_peak_stage": peak_stage, "force_trace": force_trace,
             "speed_scaled": info.get("speed_scaled")}
 
 
@@ -224,10 +245,13 @@ def chunk(eps: list[dict], per: int) -> list[list[dict]]:
 
 @app.local_entrypoint()
 def main(out: str, entry: str = "policy.router:RouterPolicy", per_container: int = 24, only: str = "",
-         profiles: str = "eval,public", seed_offset: int = 0, min_weight: float = 0.0):
+         profiles: str = "eval,public", seed_offset: int = 0, min_weight: float = 0.0, keys: str = ""):
     cells = json.loads((COV / "cells.json").read_text())
     want = set(only.split(",")) if only else None
     eps = build_episodes(cells, set(profiles.split(",")), want, seed_offset, min_weight)
+    if keys:   # exact starts, '<cell>:<seed>:<eval|public>' (e.g. re-running rows of an earlier table)
+        ks = set(keys.split(","))
+        eps = [e for e in eps if e["key"] in ks]
     jobs = chunk(eps, per_container)
     profile_doc = json.loads(WIDE_EVAL.read_text())
     outp = Path(os.path.expanduser(out))
