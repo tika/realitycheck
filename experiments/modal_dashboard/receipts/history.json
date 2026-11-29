@@ -1,0 +1,200 @@
+[
+ {
+  "stage": 1,
+  "gen": 0,
+  "pop_mean": 65.71832272996734,
+  "pop_max": 69.83527749681441,
+  "cand_val": 77.77962016738137,
+  "parent_val": 77.77962016738137,
+  "accepted": true,
+  "stops": 5,
+  "seconds": 112.4
+ },
+ {
+  "stage": 1,
+  "gen": 1,
+  "pop_mean": 69.5270738138374,
+  "pop_max": 70.58359471971994,
+  "cand_val": 77.94377530405254,
+  "parent_val": 77.94377530405254,
+  "accepted": true,
+  "stops": 0,
+  "seconds": 118.6
+ },
+ {
+  "stage": 1,
+  "gen": 2,
+  "pop_mean": 64.0618364941445,
+  "pop_max": 70.49390154950909,
+  "cand_val": 86.16057266870689,
+  "parent_val": 86.16057266870689,
+  "accepted": true,
+  "stops": 8,
+  "seconds": 99.6
+ },
+ {
+  "stage": 1,
+  "gen": 3,
+  "pop_mean": 59.13155967695117,
+  "pop_max": 70.53009448222,
+  "cand_val": 86.69433614102881,
+  "parent_val": 86.69433614102881,
+  "accepted": true,
+  "stops": 9,
+  "seconds": 90.0
+ },
+ {
+  "stage": 1,
+  "gen": 4,
+  "pop_mean": 69.46794621957027,
+  "pop_max": 70.90750414317958,
+  "cand_val": 71.28975358989995,
+  "parent_val": 86.69433614102881,
+  "accepted": false,
+  "stops": 1,
+  "seconds": 108.0
+ },
+ {
+  "stage": 1,
+  "gen": 5,
+  "pop_mean": 58.73081817007144,
+  "pop_max": 70.94489593503152,
+  "cand_val": 71.33519785595739,
+  "parent_val": 86.69433614102881,
+  "accepted": false,
+  "stops": 10,
+  "seconds": 106.2
+ },
+ {
+  "stage": 2,
+  "gen": 0,
+  "pop_mean": 76.40222513564034,
+  "pop_max": 96.3027989406399,
+  "cand_val": 94.88109644611033,
+  "parent_val": 94.88109644611033,
+  "accepted": true,
+  "stops": 7,
+  "seconds": 97.5
+ },
+ {
+  "stage": 2,
+  "gen": 1,
+  "pop_mean": 79.76817305764888,
+  "pop_max": 96.71225069605102,
+  "cand_val": 87.34811355161912,
+  "parent_val": 94.88109644611033,
+  "accepted": false,
+  "stops": 4,
+  "seconds": 101.7
+ },
+ {
+  "stage": 2,
+  "gen": 2,
+  "pop_mean": 82.62881423099597,
+  "pop_max": 96.21974186336104,
+  "cand_val": 94.89192950333569,
+  "parent_val": 94.89192950333569,
+  "accepted": true,
+  "stops": 5,
+  "seconds": 80.4
+ },
+ {
+  "stage": 2,
+  "gen": 3,
+  "pop_mean": 86.83894859859771,
+  "pop_max": 96.71075970881391,
+  "cand_val": 94.91076531720607,
+  "parent_val": 94.91076531720607,
+  "accepted": true,
+  "stops": 2,
+  "seconds": 78.5
+ },
+ {
+  "stage": 2,
+  "gen": 4,
+  "pop_mean": 75.00977305704671,
+  "pop_max": 96.69937714990535,
+  "cand_val": 94.9607336380911,
+  "parent_val": 94.9607336380911,
+  "accepted": true,
+  "stops": 7,
+  "seconds": 80.7
+ },
+ {
+  "stage": 2,
+  "gen": 5,
+  "pop_mean": 79.99532901088747,
+  "pop_max": 96.83645010369547,
+  "cand_val": 95.26628680590782,
+  "parent_val": 95.26628680590782,
+  "accepted": true,
+  "stops": 9,
+  "seconds": 91.7
+ },
+ {
+  "stage": 3,
+  "gen": 0,
+  "pop_mean": 74.2434194991459,
+  "pop_max": 85.00411508278339,
+  "cand_val": 80.51132433044604,
+  "parent_val": 80.57951124533979,
+  "accepted": false,
+  "stops": 5,
+  "seconds": 130.1
+ },
+ {
+  "stage": 3,
+  "gen": 1,
+  "pop_mean": 76.32827107990607,
+  "pop_max": 85.02219591967176,
+  "cand_val": 80.47023739475809,
+  "parent_val": 80.57951124533979,
+  "accepted": false,
+  "stops": 3,
+  "seconds": 113.7
+ },
+ {
+  "stage": 3,
+  "gen": 2,
+  "pop_mean": 73.4840027877254,
+  "pop_max": 84.33081596649018,
+  "cand_val": 80.48535173364898,
+  "parent_val": 80.57951124533979,
+  "accepted": false,
+  "stops": 4,
+  "seconds": 128.7
+ },
+ {
+  "stage": 3,
+  "gen": 3,
+  "pop_mean": 74.14183987261836,
+  "pop_max": 84.45842394606696,
+  "cand_val": 80.5330445170576,
+  "parent_val": 80.57951124533979,
+  "accepted": false,
+  "stops": 11,
+  "seconds": 117.9
+ },
+ {
+  "stage": 3,
+  "gen": 4,
+  "pop_mean": 74.22279308682866,
+  "pop_max": 84.94312728836235,
+  "cand_val": 80.52996117994142,
+  "parent_val": 80.57951124533979,
+  "accepted": false,
+  "stops": 8,
+  "seconds": 112.0
+ },
+ {
+  "stage": 3,
+  "gen": 5,
+  "pop_mean": 74.26308953962713,
+  "pop_max": 84.71318311466719,
+  "cand_val": 80.5212885733636,
+  "parent_val": 80.57951124533979,
+  "accepted": false,
+  "stops": 7,
+  "seconds": 122.0
+ }
+]

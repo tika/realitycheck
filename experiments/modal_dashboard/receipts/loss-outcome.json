@@ -1,0 +1,38 @@
+{
+  "sam_base": {
+    "original": 6,
+    "additional": 7,
+    "tray": 8,
+    "fixture": 5,
+    "successes": 13,
+    "starts": 16,
+    "held_2s": 9,
+    "selected_correctly": 22,
+    "target_count": 24,
+    "multiple_correct": 20,
+    "multiple_count": 22,
+    "located": 24,
+    "mean_px": 14.02359335721151,
+    "median_px": 2.0857828278913706,
+    "target_cross_entropy": 0.19808210607965174,
+    "mean_points": 80.17813772188977
+  },
+  "sam_edit": {
+    "original": 6,
+    "additional": 7,
+    "tray": 8,
+    "fixture": 5,
+    "successes": 13,
+    "starts": 16,
+    "held_2s": 9,
+    "selected_correctly": 22,
+    "target_count": 24,
+    "multiple_correct": 20,
+    "multiple_count": 22,
+    "located": 24,
+    "mean_px": 14.02359335721151,
+    "median_px": 2.0857828278913706,
+    "target_cross_entropy": 0.13965466260224968,
+    "mean_points": 80.17813772188977
+  }
+}
