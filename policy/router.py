@@ -118,8 +118,11 @@ PICTURE_VETO = os.environ.get("RC_ROUTER_PICTURE_VETO", "1") == "1"
 # and jl_stack_12 (parser kept one of the two goals) to rc_v1, which failed both (75.0 -> 2.1, 73.0 -> 7.5).
 # A specialist that raises or answers with no usable action still hands over to rc_v1.
 WORDS_ONLY = frozenset(("lean_stack",))
+# lean_stack's survey registers the fixture from the cyan silhouette in the exact wrist camera (survey_register)
+# instead of its learned bore model, which extrapolates past its public-profile training poses (+-4 cm / +-15 deg).
+STACK_REGISTER = os.environ.get("RC_STACK_REGISTER", "1") == "1"
 
-LEAN_STACK_PLAN = os.environ.get("RC_LEAN_STACK_PLAN", "0") == "1"   # lean_stack's wrist-survey washer plan (see load_lean_stack)
+LEAN_STACK_PLAN = os.environ.get("RC_LEAN_STACK_PLAN", "1") == "1"   # lean_stack's wrist-survey washer plan (see load_lean_stack)
 # Runtime guard (see the module docstring). RC_ROUTER_WATCHDOG=0 turns the watchdog off (answers and output
 # checks stay on). Steps per family: rc_v1's successes take 132-196 steps on ring (domain sweep, 22 starts) plus
 # about 100 to come home; ring_act's own successes end by step 228 (18/18 on the matrix pads), lean_stack's by
@@ -388,6 +391,8 @@ def load_lean_stack(weights_root: str):
     from .rc_v1 import policy as rc_policy
     from .stack_goal import hidden_stack as stack_hk
 
+    from .lean_stack.survey_register import SurveyRegistration, bores
+
     class RouterLeanStack(LeanStackPolicy):
         def act(self, obs):
             # CombinedPolicy.act without its is_ring() branch: the router sends lean_stack stack instructions only,
@@ -420,6 +425,30 @@ def load_lean_stack(weights_root: str):
                     st.lean_plan_noted = True       # which inner plan ran, for the evaluation tools
                     st.notes.append("lean_stack: wrist-survey washer plan")
 
+        def _observe_stack(self, st, image, q):
+            """LeanStackPolicy's survey look, with the fixture registered from the cyan silhouette in the exact
+            wrist camera (survey_register) instead of the learned bore regression, when STACK_REGISTER is on
+            and the silhouette fits. The washer template match and the leaning-bolt face scan are Joon's,
+            the face scan now on the registered fixture."""
+            if not STACK_REGISTER:
+                return super()._observe_stack(st, image, q)
+            pose = self.survey_reg.fixture(image, q)
+            if pose is None:
+                st.notes.append(f"stack survey: registration declined {self.survey_reg.last}; bore model kept")
+                return super()._observe_stack(st, image, q)
+            size = st.goals[0]["seat_mm"]
+            k = (24, 30).index(size)
+            st.fixture = pose
+            washer = self.stack_vision.washer_position(image, q)
+            seat = np.r_[bores(pose)[k], 0.115]
+            x, heads, tips, _ = self.face_scan.candidates(image, q, st.fixture, size)
+            scores = x @ self.face_coef[k]
+            best = int(np.argmax(scores))
+            if scores[best] > 0.65:
+                st.goals[1]["face_estimate"] = heads[best], tips[best], float(scores[best])
+            st.notes.append(f"stack survey: fixture registered {self.survey_reg.last}")
+            return washer, seat
+
     folder = os.path.join(weights_root, "lean_stack")
     files = ("m36_pose.pt", "m30_pose.pt", "stack_pose.npz", "stack_goal.npz", "face_scan.npz")
     for f in files:
@@ -436,6 +465,7 @@ def load_lean_stack(weights_root: str):
     pol.face_scan = FaceScan(pol.stack_vision.survey)                           # LeanStackPolicy
     with np.load(os.path.join(folder, "face_scan.npz")) as data:
         pol.face_coef = data["w"]
+    pol.survey_reg = SurveyRegistration(pol.kin, pol.fixture_refiner)
     return pol
 
 

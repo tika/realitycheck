@@ -35,6 +35,7 @@ from .fixture import (LARGE_NUTS, bolt_insert_stages, bolt_pinch, nut_approach_s
                       nut_lay_flat_stages, nut_pick_stages, nut_place_stages, seat_for,
                       washer_over_hole_stages)
 from .fixture_refine import FixtureRefiner
+from .fixture_register import FixtureRegistration, finger_mask
 from .geometry import CELL, fixture_to_world, keypoint_local3, seat_local
 from .instructions import parse_goals
 from .kinematics import Kinematics
@@ -57,6 +58,21 @@ CLASSICAL_FALLBACK = True   # the network's parts cannot satisfy the goal: add t
 # fixture pose, then recalibrate the right camera on its silhouette. Held out (keanudevin 19:12): bore mouths max
 # 16.3 -> 2.7 mm, right-camera ground error at the parts 26.6 -> 5.0 mm median. RC_FIXTURE_REFINE=0 turns it off.
 FIXTURE_REFINE = os.environ.get("RC_FIXTURE_REFINE", "1") == "1"
+# Geometric fixture registration on the exact wrist view (fixture_register: the drawing's silhouette matched over
+# +-7.5 cm / +-40 deg, no start needed). The keypoint network and the refine work near nominal; at the eval profile's
+# +-6 cm / +-35 deg the keypoints go missing (eval seed 0: none in any view, every task skipped "look failed") or
+# wrong (seed 6: side view only, 22 mm; the refine left it 7 mm off). Offline on 40 eval-profile step-0 views (engine
+# truth): registration 0.1-0.7 mm worst bore, keypoints + refine 0.9-7.4 mm and 1 missing.
+# RC_FIXTURE_REGISTER: "0" off; "1" fallback and check: used when the keypoints give no pose, or when the keypoint
+# pose fits the wrist silhouette clearly worse (IoU REGISTER_MARGIN below); "2" whenever the registration fits.
+# Off by default: on eval seeds 0:8 of stand_16/24/30, ring_24/30, pair_16_24_nb, pair_30_36_nb (natalie/stack-eval)
+# mode 1 gave the same 30/56 = 49.1 as off: seed 0 now finds its fixture (IoU 0.991) but then fails later (ring:
+# washer not in the hand; stand: the leaning-bolt approach times out against the fixture turned 31 deg, 387-431 N),
+# so it added three repetitions over 150 N and no points.
+FIXTURE_REGISTER = os.environ.get("RC_FIXTURE_REGISTER", "0")
+REGISTER_MARGIN = 0.025       # IoU: a keypoint pose this much below the registered one is replaced
+REGISTER_MIN_IN_VIEW = 0.6    # share of the registered fixture inside the wrist view, not behind the fingers
+REGISTER_MIN_IOU = 0.95       # the registered pose's own fit (40 eval views: 0.990-0.995)
 CLASSICAL_VETO = os.environ.get("RC_CLASSICAL_VETO", "0") == "1"
 CLASSICAL_POSE = True       # a bolt the classical detector found keeps its fitted pose and 3D head and tip
 # Pose fix (P1): a bolt the network found also takes pose, head and tip from the silhouette fit of the same bolt.
@@ -295,6 +311,9 @@ class NataliePolicyV1(Policy):
             self.bolt_spec = BoltSpecialist(weights_dir() / "bolt_spec" / "bolt_spec.pt")
             self.bolt_spec.predict(np.zeros((360, 640, 3), np.uint8), self.kin.wrist_camera(np.asarray(CELL["home_q"])),
                                    np.array([0.65, -0.2, 0.01]))   # warm up
+
+        self.fixture_registration = FixtureRegistration(self.fixture_refiner) if FIXTURE_REGISTER in ("1", "2") else None
+        self.finger_pixels = finger_mask()
         self.episodes: dict[str, EpisodeState] = {}
         self.kin.set_joints(np.asarray(CELL["home_q"]))
         self.home_point, self.home_rot = self.kin.grip_point(1.0), self.kin.rotation()
@@ -446,6 +465,40 @@ class NataliePolicyV1(Policy):
         st.notes.append(note)
         return [g for g in merged if supported(g)]
 
+    def _registered_fixture(self, st: EpisodeState, views, nominal, pose, opening: float):
+        """The fixture pose after the geometric registration check (FIXTURE_REGISTER, see the flag): `pose` (the
+        keypoints + refine, or None) unless the registration fits and the flag's rule prefers it."""
+        reg = getattr(self, "fixture_registration", None)
+        if reg is None or views.get("wrist") is None:
+            return pose
+        try:
+            occluded = self.finger_pixels if opening > 0.9 else None   # the fingers' pixels hold for an open gripper
+            found = reg.register(views["wrist"], nominal["wrist"], occluded, check=pose)
+        except Exception as exc:   # a check only: never let it break the look
+            st.notes.append(f"fixture registration failed ({type(exc).__name__}: {exc})")
+            return pose
+        info = reg.last
+        if (found is None or info.get("iou", 0.0) < REGISTER_MIN_IOU
+                or info.get("in_view", 0.0) < REGISTER_MIN_IN_VIEW):
+            if pose is None:
+                st.notes.append(f"fixture registration declined {info}")
+            return pose
+        if pose is None:
+            why = "no keypoint pose"
+        elif FIXTURE_REGISTER == "2":
+            why = f"keypoint pose IoU {info.get('check_iou', -1):.3f}"
+        elif info.get("check_iou", -1.0) < info["iou"] - REGISTER_MARGIN:
+            why = f"keypoint pose fits worse (IoU {info.get('check_iou', -1):.3f})"
+        else:
+            st.notes.append(f"fixture check: keypoint pose kept (IoU {info.get('check_iou', -1):.3f}, registered "
+                            f"{info['iou']:.3f})")
+            return pose
+        moved = "" if pose is None else f", {1000 * np.linalg.norm(np.subtract(found[:2], pose[:2])):.1f} mm / " \
+                                         f"{np.degrees(found[2] - pose[2]):.1f} deg from it"
+        st.notes.append(f"fixture registered from the wrist silhouette ({why}; IoU {info['iou']:.3f}, "
+                        f"in view {info['in_view']:.2f}{moved})")
+        return found
+
     def _look_cameras(self, st: EpisodeState, obs, q):
         """Decoded views and this episode's cameras, as the look phase computes them (the fixture pose is kept)."""
         views = {k: decode_jpeg(v) for k, v in obs["images"].items()}
@@ -593,6 +646,9 @@ class NataliePolicyV1(Policy):
                         if not np.allclose(np.asarray(st.fixture, float), np.asarray(pose, float)):
                             delta_mm = 1000 * np.linalg.norm(np.asarray(st.fixture[:2]) - pose[:2])
                             st.notes.append(f"fixture refined by {delta_mm:.2f} mm")
+                    # The next stage after the keypoints (and check_retry's fixture fallback, where present): the
+                    # geometric registration, when they gave no pose or one that fits the wrist silhouette worse.
+                    st.fixture = self._registered_fixture(st, views, nominal, st.fixture, opening)
                 cams = self.perc.calibrate_sides(kps, st.fixture, nominal)
                 if (self.fixture_refiner is not None and st.right_camera is None and st.fixture is not None
                         and not getattr(st, "right_tried", False)):
