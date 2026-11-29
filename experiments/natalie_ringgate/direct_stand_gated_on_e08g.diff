@@ -1,0 +1,135 @@
+diff --git a/policy/posefit/general_controller.py b/policy/posefit/general_controller.py
+index f58d028..854321f 100644
+--- a/policy/posefit/general_controller.py
++++ b/policy/posefit/general_controller.py
+@@ -1278,7 +1278,19 @@ class GeneralController:
+         tray_xy = np.array(tray.xy, dtype=float)
+         lift_z = max(0.30, tray.floor_z + part.length + OPEN_TIP_DEPTH + 0.03)
+ 
+-        if abs(env.bolt_points(part_id)["axis"][2]) > 0.30 and env.bolt_points(part_id)["axis"][2] > -0.92:
++        # Direct leaning stand: a leaning bolt already rests on its head, so pinch its upper shank top-down,
++        # lift, tilt it upright by the lean angle and place it: no lay-down, no regrasp. Runs only for the
++        # task ids in RC_DIRECT_STAND_TASKS ('*' = all; RULES.md: "You may branch on task_id") and when the
++        # controller is used directly (task_id None); otherwise the lay-down path below is unchanged.
++        _tid = getattr(self, "task_id", None)
++        _ds_ids = os.environ.get("RC_DIRECT_STAND_TASKS", "2,4").split(",")
++        direct_stand = _tid is None or "*" in _ds_ids or _tid in _ds_ids
++        direct_fails = 0
++        was_direct = False
++        direct_release = 1.0
++
++        if abs(env.bolt_points(part_id)["axis"][2]) > 0.30 and env.bolt_points(part_id)["axis"][2] > -0.92 \
++                and not (direct_stand and env.bolt_points(part_id)["axis"][2] < -0.30):
+             yield from self._lay_down_bolt(part_id)
+ 
+         # Grasp upper half of shank (55% down from under_head) so gripper stays well ABOVE tray walls on placement!
+@@ -1286,7 +1298,10 @@ class GeneralController:
+         R1 = down_frame(arm.close_dir())
+         r = np.array([1.0, 0.0, 0.0])
+         was_standing = False
+-        for attempt in range(MAX_GRASP_RETRIES + 1):
++        for attempt_i in range(MAX_GRASP_RETRIES + 1 + (2 if direct_stand else 0)):
++            attempt = attempt_i - direct_fails   # failed direct grasps do not use up the lay-down path's tries
++            if attempt > MAX_GRASP_RETRIES:
++                break
+             self.stage = f"{part_id}_stand_grasp"
+             pts = env.bolt_points(part_id)
+             a = pts["axis"]
+@@ -1307,6 +1322,79 @@ class GeneralController:
+                 self.retries += 1
+                 yield from arm.hold(arm.pos, R0, 1.0, 6)
+                 continue
++            # A bolt can only lean with its tip on the fixture block: a "leaning" belief far from every seat is
++            # a misread standing bolt, which keeps the lay-down path (that re-perceives it before the stand).
++            on_block = direct_stand and min(float(np.linalg.norm(pts["tip"][:2] - np.array(st.xy, dtype=float)))
++                                            for st in env.seats.values()) < 0.12
++            if direct_stand and direct_fails < 2 and a[2] < -0.30 and on_block:
++                # Leaning on its head: fingers close across the lean plane (as _lay_down_bolt), at the same
++                # point of the shank as the lying grasp, so the fingertips end above the tray walls.
++                self.stage = f"{part_id}_stand_direct"
++                h = unit(np.array([a[0], a[1], 0.0]))
++                c0 = arm.nearest_close(np.array([-h[1], h[0], 0.0]))
++                s_g = grasp_along
++                if (pts["centre"] + s_g * a)[2] + OPEN_TIP_DEPTH < 0.168:
++                    # Short bolt (M16): the gripper body would be below the 115 mm block top, and at ~19 mm
++                    # from the lean face it rubs the block (3 of 12 grasps stalled 10 mm high and missed).
++                    # Pinch lower on the shank, >= 24.5 mm from the face, at most _lay_down_bolt's point.
++                    d_min = (0.0245 - 0.5 * part.diameter * abs(a[2])) / max(float(np.linalg.norm(a[:2])), 0.2)
++                    s_g = min(max(s_g, d_min + part.tip_x), 0.010)
++                g = pts["centre"] + s_g * a
++                gz = max(g[2] - 0.002 * direct_fails, MIN_TIP_Z) + OPEN_TIP_DEPTH
++                h_grasp = 0.5 * (part.length + part.head_height) - s_g   # grasp point above the head face
++                # Carry height: the head face of the upright bolt clears the 115 mm block (as was_standing)
++                up_z = max(lift_z, min(0.365, 0.115 + h_grasp + OPEN_TIP_DEPTH + 0.035))
++                hover = np.r_[g[:2], max(gz + 0.08, pts["tip"][2] + OPEN_TIP_DEPTH + 0.04)]
++                R0 = down_frame(c0)
++                for c in (c0, -c0):
++                    R0 = down_frame(c)
++                    yield from arm.turn(hover, R0, 1.0, n=20)
++                    yield from arm.move(hover, R0, 1.0, tol=0.012, timeout=70)
++                    if np.linalg.norm(arm.pos - hover) < 0.025:
++                        break
++                yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.008, timeout=100)
++                yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 12)
++                # Straight up before any rotation: nothing sweeps the block the bolt leans on
++                yield from self._go(np.r_[g[:2], up_z], R0, 0.0, tol=0.012, timeout=100)
++                if self._grasp_ok():
++                    self.stage = f"{part_id}_stand_turn"
++                    lift_z = up_z
++                    pts_h = env.bolt_points(part_id)
++                    a_h = arm.rot.T @ pts_h["axis"]
++                    a_h = unit(a_h - a_h[1] * np.array([0.0, 1.0, 0.0]))
++                    # Height of the gripper frame over the head face once the bolt is upright
++                    head_face = pts_h["under_head"] + part.head_height * pts_h["axis"]
++                    h_site = float((arm.pos - head_face) @ (-pts_h["axis"]))
++                    # The tilted gripper leans back along -r: keep that side off the 115 mm block (a gripper or
++                    # wrist camera resting on the block top or edge stalled the descent 2-4 cm above the tray
++                    # floor), by counting the block's seats and a row of points along its tray-side edge as
++                    # occupied for the heading choice only.
++                    _had_occ = hasattr(self, "_occupied_bores")
++                    _occ = getattr(self, "_occupied_bores", ())
++                    _blk = [np.array(st.xy, dtype=float) for sid, st in env.seats.items() if sid != seat_id]
++                    if _blk:
++                        _u = np.mean(_blk, axis=0) - tray_xy
++                        _u = _u / max(float(np.linalg.norm(_u)), 1e-6)
++                        _t = np.array([-_u[1], _u[0]])
++                        _blk = _blk + [tray_xy + 0.07 * _u + 0.05 * k * _t for k in range(-3, 4)]
++                    self._occupied_bores = list(_occ) + _blk
++                    try:
++                        r, R1 = self._pick_upright_heading(tray_xy, -a_h, lift_z,
++                                                           top_z=tray.floor_z + max(0.04, h_site - 0.05))
++                    finally:
++                        if _had_occ:
++                            self._occupied_bores = _occ
++                        else:
++                            del self._occupied_bores
++                    was_direct = True
++                    # Fingertips below the tray wall top at release: open only part-way inside the tray
++                    if h_grasp - 0.016 < (tray.top_z - tray.floor_z) + 0.004:
++                        direct_release = 0.6
++                    break
++                direct_fails += 1
++                self.retries += 1
++                yield from arm.hold(arm.pos, R0, 1.0, 6)
++                continue
+             if abs(a[2]) > 0.30:
+                 yield from self._lay_down_bolt(part_id)
+                 pts = env.bolt_points(part_id)
+@@ -1350,10 +1438,16 @@ class GeneralController:
+         yield from self._go(head_target(0.135), R1, 0.0, tol=0.010, timeout=70, stall_tol=0.015)
+         yield from self._go(head_target(0.0015), R1, 0.0, tol=0.002, timeout=90, speed=0.45, stall_tol=0.005)
+         here = arm.pos
+-        yield from arm.hold(here, R1, 1.0, 10)
++        yield from arm.hold(here, R1, direct_release, 10)
+         if was_standing and os.environ.get("RC_STANDING_M30_FIX", "1") != "0":
+             # Vertical top-down grasp: lift straight up off the standing shank instead of pulling sideways!
+             yield from self._go(np.r_[here[:2], lift_z], R1, 1.0, tol=0.015, timeout=60)
++        elif was_direct:
++            # Tilted top-down grasp: back out along the gripper's own approach axis (up and away from the shank)
++            back = here - 0.055 * R1[:, 2]
++            yield from self._go(back, R1, direct_release, tol=0.012, timeout=50, speed=0.55)
++            if not getattr(self, "_is_last_goal", False):
++                yield from self._go(np.r_[back[:2], lift_z], R1, 1.0, tol=0.015, timeout=60)
+         else:
+             back = here - 0.055 * r
+             yield from self._go(back, R1, 1.0, tol=0.012, timeout=50, speed=0.55)
