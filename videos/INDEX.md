@@ -1,0 +1,17 @@
+# Rollout videos (fixprec bench, keanucz/realitycheck-policy e09 d967ada, every RC_*_TASKS = '*')
+
+Each mp4: left tripod view | right tripod view | wrist view, as the policy receives them, about 10 fps
+(every 2nd control step; video time = step / 20 s), with the step, PoseFit stage and gripper command overlaid.
+Recorded with tools/fixprec_modal.py (natalie/posefit-fixture-precision, RC_FP_VIDEO=1) on Modal L40S; positions
+are engine truth from the same bench (mm off the seat centre).
+
+| video | task, seed, profile | what happens (engine truth) | when (step, stage) | look for | decides between |
+|---|---|---|---|---|---|
+| stack_24_5_public.mp4 | stack_24, 5, public (hidden id 1 type) | washer released 0.6 mm off the M24 hole, knocked to 2.2 mm while the bolt goes in; completes, Q 0.38 (bolt position) | knock at ~550 (0:27), bolt_m24x70_0_insert | the washer sliding when the bolt head lands on it / the shank brushes its bore | gentler bolt landing vs wrist re-look + washer nudge |
+| stack_30_1_public.mp4 | stack_30, 1, public | washer 0.9 mm off at release, 2.2 mm at the end; a 3 mm jump during the insert | ~602 (0:30), bolt_m30x100_0_insert | same washer shove by the M30 bolt | gentler bolt landing vs wrist re-look + washer nudge |
+| stack_24_lying_size_6_public.mp4 | stack_24_lying_size, 6, public | washer 1.1 mm off at release, shoved to 5.3 mm (past the 5 mm tolerance) during the insert: FAIL (1/2 goals) | ~306 (0:15), bolt_m24x70_0_insert | the washer pushed off the hole as the bolt drops onto it | gentler bolt landing vs wrist re-look + washer nudge (a nudge after the bolt is too late here) |
+| stack_24_leaning_size_5_public.mp4 | stack_24_leaning_size, 5, public (contrast) | washer 0.4 mm off at release, 0.7 mm at the end: not knocked; Q 0.84 | bolt lands ~557 (0:28) | the same landing without a washer shove: compare with the three above | (baseline) |
+| pair_16_36_lying_lying_nb_47_eval.mp4 | pair_16_36_lying_lying_nb, 47, eval-like | M36 nut seated 0.9 mm off, then knocked during the M16 bolt insert: ends 4.2 mm off, 4.9 deg tilt, 2.2 mm high (FAIL) | ~340 (0:17), bolt_m16x50_0_insert | fingers / arm sweeping over the seated nut in the neighbouring pocket while inserting the bolt | change the bolt approach heading near a seated nut vs place the nut after the bolt |
+| pair_16_36_lying_on_edge_19_eval.mp4 | pair_16_36_lying_on_edge, 19, eval-like | on-edge M36 nut laid down, re-looked, still released 8.6 mm off the pocket: lands on the rim 16 deg tilted, 7 mm high (FAIL) | release ~598 (0:30), nut_m36_0_place | the nut sitting crooked on the rim right after release; check the look pose (~0:21-0:25) sees the nut | M36 re-fit failing (perception, radius) vs M36 grasp height / release |
+| p2_leaning_on_edge_rule_70_public.mp4 | p2_leaning_on_edge_rule, 70, public (fixture type) | M30 nut seated 1.0 mm off, then knocked out of the pocket (ends 73 mm away) while laying down the leaning M16 | ~443 (0:22), bolt_m16x50_0_laydown | the bolt lay-down passing over the fixture and hitting the seated nut | lay-down drop spot clear of placed parts vs doing the bolt before the nut |
+| nuts2_30_36_on_edge_lying_8_eval.mp4 | nuts2_30_36_on_edge_lying, 8, eval-like | neither nut is placed: the M30 lay-down / grasp never picks the nut (still on the table, 459 mm from its pocket), the M36 grasp loops for 280 steps; score 0 | 284-547 nut_m30_0_grasp, 573-855 nut_m36_0_grasp | grasping air or the wrong part after the on-edge lay-down | perception of the laid-down M30 (which part is which) vs grasp retry logic |
