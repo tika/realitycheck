@@ -96,7 +96,8 @@ def _play_one(policy, task: str, seed: int, reset_profile: str | None) -> dict:
             "episode_id": episode,
             "step": obs.get("step", steps),
             "task_id": ("4" if task.startswith(("compound_", "r2_")) else
-                        "1" if task.startswith("stack_") else obs.get("task_id", task)),
+                        "1" if task.startswith("stack_") else
+                        "3" if task.startswith("ring_") else obs.get("task_id", task)),
         }
         t0 = time.time()
         action = policy.act(envelope)

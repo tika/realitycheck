@@ -8,3 +8,5 @@ Disabling the e12 ring-speed setting reduced the mean from 93.69 to 85.07 and co
 | ring_30 | 8/8 → 7/8 | 93.37 → 78.89 |
 
 Both arms ran d4eec0a with v2 weights, policy-visible task 3, practice resets, seeds 111 through 118 for each cell, and strict HTTP A10G/EGL. The baseline used the default task set. The candidate used an empty task set. Commit 495b1c6 changes only the two default strings, to "off", producing the same disabled path on task 3. The judge outcomes discussed on the bus came from different full submissions. This independent comparison measures the isolated change on these public starts.
+
+For the shared HTTP runner, use d4eec0a and 495b1c6 as the respective checkouts with identical jobs.json and public practice packs.
