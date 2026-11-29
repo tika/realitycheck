@@ -205,7 +205,7 @@ def classify_exec(r, cell, task, notes, kit, goals, fe, fgoals, real_parts, gi, 
     wrong = [(g["part"], g["wrong"]) for g in fgoals if g.get("wrong")]
     if viol or wrong:
         why = ""
-        det = next((n for n in all_notes if n.startswith("posefit detected:")), None)
+        det = next((n for n in all_notes if n.startswith("posefit scene:")), None) or next((n for n in all_notes if n.startswith("posefit detected:")), None)
         if det is not None and gi < len(goals) and kit.get(goals[gi]["part"], "") not in det:
             why = f" (survey read the parts as: {det[len('posefit detected: '):][:120]})"
         return "wrong part", pre + "; ".join(viol + [f"{p} in wrong seat {w}" for p, w in wrong]) + tag + why
@@ -225,10 +225,10 @@ def classify_exec(r, cell, task, notes, kit, goals, fe, fgoals, real_parts, gi, 
             if m and not m.group(1).startswith("on_") and m.group(1) != g0["seat"]:
                 return "parse wrong", f"{pre}{gk0_} planned into {m.group(1)}, its goal seat is {g0['seat']}" + tag
     # the survey read the goal part as another size of the same shape (PoseFit's detected list)
-    det = next((n for n in all_notes if n.startswith("posefit detected:")), None)
+    det = next((n for n in all_notes if n.startswith("posefit scene:")), None) or next((n for n in all_notes if n.startswith("posefit detected:")), None)
     gk0 = kit.get(g0.get("part", ""), "")
     if det is not None and gk0 and gk0 not in det:
-        same = [k for k in re.findall(r"([a-z]+_m\d+(?:x\d+)?) \w+ \(cost", det) if k.split("_")[0] == gk0.split("_")[0]]
+        same = [k for k in re.findall(r"(bolt_m\d+x\d+|nut_m\d+|washer_m\d+)", det) if k.split("_")[0] == gk0.split("_")[0]]
         if same:
             return "size misread", f"{pre}{gk0} not among the survey's parts; same-shape parts read: {', '.join(same)}" + tag
     for n in notes:
@@ -250,7 +250,7 @@ def classify_exec(r, cell, task, notes, kit, goals, fe, fgoals, real_parts, gi, 
                 and not any(re.search(r"plan( into \w+)?$", m) for m in notes[i + 1:]):
             return "part not found", n[:200] + tag
     # PoseFit (no per-goal search notes): its survey's detected part list must hold the goal part's kit
-    det = next((n for n in all_notes if n.startswith("posefit detected:")), None)
+    det = next((n for n in all_notes if n.startswith("posefit scene:")), None) or next((n for n in all_notes if n.startswith("posefit detected:")), None)
     gk = kit.get(goals[gi]["part"], "") if gi < len(goals) else ""
     if det is not None and gk and gk not in det:
         return "part not found", f"{pre}survey did not detect {gk}: {det[len('posefit detected: '):][:150]}" + tag

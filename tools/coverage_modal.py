@@ -121,6 +121,13 @@ def _posefit_notes(policy, trace: list) -> list[str] | None:
     kit = {d.name: getattr(d, "part_class", "?") for d in disc}
     notes.append("posefit detected: " + ", ".join(
         f"{kit[d.name]} {state[d.name]} (cost {getattr(d, 'cost', 0):.3f}, conf {getattr(d, 'conf', 0):.2f})" for d in disc))
+    try:   # the scene the controller acts on (a rescan may have refit or renamed parts after the survey)
+        scene = getattr(policy._env, "_parts", {}) or {}
+        notes.append("posefit scene: " + ", ".join(f"{n}={getattr(tp.part, 'part_id', '?')}" for n, tp in scene.items()))
+        for n, tp in scene.items():
+            kit.setdefault(n, getattr(tp.part, "part_id", "?"))
+    except Exception:  # noqa: BLE001
+        pass
     ctrl = policy._ctrl
     if ctrl is None:
         notes.append("posefit survey not finished: no controller")
