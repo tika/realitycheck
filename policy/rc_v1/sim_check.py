@@ -44,9 +44,6 @@ from .geometry import ASSETS, BASE_Z, CELL, seat_local
 from .strategy import Mover
 from .kinematics import Kinematics as _Kinematics
 
-# A plan's lazy stage targets keep the arm kinematics in their closures (directly or in a _Path): copying a
-# plan for simulation shares it instead of duplicating its MuJoCo model.
-_Kinematics.__deepcopy__ = lambda self, memo: self
 
 SIM_CHOOSE = os.environ.get("RC_SIM_CHOOSE", "0") == "1"
 PHYSICS_DT = 0.005
@@ -211,6 +208,10 @@ class SimCheck:
         self.kin = kin if kin is not None else fast_kinematics()
         self.g = CELL["gripper"]
         self.robot_xml = (ASSETS / "robot.xml").read_text()
+        # A plan's lazy stage targets keep the arm kinematics in their closures (directly or in a _Path):
+        # copying a plan for simulation shares it instead of duplicating its MuJoCo model. Set on first use, so
+        # the policy is untouched while RC_SIM_CHOOSE is off.
+        _Kinematics.__deepcopy__ = lambda self_, memo: self_
         self.build_s = 0.0
 
     # ------------------------------------------------------------------ scene
