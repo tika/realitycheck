@@ -858,12 +858,18 @@ class GeneralController:
             flat = unit(np.array([rot[0, 0], rot[1, 0], 0.0]))
             close = arm.nearest_close(flat)
             R0 = down_frame(close)
-            # Grip upper portion (+28% thickness) so nut enters hex pocket cleanly before fingertips hit fixture
-            gz = max(pos[2] + 0.28 * part.thickness - 0.0025 * attempt, MIN_TIP_Z) + OPEN_TIP_DEPTH
+            # At nut held openings (g~0.30-0.45), 2F-140 pads extend ~0.134 m below gripperframe (vs 0.115 m open).
+            # Leave (pocket_depth + 2.5 mm) of nut below closed pads so nut lowers to pocket floor with 0 pad-block contact.
+            pocket_depth = max(0.011, float(seat.top_z - seat.floor_z))
+            protrude = min(pocket_depth + 0.0025, part.thickness - 0.0065)
+            # 2F-140 tip_depth is ~134 mm at M24/M30 nut widths (36-46 mm) and ~130.5 mm at M36 (55 mm)
+            nut_tip_depth = 0.134 - 0.35 * max(0.0, float(part.across_flats) - 0.046)
+            gz = max(protrude - 0.0025 * attempt, 0.006) + nut_tip_depth
             if float(R0[:, 1] @ arm.rot[:, 1]) < 0.2 or float(arm.rot[2, 2]) > -0.8:
                 yield from arm.turn(np.r_[pos[:2], lift_z], R0, 1.0, n=14)
-            yield from self._go(np.r_[pos[:2], gz + 0.055], R0, 1.0, tol=0.010, timeout=70)
-            yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.006, timeout=70, speed=0.65)
+            yield from self._go(np.r_[pos[:2], gz + 0.055], R0, 1.0, tol=0.008, timeout=70)
+            yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.002, timeout=70, speed=0.50)
+            yield from arm.hold(np.r_[pos[:2], gz], R0, 1.0, 2)
             yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 10)
             yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.012, timeout=70)
 
@@ -888,11 +894,15 @@ class GeneralController:
                 return np.r_[pocket[0] + dxy[0], pocket[1] + dxy[1], nut_z + dz] - off
             return _f
 
-        yield from self._go(nut_target(0.030), R1, 0.0, tol=0.004, timeout=80, stall_tol=0.010)
-        yield from self._go(nut_target(0.010), R1, 0.0, tol=0.0009, timeout=65, speed=0.45, stall_tol=0.004)
-        yield from self._go(nut_target(0.0015), R1, 0.0, tol=0.0012, timeout=65, speed=0.30, stall_tol=0.014)
-        here = arm.pos
-        yield from arm.hold(here, R1, 1.0, 8)
+        yield from self._go(nut_target(0.030), R1, 0.0, tol=0.0035, timeout=80, stall_tol=0.010)
+        yield from self._go(nut_target(0.010), R1, 0.0, tol=0.0008, timeout=65, speed=0.40, stall_tol=0.004)
+        yield from self._go(nut_target(0.0012), R1, 0.0, tol=0.0008, timeout=65, speed=0.25, stall_tol=0.005)
+        here = arm.pos.copy()
+        yield from arm.hold(here, R1, 0.0, 2)
+        g_open1 = 0.50 if float(part.across_flats) > 0.050 else 0.44
+        yield from arm.hold(here, R1, g_open1, 2)
+        yield from arm.hold(here, R1, g_open1 + 0.18, 2)
+        yield from arm.hold(here, R1, 1.0, 5)
         yield from self._go(np.r_[here[:2], here[2] + 0.045], R1, 1.0, tol=0.012, timeout=35)
         # If nut caught slightly crooked on the chamfered hex pocket rim, gently press straight down to seat flush
         if env.part_pose(part_id)[0][2] > nut_z + 0.003:
