@@ -217,6 +217,13 @@ def classify_exec(r, cell, task, notes, kit, goals, fe, fgoals, real_parts, gi, 
             m = re.search(r"plan into on_([a-z0-9_]+?)_\d+$", n)
             if m and m.group(1) in kit.values() and m.group(1) != kit.get(g0["on"]):
                 return "wrong part", f"{pre}washer aimed at {m.group(1)}, the goal bolt is {kit.get(g0['on'])}" + tag
+    # the plan aims the right part at another seat ('plan into <seat>' differs from the goal's seat)
+    gk0_ = kit.get(g0.get("part", ""), "")
+    if g0.get("seat") and gk0_:
+        for n in notes:
+            m = re.match(rf"goal \d+: \w+ {re.escape(gk0_)} .*plan into (\w+)$", n)
+            if m and not m.group(1).startswith("on_") and m.group(1) != g0["seat"]:
+                return "parse wrong", f"{pre}{gk0_} planned into {m.group(1)}, its goal seat is {g0['seat']}" + tag
     # the survey read the goal part as another size of the same shape (PoseFit's detected list)
     det = next((n for n in all_notes if n.startswith("posefit detected:")), None)
     gk0 = kit.get(g0.get("part", ""), "")
