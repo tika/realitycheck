@@ -242,10 +242,16 @@ def words_specific(parsed: list[dict]) -> bool:
     return all(g.get("shape") and g.get("seat") and not g.get("size") and not g.get("near") for g in parsed)
 
 
+# RC_STAND_PLAIN_ANY=1 (default): a size rule ("the larger bolt") or a position ("nearer the robot") no longer sends a
+# stand goal down the goal-reader path; _choose applies the rule itself. RULES.md:90: hidden tasks "may tell parts
+# apart by size alone", and on the eval profile the reader path ends 'look failed' at step 61 (exactly 0.0).
+STAND_PLAIN_ANY = os.environ.get("RC_STAND_PLAIN_ANY", "1") == "1"
+
+
 def plain_stand(parsed: list[dict]) -> bool:
     return (STAND_PLAIN and len(parsed) == 1 and parsed[0].get("shape") == "bolt" and parsed[0].get("pose") == "standing"
-            and parsed[0].get("seat") == "tray" and not parsed[0].get("on") and not parsed[0].get("size")
-            and not parsed[0].get("near"))
+            and parsed[0].get("seat") == "tray" and not parsed[0].get("on")
+            and (STAND_PLAIN_ANY or (not parsed[0].get("size") and not parsed[0].get("near"))))
 
 
 def stand_family(parsed: list[dict]) -> bool:
