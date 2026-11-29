@@ -324,6 +324,19 @@ class SafeArm:
         raw_dq = (self._sol - self.q_cmd) * speed
         return self.apply_safety(raw_dq, speed_cap=speed_cap)
 
+    @staticmethod
+    def _clamp_table_z(target: np.ndarray, Rd: np.ndarray, grip: float) -> np.ndarray:
+        """Unified 2F-140 four-bar fingertip Z-floor guard: never drive fingertips into the table."""
+        if float(Rd[2, 2]) < -0.75:
+            g = float(np.clip(grip, 0.0, 1.0))
+            tip_d = CLOSED_TIP_DEPTH - (CLOSED_TIP_DEPTH - OPEN_TIP_DEPTH) * g
+            min_z = tip_d + 0.0025
+            if target[2] < min_z:
+                out = target.copy()
+                out[2] = min_z
+                return out
+        return target
+
     # Generator motion primitives: yield (dq, gripper) once per control step.
     def move(self, target_fn, Rd: np.ndarray, grip: float, tol: float = 0.006,
              timeout: int = 180, speed: float = 1.0, stall_tol: float | None = None):
@@ -332,7 +345,8 @@ class SafeArm:
         comp = np.zeros(3)
         cap = FLANGE_SPEED_EMPTY if grip > 0.5 else FLANGE_SPEED_CAP
         for t in range(timeout):
-            target = np.asarray(target_fn() if callable(target_fn) else target_fn, dtype=float)
+            raw_t = np.asarray(target_fn() if callable(target_fn) else target_fn, dtype=float)
+            target = self._clamp_table_z(raw_t, Rd, grip)
             yield self.step_to(target + comp, Rd, speed, speed_cap=cap), grip
             cur = self.pos
             dist = float(np.linalg.norm(cur - target))
@@ -357,7 +371,7 @@ class SafeArm:
         return False
 
     def hold(self, target: np.ndarray, Rd: np.ndarray, grip: float, steps: int):
-        target = np.asarray(target, dtype=float)
+        target = self._clamp_table_z(np.asarray(target, dtype=float), Rd, grip)
         cap = FLANGE_SPEED_EMPTY if grip > 0.5 else FLANGE_SPEED_CAP
         for _ in range(max(1, int(round(steps)))):
             yield self.step_to(target, Rd, speed_cap=cap), grip
@@ -676,8 +690,8 @@ class GeneralController:
             return _f
 
         yield from self._go(tip_target(0.035), R1, 0.0, tol=0.005, timeout=90, stall_tol=0.012)
-        yield from self._go(tip_target(0.010), R1, 0.0, tol=0.0012, timeout=70, speed=0.50, stall_tol=0.005)
-        yield from self._go(tip_target(-tip_insert), R1, 0.0, tol=0.003, timeout=90, speed=0.50, stall_tol=0.025)
+        yield from self._go(tip_target(0.010), R1, 0.0, tol=0.0012, timeout=70, speed=0.42, stall_tol=0.005)
+        yield from self._go(tip_target(-tip_insert), R1, 0.0, tol=0.003, timeout=95, speed=0.36, stall_tol=0.025)
         # If bolt tip caught on the bore rim (e.g. under pose noise), spiral-nudge to seat it
         if env.bolt_points(part_id)["tip"][2] > seat.top_z - 0.015:
             spiral = (

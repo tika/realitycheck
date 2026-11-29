@@ -257,9 +257,17 @@ def eval_one_task(
 
         vid_out = None
         if save_video and mp4_path is not None:
+            _INSPECTOR_TASK_NAMES = {
+                "P1": "bolt_to_tray",
+                "P2": "bolt_and_nut_to_fixture",
+                "H1": "h1_washer_bolt_stack",
+                "H2": "h2_washer_on_bolt",
+                "H3": "h3_stand_bolt_tray",
+                "H4": "h1_m24_and_m36",
+            }
             meta = {
                 "run_id": run_id,
-                "task": task_label,
+                "task": _INSPECTOR_TASK_NAMES.get(task_label, task_label),
                 "task_code": task_label[:4],
                 "task_title": f"{task_label} ({group})",
                 "mode": "suite_obs",

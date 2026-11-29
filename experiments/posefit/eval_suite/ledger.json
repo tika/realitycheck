@@ -13,7 +13,7 @@
   },
   {
     "iter": 1,
-    "commit": "iter12",
+    "commit": "386e027",
     "hypothesis": "Fix 2F-140 four-bar washer clearance + ramped release + tray drop_z AND push task_router.py 33/66 -> 66/66 (100%)",
     "router_stress": "66/66 (100.0%)",
     "core6_weighted": 76.84,
@@ -27,7 +27,7 @@
   },
   {
     "iter": 3,
-    "commit": "iter3_pending",
+    "commit": "386e027",
     "hypothesis": "Softer nut pocket descent/press + raised bolt_to_tray grasp clearance to cut remaining >150N stops",
     "router_stress": "66/66 (100.0%)",
     "core6_weighted": 76.95,
@@ -37,6 +37,30 @@
     "lost_finishes": 0,
     "pstops": 4,
     "over_150n": 4,
+    "decision": "KEEP"
+  },
+  {
+    "iter": 4,
+    "commit": "reverted",
+    "hypothesis": "Wider unbounded +-28 deg fixture yaw grid + YOLO mask override (exposed Powell +-90 deg false silhouette minimum on s103/s105/s106)",
+    "router_stress": "66/66 (100.0%)",
+    "core6_weighted": 56.34,
+    "redteam18_mean": 54.83,
+    "all24_pass": "117/192 (60.9%)",
+    "pstops": 33,
+    "over_150n": 33,
+    "decision": "REVERT"
+  },
+  {
+    "iter": 5,
+    "commit": "iter5_pending",
+    "hypothesis": "Hard physical bounds (+-35 deg, +-12 cm) on Powell in estimate_fixture_pose (eliminates all 90 deg fixture flips) + unified SafeArm._clamp_table_z(grip) + softer bolt insert",
+    "router_stress": "66/66 (100.0%)",
+    "core6_weighted": 81.39,
+    "redteam18_mean": 81.71,
+    "all24_pass": "178/192 (92.7%)",
+    "pstops": 9,
+    "over_150n": 9,
     "decision": "KEEP"
   }
 ]
