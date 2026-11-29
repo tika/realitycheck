@@ -1,0 +1,60 @@
+--- a/policy/posefit/general_controller.py	2026-11-29 05:24:03
++++ b/policy/posefit/general_controller.py	2026-11-29 05:33:08
+@@ -64,6 +64,7 @@
+ GRASP_MIN_OPENING = 0.095       # empty closed jaws read ~0.073; held parts >= 0.12
+ MAX_GRASP_RETRIES = 2
+ BOLT_PAD_CLEAR = float(os.environ.get("RC_BOLT_PAD_CLEAR_MM", "3.0")) * 0.001  # pad lower edge over the top face at release
++TRIM = os.environ.get("RC_FIXTURE_TRIM", "1") != "0"   # fixture nut / bolt placement step trims
+ GIVE_UP_DIST = 0.03             # lay-down moves: stop waiting once still this far from the target
+ 
+ TURN_HEADINGS_DEG = (0.0, 25.0, -25.0, 50.0, -50.0, 75.0, -75.0, 100.0, -100.0, 125.0, -125.0, 150.0, -150.0, 180.0)
+@@ -885,7 +886,9 @@
+         here = arm.pos
+         # Gentle 2-step release on seated bolt so opening fingers don't nudge it against the bore wall
+         yield from arm.hold(here, R1, 0.55, 2)
+-        yield from arm.hold(here, R1, 1.0, 6)
++        # TRIM: with another goal to follow, pull back after 3 open steps instead of 6 (the jaws are already far
++        # wider than the head); on the last goal the hold overlaps the engine's success hold anyway.
++        yield from arm.hold(here, R1, 1.0, 3 if (TRIM and not getattr(self, "_is_last_goal", False)) else 6)
+         self._occupied_bores.append(hole.copy())
+         # Pull back horizontally first so open jaws clear the bolt head before lifting
+         back = here - 0.045 * r
+@@ -1039,8 +1042,13 @@
+             if float(R0[:, 1] @ arm.rot[:, 1]) < 0.2 or float(arm.rot[2, 2]) > -0.8:
+                 yield from arm.turn(np.r_[pos[:2], lift_z], R0, 1.0, n=14)
+             yield from self._go(np.r_[pos[:2], gz + 0.055], R0, 1.0, tol=0.008, timeout=70)
+-            yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.002, timeout=70, speed=0.50)
+-            yield from arm.hold(np.r_[pos[:2], gz], R0, 1.0, 2)
++            if TRIM:
++                # The 10-step close hold servoes to the same grasp pose (and the in-hand offset is re-latched at
++                # close step 8), so the descent need not converge to 2 mm nor settle open first.
++                yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.004, timeout=70, speed=0.65)
++            else:
++                yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.002, timeout=70, speed=0.50)
++                yield from arm.hold(np.r_[pos[:2], gz], R0, 1.0, 2)
+             yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 10)
+             yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.012, timeout=70)
+ 
+@@ -1065,15 +1073,19 @@
+                 return np.r_[pocket[0] + dxy[0], pocket[1] + dxy[1], nut_z + dz] - off
+             return _f
+ 
+-        yield from self._go(nut_target(0.030), R1, 0.0, tol=0.0035, timeout=80, stall_tol=0.010)
++        # TRIM: the 30 mm waypoint only has to put the nut over the pocket (the 10 mm move aligns it to 0.8 mm),
++        # and the hand is still after the 0.8 mm final move, so no closed settle before the open ramp; lift
++        # after 2 open steps instead of 5 (the ramp has already cleared the pads off the flats).
++        yield from self._go(nut_target(0.030), R1, 0.0, tol=0.006 if TRIM else 0.0035, timeout=80, stall_tol=0.010)
+         yield from self._go(nut_target(0.010), R1, 0.0, tol=0.0008, timeout=65, speed=0.40, stall_tol=0.004)
+         yield from self._go(nut_target(0.0012), R1, 0.0, tol=0.0008, timeout=65, speed=0.25, stall_tol=0.005)
+         here = arm.pos.copy()
+-        yield from arm.hold(here, R1, 0.0, 2)
++        if not TRIM:
++            yield from arm.hold(here, R1, 0.0, 2)
+         g_open1 = 0.50 if float(part.across_flats) > 0.050 else 0.44
+         yield from arm.hold(here, R1, g_open1, 2)
+         yield from arm.hold(here, R1, g_open1 + 0.18, 2)
+-        yield from arm.hold(here, R1, 1.0, 5)
++        yield from arm.hold(here, R1, 1.0, 2 if TRIM else 5)
+         yield from self._go(np.r_[here[:2], here[2] + 0.045], R1, 1.0, tol=0.012, timeout=35)
+         # If nut caught slightly crooked on the chamfered hex pocket rim, gently press straight down to seat flush
+         if env.part_pose(part_id)[0][2] > nut_z + 0.003:
