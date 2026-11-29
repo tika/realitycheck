@@ -15,6 +15,7 @@ Generalises `experiments/es/fixture_expert.py` + `controller.py` to handle:
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
 from typing import Any
 
@@ -739,6 +740,7 @@ class GeneralController:
         tray_close = np.array([math.cos(tray.yaw), math.sin(tray.yaw), 0.0])
         lift_z = max(0.32, 0.24 + part.length)
 
+        fast_tr = os.environ.get("RC_TRAY_RING_SPEED", "1") != "0"
         if abs(env.bolt_points(part_id)["axis"][2]) > 0.30 and abs(env.bolt_points(part_id)["axis"][2]) <= 0.92:
             yield from self._lay_down_bolt(part_id)
 
@@ -767,11 +769,18 @@ class GeneralController:
             gz = max(g[2] - 0.002 * attempt + OPEN_TIP_DEPTH, CLOSED_TIP_DEPTH + 0.0045)
             # Stay >= 0.265 m during horizontal transit so open fingertips clear the 115 mm fixture block top!
             hover_z = max(gz + 0.07, pts["tip"][2] + CLOSED_TIP_DEPTH + 0.03, 0.265)
-            yield from self._go(np.r_[g[:2], hover_z], R0, 1.0, tol=0.012, timeout=110)
-            yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.006, timeout=90, speed=0.45)
-            yield from arm.hold(np.r_[g[:2], gz], R0, 0.35, 2)
-            yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 7)
-            yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.014, timeout=100)
+            if fast_tr:
+                yield from self._go(np.r_[g[:2], hover_z], R0, 1.0, tol=0.018, timeout=110)
+                yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.006, timeout=90, speed=0.80)
+                yield from arm.hold(np.r_[g[:2], gz], R0, 0.35, 2)
+                yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 6)
+                yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.018, timeout=100)
+            else:
+                yield from self._go(np.r_[g[:2], hover_z], R0, 1.0, tol=0.012, timeout=110)
+                yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.006, timeout=90, speed=0.45)
+                yield from arm.hold(np.r_[g[:2], gz], R0, 0.35, 2)
+                yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 7)
+                yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.014, timeout=100)
 
             if self._grasp_ok():
                 break
@@ -781,12 +790,24 @@ class GeneralController:
         # Carry over tray and place
         self.stage = f"{part_id}_tray_place"
         R1 = down_frame(arm.nearest_close(tray_close))
-        yield from arm.turn(np.r_[tray_xy, lift_z], R1, 0.0, n=14)
         drop_z = tray.top_z + OPEN_TIP_DEPTH + 0.045
-        yield from self._go(np.r_[tray_xy, drop_z], R1, 0.0, tol=0.010, timeout=100)
-        yield from arm.hold(np.r_[tray_xy, drop_z], R1, 1.0, 7)
-        if not getattr(self, "_is_last_goal", False):
-            yield from self._go(np.r_[tray_xy, lift_z], R1, 1.0, tol=0.015, timeout=80)
+        if fast_tr:
+            pts_now = env.bolt_points(part_id)
+            if abs(float(pts_now["axis"][2])) > 0.5:
+                head_face_z = float((pts_now["under_head"] + part.head_height * pts_now["axis"])[2])
+                bolt_low_off = min(head_face_z, float(pts_now["tip"][2])) - float(arm.pos[2])
+                drop_z = max(drop_z, tray.floor_z + 0.015 - bolt_low_off)
+            yield from arm.turn(np.r_[tray_xy, lift_z], R1, 0.0, n=7)
+            yield from self._go(np.r_[tray_xy, drop_z], R1, 0.0, tol=0.014, timeout=80)
+            yield from arm.hold(np.r_[tray_xy, drop_z], R1, 1.0, 5)
+            if not getattr(self, "_is_last_goal", False):
+                yield from self._go(np.r_[tray_xy, lift_z], R1, 1.0, tol=0.018, timeout=80)
+        else:
+            yield from arm.turn(np.r_[tray_xy, lift_z], R1, 0.0, n=14)
+            yield from self._go(np.r_[tray_xy, drop_z], R1, 0.0, tol=0.010, timeout=100)
+            yield from arm.hold(np.r_[tray_xy, drop_z], R1, 1.0, 7)
+            if not getattr(self, "_is_last_goal", False):
+                yield from self._go(np.r_[tray_xy, lift_z], R1, 1.0, tol=0.015, timeout=80)
 
     # ---------------------------------------------------------------- nut lay-down (on_edge)
     def _lay_down_nut(self, part_id: str):
@@ -947,7 +968,9 @@ class GeneralController:
         seat = env.seats[seat_id]
         target_xy = np.array(seat.xy, dtype=float)
         # Keep lift_z = 0.29 so open fingertips clear placed washer & fixture completely before next goal
-        lift_z = 0.29
+        # Keep lift_z = 0.29 for hole placements; for tray, 0.275 clears the 115 mm block by 33 mm!
+        fast_wt = (seat.kind == "tray") and (os.environ.get("RC_TRAY_RING_SPEED", "1") != "0")
+        lift_z = 0.275 if fast_wt else 0.29
 
         for attempt in range(MAX_GRASP_RETRIES + 1):
             self.stage = f"{part_id}_grasp"
@@ -956,10 +979,16 @@ class GeneralController:
             # 2F-140 four-bar fingers extend ~125-127 mm when closing on a 60 mm washer;
             # keep gripperframe >= 0.126 m so fingertips never press into the table (>150 N).
             gz = max(pos[2] + CLOSED_TIP_DEPTH - 0.0015 - 0.001 * attempt, CLOSED_TIP_DEPTH - 0.001)
-            yield from self._go(np.r_[pos[:2], gz + 0.055], R0, 1.0, tol=0.010, timeout=80)
-            yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.006, timeout=80, speed=0.60)
-            yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 9)
-            yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.012, timeout=80)
+            if fast_wt:
+                yield from self._go(np.r_[pos[:2], gz + 0.045], R0, 1.0, tol=0.015, timeout=80)
+                yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.006, timeout=80, speed=0.85)
+                yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 7)
+                yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.016, timeout=80)
+            else:
+                yield from self._go(np.r_[pos[:2], gz + 0.055], R0, 1.0, tol=0.010, timeout=80)
+                yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.006, timeout=80, speed=0.60)
+                yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 9)
+                yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.012, timeout=80)
             if self._grasp_ok():
                 break
             self.retries += 1
@@ -968,11 +997,15 @@ class GeneralController:
         self.stage = f"{part_id}_place"
         R1 = down_frame(arm.close_dir())
         if seat.kind == "tray":
-            yield from self._go(np.r_[target_xy, lift_z], R1, 0.0, tol=0.012, timeout=90)
-            # Stay above the adjacent raised fixture block (~0.115 m) so fingers never clip the block wall
             drop_z = max(seat.top_z + CLOSED_TIP_DEPTH + 0.045, 0.245)
-            yield from self._go(np.r_[target_xy, drop_z], R1, 0.0, tol=0.010, timeout=80)
-            yield from arm.hold(np.r_[target_xy, drop_z], R1, 1.0, 7)
+            if fast_wt:
+                yield from self._go(np.r_[target_xy, lift_z], R1, 0.0, tol=0.018, timeout=90)
+                yield from self._go(np.r_[target_xy, drop_z], R1, 0.0, tol=0.014, timeout=80)
+                yield from arm.hold(np.r_[target_xy, drop_z], R1, 1.0, 5)
+            else:
+                yield from self._go(np.r_[target_xy, lift_z], R1, 0.0, tol=0.012, timeout=90)
+                yield from self._go(np.r_[target_xy, drop_z], R1, 0.0, tol=0.010, timeout=80)
+                yield from arm.hold(np.r_[target_xy, drop_z], R1, 1.0, 7)
             if not getattr(self, "_is_last_goal", False):
                 yield from self._go(np.r_[target_xy, lift_z], R1, 1.0, tol=0.015, timeout=60)
         else:
@@ -1004,15 +1037,23 @@ class GeneralController:
         head_top_z = float(bolt_pts["under_head"][2])
         lift_z = max(0.26, bolt_tip_z + OPEN_TIP_DEPTH + 0.038)
 
+        fast_ring = os.environ.get("RC_TRAY_RING_SPEED", "1") != "0"
         for attempt in range(MAX_GRASP_RETRIES + 1):
             self.stage = f"{washer_id}_grasp"
             pos, _ = env.part_pose(washer_id)
             R0 = down_frame(arm.close_dir())
             gz = max(pos[2] + CLOSED_TIP_DEPTH - 0.0015 - 0.001 * attempt, CLOSED_TIP_DEPTH - 0.001)
-            yield from self._go(np.r_[pos[:2], gz + 0.055], R0, 1.0, tol=0.010, timeout=80)
-            yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.006, timeout=80, speed=0.65)
-            yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 9)
-            yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.012, timeout=80)
+            if fast_ring:
+                yield from self._go(np.r_[pos[:2], gz + 0.040], R0, 1.0, tol=0.016, timeout=80)
+                yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.0015, timeout=80, speed=0.90)
+                yield from arm.hold(np.r_[pos[:2], gz], R0, 1.0, 2)
+                yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 7)
+                yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.018, timeout=80)
+            else:
+                yield from self._go(np.r_[pos[:2], gz + 0.055], R0, 1.0, tol=0.010, timeout=80)
+                yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.006, timeout=80, speed=0.65)
+                yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 9)
+                yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.012, timeout=80)
             if self._grasp_ok():
                 break
             self.retries += 1
@@ -1028,11 +1069,11 @@ class GeneralController:
                 return np.r_[bolt_xy[0] + dxy[0], bolt_xy[1] + dxy[1], target_z] - off
             return _f
 
-        yield from self._go(ring_target(bolt_tip_z + 0.028), R1, 0.0, tol=0.004, timeout=90, stall_tol=0.010)
-        yield from self._go(ring_target(bolt_tip_z + 0.007), R1, 0.0, tol=0.0015, timeout=70, speed=0.55)
+        yield from self._go(ring_target(bolt_tip_z + 0.028), R1, 0.0, tol=0.010 if fast_ring else 0.004, timeout=90, stall_tol=0.012 if fast_ring else 0.010)
+        yield from self._go(ring_target(bolt_tip_z + 0.007), R1, 0.0, tol=0.0015, timeout=70, speed=0.75 if fast_ring else 0.55)
         # Gentle thread past the shank tip; if rim catches under 2mm pose noise, spiral-nudge lightly
         chosen_dxy = (0.0, 0.0)
-        yield from arm.move(ring_target(bolt_tip_z - 0.018), R1, 0.0, tol=0.003, timeout=60, speed=0.35, stall_tol=0.008)
+        yield from arm.move(ring_target(bolt_tip_z - 0.018), R1, 0.0, tol=0.003, timeout=60, speed=0.50 if fast_ring else 0.35, stall_tol=0.008)
         if env.part_pose(washer_id)[0][2] > bolt_tip_z - 0.010:
             spiral = (
                 (0.0022, 0.0), (-0.0022, 0.0), (0.0, 0.0022), (0.0, -0.0022),
@@ -1046,8 +1087,15 @@ class GeneralController:
                     break
         # Once cleanly threaded around the shank tip, release gently (ramped unclamp) so gravity
         # drops the washer straight onto the bolt head with zero lateral rub/drift on the standing bolt.
-        drop_z = max(head_top_z + 0.5 * washer.thickness + 0.004, bolt_tip_z - 0.025)
-        yield from self._go(ring_target(drop_z, chosen_dxy), R1, 0.0, tol=0.002, timeout=65, speed=0.40, stall_tol=0.008)
+        bolt_part = env._parts[bolt_id].part  # noqa: SLF001
+        if fast_ring:
+            if bolt_part.diameter < 0.028:
+                drop_z = head_top_z + 0.5 * washer.thickness + 0.005
+                yield from self._go(ring_target(drop_z, chosen_dxy), R1, 0.0, tol=0.0012, timeout=65, speed=0.50, stall_tol=0.008)
+                yield from arm.hold(ring_target(drop_z, chosen_dxy)(), R1, 0.0, 2)
+        else:
+            drop_z = max(head_top_z + 0.5 * washer.thickness + 0.004, bolt_tip_z - 0.025)
+            yield from self._go(ring_target(drop_z, chosen_dxy), R1, 0.0, tol=0.002, timeout=65, speed=0.40, stall_tol=0.008)
         here = arm.pos
         yield from arm.hold(here, R1, 0.55, 3)
         yield from arm.hold(here, R1, 1.0, 5)
