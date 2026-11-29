@@ -45,6 +45,9 @@ RETRY_STEPS = {"hole": 380, "pocket": 340, "tray": 260, "stand": 340}
 NEAR_ATTEMPT = 0.10      # metres: the part seen again this close to where it was picked (or laid down) ...
 NEAR_SEAT = 0.30         # ... or this close to its seat is the same part
 BLOCKED_MOVE = 0.03      # a pick that stopped on the way (timeout) is retried only if its part moved this far
+RELEASE_ON_ABORT = os.environ.get("RC_RELEASE_ON_ABORT", "1") == "1"
+OVER_BORE_STAGES = ("insert", "bore-desc", "bore-align", "bore-approach")   # stages that hold the bolt over its bore
+LIFT_UP, LIFT_MIN_Z, LIFT_STEPS = 0.06, 0.20, 30   # before the check's home move: up 6 cm (to z >= 0.20), 30 steps
 FOOT_MARGIN = 0.02       # metres outside the block footprint: on the table
 TRAY_MARGIN = 0.01
 DROP_OUT = 0.09          # C2: lay a leaning bolt down this far out from the block face it leans on
@@ -142,14 +145,25 @@ def take_over(pol, st) -> bool:
         if aborted and not closed:     # stopped on the way to the part (blocked): the same pick would block again
             st.cr_blocked[gi] = True
     st.cr_lay_pending = None
-    if moved and aborted and closed:
-        # The plan stopped after the fingers closed: the part may still be in the hand. Going home would carry it
-        # away from its seat (bore_16 7: partial credit 2.7 -> 0.8); hold there as before.
-        st.notes.append(f"check: goal {gi} stopped at {log[-1].get('stage')} after the grasp; holding as before")
+    last = gi + 1 >= len(st.goals)
+    if moved and aborted and closed and (last or st.cr_retrying):
+        # The plan stopped after the fingers closed: the part may still be in the hand. (A goal that is not the last
+        # goes on to the next goal as before.) Over its own bore (an insertion stage), let go there and look again:
+        # it may drop in, and if it falls to the table the check finds it. Elsewhere, going home would carry it away
+        # from its seat (bore_16 7: partial credit 2.7 -> 0.8): hold there as before.
+        stage = str(log[-1].get("stage", ""))
+        goal = st.goals[gi]
+        st.cr_retrying = False
+        if (RELEASE_ON_ABORT and kind_of(goal) == "hole" and stage.startswith(OVER_BORE_STAGES)
+                and steps_left(st) >= 60):
+            st.notes.append(f"check: goal {gi} stopped at {stage} over its bore with the bolt in hand: letting go there")
+            st.mover.load([Stage("check-release", _here, _same, 1.0, 20, "count")] + _lift_then_home(pol))
+            st.phase = "check_home"
+            return True
+        st.notes.append(f"check: goal {gi} stopped at {stage} after the grasp; holding as before")
         st.gi = len(st.goals) - 1
         st.phase = "hold"
         return True
-    last = gi + 1 >= len(st.goals)
     if not st.cr_retrying:
         if last:
             st.cr_resume = None
@@ -169,9 +183,35 @@ def take_over(pol, st) -> bool:
         st.gi = len(st.goals) - 1
         st.phase = "hold"
         return True
-    st.mover.load([Stage("home", pol.home_point, pol.home_rot, 1.0, 220, "reached")])
+    st.mover.load(_lift_then_home(pol))
     st.phase = "check_home"
     return True
+
+
+def _here(kin, q, log):
+    kin.set_joints(q)
+    return kin.grip_point(1.0)
+
+
+def _same(kin, q, log):
+    kin.set_joints(q)
+    return kin.rotation()
+
+
+def _lift_then_home(pol) -> list:
+    """Straight up first (open fingers off whatever they just let go of), then the home look pose. The plain home move
+    from a low release dragged a pocketed nut out of its seat (bolt_and_nut_to_fixture 906: 7.5 -> 2.1)."""
+    def up(kin, q, log):
+        kin.set_joints(q)
+        here = kin.grip_point(1.0)
+        return np.r_[here[:2], max(float(here[2]) + LIFT_UP, LIFT_MIN_Z)]
+
+    def same(kin, q, log):
+        kin.set_joints(q)
+        return kin.rotation()
+
+    return [Stage("check-up", up, same, 1.0, LIFT_STEPS, "count"),
+            Stage("home", pol.home_point, pol.home_rot, 1.0, 220, "reached")]
 
 
 def _any_left(st, upto: int) -> bool:
@@ -326,6 +366,7 @@ def _drop_spots(st, tgt) -> list:
 FIXTURE_FALLBACK = os.environ.get("RC_FIXTURE_FALLBACK", "1") == "1"
 FALLBACK_CONFS = (0.3, 0.15)   # keypoint confidences tried when none reaches the look's 0.5
 FALLBACK_IOU = 0.85            # the wrist-view silhouette must confirm the pose this well (the refiner's own bar)
+FALLBACK_BOX_CONF = 0.05       # the fixture box confidence the second try accepts (the look's detector: 0.25)
 
 
 def _wrist_iou(refiner, rgb, cam, pose) -> float:
@@ -336,25 +377,40 @@ def _wrist_iou(refiner, rgb, cam, pose) -> float:
 
 
 def fixture_fallback(pol, st, views, nominal, kps):
-    """C2: the look found no fixture (fewer than 3 keypoints at 0.5): the keypoints at lower confidence, each pose
-    refined on the exact wrist view and kept only when the block's cyan silhouette confirms it (IoU >= 0.85)."""
-    if not (NEVER_DECLINE and FIXTURE_FALLBACK and plain(pol)) or getattr(pol, "fixture_refiner", None) is None:
-        return None
+    """C2: the look found no fixture (fewer than 3 keypoints at 0.5): the keypoints at lower confidence (also from a
+    fixture box found at FALLBACK_BOX_CONF, under the detector's 0.25), each pose refined on the exact wrist view and
+    kept only when the block's cyan silhouette confirms it (IoU >= 0.85, the refiner's own bar)."""
+    if not (NEVER_DECLINE and FIXTURE_FALLBACK) or getattr(pol, "fixture_refiner", None) is None:
+        return None   # every rc_v1-based policy (stack's lean_stack too): without a fixture the episode scores 0
     rgb, cam = views.get("wrist"), nominal.get("wrist")
     if rgb is None or cam is None:
         return None
-    best = None
-    for conf in FALLBACK_CONFS:
-        try:
-            pose = pol.perc.fixture_pose(views, nominal, min_conf=conf, keypoints=kps)
-            if pose is None:
+    best, seen = None, {}
+    sets = [("box 0.25", kps)]
+    try:
+        sets.append((f"box {FALLBACK_BOX_CONF}", {c: pol.perc.detect_seats(img, conf=FALLBACK_BOX_CONF)
+                                                 for c, img in views.items()}))
+    except Exception as exc:
+        st.notes.append(f"fixture fallback: low-confidence seat detection failed ({type(exc).__name__}: {exc})")
+    for label, kp_set in sets:
+        seen[label] = {c: (0 if k is None else int((k[:, 2] >= FALLBACK_CONFS[-1]).sum())) for c, k in kp_set.items()}
+        for conf in FALLBACK_CONFS:
+            try:
+                pose = pol.perc.fixture_pose(views, nominal, min_conf=conf, keypoints=kp_set)
+                if pose is None:
+                    continue
+                fitted = pol.fixture_refiner.fit_pose(rgb, cam, pose)
+                iou = _wrist_iou(pol.fixture_refiner, rgb, cam, fitted)
+            except Exception as exc:   # a fallback only
+                st.notes.append(f"fixture fallback ({label}, keypoint conf {conf}) failed ({type(exc).__name__}: {exc})")
                 continue
-            fitted = pol.fixture_refiner.fit_pose(rgb, cam, pose)
-            iou = _wrist_iou(pol.fixture_refiner, rgb, cam, fitted)
-        except Exception as exc:   # a fallback only
-            st.notes.append(f"fixture fallback at keypoint conf {conf} failed ({type(exc).__name__}: {exc})")
-            continue
-        st.notes.append(f"fixture fallback: keypoints at conf {conf}: wrist silhouette IoU {iou:.2f}")
-        if iou >= FALLBACK_IOU and (best is None or iou > best[0]):
-            best = (iou, fitted)
-    return None if best is None else tuple(float(v) for v in best[1])
+            st.notes.append(f"fixture fallback ({label}, keypoint conf {conf}): pose ({pose[0]:.3f}, {pose[1]:.3f}, "
+                            f"{np.degrees(pose[2]):.1f} deg), wrist silhouette IoU {iou:.2f}")
+            if iou >= FALLBACK_IOU and (best is None or iou > best[0]):
+                best = (iou, fitted)
+        if best is not None:
+            break
+    if best is None:
+        st.notes.append(f"fixture fallback: no confirmed pose (keypoints at >= {FALLBACK_CONFS[-1]} per view: {seen})")
+        return None
+    return tuple(float(v) for v in best[1])

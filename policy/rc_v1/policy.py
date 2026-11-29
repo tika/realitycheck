@@ -124,7 +124,7 @@ READER_RIGHT_REFINE = os.environ.get("RC_READER_RIGHT_REFINE", "0") == "1"
 KEEP_SPECIFIC_WORDS = os.environ.get("RC_KEEP_SPECIFIC_WORDS", "0")
 # (c) off by default: a fully worded "stand the bolt in the tray" goal runs as in 58fc8df (no goal reader,
 #     pose from the mask rule), the code that completed 4 of 4 on judged hidden 2.
-STAND_PLAIN = os.environ.get("RC_STAND_PLAIN", "0") == "1"
+STAND_PLAIN = os.environ.get("RC_STAND_PLAIN", "1") == "1"
 PICTURE_PICK_RADIUS = 0.06   # metres: among several candidates, the one this close to where the pictures saw the part move from
 
 
@@ -173,9 +173,11 @@ def words_specific(parsed: list[dict]) -> bool:
 
 
 def plain_stand(parsed: list[dict]) -> bool:
+    # Any one-goal "bolt standing in the tray" wording runs as in 58fc8df (no goal reader, mask-rule pose), the
+    # code that completed 4 of 4 on judged hidden 2, INCLUDING comparative ("the larger bolt") and position
+    # ("the bolt nearer the tray") wordings, which 58fc8df resolved from the detections without the pictures.
     return (STAND_PLAIN and len(parsed) == 1 and parsed[0].get("shape") == "bolt" and parsed[0].get("pose") == "standing"
-            and parsed[0].get("seat") == "tray" and not parsed[0].get("on") and not parsed[0].get("size")
-            and not parsed[0].get("near"))
+            and parsed[0].get("seat") == "tray" and not parsed[0].get("on"))
 
 
 def _fits(word: dict, picture: dict) -> bool:

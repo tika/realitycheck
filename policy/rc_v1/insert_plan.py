@@ -9,6 +9,7 @@ Mover.after_lift = bolt_strategies.holding.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 
 import numpy as np
@@ -16,6 +17,10 @@ import numpy as np
 from .geometry import BASE_Z, CELL, fixture_to_world, keypoint_local3
 from .strategy import BOX_BODIES, BOX_HI, BOX_LO, J1_RANGE, J3_RANGE, Stage
 
+# keanudevin's standing-M16 tilted side-grasp and insertion (keanudevin/detection-audit b855a72,
+# experiments/detection_audit/standing_m16.diff): off by default on this tree (RC_STANDING_M16=1 on; off: the M16
+# standing insertion declines and check_retry's lay-down takes it).
+STANDING_M16 = os.environ.get("RC_STANDING_M16", "0") == "1"
 UP = np.array([0., 0., 1.])
 CLOSING = np.array([0., 1., 0.])
 TURN_HEADINGS = (0, 20, -20, 40, -40, 65, -65, 90, -90, 120, -120, 150, -150, 180)
@@ -163,6 +168,8 @@ def plan_insert_bolt(kin, q, part, seat, fixture) -> list[Stage]:
     if bolt.length > .05 and float(seat[2]) <= CELL["block_top_z"] + .001:
         return _plan_large_bolt(kin, q, part, np.asarray(seat, float), fixture, bolt)
     if part.pose == "standing":
+        if bolt.length <= .05 and STANDING_M16:   # keanudevin b855a72: tilted side-grasp (RC_STANDING_M16=1)
+            return _plan_standing_m16(kin, q, part, np.asarray(seat, float), fixture, bolt)
         raise ValueError("standing insertion requires tipping and reacquiring the bolt")
     seat = np.asarray(seat, float)
     head, tip = _endpoints(part, bolt)
@@ -690,4 +697,272 @@ def _plan_large_bolt(kin, q, part, seat, fixture, bolt):
                Stage("clear-fingers", clear_fingers, final_rot, release_opening, 85, "reached")]
     if bolt.length < .08:
         stages += _return_after_m24(path, release_opening, fixture)
+    return stages
+
+
+def _table_min_z(kin, joints: np.ndarray) -> float:
+    """Lowest world z of every wrist, mount, camera and pad collision geom in robot.xml."""
+    kin.set_joints(joints)
+    low = 999.
+    for gid in range(4, kin.model.ngeom):
+        zc = float(kin.data.geom_xpos[gid, 2] + BASE_Z)
+        rmat = kin.data.geom_xmat[gid].reshape(3, 3)
+        gt = int(kin.model.geom_type[gid])
+        gs = kin.model.geom_size[gid]
+        dz = float(np.abs(rmat[2]) @ gs) if gt == 6 else float(gs[0] + abs(rmat[2, 2]) * gs[1])
+        if zc - dz < low:
+            low = zc - dz
+    return low
+
+
+def _standing_upright(path, q, opening, tip_tool, axis_tool, seat, height, fixture, max_w3: float = 4.8,
+                      tip_dzs=(.002, .010, .018, .026, .034, .042, .052), chord_table: float = .012):
+    """Find the lowest safe upright release pose over `seat` keeping every wrist/camera geom >= 12 mm off table."""
+    local = _frame(axis_tool, CLOSING)
+    radial = _unit(np.r_[seat[:2], 0.])
+    clears_fixture = _fixture_wrist_check(path, fixture, seat[2]) if fixture is not None else (lambda a, b: True)
+    kin = path.kin
+
+    def bore_clear(joints: np.ndarray, min_table: float = .012) -> bool:
+        if not (J1_RANGE[0] + .035 < joints[0] < J1_RANGE[1] - .035
+                and J3_RANGE[0] + .035 < joints[2] < J3_RANGE[1] - .035
+                and np.max(np.abs(joints[:5])) < 5.8 and abs(joints[5]) < max_w3):
+            return False
+        if _table_min_z(kin, joints) < min_table:
+            return False
+        pos = kin.data.xpos[path.box]
+        return bool(np.all(pos >= BOX_LO + .012) and np.all(pos <= BOX_HI - .024))
+
+    trials = []
+    for degrees in TURN_HEADINGS:
+        heading = _rotate(UP, np.deg2rad(degrees)) @ radial
+        for sign in (1., -1.):
+            rotation = _frame(UP, sign * np.cross(heading, UP)) @ local.T
+            base_centre = seat - rotation @ tip_tool   # grip_point where bolt tip touches seat[2]
+            hover = np.r_[base_centre[:2], max(height, base_centre[2] + .090)]
+            end = path.solve(q, opening, hover, rotation)
+            if end is None or not bore_clear(end) or not path.segment(q, end, opening, .185):
+                continue
+            if not all(bore_clear(c, chord_table) for c in np.linspace(q, end, 13)[1:]):
+                continue
+            best_drop = None
+            for tip_dz in tip_dzs:
+                drop_pt = base_centre + tip_dz * UP
+                dq = path.solve(end, opening, drop_pt, rotation)
+                if (dq is not None and all(bore_clear(c, .012) for c in np.linspace(end, dq, 8))
+                        and clears_fixture(end, dq)):
+                    best_drop = (tip_dz, dq, drop_pt)
+                    break
+            if best_drop is None:
+                continue
+            tip_dz, drop_q, drop_pt = best_drop
+            kin.set_joints(drop_q)
+            y_slack = float(min((kin.data.xpos[path.box, 1] - BOX_LO[1]).min(),
+                                (BOX_HI[1] - kin.data.xpos[path.box, 1]).min()))
+            span = end - q
+            cost = 22. * tip_dz + np.max(np.abs(span)) + .3 * np.linalg.norm(span) - 1.2 * min(y_slack, .12)
+            trials.append((cost, end, drop_q, drop_pt, rotation, tip_dz))
+    return min(trials, key=lambda trial: trial[0])[1:] if trials else None
+
+
+def _plan_standing_m16(kin, q, part, seat, fixture, bolt) -> list[Stage]:
+    """Tilted side pinch (72-83 deg, camera up at pick), lift, upright turn and vertical alignment into bore_m16."""
+    q0 = np.asarray(q, float)
+    if part.head_xyz is not None and part.tip_xyz is not None:
+        xy = .5 * (np.asarray(part.head_xyz[:2], float) + np.asarray(part.tip_xyz[:2], float))
+    else:
+        xy = np.asarray(part.xy[:2], float)
+    tip = np.r_[xy, bolt.head_height + bolt.length]
+    axis = -UP                                # tip -> head points straight down while standing on its head
+    opening = bolt.held_opening               # .20: matches the 16 mm shank's actual held opening in Mover
+    height = .28
+    path = _Path(kin)
+    clears_fixture = _fixture_wrist_check(path, fixture, CELL["block_top_z"]) if fixture is not None else (lambda a, b: True)
+    cam_gid = kin.model.geom("wrist_camera_collision").id
+    flange_bid = kin.model.body("tool0").id
+
+    def pick_clear(joints: np.ndarray) -> bool:
+        if _table_min_z(kin, joints) < .004:
+            return False
+        return float(kin.data.geom_xpos[cam_gid, 2]) >= float(kin.data.xpos[flange_bid, 2]) + .010
+
+    # Pass 1: direct turn from lift (strict w3 < 4.8, tip_dz <= .052: preserves 92.78 on s1 & 92.55 on s3!).
+    # Pass 2 (only if Pass 1 found nothing, e.g. s6 at y=-0.316): allow transfer waypoint & w3 < 5.6 / tip_dz <= .066.
+    grasp_pool = []
+    for tilt_deg in (80., 76., 83., 72.):
+        for z_grip in (.032, .036, .028, .040):
+            for yaw_off in (0., 25., -25., 45., -45., 65., -65., 85., -85.):
+                radial = _rotate(UP, np.deg2rad(yaw_off)) @ _unit(np.r_[xy, 0.])
+                base_closing = _unit(np.cross(UP, radial))
+                for c_sgn in (1., -1.):
+                    closing = c_sgn * base_closing
+                    down = np.column_stack((np.cross(closing, -UP), closing, -UP))
+                    sgn_t = min((1., -1.), key=lambda s: float(np.linalg.norm(
+                        (np.r_[xy, z_grip] - .22 * (_rotate(closing, s * np.deg2rad(tilt_deg)) @ down)[:, 2])[:2])))
+                    rot_pick = _rotate(closing, sgn_t * np.deg2rad(tilt_deg)) @ down
+                    reach_delta = kin.finger_reach(opening) - kin.finger_reach(1.0)
+                    point = np.r_[xy, z_grip] - reach_delta * rot_pick[:, 2]
+                    hover = point - .065 * rot_pick[:, 2] + .065 * UP
+                    q_mid = path.solve(q0, 1., np.r_[hover[:2], .25], down)
+                    if q_mid is None or not path.segment(q0, q_mid, 1., .14) or not clears_fixture(q0, q_mid):
+                        continue
+                    q_cur = q_mid
+                    ok_tilt = True
+                    for frac in (.35, .7, 1.):
+                        r_f = _rotate(closing, sgn_t * np.deg2rad(frac * tilt_deg)) @ down
+                        p_f = (1. - frac) * np.r_[hover[:2], .25] + frac * hover
+                        q_nxt = path.solve(q_cur, 1., p_f, r_f)
+                        if q_nxt is None or not path.segment(q_cur, q_nxt, 1., .07) or not clears_fixture(q_cur, q_nxt):
+                            ok_tilt = False
+                            break
+                        q_cur = q_nxt
+                    if not ok_tilt:
+                        continue
+                    q_hov = q_cur
+                    q_pck = path.solve(q_hov, 1., point, rot_pick)
+                    if q_pck is None or not path.segment(q_hov, q_pck, 1., .020) or not clears_fixture(q_hov, q_pck):
+                        continue
+                    if not pick_clear(q_pck):
+                        continue
+                    lift = np.r_[xy, height]
+                    q_lft = path.solve(q_pck, opening, lift, rot_pick)
+                    if q_lft is None or not path.segment(q_pck, q_lft, opening, .018) or not clears_fixture(q_pck, q_lft):
+                        continue
+                    closed_pt, _ = path.pose(q_pck, opening)
+                    tip_tool = rot_pick.T @ (tip - closed_pt)
+                    axis_tool = rot_pick.T @ axis
+                    grasp_pool.append((rot_pick, point, q_mid, q_hov, q_pck, q_lft, tip_tool, axis_tool))
+
+    candidates = []
+    for rot_pick, point, q_mid, q_hov, q_pck, q_lft, tip_tool, axis_tool in grasp_pool:
+        up_res = _standing_upright(path, q_lft, opening, tip_tool, axis_tool, seat, height, fixture)
+        if up_res is not None:
+            candidates.append((up_res[-1], rot_pick, point, q_mid, q_hov, q_pck, q_lft, False))
+            if up_res[-1] <= .036:
+                break
+
+    relaxed = False
+    if not candidates:
+        relaxed = True
+        ext_dzs = (.002, .010, .018, .026, .034, .042, .052, .062, .072)
+        for rot_pick, point, q_mid, q_hov, q_pck, q_lft, tip_tool, axis_tool in grasp_pool:
+            up_res = _standing_upright(path, q_lft, opening, tip_tool, axis_tool, seat, height, fixture,
+                                       max_w3=5.7, tip_dzs=ext_dzs, chord_table=.002)
+            if up_res is None:
+                for xy_off in ((.04, -.12), (-.06, -.11), (.04, .12), (-.08, .06), (-.10, -.05), (0., -.16)):
+                    tq = path.solve(q_lft, opening, np.r_[seat[:2] + xy_off, height], rot_pick)
+                    if tq is not None and path.segment(q_lft, tq, opening, .185):
+                        up_res = _standing_upright(path, tq, opening, tip_tool, axis_tool, seat, height, fixture,
+                                                   max_w3=5.7, tip_dzs=ext_dzs, chord_table=.002)
+                        if up_res is not None:
+                            break
+            if up_res is not None:
+                candidates.append((up_res[-1], rot_pick, point, q_mid, q_hov, q_pck, q_lft, True))
+                if up_res[-1] <= .042:
+                    break
+
+    if not candidates:
+        raise ValueError("no safe standing M16 side-grasp path")
+
+    _, rotation, point, q_mid, q_hov, q_pck, q_lft, relaxed = min(candidates, key=lambda c: c[0])
+    up_kw = ({"max_w3": 5.7, "tip_dzs": (.002, .010, .018, .026, .034, .042, .052, .062, .072), "chord_table": .002}
+             if relaxed else {})
+    turn_steps = 18
+    state = {}
+    stages = []
+    stages += _route_stages(path, point, rotation, 1., 1., "stand16-mid", .14, count=5, end=q_mid)
+    stages += _route_stages(path, point, rotation, 1., 1., "stand16-hov", .07, count=6, end=q_hov)
+    stages += _route_stages(path, point, rotation, 1., 1., "stand16-desc", .020, count=5, end=q_pck)
+    stages.extend([
+        Stage("pinch-height", point, rotation, 1., 10, "count"),
+        Stage("close", point, rotation, 0., 25, "count"),
+    ])
+    stages += _route_stages(path, np.r_[xy, height], rotation, opening, 0., "lift", .018, count=5, end=q_lft)
+    stages[-1].name = "lift"
+
+    def transfer_target(kin, actual_q, log):
+        closed_entry = next((e for e in reversed(log) if e.get("stage") == "close" and e.get("grip_point")), log[-2])
+        realised = np.asarray(closed_entry["grip_point"], float)
+        dir_z = np.r_[rotation[:2, 2], 0.]
+        dir_z = dir_z / (np.linalg.norm(dir_z) + 1e-12)
+        in_hand_xy = realised[:2] + float((xy - realised[:2]) @ dir_z[:2]) * dir_z[:2]
+        tip_now = np.r_[in_hand_xy, bolt.head_height + bolt.length]
+        tip_tool = rotation.T @ (tip_now - realised)
+        axis_tool = rotation.T @ axis
+        state["tip"] = tip_tool
+        state["axis"] = axis_tool
+        here, _ = path.pose(actual_q, opening)
+        cached = _standing_upright(path, actual_q, opening, tip_tool, axis_tool, seat, height, fixture, **up_kw)
+        if cached is not None:
+            state["cached_turn"] = (actual_q.copy(), cached)
+            return here
+        for xy_offset in ((.04, -.12), (-.06, -.11), (.04, .12), (-.08, .06), (-.10, -.05), (0., -.16)):
+            waypoint = np.r_[seat[:2] + xy_offset, height]
+            transfer_q = path.solve(actual_q, opening, waypoint, rotation)
+            if transfer_q is None or not path.segment(actual_q, transfer_q, opening, .185):
+                continue
+            if _standing_upright(path, transfer_q, opening, tip_tool, axis_tool, seat, height, fixture, **up_kw) is not None:
+                return waypoint
+        raise ValueError("no safe upright transfer after standing M16 lift")
+
+    stages.append(Stage("transfer", transfer_target, rotation, 0., 120, "reached"))
+
+    def turn_point(kin, actual_q, log, index):
+        if index == 0:
+            ct = state.pop("cached_turn", None)
+            turn = (ct[1] if ct is not None and np.max(np.abs(actual_q - ct[0])) < 2e-3
+                    else _standing_upright(path, actual_q, opening, state["tip"], state["axis"], seat, height, fixture, **up_kw))
+            if turn is None:
+                raise ValueError("no safe upright transfer from measured joints")
+            end, drop_q, drop_pt, state["rotation"], state["tip_dz"] = turn
+            state["drop_pt"] = drop_pt
+            state["waypoints"] = [
+                path.pose(candidate, opening)
+                for candidate in np.linspace(actual_q, end, turn_steps + 1)[1:]
+            ]
+            state["down_waypoints"] = [
+                path.pose(candidate, opening)
+                for candidate in np.linspace(end, drop_q, 6)[1:]
+            ]
+        return state["waypoints"][index][0]
+
+    for i in range(turn_steps):
+        stages.append(Stage(f"turn-{i + 1}",
+                            lambda kin, q, log, i=i: turn_point(kin, q, log, i),
+                            lambda kin, q, log, i=i: state["waypoints"][i][1], 0., 45, "reached"))
+
+    for i in range(5):
+        stages.append(Stage(f"bore-desc-{i + 1}",
+                            lambda kin, q, log, i=i: state["down_waypoints"][i][0],
+                            lambda kin, q, log, i=i: state["down_waypoints"][i][1], 0., 45, "reached"))
+
+    def final_rotation(kin, q, log):
+        return state["rotation"]
+
+    def release_target(kin, q, log):
+        kin.set_joints(q)
+        return kin.grip_point(opening)
+
+    def clear_fingers(kin, q, log):
+        here, rot = path.pose(q, .75)
+        for back in (.032, .020, .010, 0.):
+            clear = here - back * rot[:, 2] + (.030 + .4 * (.032 - back)) * UP
+            end = path.solve(q, .75, clear, rot)
+            if end is not None and path.segment(q, end, .75, seat[2]) and _table_min_z(kin, end) >= .010:
+                return clear
+        return here + .050 * UP
+
+    def retreat(kin, q, log):
+        kin.set_joints(q)
+        gp = kin.grip_point(.75)
+        return gp + np.array([-.02, -np.sign(gp[1]) * .03, .080])
+
+    stages.extend([
+        Stage("bore-settle", lambda kin, q, log: state["drop_pt"], final_rotation, 0., 14, "count"),
+        Stage("release", release_target, final_rotation, .75, 32, "count"),
+        Stage("clear-fingers", clear_fingers, final_rotation, .75, 70, "reached"),
+        Stage("retreat", retreat, final_rotation, .75, 85, "reached"),
+        Stage("settle", lambda kin, q, log: kin.grip_point(.75),
+              final_rotation, .75, 12, "count"),
+    ])
     return stages
