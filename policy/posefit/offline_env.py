@@ -1354,7 +1354,8 @@ class OfflineEnvAdapter:
                 self._latch_nearest_part()
             self._closed_steps += 1
             if (self._closed_steps == 8 and self._held_part is not None and self._pre_grasp_pose is not None
-                    and self._held_part in self._parts and self._parts[self._held_part].part.shape == "nut"):
+                    and self._held_part in self._parts and self._parts[self._held_part].part.shape == "nut"
+                    and float(self._parts[self._held_part].part.across_flats) < 0.050):
                 hand_pos, hand_rot = self._hand_pose()
                 ppos, prot = self._pre_grasp_pose
                 if hand_rot[2, 2] < -0.85 and abs(float(prot[2, 2])) > 0.85:
