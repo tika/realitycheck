@@ -129,10 +129,10 @@ Points lost = (85 - score) x cell weight / the cell's rows (1.5 likely-hidden: s
 | parse wrong | 12 | 12 | 436.8 | stand_30_lying_rule_larger(2), mixed_bore30_nut24tray(1), mixed_pocket36_washer_tray(1), mixed_stand24_pocket30(1), stand_16_leaning_rule_smaller(1), stand_16_standing_pos_robot(1), stand_16_standing_rule_smaller(1), stand_24_standing_rule_larger(1), stand_30_leaning_pos_tray(1), stand_30_leaning_rule_longer(1), stand_30_lying_rule_longer(1) |
 | insertion missed / not seated | 13 | 12 | 351.9 | mixed_bore24_washer16(2), washer_hole_16(2), washer_hole_30(2), bore_24_leaning_size(1), p2_lying_on_edge_rule(1), pair_16_30_lying_lying(1), pair_24_30_leaning_on_edge(1), tray_b30_leaning_size(1), washer_hole_24(1), washer_hole_30_rule(1) |
 | wrong part | 5 | 4 | 136.4 | p2_leaning_on_edge_rule(1), p2_lying_on_edge_rule(1), nuts2_30_36_on_edge_lying(1), stand_24_leaning_rule_shorter(1), tray_n24_on_edge_size(1) |
+| nut tipping failed | 4 | 4 | 135.8 | p2like_24_24_larger_standing(1), nuts2_30_36_on_edge_lying(1), pair_30_30_standing_on_edge(1), pocket_30_on_edge_size(1) |
 | route wrong | 2 | 2 | 121.4 | stack_24_lying_unordered(2) |
-| part not found | 3 | 3 | 119.3 | p2like_24_24_larger_standing(1), pair_16_24_leaning_lying(1), stand_16_leaning_size(1) |
 | pose misread | 2 | 2 | 106.2 | bore_24_leaning_rule_shorter(1), stand_30_leaning_size(1) |
-| nut tipping failed | 3 | 3 | 97.7 | nuts2_30_36_on_edge_lying(1), pair_30_30_standing_on_edge(1), pocket_30_on_edge_size(1) |
+| part not found | 2 | 2 | 81.2 | pair_16_24_leaning_lying(1), stand_16_leaning_size(1) |
 | dropped / not delivered | 2 | 2 | 76.5 | pair_24_30_leaning_on_edge(2) |
 
 ## Decline reasons (plan declined rows, grouped)
@@ -167,7 +167,7 @@ Points lost = (85 - score) x cell weight / the cell's rows (1.5 likely-hidden: s
 - nuts2_30_36_on_edge_lying: eval:8 7.5 nut tipping failed; eval:9 1.2 wrong part
 - p2_leaning_on_edge_rule: eval:68 0.0 plan declined; eval:69 7.5 wrong part; public:70 7.5 grasp missed
 - p2_lying_on_edge_rule: eval:44 9.5 plan declined; eval:45 9.5 insertion missed / not seated; public:46 7.5 wrong part
-- p2like_24_24_larger_standing: eval:28 0.0 grasp missed; eval:29 8.9 part not found
+- p2like_24_24_larger_standing: eval:28 0.0 grasp missed; eval:29 8.9 nut tipping failed
 - pair_16_24_leaning_lying: eval:48 7.5 part not found; eval:49 7.5 grasp missed; public:50 7.5 grasp missed
 - pair_24_30_leaning_on_edge: eval:76 8.5 dropped / not delivered; eval:77 8.4 dropped / not delivered; public:78 1.6 insertion missed / not seated
 - pair_30_30_standing_on_edge: eval:70 7.5 grasp missed; eval:71 7.5 nut tipping failed
@@ -180,40 +180,44 @@ Points lost = (85 - score) x cell weight / the cell's rows (1.5 likely-hidden: s
 - washer_hole_16: eval:38 4.2 insertion missed / not seated; eval:39 4.2 insertion missed / not seated
 - washer_hole_30: eval:56 4.2 insertion missed / not seated; eval:57 4.2 insertion missed / not seated
 
+## Policy time guard (hold steps answered while a slow /act step ran)
+
+0 of 329 rows had more than 1 time-guard hold step (1 at step 0 is the usual first-call cost); max act_s 5.0 s per episode. CPU-container rows can differ from GPU rows here only through these holds.
+
 ## Rows over 150 N or with a protective stop
 
 Peak = the step the episode's running max TCP force was set, of the episode's steps; stage = the policy's goal index / phase / mover stage at that step (only rows from runs with stage capture); trace = each rise of the running max above 100 N as step:N(stage).
 
 - stand_30_leaning_rule_longer:28:eval (stand, bolt:leaning) Fmax 396.4 N at step 341/470 stage ? ok False stop -
 - stand_16_standing_pos_tray:45:eval (stand, bolt:standing) Fmax 351.0 N at step 158/194 stage ? ok True stop -
-- stand_16_standing_bare:73:eval (stand, bolt:standing) Fmax 279.0 N at step 160/216 stage g0/place/lower ok True stop -; trace 160:279(g0/place/lower)
-- tray2_n24_n36:48:eval (tray2, nut_a:on_edge+nut_b:lying) Fmax 251.1 N at step 174/667 stage g0/place/lower ok True stop -; trace 171:242(g0/place/lower) 172:248(g0/place/lower) 173:250(g0/place/lower) 174:251(g0/place/lower)
-- stand_16_standing_size:12:eval (stand, bolt:standing) Fmax 245.8 N at step 157/279 stage g0/place/lower ok True stop -; trace 157:246(g0/place/lower)
-- pair_16_36_lying_lying:75:eval (pair, bolt:lying+nut:lying) Fmax 245.4 N at step 654/757 stage g1/pick/descend ok False stop -; trace 651:244(g1/pick/descend) 652:245(g1/pick/descend) 653:245(g1/pick/descend) 654:245(g1/pick/descend)
-- tray2_n24_n36:49:eval (tray2, nut_a:on_edge+nut_b:lying) Fmax 232.0 N at step 145/691 stage g0/place/lower ok True stop -; trace 145:232(g0/place/lower)
-- p1_washer_lying:51:eval (tray, washer:lying) Fmax 231.7 N at step 156/172 stage g0/place/lower ok True stop -; trace 156:232(g0/place/lower)
-- tray2_b30_w33_standing:58:eval (tray2, bolt:standing+washer:lying) Fmax 227.9 N at step 187/763 stage g0/place/lower ok True stop -; trace 184:206(g0/place/lower) 185:217(g0/place/lower) 186:224(g0/place/lower) 187:228(g0/place/lower)
-- tray2_b24_n30:67:eval (tray2, bolt:lying+nut:lying) Fmax 217.9 N at step 561/660 stage g1/place/lower ok True stop -; trace 561:218(g1/place/lower)
-- tray_w33_lying_rule:46:eval (tray, washer:lying) Fmax 217.5 N at step 191/293 stage g0/place/lower ok True stop -; trace 191:218(g0/place/lower)
-- tray_b24_standing_size:50:eval (tray, bolt:standing) Fmax 203.9 N at step 268/314 stage g0/place/lower ok True stop -; trace 268:204(g0/place/lower)
+- stand_16_standing_bare:73:eval (stand, bolt:standing) Fmax 279.0 N at step 160/216 stage ? ok True stop -
+- tray2_n24_n36:48:eval (tray2, nut_a:on_edge+nut_b:lying) Fmax 251.1 N at step 174/667 stage ? ok True stop -
+- stand_16_standing_size:12:eval (stand, bolt:standing) Fmax 245.8 N at step 157/279 stage ? ok True stop -
+- pair_16_36_lying_lying:75:eval (pair, bolt:lying+nut:lying) Fmax 245.4 N at step 654/757 stage ? ok False stop -
+- tray2_n24_n36:49:eval (tray2, nut_a:on_edge+nut_b:lying) Fmax 232.0 N at step 145/691 stage ? ok True stop -
+- p1_washer_lying:51:eval (tray, washer:lying) Fmax 231.7 N at step 156/172 stage ? ok True stop -
+- tray2_b30_w33_standing:58:eval (tray2, bolt:standing+washer:lying) Fmax 227.9 N at step 187/763 stage ? ok True stop -
+- tray2_b24_n30:67:eval (tray2, bolt:lying+nut:lying) Fmax 217.9 N at step 561/660 stage ? ok True stop -
+- tray_w33_lying_rule:46:eval (tray, washer:lying) Fmax 217.5 N at step 191/293 stage ? ok True stop -
+- tray_b24_standing_size:50:eval (tray, bolt:standing) Fmax 203.9 N at step 268/314 stage ? ok True stop -
 - stand_16_standing_pos_tray:46:eval (stand, bolt:standing) Fmax 203.3 N at step 168/218 stage ? ok True stop -
 - stand_16_standing_rule_smaller:46:eval (stand, bolt:standing) Fmax 203.3 N at step 168/218 stage ? ok True stop -
-- stand_16_standing_bare:72:eval (stand, bolt:standing) Fmax 201.5 N at step 162/217 stage g0/place/lower ok True stop -; trace 162:202(g0/place/lower)
+- stand_16_standing_bare:72:eval (stand, bolt:standing) Fmax 201.5 N at step 162/217 stage ? ok True stop -
 - stand_30_lying_rule_larger:72:eval (stand, bolt:lying) Fmax 201.4 N at step 451/779 stage ? ok False stop -
-- p1_washer_lying:52:public (tray, washer:lying) Fmax 189.0 N at step 200/301 stage g0/place/lower ok True stop -; trace 200:189(g0/place/lower)
-- tray_w33_lying_rule:47:eval (tray, washer:lying) Fmax 184.4 N at step 214/317 stage g0/place/lower ok True stop -; trace 214:184(g0/place/lower)
+- p1_washer_lying:52:public (tray, washer:lying) Fmax 189.0 N at step 200/301 stage ? ok True stop -
+- tray_w33_lying_rule:47:eval (tray, washer:lying) Fmax 184.4 N at step 214/317 stage ? ok True stop -
 - stand_16_standing_pos_robot:3:eval (stand, bolt:standing) Fmax 183.9 N at step 154/275 stage ? ok True stop -
 - stand_16_standing_rule_smaller:47:eval (stand, bolt:standing) Fmax 183.3 N at step 190/213 stage ? ok True stop -
-- p1_bolt_standing:67:eval (tray, bolt:standing) Fmax 183.0 N at step 261/279 stage g0/place/lower ok True stop -; trace 260:118(g0/place/lower) 261:183(g0/place/lower)
-- p1_washer_lying:50:eval (tray, washer:lying) Fmax 179.5 N at step 208/305 stage g0/place/lower ok True stop -; trace 208:180(g0/place/lower)
-- tray_b24_standing_size:51:eval (tray, bolt:standing) Fmax 179.0 N at step 285/328 stage g0/place/lower ok True stop -; trace 281:166(g0/place/lower) 285:179(g0/place/lower)
-- tray_b16_standing_size:5:eval (tray, bolt:standing) Fmax 168.3 N at step 287/332 stage g0/place/lower ok True stop -; trace 287:168(g0/place/lower)
-- tray_n36_lying_size:27:eval (tray, nut:lying) Fmax 165.5 N at step 176/273 stage g0/place/lower ok True stop -; trace 175:131(g0/place/lower) 176:166(g0/place/lower)
-- p2_leaning_lying_rule:53:eval (fixture, bolt:leaning+nut:lying) Fmax 164.7 N at step 93/581 stage g0/place/descend ok False stop -; trace 90:151(g0/place/descend) 91:159(g0/place/descend) 92:162(g0/place/descend) 93:165(g0/place/descend)
-- tray_b16_standing_size:4:eval (tray, bolt:standing) Fmax 161.2 N at step 283/304 stage g0/place/lower ok True stop -; trace 283:161(g0/place/lower)
-- tray2_b30_w33_standing:59:eval (tray2, bolt:standing+washer:lying) Fmax 159.8 N at step 194/866 stage g0/place/lower ok True stop -; trace 190:152(g0/place/lower) 192:154(g0/place/lower) 193:158(g0/place/lower) 194:160(g0/place/lower)
-- p1_bolt_leaning:52:public (tray, bolt:leaning) Fmax 153.2 N at step 225/281 stage g0/place/lower ok True stop -; trace 222:132(g0/place/lower) 223:133(g0/place/lower) 224:135(g0/place/lower) 225:153(g0/place/lower)
-- tray_b30_leaning_size:42:eval (tray, bolt:leaning) Fmax 150.3 N at step 179/470 stage g0/place/lower ok False stop -; trace 176:129(g0/place/lower) 177:140(g0/place/lower) 178:147(g0/place/lower) 179:150(g0/place/lower)
+- p1_bolt_standing:67:eval (tray, bolt:standing) Fmax 183.0 N at step 261/279 stage ? ok True stop -
+- p1_washer_lying:50:eval (tray, washer:lying) Fmax 179.5 N at step 208/305 stage ? ok True stop -
+- tray_b24_standing_size:51:eval (tray, bolt:standing) Fmax 179.0 N at step 285/328 stage ? ok True stop -
+- tray_b16_standing_size:5:eval (tray, bolt:standing) Fmax 168.3 N at step 287/332 stage ? ok True stop -
+- tray_n36_lying_size:27:eval (tray, nut:lying) Fmax 165.5 N at step 176/273 stage ? ok True stop -
+- p2_leaning_lying_rule:53:eval (fixture, bolt:leaning+nut:lying) Fmax 164.7 N at step 93/581 stage ? ok False stop -
+- tray_b16_standing_size:4:eval (tray, bolt:standing) Fmax 161.2 N at step 283/304 stage ? ok True stop -
+- tray2_b30_w33_standing:59:eval (tray2, bolt:standing+washer:lying) Fmax 159.8 N at step 194/866 stage ? ok True stop -
+- p1_bolt_leaning:52:public (tray, bolt:leaning) Fmax 153.2 N at step 225/281 stage ? ok True stop -
+- tray_b30_leaning_size:42:eval (tray, bolt:leaning) Fmax 150.3 N at step 179/470 stage ? ok False stop -
 
-over-150 N rows by stage at the peak: place/lower 21, ? 7, pick/descend 1, place/descend 1
+over-150 N rows by stage at the peak: ? 30
 over-150 N rows by goal type: fixture 1/22, pair 1/41, stand 10/83, tray 13/49, tray2 5/7

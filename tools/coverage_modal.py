@@ -36,7 +36,8 @@ ENGINE = Path(os.path.expanduser(os.environ.get("RC_ENGINE_SRC", "~/Desktop/hack
 WEIGHTS = Path(os.path.expanduser(os.environ.get("RC_WEIGHTS_DIR", "~/Desktop/hackathons/rc-weights-2148")))
 WIDE_EVAL = Path(os.path.expanduser("~/Desktop/hackathons/rc-data/wide_profile/profiles/eval.json"))
 COV = HERE / "tools" / "coverage"
-MAX_TASKS = 9          # distinct task JSONs per container: the engine loads each eagerly (~1.5 GB)
+# Distinct task JSONs per container: the engine loads each eagerly (~1.5 GB); RC_COV_MAX_TASKS raises it.
+MAX_TASKS = int(os.environ.get("RC_COV_MAX_TASKS", "9"))
 MAX_STEPS = 1200
 
 EVAL_GPU = os.environ.get("RC_EVAL_GPU", "L40S")
@@ -143,7 +144,13 @@ def _play(policy, port: int, task: str, seed: int, profile: str) -> dict:
             "speed_scaled": info.get("speed_scaled")}
 
 
-@app.function(cpu=4, memory=32768, timeout=3600, gpu=EVAL_GPU or None, max_containers=MAX_CONTAINERS)
+# RC_EVAL_GPU="" runs on CPU containers (osmesa rendering, CPU torch: identical scores, slower): more cores and a
+# longer timeout there (RC_COV_CPU, default 4 with a GPU / 8 without).
+CPU = float(os.environ.get("RC_COV_CPU", "4" if EVAL_GPU else "8"))
+
+
+@app.function(cpu=CPU, memory=32768, timeout=3600 if EVAL_GPU else 10800, gpu=EVAL_GPU or None,
+              max_containers=MAX_CONTAINERS)
 def run(episodes: list, tasks: dict, profile_doc, entry: str) -> list[dict]:
     import subprocess
     import urllib.request

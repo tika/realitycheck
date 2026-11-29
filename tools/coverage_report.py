@@ -324,6 +324,9 @@ def main() -> None:
             "fpeak_step": (r.get("safety_peak_step") or {}).get("tcp_force_n"),
             "fpeak_stage": (r.get("safety_peak_stage") or {}).get("tcp_force_n", ""),
             "force_trace": r.get("force_trace") or [],
+            "tg_holds": sum(int(m.group(1)) for n in notes
+                            for m in [re.search(r"time guard: .*\((\d+) hold steps", n)] if m),
+            "act_s": r.get("act_s"),
             "category": cat, "detail": detail, "phase": r.get("phase"), "clutter_n": real.get("clutter_n"),
             "fixture": real.get("fixture"), "notes": " | ".join(notes)})
     # per-cell rows count for the points weighting
@@ -452,6 +455,13 @@ def main() -> None:
     for c in sorted(allfail):
         ts = by_cell[c]
         S.append(f"- {c}: " + "; ".join(f"{t['profile']}:{t['seed']} {t['score']:.1f} {t['category']}" for t in ts))
+    S.append("\n## Policy time guard (hold steps answered while a slow /act step ran)\n")
+    tg = [t for t in table if t["tg_holds"] > 1]
+    S.append(f"{len(tg)} of {len(table)} rows had more than 1 time-guard hold step (1 at step 0 is the usual first-call "
+             f"cost); max act_s {max((t['act_s'] or 0) for t in table):.1f} s per episode. CPU-container rows can differ "
+             f"from GPU rows here only through these holds.")
+    for t in sorted(tg, key=lambda t: -t["tg_holds"])[:15]:
+        S.append(f"- {t['cell']}:{t['seed']}:{t['profile']} {t['tg_holds']} hold steps, act_s {t['act_s']}, ok {t['ok']}")
     S.append("\n## Rows over 150 N or with a protective stop\n")
     S.append("Peak = the step the episode's running max TCP force was set, of the episode's steps; stage = the policy's "
              "goal index / phase / mover stage at that step (only rows from runs with stage capture); trace = each rise "

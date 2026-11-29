@@ -7,7 +7,7 @@
 # (+ rc_sdk/, else this branch's) next to this branch's tools/ in $RC_COV_DIR/<stamp>/harness, runs
 # tools/coverage_modal.py on Modal (one client; at most RC_COV_MAX_CONTAINERS=8 containers at once), then
 # tools/coverage_report.py writes table.md, table.csv and summary.md into $RC_COV_DIR/<stamp>/out.
-# Knobs: RC_WEIGHTS_DIR, RC_EVAL_GPU (L40S), RC_COV_PER (episodes per container, 24), RC_COV_ENTRY
+# Knobs: RC_WEIGHTS_DIR, RC_EVAL_GPU (L40S; "" = CPU containers, same scores, slower), RC_COV_MAX_TASKS (9 cells per container), RC_COV_PER (episodes per container, 24), RC_COV_ENTRY
 # (policy.router:RouterPolicy), RC_COV_ONLY (cell ids, comma-separated), RC_COV_PROFILES (eval,public),
 # RC_COV_KEYS (exact starts cell:seed:profile, comma-separated), RC_COV_SEED_OFFSET (0; e.g. 200 for 2 more starts per cell), RC_COV_MIN_WEIGHT (0; 1.5 = likely-hidden families only),
 # RC_COV_DIR (~/Desktop/hackathons/rc-data/coverage), RC_BENCH_ENV ("RC_X=1,..." policy env flags; default none),
@@ -18,7 +18,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="${1:?usage: tools/coverage_run.sh <candidate_tree_or_git_ref>}"
 MODAL="${MODAL:-$HOME/Desktop/hackathons/rc-venv/bin/modal}"
 PY="${PY:-$HOME/Desktop/hackathons/rc-venv/bin/python}"
-GPU="${RC_EVAL_GPU:-L40S}"
+GPU="${RC_EVAL_GPU-L40S}"   # RC_EVAL_GPU="" (set, empty): CPU containers
 WEIGHTS="${RC_WEIGHTS_DIR:-$HOME/Desktop/hackathons/rc-weights-2148}"
 ENTRY="${RC_COV_ENTRY:-policy.router:RouterPolicy}"
 PER="${RC_COV_PER:-24}"
