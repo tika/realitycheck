@@ -68,6 +68,8 @@ RESCAN_WAYPOINTS: tuple[tuple[str, np.ndarray], ...] = (
 )
 
 _SIZE_MM_RE = re.compile(r"m(\d{2})", re.I)
+_COMP_SMALL_RE = re.compile(r"\b(?:smaller|smallest|shorter|shortest|thinner|thinnest|littlest)\b", re.I)
+_COMP_LARGE_RE = re.compile(r"\b(?:larger|largest|bigger|biggest|longer|longest|thicker|thickest|widest)\b", re.I)
 _RING_STAND_RE = re.compile(
     r"\b(?:standing|upright|vertical(?:ly)?|on\s+its\s+head|head[\s-]down)\b",
     re.I,
@@ -77,6 +79,7 @@ _LEANING_BOLT_RE = re.compile(
     re.I,
 )
 _TRAY_WORD_RE = re.compile(r"\b(?:tray|bin|dish)\b", re.I)
+_FIXTURE_SEAT_WORD_RE = re.compile(r"\b(?:hole|bore|pocket)s?\b", re.I)
 _WASHER_WORD_RE = re.compile(r"\b(?:washer|ring|spacer|shim)s?\b", re.I)
 _BOLT_WORD_RE = re.compile(r"\b(?:bolt|screw)s?\b", re.I)
 _NUT_WORD_RE = re.compile(r"\bnuts?\b", re.I)
@@ -102,13 +105,15 @@ def _is_leaning_bolt(dp: DiscoveredPart) -> bool:
 
 def _wants_standing_bolt(instruction: str, clauses: Sequence[dict[str, Any]]) -> bool:
     """True when the instruction describes putting a washer onto an already-standing bolt (ring)."""
+    # Ring tasks never involve a fixture hole, bore, pocket, or tray
+    if _FIXTURE_SEAT_WORD_RE.search(instruction) or _TRAY_WORD_RE.search(instruction):
+        return False
     for c in clauses:
         if c.get("shape") == "washer" and c.get("on") == "bolt" and c.get("seat_kind") is None:
             return True
     if _WASHER_WORD_RE.search(instruction) and _BOLT_WORD_RE.search(instruction):
-        if _RING_STAND_RE.search(instruction) and not _TRAY_WORD_RE.search(instruction):
-            if not re.search(r"\b(?:hole|bore|pocket)\b", instruction, re.I):
-                return True
+        if _RING_STAND_RE.search(instruction):
+            return True
     return False
 
 
@@ -169,9 +174,20 @@ def inventory_mismatches(
             if sh == req_sh and not any(_part_size_mm(d.part_class) == int(smm) for d in by_shape[req_sh]):
                 reasons.append(f"missing_size:{req_sh}_m{int(smm)}")
         srel = c.get("size_rel")
-        if srel in ("small", "large") and len(same) < 2:
-            reasons.append(f"comparative_{srel}:{sh}")
-        elif srel == "middle" and len(same) < 3:
+        if sh in ("bolt", "nut") and srel in ("small", "large") and len(same) < 2:
+            # Only trigger comparative missing-part check on true comparative/superlative wording
+            # (not plain adjectives like "short bolt" when the sole bolt is already M16).
+            is_comp = bool(_COMP_SMALL_RE.search(instruction)) if srel == "small" else bool(_COMP_LARGE_RE.search(instruction))
+            already_extreme = (
+                len(same) == 1
+                and (
+                    (srel == "small" and _part_size_mm(same[0].part_class) == (16 if sh == "bolt" else 24))
+                    or (srel == "large" and _part_size_mm(same[0].part_class) == (30 if sh == "bolt" else 36))
+                )
+            )
+            if is_comp and not already_extreme:
+                reasons.append(f"comparative_{srel}:{sh}")
+        elif sh in ("bolt", "nut") and srel == "middle" and len(same) < 3 and c.get("seat_mm") is None:
             reasons.append(f"comparative_middle:{sh}")
         if c.get("plural") and len(same) < 2:
             reasons.append(f"plural:{sh}")

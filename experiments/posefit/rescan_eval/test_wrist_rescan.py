@@ -45,10 +45,24 @@ def test_healthy_episodes_zero_false_positives() -> None:
         "Fit the washer onto the standing M24x70 bolt.",
         [_dp("washer_m33", "flat"), _dp("bolt_m24x70", "standing"), _dp("bolt_m30x100", "lying")],
     ) == []
-    # H1 stack with "over the bolt's matching hole" (MUST NOT trigger missing_standing_bolt!)
+    # H1 stack with "over the matching bolt hole" (MUST NOT trigger missing_standing_bolt!)
     assert inventory_mismatches(
-        "First place the washer flat over the bolt's matching hole, then insert the bolt through the washer into that hole.",
-        [_dp("bolt_m24x70", "lying"), _dp("washer_m33", "flat")],
+        "Seat the washer over the matching bolt hole, then drop the bolt through the washer.",
+        [_dp("bolt_m30x100", "lying"), _dp("washer_m33", "flat")],
+    ) == []
+    # RT10 / RT12 washer over middle hole (middle refers to hole, NOT washer!)
+    assert inventory_mismatches(
+        "Place the washer flat over the middle-sized hole on the fixture.",
+        [_dp("washer_m33", "flat")],
+    ) == []
+    assert inventory_mismatches(
+        "First center the spacer on the middle hole, then thread the M24 bolt through it.",
+        [_dp("washer_m33", "flat"), _dp("bolt_m24x70", "lying")],
+    ) == []
+    # RT14 plain adjective "short bolt" when M16 is already found (MUST NOT trigger comparative!)
+    assert inventory_mismatches(
+        "Set the short bolt vertically on its hex head in the tray.",
+        [_dp("bolt_m16x50", "lying")],
     ) == []
 
 
