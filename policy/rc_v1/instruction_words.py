@@ -336,6 +336,12 @@ _SHARED_BOTH_SEAT_RE = re.compile(
 )
 _FRONTED_SEAT_RE = re.compile(
     r"^((?:in|into|inside|to|around|over|onto)\s+(?:the|its|a)\s+[^,.;?!]*?"
+    r"\b(?:tray|hole|bore|hex\s+pocket|pocket|bolt)\b[^,.;?!]*),\s+"
+    r"([A-Za-z]+(?:\s+[^.;?!]+?))([.?!]?)$",
+    re.IGNORECASE,
+)
+_FRONTED_SEAT_OLD_RE = re.compile(
+    r"^((?:in|into|inside|to|around|over|onto)\s+(?:the|its|a)\s+[^,.;?!]*?"
     r"\b(?:tray|hole|bore|hex\s+pocket|pocket|bolt)),\s+"
     r"([A-Za-z]+(?:\s+[^.;?!]+?))([.?!]?)$",
     re.IGNORECASE,
@@ -550,7 +556,24 @@ def _rewrite_shared_both_seat(text: str) -> str:
     return f"{v_cap} {p1} {dest} and {v_low} {p2} {dest}{punct}"
 
 
-def _rewrite_fronted_seat(text: str) -> str:
+# RC_PARSE_REWRITES=0 (see instructions.py) also turns these off: "Cover the M24 hole with the washer" -> "Place
+# the washer over the M24 hole", and a fronted seat with words after it ("Into the hole that matches its size,
+# insert the larger bolt"; before, only a fronted seat that ended on its seat word was moved).
+REWRITES = __import__("os").environ.get("RC_PARSE_REWRITES", "1") == "1"
+_COVER_WITH_RE = re.compile(
+    r"\bcover\s+((?:the|its|a)\s+[^,.;?!]*?\b(?:holes?|bores?|hex\s+pockets?|pockets?))\s+with\s+"
+    r"((?:the|a|an)\s+[^,.;?!]*?\b(?:washers?|nuts?))\b",
+    re.IGNORECASE,
+)
+
+
+def _rewrite_cover_with(text: str) -> str:
+    return _COVER_WITH_RE.sub(lambda m: f"{_match_case('place', m.group(0))} {m.group(2)} over {m.group(1)}", text)
+
+
+def _rewrite_fronted_seat(text: str, legacy: bool = False) -> str:
+    if (legacy or not REWRITES) and _FRONTED_SEAT_OLD_RE.match(text) is None:
+        return text
     m = _FRONTED_SEAT_RE.match(text)
     if not m:
         return text
@@ -677,11 +700,13 @@ def normalise(text: str, legacy: bool = False) -> str:
     out = _strip_polite(out)
     out = _normalise_metric_sizes(out, legacy)
     out = _normalise_vocab(out)
+    if REWRITES and not legacy:
+        out = _rewrite_cover_with(out)
     out = _normalise_pose_and_stack(out)
     out = _rewrite_passive(out)
     out = _rewrite_anaphoric_subset(out)
     out = _rewrite_shared_both_seat(out)
-    out = _rewrite_fronted_seat(out)
+    out = _rewrite_fronted_seat(out, legacy)
     out = _rewrite_temporal_order(out)
     out = _join_pronoun_sentences(out)
     out = _ensure_stand_pose_after_bolt(out)
