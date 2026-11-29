@@ -125,8 +125,10 @@ def classify(r, cell, task):
     fam, owner = route_of(notes)
     route_note = ""
     if fam is not None and fam != cell["family"]:
-        want_owner = OWNER_OF.get(cell["family"])
-        if want_owner is None or want_owner != owner:
+        # The owner the true family gets on correctly-routed rows; with none seen (a router that splits "other"
+        # into bore / pocket / fixture), every candidate so far routes stack to lean_stack and the rest to rc_v1.
+        want_owner = OWNER_OF.get(cell["family"]) or ("lean_stack" if cell["family"] == "stack" else "rc_v1")
+        if want_owner != owner:
             return "route wrong", f"routed {fam} -> {owner}, true family {cell['family']} -> {want_owner or '?'}"
         route_note = f" (+ router family {fam}, true {cell['family']}: same owner {owner})"
     viol = fe.get("violations") or []
@@ -216,8 +218,11 @@ def classify_exec(r, cell, task, notes, kit, goals, fe, fgoals, real_parts, gi, 
             if re.search(NOT_FOUND, n):
                 return "part not found", n[:200] + tag
             return "plan declined", n[:200] + tag
-    for n in notes:
-        if re.search(NOT_FOUND, n):
+    for i, n in enumerate(notes):
+        # a search that starts from 'not found', or a survey that keeps the estimate, is not the end: only a not-found
+        # note with no plan after it is the cause
+        if re.search(NOT_FOUND, n) and not re.search(r"from the look pose|keeping the estimate|keeping it", n) \
+                and not any(re.search(r"plan( into \w+)?$", m) for m in notes[i + 1:]):
             return "part not found", n[:200] + tag
     # pose read by the policy vs the engine's start pose of the first unmet goal's part
     gpart = goals[gi]["part"] if gi < len(goals) else goals[0]["part"]
