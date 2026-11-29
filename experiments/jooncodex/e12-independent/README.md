@@ -4,7 +4,9 @@ Each study includes the starting conditions, both episode logs, a full join by t
 
 - [e12 vs e11c on 32 starts](e12-32/README.md)
 - [M24 alignment on 16 fresh starts](m24/README.md)
-- [Recovery on compound instructions](recovery-compound/README.md)
+- [Recovery on all 96 starts](recovery-96/README.md)
+- [Task-3 ring speed on 16 fresh starts](ring-speed/README.md)
+- [Survey latency on identical repeated starts](latency/README.md)
 
 To reproduce an arm, set POSEFIT_ENGINE to the pack engine directory, POSEFIT_POLICY to the pinned checkout, POSEFIT_WEIGHTS to the v2 weights directory, and POSEFIT_PRACTICE to the public task pack containing the cells in jobs.json. For r2 coverage, set POSEFIT_R2_PACK to the authored coverage tasks and their profiles/eval.json. Set the recovery candidate checkout to e11c plus the recovery diff. The runner explicitly sets its recovery gate to task 4, as used in the test. Original experiment runs kept each policy arm in its own Modal application.
 

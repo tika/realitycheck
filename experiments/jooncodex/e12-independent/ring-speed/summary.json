@@ -1,0 +1,92 @@
+{
+  "all": {
+    "n": 16,
+    "base": {
+      "successes": 16,
+      "mean_score": 93.691875,
+      "mean_steps": 143.5625,
+      "mean_quality": 0.6643294672947456,
+      "max_force_n": 38.1,
+      "stops": 0,
+      "max_act_s": 4.116
+    },
+    "patch": {
+      "successes": 15,
+      "mean_score": 85.06875,
+      "mean_steps": 216.0625,
+      "mean_quality": 0.5511155084811912,
+      "max_force_n": 36.9,
+      "stops": 0,
+      "max_act_s": 4.247
+    },
+    "success_gains": 0,
+    "success_losses": 1,
+    "new_stop_keys": [],
+    "new_over_150n_keys": [],
+    "changed_score_base_success_count": 16,
+    "changed_score_base_success_range": [
+      -84.57,
+      13.27
+    ]
+  },
+  "ring_24": {
+    "n": 8,
+    "base": {
+      "successes": 8,
+      "mean_score": 94.0175,
+      "mean_steps": 144.375,
+      "mean_quality": 0.678659415640321,
+      "max_force_n": 31.2,
+      "stops": 0,
+      "max_act_s": 2.445
+    },
+    "patch": {
+      "successes": 8,
+      "mean_score": 91.245,
+      "mean_steps": 155.5,
+      "mean_quality": 0.6165496859929731,
+      "max_force_n": 28.3,
+      "stops": 0,
+      "max_act_s": 2.457
+    },
+    "success_gains": 0,
+    "success_losses": 0,
+    "new_stop_keys": [],
+    "new_over_150n_keys": [],
+    "changed_score_base_success_count": 8,
+    "changed_score_base_success_range": [
+      -25.14,
+      11.31
+    ]
+  },
+  "ring_30": {
+    "n": 8,
+    "base": {
+      "successes": 8,
+      "mean_score": 93.36625,
+      "mean_steps": 142.75,
+      "mean_quality": 0.6499995189491704,
+      "max_force_n": 38.1,
+      "stops": 0,
+      "max_act_s": 4.116
+    },
+    "patch": {
+      "successes": 7,
+      "mean_score": 78.8925,
+      "mean_steps": 276.625,
+      "mean_quality": 0.4856813309694093,
+      "max_force_n": 36.9,
+      "stops": 0,
+      "max_act_s": 4.247
+    },
+    "success_gains": 0,
+    "success_losses": 1,
+    "new_stop_keys": [],
+    "new_over_150n_keys": [],
+    "changed_score_base_success_count": 8,
+    "changed_score_base_success_range": [
+      -84.57,
+      13.27
+    ]
+  }
+}

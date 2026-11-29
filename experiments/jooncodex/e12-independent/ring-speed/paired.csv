@@ -1,0 +1,17 @@
+task,seed,profile,family,base_score,base_success,base_steps,base_quality,base_max_act_s,base_backend,base_stop,base_stop_limit,base_force_n,patch_score,patch_success,patch_steps,patch_quality,patch_max_act_s,patch_backend,patch_stop,patch_stop_limit,patch_force_n,delta_score
+ring_24,111,practice_pr20,ring_24,103.14,True,150,0.9469952961047986,2.107,egl,False,,28.1,101.53,True,162,0.93049714182873,2.145,egl,False,,28.0,-1.61
+ring_24,112,practice_pr20,ring_24,102.9,True,142,0.9193443633609535,1.86,egl,False,,27.6,100.41,True,154,0.878504330654162,1.893,egl,False,,27.6,-2.49
+ring_24,113,practice_pr20,ring_24,102.66,True,149,0.9305064641566373,2.008,egl,False,,27.9,87.76,True,160,0.5212440680578307,2.052,egl,False,,27.9,-14.9
+ring_24,114,practice_pr20,ring_24,95.54,True,141,0.7114407956027915,2.445,egl,False,,30.9,98.52,True,150,0.8147660087589227,2.457,egl,False,,28.1,2.98
+ring_24,115,practice_pr20,ring_24,103.93,True,147,0.961543999827289,2.065,egl,False,,28.0,78.79,True,159,0.25728058922231883,2.113,egl,False,,27.9,-25.14
+ring_24,116,practice_pr20,ring_24,70.02,True,140,0.0006869624879166555,1.866,egl,False,,31.2,80.3,True,151,0.29503702647255475,1.892,egl,False,,28.3,10.28
+ring_24,117,practice_pr20,ring_24,99.03,True,147,0.822590023431435,2.098,egl,False,,27.9,96.42,True,158,0.7713384961782858,2.143,egl,False,,27.8,-2.61
+ring_24,118,practice_pr20,ring_24,74.92,True,139,0.1361674201507459,2.328,egl,False,,31.0,86.23,True,150,0.4637298267709799,2.372,egl,False,,28.1,11.31
+ring_30,111,practice_pr20,ring_30,96.75,True,143,0.7495121813752575,3.5,egl,False,,28.1,77.79,True,150,0.2226840471335086,3.419,egl,False,,28.0,-18.96
+ring_30,112,practice_pr20,ring_30,91.12,True,135,0.57839856566595,2.054,egl,False,,27.6,93.44,True,143,0.6566927628397287,1.987,egl,False,,27.6,2.32
+ring_30,113,practice_pr20,ring_30,87.03,True,140,0.47305267718527566,3.526,egl,False,,27.9,100.3,True,150,0.865793111277714,3.224,egl,False,,27.9,13.27
+ring_30,114,practice_pr20,ring_30,106.74,True,133,1.0,2.791,egl,False,,30.9,89.73,True,140,0.5479992707983329,2.631,egl,False,,28.1,-17.01
+ring_30,115,practice_pr20,ring_30,94.13,True,138,0.6664353403324269,3.412,egl,False,,28.0,80.83,True,150,0.30949086299865075,3.392,egl,False,,27.9,-13.3
+ring_30,116,practice_pr20,ring_30,82.38,True,132,0.33596407354309976,3.138,egl,False,,31.2,90.48,True,139,0.5673851510897249,3.112,egl,False,,28.3,8.1
+ring_30,117,practice_pr20,ring_30,87.46,True,193,0.5567025304347649,3.743,egl,False,,38.1,2.89,False,1200,0.0,3.891,egl,False,,36.9,-84.57
+ring_30,118,practice_pr20,ring_30,101.32,True,128,0.8399307830565886,4.116,egl,False,,31.0,95.68,True,141,0.7154054416176145,4.247,egl,False,,28.1,-5.64
