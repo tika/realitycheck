@@ -33,19 +33,10 @@ image = (
                  **({} if EVAL_GPU else {"index_url": "https://download.pytorch.org/whl/cpu"}))
     .pip_install("mujoco==4.0.1", "numpy==2.2.6", "pillow==13.0.0", "ultralytics==8.4.216",
                  "opencv-python-headless==4.13.0.92", "scipy==1.18.1")
-    # VisionIKPolicyV3 (policy/tika_v3) uses mink + daqp when present; both are in the judged image lock
-    # (runtime/locks/requirements.amd64.txt: mink 1.4.0, qpsolvers 4.13.0, daqp 0.11.2).
-    .pip_install("mink==1.4.0", "qpsolvers==4.13.0", "daqp==0.11.2")
     .env({**GL, "YOLO_OFFLINE": "1",
           "YOLO_CONFIG_DIR": "/tmp/ultralytics", "OMP_NUM_THREADS": "2", "RC_WEIGHTS_DIR": "/weights",
           "RC_SIZE_CHECK": os.environ.get("RC_SIZE_CHECK", "1"),
-          "RC_CLASSICAL_VETO": os.environ.get("RC_CLASSICAL_VETO", "0"),
-          "RC_WRIST_CLASSICAL": os.environ.get("RC_WRIST_CLASSICAL", "1"),
-          "RC_FIXTURE_REFINE": os.environ.get("RC_FIXTURE_REFINE", "1"),
-          "RC_NUT_EDGE_LOOK": os.environ.get("RC_NUT_EDGE_LOOK", "1"),
-          "RC_BOLT_RELOOK": os.environ.get("RC_BOLT_RELOOK", "1"),
-          "RC_ROUTER_TABLE": os.environ.get("RC_ROUTER_TABLE", ""),
-          "RC_ROUTER_RAW": os.environ.get("RC_ROUTER_RAW", "")})
+          "RC_CLASSICAL_VETO": os.environ.get("RC_CLASSICAL_VETO", "0")})
     .add_local_dir(str(ENGINE / "rc_engine"), "/engine/rc_engine", ignore=["__pycache__"])
     .add_local_dir(str(REPO / "policy"), "/repo/policy", ignore=["__pycache__"])
     .add_local_dir(str(REPO / "rc_sdk" / "rc_sdk"), "/repo/rc_sdk", ignore=["__pycache__"])
@@ -54,9 +45,6 @@ image = (
     .add_local_dir(str(PROFILE), "/profile")
     .add_local_dir(str(PRACTICE), "/practice")
 )
-for _sub in ("ring_act", "pocket_act", "stack_act", "stack_goal", "lean_stack"):  # the router's optional specialists (policy/ring_act, policy/pocket_act)
-    if (WEIGHTS / _sub).is_dir():
-        image = image.add_local_dir(str(WEIGHTS / _sub), f"/weights/{_sub}")
 app = modal.App("rc-policy-eval", image=image)
 
 
