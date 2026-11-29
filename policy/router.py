@@ -726,7 +726,7 @@ class SafetyFilter:
                     st.phase = str(self.state_of(self.delegate))
                 except Exception as exc:   # a phase we cannot read is no phase change, never a failure
                     st.phase = f"{st.owner}:state unreadable ({type(exc).__name__})"
-        if st.phase == "hold" and float(np.max(np.abs(st.q_intent - st.q_cmd))) <= 1e-6:
+        if st.phase == "hold" and float(np.max(np.abs(st.q_intent - st.q_cmd))) <= 1e-4:   # the filter rounds to 1e-6: exact equality never held (chunked-moves a3d68de)
             # The delegate has finished and the command has caught up: one 16-step hold chunk per /act, not one
             # step (a finished lean_stack episode made ~1150 single-step calls; #187's policy_timeout was a connect
             # timeout on the HTTP/1.0, listen(5) runtime: keanudevin TIMEOUT_AUDIT.md).
