@@ -666,7 +666,7 @@ class _patched:
             setattr(self.module, k, v)
 
 
-def _variants(family: str, part_id: str) -> list:
+def _variants(family: str, part_id: str, pose: str | None = None) -> list:
     """Parametric variants of rc_v1's own skill for this family: (name, context manager factory)."""
     from dataclasses import replace
 
@@ -674,7 +674,7 @@ def _variants(family: str, part_id: str) -> list:
     from . import hidden_stand as hs
     from . import insert_plan as ip
     out = []
-    if family == "insert" and part_id in ip._BOLTS:
+    if family == "insert" and part_id in ip._BOLTS and pose in (None, "lying"):
         b = ip._BOLTS[part_id]
         for d in (-0.008, 0.008):    # pinch 8 mm nearer the head / the tip
             bolts = dict(ip._BOLTS)
@@ -743,12 +743,19 @@ def begin(policy, st, q, opening, family: str, goal: str, seat_name, build, rc_s
     makers = {}
     if rc_stages is not None:
         makers["rc_v1"] = lambda kin: build(kin, q, st.target)
-    for name, make in _variants(family, st.target.part_id):
+    for name, make in _variants(family, st.target.part_id, getattr(st.target, "pose", None)):
         makers[name] = lambda kin, make=make: _with(make, lambda: build(kin, q, st.target))
     for name, builder in REGISTRY.get(family, []):
         makers[name] = lambda kin, builder=builder: builder(kin, q, st.target)
+    deferred = set()
+    if SIM_HELD and family == "insert" and getattr(st.target, "pose", None) == "leaning":
+        makers["sim_held"] = _held_maker(st, q, opening, build)
+        deferred.add("sim_held")
     cands = {}
     for name, mk in makers.items():
+        if name in deferred:
+            cands[name] = None          # built in the first sim_choose call (it runs simulations itself)
+            continue
         try:
             cands[name] = mk(sim.kin)
         except (ValueError, KeyError, TypeError, IndexError):
@@ -788,6 +795,17 @@ def step(policy, st):
     deadline = min(t0 + CALL_BUDGET_S, getattr(policy, "_deadline", t0 + CALL_BUDGET_S) - 0.1)
     p.calls += 1
     models = {}
+    for name in [n for n, c in p.candidates.items() if c is None]:
+        try:
+            p.candidates[name] = p.makers[name](sim.kin)
+        except (ValueError, KeyError, TypeError, IndexError):
+            p.candidates[name] = False
+        if p.candidates[name] is False:
+            p.jobs = [j for j in p.jobs if j[1] != name]
+            p.tally.pop(name, None)
+            p.makers.pop(name, None)
+        policy.kin.set_joints(p.q)
+    p.candidates = {n: c for n, c in p.candidates.items() if c is not False}
     while p.jobs and time.perf_counter() < deadline - 0.02:
         i, name = p.jobs[0]
         sc = p.scenes[i]
@@ -832,3 +850,83 @@ def step(policy, st):
     st.mover.load(stages)
     st.notes.append(p.note + ("" if pick == "rc_v1" else f" (sim variant {pick})"))
     return True
+
+
+# ---------------------------------------------------------------------- in-hand pose by simulation (RC_SIM_HELD=1)
+# A leaning bolt shifts in the pads as they close and lift it off the block: rc_v1's insertion then lines the
+# bolt up from where it was seen, not where it ended up in the hand, and misses the bore by ~25 mm (5/5 leaning
+# insertions in the fidelity runs; the sim reproduces all five from the true poses). insert_plan already takes
+# an optional part.measure_held(kin, q) -> (head, tip) at "held-look"; this supplies it from a simulation of
+# the same plan up to the end of the turn.
+SIM_HELD = os.environ.get("RC_SIM_HELD", "0") == "1"
+HELD_K = int(os.environ.get("RC_SIM_HELD_K", "3"))      # estimate + K-1 perturbed samples, averaged
+
+
+def _held_maker(st, q, opening, build):
+    """Builder kin -> stages of rc_v1's insertion with the simulated in-hand pose (computed once, then cached)."""
+    cache = {}
+
+    def make(kin):
+        if "measure" not in cache:
+            cache["measure"] = _held_measure_fn(st, q, opening, build)
+        if cache["measure"] is None:
+            return False
+        tgt = copy.copy(st.target)
+        tgt.measure_held = cache["measure"]
+        return build(kin, q, tgt)
+    return make
+
+
+def _held_measure_fn(st, q, opening, build):
+    sim = _sim()
+    probe = copy.copy(st.target)
+    probe.measure_held = None
+    try:
+        stages = build(sim.kin, q, probe)
+    except (ValueError, KeyError, TypeError, IndexError):
+        return None
+    scene = sim.scene(st.target, st.fixture)
+    rng = np.random.default_rng(7)
+    scenes = [scene] + [perturbed(scene, rng, POSE_SIGMA) for _ in range(max(0, HELD_K - 1))]
+    t0 = time.perf_counter()
+    rels = []
+    for sc_ in scenes:
+        if time.perf_counter() - t0 > 0.5:
+            break
+        r = held_offsets(sim, sc_, stages, q, opening, HELD_OPENING, q_cmd=getattr(st, "q_cmd", None),
+                         after_lift=getattr(st.mover, "after_lift", None), budget_s=0.5)
+        if r is not None:
+            rels.append(r)
+    if not rels:
+        return None
+    rel_head = np.mean([r[0] for r in rels], axis=0)
+    rel_tip = np.mean([r[1] for r in rels], axis=0)
+
+    def measure_held(kin, q_now):
+        kin.set_joints(q_now)
+        grip, R = kin.grip_point(HELD_OPENING), kin.rotation()
+        return grip + R @ rel_head, grip + R @ rel_tip
+    return measure_held
+
+
+def held_offsets(sim: SimCheck, scene: Scene, stages, q, opening, held_opening: float, q_cmd=None,
+                 after_lift=None, until: str = "turn-12", budget_s: float = 2.0):
+    """(head, tip) of the simulated bolt in the tool frame at `held_opening`'s grip point, when stage `until`
+    ends, or None (the plan did not get there in simulation)."""
+    out = sim.simulate(scene, stages, q, opening, q_cmd=q_cmd, max_steps=600, stop_after=until,
+                       wall_budget_s=budget_s, keep_data=True, after_lift=after_lift)
+    if out.get("error") or out["timed_out"] or not out["stages"] or out["stages"][-1]["stage"] != until:
+        return None
+    d, m = out["d"], out["m"]
+    b = m.body("target").id
+    p = CELL["parts"][scene.part_id]
+    axis = d.xmat[b].reshape(3, 3)[:, 0]
+    head, tip = d.xpos[b] + axis * p["head_local_x"], d.xpos[b] + axis * p["tip_x"]
+    kin = sim.kin
+    kin.set_joints(d.qpos[:6].copy())
+    grip, R = kin.grip_point(held_opening), kin.rotation()
+    return R.T @ (head - grip), R.T @ (tip - grip)
+
+
+HELD_OPENING = 0.2   # any fixed opening: grip points at two openings differ by a constant along the tool axis
+

@@ -30,7 +30,7 @@ PRACTICE = Path(os.path.expanduser("~/Desktop/hackathons/rc-data/practice_tasks"
 EVAL_GPU = os.environ.get("RC_EVAL_GPU", "L40S")
 GL = {"MUJOCO_GL": "egl", "PYOPENGL_PLATFORM": "egl", "NVIDIA_DRIVER_CAPABILITIES": "all"} if EVAL_GPU else \
      {"MUJOCO_GL": "osmesa", "PYOPENGL_PLATFORM": "osmesa"}
-PASS_ENV = {k: os.environ[k] for k in ("RC_SIM_CHOOSE", "RC_SIM_K", "RC_SIM_FAMILIES") if k in os.environ}
+PASS_ENV = {k: os.environ[k] for k in ("RC_SIM_CHOOSE", "RC_SIM_K", "RC_SIM_FAMILIES", "RC_SIM_HELD", "RC_SIM_CALL_S") if k in os.environ}
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
