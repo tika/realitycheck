@@ -1,0 +1,2554 @@
+[
+  {
+    "label": "P1_tray",
+    "seed": 100,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 107.29,
+      "q": 1.0,
+      "st": 128,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 15.0,
+      "max_m": 4.7,
+      "max_p": 34.2
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.74,
+      "q": 1.0,
+      "st": 108,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 59.1,
+      "max_m": 5.0,
+      "max_p": 95.8
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 101,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 107.06,
+      "q": 1.0,
+      "st": 130,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 32.6,
+      "max_m": 4.1,
+      "max_p": 35.9
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.61,
+      "q": 1.0,
+      "st": 109,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 34.0,
+      "max_m": 5.1,
+      "max_p": 88.3
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 102,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 93.89,
+      "q": 1.0,
+      "st": 324,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 44.5,
+      "max_m": 5.4,
+      "max_p": 58.4
+    },
+    "cand": {
+      "ok": true,
+      "score": 105.29,
+      "q": 1.0,
+      "st": 147,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 3.1,
+      "max_m": 6.1,
+      "max_p": 68.2
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 103,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.31,
+      "q": 1.0,
+      "st": 137,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 35.5,
+      "max_m": 4.2,
+      "max_p": 32.7
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.09,
+      "q": 1.0,
+      "st": 113,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 38.3,
+      "max_m": 5.0,
+      "max_p": 92.0
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 104,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 93.89,
+      "q": 1.0,
+      "st": 324,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 35.5,
+      "max_m": 5.2,
+      "max_p": 44.0
+    },
+    "cand": {
+      "ok": true,
+      "score": 103.98,
+      "q": 1.0,
+      "st": 161,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 1.8,
+      "max_m": 6.0,
+      "max_p": 67.3
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 105,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 107.75,
+      "q": 1.0,
+      "st": 124,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 35.3,
+      "max_m": 4.2,
+      "max_p": 31.4
+    },
+    "cand": {
+      "ok": true,
+      "score": 110.56,
+      "q": 1.0,
+      "st": 102,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 39.2,
+      "max_m": 5.3,
+      "max_p": 80.8
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 106,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 105.39,
+      "q": 1.0,
+      "st": 146,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 45.6,
+      "max_m": 4.8,
+      "max_p": 33.8
+    },
+    "cand": {
+      "ok": true,
+      "score": 107.75,
+      "q": 1.0,
+      "st": 124,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 28.6,
+      "max_m": 5.0,
+      "max_p": 101.9
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 107,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 107.29,
+      "q": 1.0,
+      "st": 128,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 38.2,
+      "max_m": 4.0,
+      "max_p": 38.9
+    },
+    "cand": {
+      "ok": true,
+      "score": 110.01,
+      "q": 1.0,
+      "st": 106,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 36.6,
+      "max_m": 5.2,
+      "max_p": 87.7
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 900,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 105.69,
+      "q": 1.0,
+      "st": 143,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 34.2,
+      "max_m": 5.3,
+      "max_p": 30.8
+    },
+    "cand": {
+      "ok": true,
+      "score": 108.1,
+      "q": 1.0,
+      "st": 121,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 25.1,
+      "max_m": 5.7,
+      "max_p": 97.1
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 901,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 107.52,
+      "q": 1.0,
+      "st": 126,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 32.3,
+      "max_m": 4.0,
+      "max_p": 34.4
+    },
+    "cand": {
+      "ok": true,
+      "score": 110.28,
+      "q": 1.0,
+      "st": 104,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 38.6,
+      "max_m": 5.3,
+      "max_p": 81.4
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 902,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 104.53,
+      "q": 1.0,
+      "st": 155,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 52.4,
+      "max_m": 5.5,
+      "max_p": 35.6
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.21,
+      "q": 1.0,
+      "st": 112,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 31.2,
+      "max_m": 5.7,
+      "max_p": 85.3
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 903,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 107.29,
+      "q": 1.0,
+      "st": 128,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 41.1,
+      "max_m": 4.1,
+      "max_p": 36.6
+    },
+    "cand": {
+      "ok": true,
+      "score": 110.15,
+      "q": 1.0,
+      "st": 105,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 38.1,
+      "max_m": 5.2,
+      "max_p": 84.3
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 904,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 107.29,
+      "q": 1.0,
+      "st": 128,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 55.6,
+      "max_m": 5.1,
+      "max_p": 30.1
+    },
+    "cand": {
+      "ok": true,
+      "score": 110.01,
+      "q": 1.0,
+      "st": 106,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 56.8,
+      "max_m": 5.1,
+      "max_p": 96.2
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 905,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 107.29,
+      "q": 1.0,
+      "st": 128,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 33.6,
+      "max_m": 4.0,
+      "max_p": 38.4
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.87,
+      "q": 1.0,
+      "st": 107,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 36.7,
+      "max_m": 5.3,
+      "max_p": 83.5
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 906,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 105.89,
+      "q": 1.0,
+      "st": 141,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 57.4,
+      "max_m": 4.6,
+      "max_p": 35.7
+    },
+    "cand": {
+      "ok": true,
+      "score": 108.22,
+      "q": 1.0,
+      "st": 120,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 57.0,
+      "max_m": 4.8,
+      "max_p": 102.1
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 907,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.2,
+      "q": 1.0,
+      "st": 138,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 32.6,
+      "max_m": 4.1,
+      "max_p": 32.2
+    },
+    "cand": {
+      "ok": true,
+      "score": 108.71,
+      "q": 1.0,
+      "st": 116,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 34.3,
+      "max_m": 5.0,
+      "max_p": 93.5
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 908,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 93.85,
+      "q": 1.0,
+      "st": 325,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 35.4,
+      "max_m": 5.2,
+      "max_p": 43.7
+    },
+    "cand": {
+      "ok": true,
+      "score": 104.07,
+      "q": 1.0,
+      "st": 160,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 3.2,
+      "max_m": 6.0,
+      "max_p": 65.6
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 909,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 107.06,
+      "q": 1.0,
+      "st": 130,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 33.2,
+      "max_m": 4.1,
+      "max_p": 33.6
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.61,
+      "q": 1.0,
+      "st": 109,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 34.8,
+      "max_m": 5.1,
+      "max_p": 90.0
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 910,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.0,
+      "q": 1.0,
+      "st": 140,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 37.0,
+      "max_m": 5.4,
+      "max_p": 32.9
+    },
+    "cand": {
+      "ok": true,
+      "score": 108.46,
+      "q": 1.0,
+      "st": 118,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 26.7,
+      "max_m": 5.7,
+      "max_p": 93.4
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 911,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.63,
+      "q": 1.0,
+      "st": 134,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 38.2,
+      "max_m": 4.1,
+      "max_p": 39.5
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.21,
+      "q": 1.0,
+      "st": 112,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 37.0,
+      "max_m": 5.0,
+      "max_p": 91.8
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 912,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 104.81,
+      "q": 1.0,
+      "st": 152,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 31.9,
+      "max_m": 4.9,
+      "max_p": 34.1
+    },
+    "cand": {
+      "ok": true,
+      "score": 107.18,
+      "q": 1.0,
+      "st": 129,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 24.9,
+      "max_m": 5.1,
+      "max_p": 99.0
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 913,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.74,
+      "q": 1.0,
+      "st": 133,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 34.4,
+      "max_m": 4.1,
+      "max_p": 36.4
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.47,
+      "q": 1.0,
+      "st": 110,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 37.2,
+      "max_m": 5.0,
+      "max_p": 93.4
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 914,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 105.59,
+      "q": 1.0,
+      "st": 144,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 36.4,
+      "max_m": 5.0,
+      "max_p": 33.5
+    },
+    "cand": {
+      "ok": true,
+      "score": 107.98,
+      "q": 1.0,
+      "st": 122,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 26.5,
+      "max_m": 5.2,
+      "max_p": 100.6
+    }
+  },
+  {
+    "label": "P1_tray",
+    "seed": 915,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.63,
+      "q": 1.0,
+      "st": 134,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 35.6,
+      "max_m": 4.2,
+      "max_p": 33.7
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.34,
+      "q": 1.0,
+      "st": 111,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 38.4,
+      "max_m": 5.0,
+      "max_p": 93.0
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 100,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 100.78,
+      "q": 1.0,
+      "st": 201,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 2.9,
+      "max_m": 5.1,
+      "max_p": 56.8
+    },
+    "cand": {
+      "ok": true,
+      "score": 103.98,
+      "q": 1.0,
+      "st": 161,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 2.9,
+      "max_m": 6.3,
+      "max_p": 68.5
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 101,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 97.12,
+      "q": 1.0,
+      "st": 259,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 30.4,
+      "max_m": 5.6,
+      "max_p": 56.3
+    },
+    "cand": {
+      "ok": true,
+      "score": 103.71,
+      "q": 1.0,
+      "st": 164,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 30.3,
+      "max_m": 5.7,
+      "max_p": 86.1
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 102,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 103.37,
+      "q": 1.0,
+      "st": 168,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 3.3,
+      "max_m": 5.4,
+      "max_p": 44.0
+    },
+    "cand": {
+      "ok": true,
+      "score": 105.29,
+      "q": 1.0,
+      "st": 147,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 3.1,
+      "max_m": 6.1,
+      "max_p": 68.2
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 103,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 98.28,
+      "q": 1.0,
+      "st": 239,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 34.9,
+      "max_m": 7.2,
+      "max_p": 43.2
+    },
+    "cand": {
+      "ok": true,
+      "score": 102.78,
+      "q": 1.0,
+      "st": 175,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 34.8,
+      "max_m": 6.0,
+      "max_p": 73.3
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 104,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 101.67,
+      "q": 1.0,
+      "st": 189,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 32.0,
+      "max_m": 5.1,
+      "max_p": 36.0
+    },
+    "cand": {
+      "ok": true,
+      "score": 102.94,
+      "q": 1.0,
+      "st": 173,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 28.8,
+      "max_m": 6.2,
+      "max_p": 75.9
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 105,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 101.9,
+      "q": 1.0,
+      "st": 186,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 12.3,
+      "max_m": 5.1,
+      "max_p": 54.2
+    },
+    "cand": {
+      "ok": true,
+      "score": 104.16,
+      "q": 1.0,
+      "st": 159,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 2.6,
+      "max_m": 6.1,
+      "max_p": 71.4
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 106,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 101.44,
+      "q": 1.0,
+      "st": 192,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 28.6,
+      "max_m": 5.2,
+      "max_p": 38.7
+    },
+    "cand": {
+      "ok": true,
+      "score": 102.78,
+      "q": 1.0,
+      "st": 175,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 27.6,
+      "max_m": 6.0,
+      "max_p": 77.8
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 107,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 100.71,
+      "q": 1.0,
+      "st": 202,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 3.6,
+      "max_m": 5.0,
+      "max_p": 60.9
+    },
+    "cand": {
+      "ok": true,
+      "score": 103.62,
+      "q": 1.0,
+      "st": 165,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 3.6,
+      "max_m": 6.4,
+      "max_p": 77.0
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 8100,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 95.05,
+      "q": 1.0,
+      "st": 299,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 28.9,
+      "max_m": 5.3,
+      "max_p": 35.0
+    },
+    "cand": {
+      "ok": true,
+      "score": 102.94,
+      "q": 1.0,
+      "st": 173,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 34.3,
+      "max_m": 6.0,
+      "max_p": 74.9
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 8101,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 101.67,
+      "q": 1.0,
+      "st": 189,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 31.4,
+      "max_m": 7.3,
+      "max_p": 65.6
+    },
+    "cand": {
+      "ok": true,
+      "score": 103.62,
+      "q": 1.0,
+      "st": 165,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 31.3,
+      "max_m": 5.6,
+      "max_p": 85.6
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 8102,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 96.26,
+      "q": 1.0,
+      "st": 275,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 32.0,
+      "max_m": 5.1,
+      "max_p": 39.7
+    },
+    "cand": {
+      "ok": true,
+      "score": 102.86,
+      "q": 1.0,
+      "st": 174,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 30.4,
+      "max_m": 5.9,
+      "max_p": 78.6
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 8103,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 101.67,
+      "q": 1.0,
+      "st": 189,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 3.3,
+      "max_m": 5.2,
+      "max_p": 55.1
+    },
+    "cand": {
+      "ok": true,
+      "score": 104.34,
+      "q": 1.0,
+      "st": 157,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 4.2,
+      "max_m": 6.4,
+      "max_p": 75.7
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 8104,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 98.65,
+      "q": 1.0,
+      "st": 233,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 36.6,
+      "max_m": 7.2,
+      "max_p": 44.8
+    },
+    "cand": {
+      "ok": true,
+      "score": 102.78,
+      "q": 1.0,
+      "st": 175,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 31.6,
+      "max_m": 6.5,
+      "max_p": 70.6
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 8105,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 101.67,
+      "q": 1.0,
+      "st": 189,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 3.1,
+      "max_m": 5.2,
+      "max_p": 52.9
+    },
+    "cand": {
+      "ok": true,
+      "score": 103.89,
+      "q": 1.0,
+      "st": 162,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 1.8,
+      "max_m": 6.4,
+      "max_p": 73.2
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 8106,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 101.44,
+      "q": 1.0,
+      "st": 192,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 32.1,
+      "max_m": 5.1,
+      "max_p": 35.4
+    },
+    "cand": {
+      "ok": true,
+      "score": 102.69,
+      "q": 1.0,
+      "st": 176,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 29.5,
+      "max_m": 5.8,
+      "max_p": 74.5
+    }
+  },
+  {
+    "label": "H3_stand",
+    "seed": 8107,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 96.84,
+      "q": 1.0,
+      "st": 264,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 30.9,
+      "max_m": 5.6,
+      "max_p": 56.4
+    },
+    "cand": {
+      "ok": true,
+      "score": 103.71,
+      "q": 1.0,
+      "st": 164,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 29.0,
+      "max_m": 5.7,
+      "max_p": 88.5
+    }
+  },
+  {
+    "label": "RT15_stand_m24",
+    "seed": 100,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 101.29,
+      "q": 1.0,
+      "st": 194,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 48.2,
+      "max_m": 5.0,
+      "max_p": 39.7
+    },
+    "cand": {
+      "ok": true,
+      "score": 102.61,
+      "q": 1.0,
+      "st": 177,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 48.1,
+      "max_m": 6.2,
+      "max_p": 74.1
+    }
+  },
+  {
+    "label": "RT15_stand_m24",
+    "seed": 101,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 96.79,
+      "q": 1.0,
+      "st": 265,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 32.0,
+      "max_m": 4.9,
+      "max_p": 53.1
+    },
+    "cand": {
+      "ok": true,
+      "score": 102.94,
+      "q": 1.0,
+      "st": 173,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 31.7,
+      "max_m": 5.2,
+      "max_p": 67.1
+    }
+  },
+  {
+    "label": "RT15_stand_m24",
+    "seed": 102,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 97.06,
+      "q": 1.0,
+      "st": 260,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 52.7,
+      "max_m": 7.9,
+      "max_p": 68.7
+    },
+    "cand": {
+      "ok": true,
+      "score": 103.54,
+      "q": 1.0,
+      "st": 166,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 52.5,
+      "max_m": 5.8,
+      "max_p": 81.6
+    }
+  },
+  {
+    "label": "RT15_stand_m24",
+    "seed": 103,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 96.31,
+      "q": 1.0,
+      "st": 274,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 36.7,
+      "max_m": 6.5,
+      "max_p": 44.3
+    },
+    "cand": {
+      "ok": true,
+      "score": 101.74,
+      "q": 1.0,
+      "st": 188,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 38.1,
+      "max_m": 5.9,
+      "max_p": 78.4
+    }
+  },
+  {
+    "label": "RT15_stand_m24",
+    "seed": 104,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 101.36,
+      "q": 1.0,
+      "st": 193,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 55.9,
+      "max_m": 5.2,
+      "max_p": 35.9
+    },
+    "cand": {
+      "ok": true,
+      "score": 102.69,
+      "q": 1.0,
+      "st": 176,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 52.7,
+      "max_m": 6.3,
+      "max_p": 73.7
+    }
+  },
+  {
+    "label": "RT15_stand_m24",
+    "seed": 105,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 96.31,
+      "q": 1.0,
+      "st": 274,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 36.8,
+      "max_m": 5.2,
+      "max_p": 40.7
+    },
+    "cand": {
+      "ok": true,
+      "score": 101.74,
+      "q": 1.0,
+      "st": 188,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 35.4,
+      "max_m": 5.9,
+      "max_p": 76.8
+    }
+  },
+  {
+    "label": "RT15_stand_m24",
+    "seed": 106,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 101.21,
+      "q": 1.0,
+      "st": 195,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 49.0,
+      "max_m": 5.2,
+      "max_p": 37.7
+    },
+    "cand": {
+      "ok": true,
+      "score": 102.61,
+      "q": 1.0,
+      "st": 177,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 49.1,
+      "max_m": 6.2,
+      "max_p": 75.2
+    }
+  },
+  {
+    "label": "RT15_stand_m24",
+    "seed": 107,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 96.36,
+      "q": 1.0,
+      "st": 273,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 36.7,
+      "max_m": 5.1,
+      "max_p": 43.6
+    },
+    "cand": {
+      "ok": true,
+      "score": 102.29,
+      "q": 1.0,
+      "st": 181,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 33.9,
+      "max_m": 5.6,
+      "max_p": 85.3
+    }
+  },
+  {
+    "label": "RT16_2bolts",
+    "seed": 100,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 97.63,
+      "q": 1.0,
+      "st": 250,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 42.0,
+      "max_m": 5.3,
+      "max_p": 36.5
+    },
+    "cand": {
+      "ok": true,
+      "score": 99.67,
+      "q": 1.0,
+      "st": 217,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 48.2,
+      "max_m": 6.6,
+      "max_p": 100.2
+    }
+  },
+  {
+    "label": "RT16_2bolts",
+    "seed": 101,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 96.95,
+      "q": 1.0,
+      "st": 262,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 40.0,
+      "max_m": 5.2,
+      "max_p": 33.9
+    },
+    "cand": {
+      "ok": true,
+      "score": 98.83,
+      "q": 1.0,
+      "st": 230,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 36.5,
+      "max_m": 6.7,
+      "max_p": 102.7
+    }
+  },
+  {
+    "label": "RT16_2bolts",
+    "seed": 102,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 97.18,
+      "q": 1.0,
+      "st": 258,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 44.7,
+      "max_m": 5.6,
+      "max_p": 40.4
+    },
+    "cand": {
+      "ok": true,
+      "score": 98.77,
+      "q": 1.0,
+      "st": 231,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 38.3,
+      "max_m": 6.3,
+      "max_p": 75.0
+    }
+  },
+  {
+    "label": "RT16_2bolts",
+    "seed": 103,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 97.18,
+      "q": 1.0,
+      "st": 258,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 49.1,
+      "max_m": 5.2,
+      "max_p": 32.9
+    },
+    "cand": {
+      "ok": true,
+      "score": 99.15,
+      "q": 1.0,
+      "st": 225,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 49.2,
+      "max_m": 6.7,
+      "max_p": 101.0
+    }
+  },
+  {
+    "label": "RT16_2bolts",
+    "seed": 104,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 97.4,
+      "q": 1.0,
+      "st": 254,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 45.0,
+      "max_m": 5.6,
+      "max_p": 35.3
+    },
+    "cand": {
+      "ok": true,
+      "score": 99.41,
+      "q": 1.0,
+      "st": 221,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 47.4,
+      "max_m": 6.3,
+      "max_p": 84.2
+    }
+  },
+  {
+    "label": "RT16_2bolts",
+    "seed": 105,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 97.18,
+      "q": 1.0,
+      "st": 258,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 49.2,
+      "max_m": 5.6,
+      "max_p": 35.3
+    },
+    "cand": {
+      "ok": true,
+      "score": 99.34,
+      "q": 1.0,
+      "st": 222,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 46.8,
+      "max_m": 6.3,
+      "max_p": 72.6
+    }
+  },
+  {
+    "label": "RT16_2bolts",
+    "seed": 106,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 97.8,
+      "q": 1.0,
+      "st": 247,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 43.2,
+      "max_m": 5.3,
+      "max_p": 34.0
+    },
+    "cand": {
+      "ok": true,
+      "score": 99.67,
+      "q": 1.0,
+      "st": 217,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 43.1,
+      "max_m": 6.5,
+      "max_p": 102.0
+    }
+  },
+  {
+    "label": "RT16_2bolts",
+    "seed": 107,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 97.69,
+      "q": 1.0,
+      "st": 249,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 48.6,
+      "max_m": 5.2,
+      "max_p": 40.2
+    },
+    "cand": {
+      "ok": true,
+      "score": 99.81,
+      "q": 1.0,
+      "st": 215,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 48.3,
+      "max_m": 6.6,
+      "max_p": 102.9
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 200,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 105.89,
+      "q": 1.0,
+      "st": 141,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 37.3,
+      "max_m": 5.0,
+      "max_p": 33.7
+    },
+    "cand": {
+      "ok": true,
+      "score": 108.34,
+      "q": 1.0,
+      "st": 119,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 26.8,
+      "max_m": 5.2,
+      "max_p": 95.0
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 201,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.95,
+      "q": 1.0,
+      "st": 131,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 33.2,
+      "max_m": 4.1,
+      "max_p": 33.0
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.47,
+      "q": 1.0,
+      "st": 110,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 36.4,
+      "max_m": 5.2,
+      "max_p": 85.9
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 202,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.2,
+      "q": 1.0,
+      "st": 138,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 30.7,
+      "max_m": 5.2,
+      "max_p": 31.1
+    },
+    "cand": {
+      "ok": true,
+      "score": 108.71,
+      "q": 1.0,
+      "st": 116,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 25.0,
+      "max_m": 5.5,
+      "max_p": 99.7
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 203,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.74,
+      "q": 1.0,
+      "st": 133,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 33.0,
+      "max_m": 4.1,
+      "max_p": 32.7
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.09,
+      "q": 1.0,
+      "st": 113,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 34.6,
+      "max_m": 5.1,
+      "max_p": 89.2
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 204,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 107.29,
+      "q": 1.0,
+      "st": 128,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 16.5,
+      "max_m": 4.9,
+      "max_p": 30.3
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.74,
+      "q": 1.0,
+      "st": 108,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 50.6,
+      "max_m": 5.1,
+      "max_p": 93.5
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 205,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.74,
+      "q": 1.0,
+      "st": 133,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 32.8,
+      "max_m": 4.1,
+      "max_p": 33.1
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.21,
+      "q": 1.0,
+      "st": 112,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 34.4,
+      "max_m": 5.1,
+      "max_p": 90.0
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 206,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.52,
+      "q": 1.0,
+      "st": 135,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 49.2,
+      "max_m": 4.6,
+      "max_p": 32.1
+    },
+    "cand": {
+      "ok": true,
+      "score": 108.96,
+      "q": 1.0,
+      "st": 114,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 57.7,
+      "max_m": 5.0,
+      "max_p": 98.6
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 207,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.84,
+      "q": 1.0,
+      "st": 132,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 40.5,
+      "max_m": 4.2,
+      "max_p": 35.6
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.61,
+      "q": 1.0,
+      "st": 109,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 39.0,
+      "max_m": 5.1,
+      "max_p": 88.1
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 208,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 93.93,
+      "q": 1.0,
+      "st": 323,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 35.8,
+      "max_m": 5.3,
+      "max_p": 53.5
+    },
+    "cand": {
+      "ok": true,
+      "score": 103.98,
+      "q": 1.0,
+      "st": 161,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 4.2,
+      "max_m": 5.5,
+      "max_p": 69.9
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 209,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 107.06,
+      "q": 1.0,
+      "st": 130,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 32.9,
+      "max_m": 4.1,
+      "max_p": 35.4
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.87,
+      "q": 1.0,
+      "st": 107,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 37.9,
+      "max_m": 5.1,
+      "max_p": 86.7
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 210,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.31,
+      "q": 1.0,
+      "st": 137,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 34.6,
+      "max_m": 5.0,
+      "max_p": 34.7
+    },
+    "cand": {
+      "ok": true,
+      "score": 108.83,
+      "q": 1.0,
+      "st": 115,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 24.9,
+      "max_m": 5.3,
+      "max_p": 92.1
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 211,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.74,
+      "q": 1.0,
+      "st": 133,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 34.1,
+      "max_m": 4.1,
+      "max_p": 35.7
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.34,
+      "q": 1.0,
+      "st": 111,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 38.7,
+      "max_m": 5.0,
+      "max_p": 89.5
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 212,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 105.49,
+      "q": 1.0,
+      "st": 145,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 36.6,
+      "max_m": 5.1,
+      "max_p": 36.1
+    },
+    "cand": {
+      "ok": true,
+      "score": 107.98,
+      "q": 1.0,
+      "st": 122,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 25.6,
+      "max_m": 5.4,
+      "max_p": 100.2
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 213,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.95,
+      "q": 1.0,
+      "st": 131,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 38.8,
+      "max_m": 4.1,
+      "max_p": 35.5
+    },
+    "cand": {
+      "ok": true,
+      "score": 109.61,
+      "q": 1.0,
+      "st": 109,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 38.7,
+      "max_m": 5.2,
+      "max_p": 84.5
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 214,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 105.69,
+      "q": 1.0,
+      "st": 143,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 30.6,
+      "max_m": 5.4,
+      "max_p": 30.9
+    },
+    "cand": {
+      "ok": true,
+      "score": 108.1,
+      "q": 1.0,
+      "st": 121,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 22.7,
+      "max_m": 5.7,
+      "max_p": 92.9
+    }
+  },
+  {
+    "label": "P1_stress",
+    "seed": 215,
+    "task_id": "bolt_to_tray",
+    "base": {
+      "ok": true,
+      "score": 106.41,
+      "q": 1.0,
+      "st": 136,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 31.9,
+      "max_m": 4.1,
+      "max_p": 34.2
+    },
+    "cand": {
+      "ok": true,
+      "score": 108.71,
+      "q": 1.0,
+      "st": 116,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 34.1,
+      "max_m": 5.0,
+      "max_p": 92.3
+    }
+  },
+  {
+    "label": "H3_stress",
+    "seed": 200,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 101.59,
+      "q": 1.0,
+      "st": 190,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 31.3,
+      "max_m": 5.1,
+      "max_p": 38.4
+    },
+    "cand": {
+      "ok": true,
+      "score": 102.86,
+      "q": 1.0,
+      "st": 174,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 30.9,
+      "max_m": 5.9,
+      "max_p": 75.5
+    }
+  },
+  {
+    "label": "H3_stress",
+    "seed": 201,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 101.74,
+      "q": 1.0,
+      "st": 188,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 6.2,
+      "max_m": 5.3,
+      "max_p": 52.9
+    },
+    "cand": {
+      "ok": true,
+      "score": 103.98,
+      "q": 1.0,
+      "st": 161,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 4.4,
+      "max_m": 5.6,
+      "max_p": 69.2
+    }
+  },
+  {
+    "label": "H3_stress",
+    "seed": 202,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 102.21,
+      "q": 1.0,
+      "st": 182,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 31.4,
+      "max_m": 6.1,
+      "max_p": 56.2
+    },
+    "cand": {
+      "ok": true,
+      "score": 103.71,
+      "q": 1.0,
+      "st": 164,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 28.8,
+      "max_m": 7.9,
+      "max_p": 85.3
+    }
+  },
+  {
+    "label": "H3_stress",
+    "seed": 203,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 94.9,
+      "q": 1.0,
+      "st": 302,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 27.5,
+      "max_m": 5.1,
+      "max_p": 38.5
+    },
+    "cand": {
+      "ok": true,
+      "score": 102.78,
+      "q": 1.0,
+      "st": 175,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 27.4,
+      "max_m": 6.0,
+      "max_p": 77.0
+    }
+  },
+  {
+    "label": "H3_stress",
+    "seed": 204,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 101.51,
+      "q": 1.0,
+      "st": 191,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 7.1,
+      "max_m": 5.2,
+      "max_p": 54.7
+    },
+    "cand": {
+      "ok": true,
+      "score": 103.89,
+      "q": 1.0,
+      "st": 162,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 1.9,
+      "max_m": 6.4,
+      "max_p": 75.2
+    }
+  },
+  {
+    "label": "H3_stress",
+    "seed": 205,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 97.18,
+      "q": 1.0,
+      "st": 258,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 28.9,
+      "max_m": 7.2,
+      "max_p": 56.2
+    },
+    "cand": {
+      "ok": true,
+      "score": 103.62,
+      "q": 1.0,
+      "st": 165,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 29.9,
+      "max_m": 5.7,
+      "max_p": 85.6
+    }
+  },
+  {
+    "label": "H3_stress",
+    "seed": 206,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 101.67,
+      "q": 1.0,
+      "st": 189,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 4.1,
+      "max_m": 5.2,
+      "max_p": 54.3
+    },
+    "cand": {
+      "ok": true,
+      "score": 103.8,
+      "q": 1.0,
+      "st": 163,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 1.8,
+      "max_m": 6.1,
+      "max_p": 72.3
+    }
+  },
+  {
+    "label": "H3_stress",
+    "seed": 207,
+    "task_id": "2",
+    "base": {
+      "ok": true,
+      "score": 96.68,
+      "q": 1.0,
+      "st": 267,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 30.8,
+      "max_m": 5.6,
+      "max_p": 52.6
+    },
+    "cand": {
+      "ok": true,
+      "score": 104.07,
+      "q": 1.0,
+      "st": 160,
+      "sv": 9,
+      "rescan": false,
+      "stop": null,
+      "max_f": 28.3,
+      "max_m": 5.7,
+      "max_p": 80.7
+    }
+  },
+  {
+    "label": "INV_P2",
+    "seed": 100,
+    "task_id": "bolt_and_nut_to_fixture",
+    "base": {
+      "ok": true,
+      "score": 76.89,
+      "q": 0.474,
+      "st": 619,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 73.1,
+      "max_m": 6.0,
+      "max_p": 64.2
+    },
+    "cand": {
+      "ok": true,
+      "score": 76.89,
+      "q": 0.474,
+      "st": 619,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 73.1,
+      "max_m": 6.0,
+      "max_p": 64.2
+    }
+  },
+  {
+    "label": "INV_P2",
+    "seed": 101,
+    "task_id": "bolt_and_nut_to_fixture",
+    "base": {
+      "ok": true,
+      "score": 92.17,
+      "q": 1.0,
+      "st": 365,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 35.4,
+      "max_m": 6.2,
+      "max_p": 66.6
+    },
+    "cand": {
+      "ok": true,
+      "score": 92.17,
+      "q": 1.0,
+      "st": 365,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 35.4,
+      "max_m": 6.2,
+      "max_p": 66.6
+    }
+  },
+  {
+    "label": "INV_H1",
+    "seed": 100,
+    "task_id": "1",
+    "base": {
+      "ok": true,
+      "score": 80.97,
+      "q": 0.794,
+      "st": 651,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 81.7,
+      "max_m": 5.0,
+      "max_p": 45.9
+    },
+    "cand": {
+      "ok": true,
+      "score": 80.97,
+      "q": 0.794,
+      "st": 651,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 81.7,
+      "max_m": 5.0,
+      "max_p": 45.9
+    }
+  },
+  {
+    "label": "INV_H1",
+    "seed": 101,
+    "task_id": "1",
+    "base": {
+      "ok": true,
+      "score": 85.09,
+      "q": 0.682,
+      "st": 366,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 66.6,
+      "max_m": 5.3,
+      "max_p": 57.2
+    },
+    "cand": {
+      "ok": true,
+      "score": 85.09,
+      "q": 0.682,
+      "st": 366,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 66.6,
+      "max_m": 5.3,
+      "max_p": 57.2
+    }
+  },
+  {
+    "label": "INV_H2",
+    "seed": 100,
+    "task_id": "3",
+    "base": {
+      "ok": true,
+      "score": 106.1,
+      "q": 1.0,
+      "st": 139,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 33.3,
+      "max_m": 5.0,
+      "max_p": 35.0
+    },
+    "cand": {
+      "ok": true,
+      "score": 106.1,
+      "q": 1.0,
+      "st": 139,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 33.3,
+      "max_m": 5.0,
+      "max_p": 35.0
+    }
+  },
+  {
+    "label": "INV_H2",
+    "seed": 101,
+    "task_id": "3",
+    "base": {
+      "ok": true,
+      "score": 75.55,
+      "q": 0.765,
+      "st": 143,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 31.5,
+      "max_m": 5.1,
+      "max_p": 37.6
+    },
+    "cand": {
+      "ok": true,
+      "score": 75.55,
+      "q": 0.765,
+      "st": 143,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 31.5,
+      "max_m": 5.1,
+      "max_p": 37.6
+    }
+  },
+  {
+    "label": "INV_H4",
+    "seed": 100,
+    "task_id": "4",
+    "base": {
+      "ok": true,
+      "score": 79.55,
+      "q": 0.76,
+      "st": 710,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 23.4,
+      "max_m": 5.5,
+      "max_p": 101.3
+    },
+    "cand": {
+      "ok": true,
+      "score": 79.55,
+      "q": 0.76,
+      "st": 710,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 23.4,
+      "max_m": 5.5,
+      "max_p": 101.3
+    }
+  },
+  {
+    "label": "INV_H4",
+    "seed": 101,
+    "task_id": "4",
+    "base": {
+      "ok": true,
+      "score": 72.13,
+      "q": 0.523,
+      "st": 359,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 22.0,
+      "max_m": 7.1,
+      "max_p": 62.5
+    },
+    "cand": {
+      "ok": true,
+      "score": 72.13,
+      "q": 0.523,
+      "st": 359,
+      "sv": 23,
+      "rescan": false,
+      "stop": null,
+      "max_f": 22.0,
+      "max_m": 7.1,
+      "max_p": 62.5
+    }
+  }
+]
