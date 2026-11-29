@@ -1,0 +1,578 @@
+[
+ {
+  "task": "compound_01",
+  "seed": 21,
+  "family": "compound",
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "compound_01",
+  "seed": 43,
+  "family": "compound",
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "compound_06",
+  "seed": 21,
+  "family": "compound",
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "compound_06",
+  "seed": 43,
+  "family": "compound",
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "compound_09",
+  "seed": 21,
+  "family": "compound",
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "compound_09",
+  "seed": 43,
+  "family": "compound",
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "compound_11",
+  "seed": 21,
+  "family": "compound",
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "compound_11",
+  "seed": 43,
+  "family": "compound",
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "compound_16",
+  "seed": 21,
+  "family": "compound",
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "compound_16",
+  "seed": 43,
+  "family": "compound",
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "compound_23",
+  "seed": 21,
+  "family": "compound",
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "compound_23",
+  "seed": 43,
+  "family": "compound",
+  "profile": "practice_pr20"
+ },
+ {
+  "task": "r2_30_h16_lying",
+  "seed": 64,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_lying",
+  "seed": 65,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_lying",
+  "seed": 66,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_lying",
+  "seed": 67,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_leaning",
+  "seed": 20,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_leaning",
+  "seed": 21,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_leaning",
+  "seed": 22,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_leaning",
+  "seed": 23,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_standing",
+  "seed": 38,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_standing",
+  "seed": 39,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_standing",
+  "seed": 40,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_standing",
+  "seed": 41,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_h16_lying",
+  "seed": 10,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_h16_lying",
+  "seed": 11,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_h16_lying",
+  "seed": 12,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_h16_lying",
+  "seed": 13,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_h30_lying",
+  "seed": 68,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_h30_lying",
+  "seed": 69,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_h30_lying",
+  "seed": 70,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_h30_lying",
+  "seed": 71,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h24_lying_ord",
+  "seed": 2,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h24_lying_ord",
+  "seed": 3,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h24_lying_ord",
+  "seed": 4,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h24_lying_ord",
+  "seed": 5,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_lying_boltfirst",
+  "seed": 10,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_lying_boltfirst",
+  "seed": 11,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_lying_boltfirst",
+  "seed": 12,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_lying_boltfirst",
+  "seed": 13,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_rule",
+  "seed": 12,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_rule",
+  "seed": 13,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_rule",
+  "seed": 14,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_rule",
+  "seed": 15,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_h16_rule_leaning",
+  "seed": 2,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_h16_rule_leaning",
+  "seed": 3,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_h16_rule_leaning",
+  "seed": 4,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_h16_rule_leaning",
+  "seed": 5,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_pos",
+  "seed": 66,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_pos",
+  "seed": 67,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_pos",
+  "seed": 68,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_pos",
+  "seed": 69,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_decoy24",
+  "seed": 44,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_decoy24",
+  "seed": 45,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_decoy24",
+  "seed": 46,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_h16_decoy24",
+  "seed": 47,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_t16_lying",
+  "seed": 10,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_t16_lying",
+  "seed": 11,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_t16_lying",
+  "seed": 12,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_t16_lying",
+  "seed": 13,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_t30_leaning",
+  "seed": 2,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_t30_leaning",
+  "seed": 3,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_t30_leaning",
+  "seed": 4,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_t30_leaning",
+  "seed": 5,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_t24_standing",
+  "seed": 36,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_t24_standing",
+  "seed": 37,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_t24_standing",
+  "seed": 38,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_t24_standing",
+  "seed": 39,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_t16_ord_trayfirst",
+  "seed": 74,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_t16_ord_trayfirst",
+  "seed": 75,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_t16_ord_trayfirst",
+  "seed": 76,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_t16_ord_trayfirst",
+  "seed": 77,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_t16_rule",
+  "seed": 0,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_t16_rule",
+  "seed": 1,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_t16_rule",
+  "seed": 2,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_t16_rule",
+  "seed": 3,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_s16_lying",
+  "seed": 8,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_s16_lying",
+  "seed": 9,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_s16_lying",
+  "seed": 10,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_s16_lying",
+  "seed": 11,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_s16_leaning",
+  "seed": 58,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_s16_leaning",
+  "seed": 59,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_s16_leaning",
+  "seed": 60,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_s16_leaning",
+  "seed": 61,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_s24_standing",
+  "seed": 74,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_s24_standing",
+  "seed": 75,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_s24_standing",
+  "seed": 76,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_s24_standing",
+  "seed": 77,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_p24_lying",
+  "seed": 6,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_p24_lying",
+  "seed": 7,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_p24_lying",
+  "seed": 8,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_30_p24_lying",
+  "seed": 9,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_p36_on_edge",
+  "seed": 62,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_p36_on_edge",
+  "seed": 63,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_p36_on_edge",
+  "seed": 64,
+  "family": "ring2",
+  "profile": "r2"
+ },
+ {
+  "task": "r2_24_p36_on_edge",
+  "seed": 65,
+  "family": "ring2",
+  "profile": "r2"
+ }
+]

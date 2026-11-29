@@ -1,0 +1,112 @@
+{
+  "all": {
+    "n": 96,
+    "base": {
+      "successes": 86,
+      "mean_score": 76.22708333333334,
+      "mean_steps": 435.96875,
+      "mean_quality": 0.5487685953950451,
+      "max_force_n": 150.2,
+      "stops": 1,
+      "max_act_s": 5.87
+    },
+    "patch": {
+      "successes": 88,
+      "mean_score": 77.81458333333333,
+      "mean_steps": 420.2395833333333,
+      "mean_quality": 0.5696379327293518,
+      "max_force_n": 234.8,
+      "stops": 2,
+      "max_act_s": 8.002
+    },
+    "success_gains": 2,
+    "success_losses": 0,
+    "new_stop_keys": [
+      [
+        "compound_01",
+        21
+      ]
+    ],
+    "new_over_150n_keys": [
+      [
+        "compound_01",
+        21
+      ]
+    ],
+    "changed_score_base_success_count": 18,
+    "changed_score_base_success_range": [
+      -2.53,
+      6.18
+    ]
+  },
+  "compound": {
+    "n": 12,
+    "base": {
+      "successes": 11,
+      "mean_score": 75.67833333333334,
+      "mean_steps": 434.3333333333333,
+      "mean_quality": 0.5053802045002243,
+      "max_force_n": 54.5,
+      "stops": 0,
+      "max_act_s": 5.641
+    },
+    "patch": {
+      "successes": 11,
+      "mean_score": 75.6675,
+      "mean_steps": 382.1666666666667,
+      "mean_quality": 0.5047992735444645,
+      "max_force_n": 234.8,
+      "stops": 1,
+      "max_act_s": 5.514
+    },
+    "success_gains": 0,
+    "success_losses": 0,
+    "new_stop_keys": [
+      [
+        "compound_01",
+        21
+      ]
+    ],
+    "new_over_150n_keys": [
+      [
+        "compound_01",
+        21
+      ]
+    ],
+    "changed_score_base_success_count": 2,
+    "changed_score_base_success_range": [
+      -0.1,
+      -0.03
+    ]
+  },
+  "ring2": {
+    "n": 84,
+    "base": {
+      "successes": 75,
+      "mean_score": 76.30547619047618,
+      "mean_steps": 436.20238095238096,
+      "mean_quality": 0.554966936951448,
+      "max_force_n": 150.2,
+      "stops": 1,
+      "max_act_s": 5.87
+    },
+    "patch": {
+      "successes": 77,
+      "mean_score": 78.12130952380953,
+      "mean_steps": 425.67857142857144,
+      "mean_quality": 0.5789005983271929,
+      "max_force_n": 150.2,
+      "stops": 1,
+      "max_act_s": 8.002
+    },
+    "success_gains": 2,
+    "success_losses": 0,
+    "new_stop_keys": [],
+    "new_over_150n_keys": [],
+    "changed_score_base_success_count": 16,
+    "changed_score_base_success_range": [
+      -2.53,
+      6.18
+    ]
+  }
+}
