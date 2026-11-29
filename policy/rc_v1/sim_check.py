@@ -643,6 +643,8 @@ REGISTRY: dict[str, list] = {}
 SIM_K = int(os.environ.get("RC_SIM_K", "4"))                         # scenes per candidate: estimate + K-1 samples
 SIM_FAMILIES = set(filter(None, os.environ.get("RC_SIM_FAMILIES", "insert,standing_tray,leaning_tray,stand_tray").split(",")))
 CALL_BUDGET_S = float(os.environ.get("RC_SIM_CALL_S", "0.7"))       # simulation time per /act call
+# only these estimated poses (empty: every pose); e.g. "leaning", where rc_v1's insertion misses
+SIM_POSES = set(filter(None, os.environ.get("RC_SIM_POSES", "").split(",")))
 MAX_CALLS = 8                                                        # then decide with what has run
 
 
@@ -735,6 +737,8 @@ def begin(policy, st, q, opening, family: str, goal: str, seat_name, build, rc_s
     """Called where rc_v1 is about to load a whole plan (`rc_stages`, or None when it declined). Builds the
     candidates and puts the episode in the "sim_choose" phase; False (nothing to choose) leaves rc_v1 alone."""
     if not SIM_CHOOSE or family not in SIM_FAMILIES or st.target is None or st.fixture is None:
+        return False
+    if SIM_POSES and getattr(st.target, "pose", None) not in SIM_POSES:
         return False
     t0 = time.perf_counter()
     sim = _sim()
