@@ -635,7 +635,7 @@ class SafetyFilter:
                 st.q_intent = st.q_cmd.copy()
             out = self._ask(st, obs)
             st.calls += 1
-            free = (rc_policy.CHUNK_MOVES and isinstance(out, dict)
+            free = ((rc_policy.CHUNK_MOVES or rc_policy.CHUNK_WAITS) and isinstance(out, dict)
                     and out.get(rc_policy.FREE_CHUNK_KEY) is True)
             # Every answer must be a usable action (six finite values, a finite grip, 1 to 16 of them): anything
             # else is a specialist failure (the router hands the episode to rc_v1), never a NaN sent on.

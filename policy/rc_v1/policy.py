@@ -38,7 +38,7 @@ from .geometry import CELL, fixture_to_world, keypoint_local3, seat_local
 from .instructions import parse_goals
 from .kinematics import Kinematics
 from .perception import Perception, decode_jpeg, nominal_cameras
-from .strategy import Mover, Stage, pick_stages, place_in_tray_stages, tool_rotation
+from .strategy import CHUNK_WAITS, Mover, Stage, pick_stages, place_in_tray_stages, tool_rotation
 
 KIT_TARGETS = {"bolt": ("bolt_m16x50", "bolt_m24x70", "bolt_m30x100"),
                "nut": ("nut_m24", "nut_m30", "nut_m36"),
@@ -290,10 +290,10 @@ class NataliePolicyV1(Policy):
         """The Mover's step `a` as an answer; with RC_CHUNK_MOVES on a free-space stage, followed in the same
         action_chunk by the steps Mover.plan_chunk plans open loop from it."""
         out = self._out(a)
-        if not CHUNK_MOVES or CHUNK_MAX < 2 or st.mover is None or st.q_cmd is None:
+        if not (CHUNK_MOVES or CHUNK_WAITS) or CHUNK_MAX < 2 or st.mover is None or st.q_cmd is None:
             return out
         after = np.asarray(st.q_cmd, float) + np.clip(np.asarray(out["values"], float), -0.05, 0.05)
-        more = st.mover.plan_chunk(q, opening, after, CHUNK_MAX - 1)
+        more = st.mover.plan_chunk(q, opening, after, CHUNK_MAX - 1, moves=CHUNK_MOVES)
         if not more:
             return out
         return {"type": "action_chunk", "actions": [out] + [self._out(m) for m in more], FREE_CHUNK_KEY: True}
@@ -485,9 +485,10 @@ class NataliePolicyV1(Policy):
         for a in (action.get("actions") or []) if action.get("type") == "action_chunk" else [action]:
             st.q_cmd = st.q_cmd + np.clip(np.asarray(a["values"], float), -0.05, 0.05)   # every element applies
         stats = getattr(st.mover, "chunk_stats", None)
-        if CHUNK_MOVES and stats and stats["chunks"]:
+        if (CHUNK_MOVES or CHUNK_WAITS) and stats and (stats["chunks"] or stats.get("wait_chunks")):
             text = (f"chunks: {stats['chunks']} open-loop chunks, {stats['steps']} steps, {stats['off_prediction']} "
-                    f"off prediction, max prediction error {stats['max_pred_err_mm']} mm")
+                    f"off prediction, max prediction error {stats['max_pred_err_mm']} mm, "
+                    f"{stats.get('wait_chunks', 0)} wait chunks")
             idx = getattr(st, "chunk_note", None)
             if idx is None or idx >= len(st.notes) or not st.notes[idx].startswith("chunks:"):
                 st.chunk_note = len(st.notes)

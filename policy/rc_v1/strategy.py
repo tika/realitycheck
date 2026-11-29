@@ -50,6 +50,12 @@ CHUNK_SPEED_CAP = 0.35           # m/s, the commanded flange speed of any chunk 
 CHUNK_SERVO_GAIN = 0.4           # fraction of the command's lead the arm is predicted to close per step
 CHUNK_STOP_DIST = 0.02           # metres to go at which the chunk ends (the stage's end runs closed loop)
 CHUNK_PRED_TOL = 0.01            # metres: flange off its predicted place at the next call -> stage closed loop
+# RC_CHUNK_WAITS=1: the rest of a waiting stage (WAIT_STAGES, ends on a step count: the arm parked at hover after a
+# release while the hand opens) goes as one chunk of zero steps once the arm has reached the stage's pose and
+# settled on its command. The way up to that pose stays one step per call.
+CHUNK_WAITS = __import__("os").environ.get("RC_CHUNK_WAITS", "0") == "1"
+WAIT_STAGES = frozenset(("wait", "retreat", "lay-wait"))
+WAIT_LEAD_SPEED = 0.05           # m/s: the arm counts as settled on its command below this implied lead
 
 
 @dataclass
@@ -167,7 +173,7 @@ class Mover:
         pos = self.kin.data.xpos[self.box_ids]
         return bool(np.all(pos >= BOX_LO) and np.all(pos <= BOX_HI))
 
-    def plan_chunk(self, q, opening: float, q_cmd, kmax: int) -> list[tuple[np.ndarray, float]]:
+    def plan_chunk(self, q, opening: float, q_cmd, kmax: int, moves: bool = True) -> list[tuple[np.ndarray, float]]:
         """Up to `kmax` more steps of the current stage, planned open loop (see FREE_STAGES above), to follow the
         step `action()` just returned. `q` is the measured joints that step was planned on and `q_cmd` the command
         after it. Empty when the stage is not a free-space move or the arm was off the last chunk's prediction.
@@ -184,8 +190,18 @@ class Mover:
             if err > CHUNK_PRED_TOL:
                 stats["off_prediction"] += 1
                 self.chunk_off = self.i          # off the prediction: this stage goes on closed loop
-        if (st.name not in FREE_STAGES or st.ends_on != "reached" or self.steps < 1 or self.chunk_off == self.i
-                or callable(st.target) or callable(st.rotation)):
+        if (CHUNK_WAITS and st.name in WAIT_STAGES and st.ends_on == "count" and self.steps >= 1
+                and not callable(st.target) and not callable(st.rotation)):
+            _dq, dist, turn = self.kin.step_towards(q, opening, st.target, st.rotation)
+            n = min(kmax, st.limit - self.steps)
+            if (n >= 1 and dist < REACHED and turn < TURNED
+                    and self.lead_speed(q, np.asarray(q_cmd, float) - q) < WAIT_LEAD_SPEED):
+                self.steps += n
+                stats["wait_chunks"] = stats.get("wait_chunks", 0) + 1
+                return [(np.zeros(6), st.gripper)] * n
+            return []
+        if (not moves or st.name not in FREE_STAGES or st.ends_on != "reached" or self.steps < 1
+                or self.chunk_off == self.i or callable(st.target) or callable(st.rotation)):
             return []
         qc = np.asarray(q_cmd, float).copy()
         qp = q + CHUNK_SERVO_GAIN * (qc - q)     # predicted joints when the next element applies
