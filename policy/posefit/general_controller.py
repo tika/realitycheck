@@ -21,7 +21,7 @@ from typing import Any
 import mujoco
 import numpy as np
 
-from policy.posefit.task_router import RoutedGoal, detected_parts_from_env, route_task, route_task_detailed
+from policy.posefit.task_router import RoutedGoal, detected_parts_from_env, parse_instruction, route_task, route_task_detailed
 
 # ---------------------------------------------------------------------------
 # Constants & defensive safety-box limits (PR #22 + policy/rc_v1/strategy.py)
@@ -429,15 +429,26 @@ class GeneralController:
             part = self.env._parts[part_id].part  # noqa: SLF001
             if not seat_id and g.on:
                 # Hidden Pattern 2: washer onto a standing bolt
-                base_id = g.on if g.on in self.env._parts else next(  # noqa: SLF001
-                    (k for k, tp in self.env._parts.items() if tp.part.shape == "bolt"), g.on  # noqa: SLF001
-                )
+                bolts = [pid for pid, tp in self.env._parts.items() if tp.part.shape == "bolt"]
+                upright = [pid for pid in bolts if self.env.bolt_points(pid)["axis"][2] < -0.95]
+                # The router may resolve a generic bolt reference by detection
+                # order. A lying or leaning decoy cannot support the washer.
+                if len(upright) == 1:
+                    base_id = upright[0]
+                elif g.on in bolts:
+                    base_id = g.on
+                elif bolts:
+                    base_id = bolts[0]
+                else:
+                    continue
                 yield from self._washer_on_standing_bolt(part_id, base_id)
                 continue
             seat = self.env.seats[seat_id]
             if part.shape == "bolt":
                 if seat.kind == "hole_vertical":
-                    yield from self._bolt_to_hole(part_id, seat_id, on_part=g.on)
+                    clear = yield from self._bolt_to_hole(part_id, seat_id, on_part=g.on)
+                    if clear is False:
+                        break
                 elif g.pose == "standing":
                     yield from self._stand_bolt_in_tray(part_id, seat_id)
                 else:
@@ -690,6 +701,8 @@ class GeneralController:
         yield from arm.turn(above, R1, 0.0, n=18)
         yield from self._go(above, R1, 0.0, tol=0.015, timeout=60)
 
+        approach_q = arm.q_meas
+
         # Servo bolt tip over bore mouth, then insert cleanly (M16: 34mm, M24: 38mm, M30: 68mm)
         self.stage = f"{part_id}_insert"
         tip_insert = max(0.034, part.length - 0.032)
@@ -727,7 +740,17 @@ class GeneralController:
         yield from self._go(back, R1, 1.0, tol=0.012, timeout=50)
         if not getattr(self, "_is_last_goal", False):
             up = np.r_[back[:2], max(lift_z, back[2] + 0.10)]
-            yield from self._go(up, R1, 1.0, tol=0.015, timeout=60)
+            lifted = yield from self._go(up, R1, 1.0, tol=0.015, timeout=60)
+            if not lifted and arm.pos[2] < 0.22:
+                # If the Cartesian retreat stalled, recover toward the last
+                # measured pre-insert posture before swinging to another part.
+                self.stage = f"{part_id}_clear_fixture"
+                for _ in range(100):
+                    if arm.pos[2] >= 0.25:
+                        break
+                    dq = np.clip(approach_q - arm.q_cmd, -0.015, 0.015)
+                    yield arm.apply_safety(dq, speed_cap=0.20), 1.0
+                return bool(arm.pos[2] >= 0.25)
 
     # ---------------------------------------------------------------- bolt -> tray
     def _bolt_to_tray(self, part_id: str, seat_id: str):
@@ -871,6 +894,27 @@ class GeneralController:
                 break
             self.retries += 1
             yield from arm.hold(arm.pos, R0, 1.0, 6)
+
+        # Check the seated destination against the physical nut width after
+        # lifting. An on-edge M30 can look like an M36 in the survey.
+        nut_goals = [g for g in self.detailed_goals if g.shape == "nut"]
+        if len(nut_goals) == 1 and self._grasp_ok():
+            instruction = env.episode.instruction if env.episode is not None else env.task.instruction
+            clauses = [c for c in parse_instruction(instruction) if c["shape"] == "nut"]
+            if len(clauses) == 1:
+                size = clauses[0].get("size_mm")
+                requested = f"hex_m{size}"
+                if requested in env.seats and requested != seat_id:
+                    from policy.posefit.offline_env import KIT_SPECS
+
+                    expected = KIT_SPECS[f"nut_m{size}"]
+                    # Local linear calibration of the 2F-140 across kit flats:
+                    # opening 0.358 at 46 mm and 0.418 at 55 mm.
+                    width = 0.150 * arm.gripper_opening() - 0.0077
+                    if abs(width - expected.across_flats) < 0.0025:
+                        part = expected
+                        seat = env.seats[requested]
+                        pocket = np.array(seat.xy, dtype=float)
 
         # Align closing direction to nearest pocket flat normal (60-deg symmetry)
         self.stage = f"{part_id}_place"

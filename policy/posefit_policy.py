@@ -14,6 +14,7 @@ from __future__ import annotations
 import base64
 import os
 import sys
+from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError
 from pathlib import Path
 from typing import Any
 
@@ -94,6 +95,8 @@ class PoseFitPolicy(Policy):
         self._survey_frames: list[Any] = []
         self._survey_perc: list[Any] = []
         self._refit_done_for: str | None = None
+        self._fit_pool = ThreadPoolExecutor(max_workers=1)
+        self._fit: Future | None = None
 
     def load(self) -> None:
         """Load offline YOLO-seg weights from RC_WEIGHTS_DIR and initialize standalone FK model."""
@@ -129,6 +132,9 @@ class PoseFitPolicy(Policy):
         from policy.posefit.offline_env import HOME_Q
 
         self._episode_id = episode_id
+        if self._fit is not None:
+            self._fit.cancel()
+            self._fit = None
         self._phase = "survey"
         self._survey_wp_idx = 0
         self._survey_frames = []
@@ -154,24 +160,13 @@ class PoseFitPolicy(Policy):
                 steps.append((dq_c, 1.0))
         return steps
 
-    def _finish_survey(self, obs: dict[str, Any]) -> None:
-        from policy.posefit.general_controller import GeneralController
+    @staticmethod
+    def _fit_scene(frames, masks, instruction):
         from policy.posefit.offline_env import discover_and_fit_parts, estimate_fixture_pose
 
-        instruction = str(obs.get("instruction", ""))
-        if self._perc is not None:
-            self._survey_perc = [self._perc.predict(fr.rgb) for fr in self._survey_frames]
-            fix_est = estimate_fixture_pose(self._survey_frames, perc_results=self._survey_perc)
-            discovered = discover_and_fit_parts(
-                self._survey_frames, self._survey_perc, fix_est, instruction=instruction
-            )
-        else:
-            fix_est = estimate_fixture_pose(self._survey_frames, perc_results=None)
-            discovered = []
-
-        self._env.set_scene(instruction, fix_est, discovered)
-        self._ctrl = GeneralController(self._env)
-        self._phase = "execute"
+        fixture = estimate_fixture_pose(frames, perc_results=masks or None)
+        parts = discover_and_fit_parts(frames, masks, fixture, instruction=instruction) if masks else []
+        return fixture, parts
 
     def _maybe_refit_after_laydown(self, obs: dict[str, Any]) -> None:
         if self._perc is None or self._ctrl is None:
@@ -227,6 +222,8 @@ class PoseFitPolicy(Policy):
                     gripper_mask=self._env.gripper_mask(),
                 )
             )
+            if self._perc is not None:
+                self._survey_perc.append(self._perc.predict(rgb))
             self._survey_wp_idx += 1
 
             if self._survey_wp_idx < len(SURVEY_WAYPOINTS):
@@ -235,7 +232,24 @@ class PoseFitPolicy(Policy):
                 return make_action_chunk(chunk)
 
             # All 3 viewpoints captured -> run RGB perception + 3D fit + GeneralController
-            self._finish_survey(obs)
+            self._fit = self._fit_pool.submit(
+                self._fit_scene, self._survey_frames, self._survey_perc, str(obs.get("instruction", ""))
+            )
+            self._phase = "fit"
+
+        if self._phase == "fit":
+            from policy.posefit.general_controller import GeneralController
+
+            # The geometric fit uses the frozen survey. Keep the arm at the last
+            # waypoint while it runs, with fresh proprioception on the next call.
+            try:
+                fixture, parts = self._fit.result(timeout=0.95)
+            except TimeoutError:
+                return clamp_joint_delta([0.0] * 6, 1.0)
+            self._fit = None
+            self._env.set_scene(str(obs.get("instruction", "")), fixture, parts)
+            self._ctrl = GeneralController(self._env)
+            self._phase = "execute"
 
         # Phase 2: Closed-loop execution via GeneralController
         if self._ctrl is None:
