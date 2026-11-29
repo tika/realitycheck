@@ -150,6 +150,10 @@ BOLT_SPEC_GOALS = os.environ.get("RC_BOLT_SPEC_GOALS", "hole")
 # leaning or standing bolts the look read as lying). Confident lying/standing looks without a rule skip it.
 STAND_SPEC = os.environ.get("RC_STAND_SPEC", "1") == "1"
 STAND_SPEC_SIZE_P = 0.7    # size read at least this sure counts as a measurement of the bolt's size
+# RC_STAND_SECOND=1: when the survey measures the chosen bolt as not the instructed one and one other bolt was seen,
+# survey that one too (eval stand_24_standing_rule_shorter 18: the 'shorter' pick was the M30 decoy, the M24 stood
+# nearby). Its size must then fit the words against the first bolt's measurement, else the goal is declined.
+STAND_SECOND = os.environ.get("RC_STAND_SECOND", "1") == "1"
 # A stand goal with a position rule ("the bolt nearer the tray") picks only between two or more bolts in view;
 # with one, the wrist search looks for the other (RC_STAND_NEAR_TWO=0: off, the lone bolt is taken).
 STAND_NEAR_TWO = os.environ.get("RC_STAND_NEAR_TWO", "1") == "1"
@@ -708,10 +712,10 @@ class NataliePolicyV1(Policy):
                 if BOLT_SPEC_GOALS == "all" or goal["seat"] == "hole" or stand_why:
                     st.bolt_survey_goal = st.gi
                     if stand_why:
-                        st.stand_spec = {"gi": st.gi, "why": stand_why, "others": [
-                            (np.asarray(e.xy, float), e.part_id) for e in (getattr(self, "last_candidates", None) or [])
-                            if e.part_id.startswith("bolt")
-                            and np.linalg.norm(np.asarray(e.xy, float) - np.asarray(st.target.xy, float)) > 0.03]}
+                        others = [e for e in (getattr(self, "last_candidates", None) or []) if e.part_id.startswith("bolt")
+                                  and np.linalg.norm(np.asarray(e.xy, float) - np.asarray(st.target.xy, float)) > 0.03]
+                        st.stand_spec = {"gi": st.gi, "why": stand_why, "cands": others,
+                                         "others": [(np.asarray(e.xy, float), e.part_id) for e in others]}
                     if self._start_bolt_survey(st, obs, q):
                         return self._act(st, obs)
                     st.stand_spec = None
@@ -886,6 +890,15 @@ class NataliePolicyV1(Policy):
             if a is not None:
                 return self._out(a)
             spec = getattr(st, "stand_spec", None)
+            if spec is not None and spec.get("gi") == st.gi and spec.get("next") is not None and STAND_SECOND:
+                other, measured = spec["next"]
+                st.notes.append(f"goal {st.gi}: stand survey: the surveyed bolt is {measured[1]}; surveying the other "
+                                f"bolt ({other.part_id} at {np.round(other.xy, 3).tolist()}) instead")
+                st.target = other
+                st.stand_spec = {"gi": st.gi, "why": "second bolt", "second": True, "cands": [], "others": [measured]}
+                if self._start_bolt_survey(st, obs, q):
+                    return self._act(st, obs)
+                spec = dict(spec, decline=f"{spec['decline']}; no survey of the other bolt")
             if spec is not None and spec.get("gi") == st.gi and spec.get("decline"):
                 st.notes.append(f"goal {st.gi}: stand declined ({spec['decline']}), skipping")
                 st.stand_spec = None
@@ -1135,6 +1148,17 @@ class NataliePolicyV1(Policy):
             return "no confident silhouette fit"
         return None
 
+    @staticmethod
+    def _stand_other(cands: list, measured_xy):
+        """The one other bolt among the look's candidates (detections within 8 cm of the measured bolt are that bolt, within 5 cm of each other one bolt), or None."""
+        far = [c for c in cands if np.linalg.norm(np.asarray(c.xy, float) - measured_xy) > 0.08]
+        if not far:
+            return None
+        ref = max(far, key=lambda c: c.conf)
+        if any(np.linalg.norm(np.asarray(c.xy, float) - np.asarray(ref.xy, float)) > 0.05 for c in far):
+            return None   # more than one other bolt: no safe choice from labels alone
+        return ref
+
     def _finish_stand_survey(self, st: EpisodeState, obs, q, spec: dict) -> None:
         """RC_STAND_SPEC: the bolt specialist on the survey view of a stand goal's bolt. Confirms the instructed
         bolt by its size read (declines the goal when a confident read no longer fits the words) and replaces
@@ -1156,15 +1180,36 @@ class NataliePolicyV1(Policy):
         except Exception as exc:   # a plug-in must never cost the goal
             st.notes.append(f"goal {st.gi}: stand survey failed ({type(exc).__name__}: {exc}), keeping the look")
             return
+        unconfirmed = None
         if e is None or e["valid"] < MIN_VALID:
-            st.notes.append(f"goal {st.gi}: stand survey ({spec['why']}): specialist abstained "
-                            f"(valid {0.0 if e is None else e['valid']:.2f}), keeping the look")
+            unconfirmed = f"specialist abstained (valid {0.0 if e is None else e['valid']:.2f})"
+        elif float(np.linalg.norm(np.asarray(e["xy"], float) - np.asarray(rough.xy, float))) > sv.SURVEY_GATE:
+            unconfirmed = (f"answer {1000 * float(np.linalg.norm(np.asarray(e['xy'], float) - np.asarray(rough.xy, float))):.0f}"
+                           f" mm away, beyond the gate")
+        if unconfirmed:
+            mine = [n for n in st.notes if n.startswith(f"goal {st.gi}: ")]
+            if named and (spec.get("second") or goal.get("size") in ("small", "large")
+                          or any("fit measured" in n for n in mine)):
+                # A smaller/larger wording, a look that already measured another size, or the second bolt: without
+                # the survey's confirmation this may be the decoy, so do not place it (eval
+                # stand_24_leaning_rule_larger 39: the wrist search's 'M30' had no bolt under the survey's aim).
+                spec["decline"] = f"{unconfirmed}; the bolt's size is not confirmed"
+                st.notes.append(f"goal {st.gi}: stand survey ({spec['why']}): {spec['decline']}")
+                return
+            st.notes.append(f"goal {st.gi}: stand survey ({spec['why']}): {unconfirmed}, keeping the look")
             return
         moved = float(np.linalg.norm(np.asarray(e["xy"], float) - np.asarray(rough.xy, float)))
-        if moved > sv.SURVEY_GATE:
-            st.notes.append(f"goal {st.gi}: stand survey answer {moved * 1000:.0f} mm away, beyond the gate: kept")
-            return
         size, size_p, pid = e["size"], float(np.max(e["size_p"])), rough.part_id
+        if spec.get("second"):
+            measured = [o for _, o in spec.get("others", [])]
+            fits = size_p >= STAND_SPEC_SIZE_P and (
+                (goal.get("size_mm") and f"_m{goal['size_mm']}x" in size)
+                or (goal.get("size") == "small" and all(SIZE[size] < SIZE[o] for o in measured))
+                or (goal.get("size") == "large" and all(SIZE[size] > SIZE[o] for o in measured)))
+            if not fits:
+                spec["decline"] = f"the other bolt reads {size} (p {size_p:.2f}), which does not fit the words either"
+                st.notes.append(f"goal {st.gi}: stand survey (second bolt): {spec['decline']}")
+                return
         if size != pid:
             why = None
             if size_p < STAND_SPEC_SIZE_P:
@@ -1183,6 +1228,16 @@ class NataliePolicyV1(Policy):
             if why:
                 spec["decline"] = why
                 st.notes.append(f"goal {st.gi}: stand survey ({spec['why']}): {why}")
+                if size_p >= STAND_SPEC_SIZE_P and named and not spec.get("second"):
+                    # The surveyed bolt is measured and is not the instructed one: when one other bolt was seen,
+                    # survey that one instead (it must then fit the words against this measurement).
+                    alt = self._stand_other(spec.get("cands", []), np.asarray(e["xy"], float))
+                    if alt is not None:
+                        spec["next"] = (alt, (np.asarray(e["xy"], float), size))
+                    else:
+                        st.notes.append(f"goal {st.gi}: stand survey: no single other bolt among "
+                                        f"{[(c.part_id, np.round(c.xy, 3).tolist()) for c in spec.get('cands', [])]} "
+                                        f"(measured at {np.round(e['xy'], 3).tolist()})")
                 return
             if size_p >= STAND_SPEC_SIZE_P:
                 st.notes.append(f"goal {st.gi}: stand survey relabels {pid} as {size} (p {size_p:.2f})")
