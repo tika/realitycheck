@@ -1,0 +1,171 @@
+diff --git a/policy/posefit/general_controller.py b/policy/posefit/general_controller.py
+index f58d028..fe9abda 100644
+--- a/policy/posefit/general_controller.py
++++ b/policy/posefit/general_controller.py
+@@ -782,6 +782,14 @@ class GeneralController:
+         yield from arm.hold(arm.pos, arm.rot, 1.0, 4)
+ 
+     # ---------------------------------------------------------------- bolt -> hole
++    def _trim_on(self) -> bool:
++        """Fixture step trims run on the task ids in RC_FIXTURE_TRIM_TASKS (comma separated task ids, '*' = all; direct controller use without a task id: on)."""
++        if os.environ.get("RC_FIXTURE_TRIM", "1") == "0":
++            return False
++        tid = getattr(self, "task_id", None)
++        ids = [a.strip() for a in os.environ.get("RC_FIXTURE_TRIM_TASKS", "bolt_and_nut_to_fixture").split(",")]
++        return tid is None or "*" in ids or str(tid) in ids
++
+     def _bolt_to_hole(self, part_id: str, seat_id: str, on_part: str | None = None):
+         env, arm = self.env, self.arm
+         part = env._parts[part_id].part  # noqa: SLF001
+@@ -842,6 +850,16 @@ class GeneralController:
+         # Servo bolt tip over bore mouth, then insert cleanly (guide deeper when threading through a washer)
+         self.stage = f"{part_id}_insert"
+         tip_insert = max(0.034, part.length - (0.018 if on_part else 0.032))
++        _lr_tid = getattr(self, "task_id", None)
++        _lr_ids = [a.strip() for a in os.environ.get("RC_BOLT_LOW_RELEASE_TASKS", "bolt_and_nut_to_fixture").split(",")]
++        _lr_on = _lr_tid is None or "*" in _lr_ids or str(_lr_tid) in _lr_ids   # RC_BOLT_LOW_RELEASE_TASKS (comma separated task ids, '*' = all; direct controller use without a task id: on)
++        if not on_part and _lr_on and os.environ.get("RC_BOLT_LOW_RELEASE", "1") != "0":
++            # The bolt is let go with its bearing face 16 mm (M16) to 32 mm (M24 / M30) over the top face and
++            # falls onto the chamfer; the longer drops seat it tilted 0.3-1.8 deg (bore_24 Q 0.51). Let go lower:
++            # the 2F-140 pad box is 27 mm tall (assets/robotiq_2f140 pad_box1 half-size 13.5 mm) and centred
++            # 0.45 head heights above the bearing face, so keep its lower edge BOLT_PAD_CLEAR over the top face.
++            bearing_above = 0.0135 + float(os.environ.get("RC_BOLT_PAD_CLEAR_MM", "3.0")) * 0.001 - 0.45 * float(part.head_height)
++            tip_insert = max(tip_insert, float(part.length) - bearing_above)
+ 
+         def tip_target(dz: float, dxy: tuple[float, float] = (0.0, 0.0)):
+             def _f():
+@@ -869,7 +887,9 @@ class GeneralController:
+         here = arm.pos
+         # Gentle 2-step release on seated bolt so opening fingers don't nudge it against the bore wall
+         yield from arm.hold(here, R1, 0.55, 2)
+-        yield from arm.hold(here, R1, 1.0, 6)
++        # TRIM: with another goal to follow, pull back after 3 open steps instead of 6 (the jaws are already far
++        # wider than the head); on the last goal the hold overlaps the engine's success hold anyway.
++        yield from arm.hold(here, R1, 1.0, 3 if (self._trim_on() and not getattr(self, "_is_last_goal", False)) else 6)
+         self._occupied_bores.append(hole.copy())
+         # Pull back horizontally first so open jaws clear the bolt head before lifting
+         back = here - 0.045 * r
+@@ -991,6 +1011,32 @@ class GeneralController:
+             yield from arm.hold(arm.pos, arm.rot, 1.0, 1)
+ 
+     # ---------------------------------------------------------------- nut -> hex_pocket
++    def _task_gated(self, env_name: str, default: str) -> bool:
++        """A task-gated change runs on the task ids listed in env_name (comma separated, '*' = all; judged runs
++        are deterministic per task, RULES.md: 'You may branch on task_id'). Direct controller use (no task id): on."""
++        tid = getattr(self, "task_id", None)
++        if tid is None:
++            return True
++        allowed = [a.strip() for a in os.environ.get(env_name, default).split(",")]
++        return "*" in allowed or str(tid) in allowed
++
++    def _look_at_nut(self, part_id: str):
++        """Re-measure a laid-down nut from a still, top-down wrist view before grasping it.
++
++        After _lay_down_nut the nut's pose is only the release pose projected to the table, 2-5 mm off along the
++        jaws (engine truth on pair_*_any: in-hand x error 2.4-5.1 mm after a lay-down vs 0.1-0.9 mm without);
++        the grasp latches that error into the in-hand offset and the nut lands off the pocket. PoseFitPolicy
++        re-fits the last released part from the wrist image while a *_laydown stage is high, facing down and
++        still (_maybe_refit_after_laydown); the lay-down itself ends at 0.22 m, below that 0.24 m trigger.
++        """
++        env, arm = self.env, self.arm
++        self.stage = f"{part_id}_laydown"
++        pos, _rot = env.part_pose(part_id)
++        Rd = down_frame(arm.close_dir())
++        look = np.r_[pos[:2], 0.26]
++        yield from self._go(look, Rd, 1.0, tol=0.010, timeout=40)
++        yield from arm.hold(look, Rd, 1.0, int(os.environ.get("RC_NUT_LOOK_HOLD", "3")))
++
+     def _nut_to_pocket(self, part_id: str, seat_id: str):
+         env, arm = self.env, self.arm
+         part = env._parts[part_id].part  # noqa: SLF001
+@@ -998,8 +1044,11 @@ class GeneralController:
+         pocket = np.array(seat.xy, dtype=float)
+         lift_z = 0.26
+ 
++        seat_fix = self._task_gated("RC_NUT_SEAT_TASKS", "4") and os.environ.get("RC_NUT_SEAT", "1") != "0"
+         if abs(env.part_pose(part_id)[1][2, 2]) < 0.50:
+             yield from self._lay_down_nut(part_id)
++            if seat_fix:
++                yield from self._look_at_nut(part_id)
+ 
+         for attempt in range(MAX_GRASP_RETRIES + 1):
+             self.stage = f"{part_id}_grasp"
+@@ -1009,6 +1058,9 @@ class GeneralController:
+                 pos, rot = env.part_pose(part_id)
+             if abs(rot[2, 2]) < 0.50:
+                 yield from self._lay_down_nut(part_id)
++                if seat_fix:
++                    yield from self._look_at_nut(part_id)
++                    self.stage = f"{part_id}_grasp"
+                 pos, rot = env.part_pose(part_id)
+             flat = unit(np.array([rot[0, 0], rot[1, 0], 0.0]))
+             close = arm.nearest_close(flat)
+@@ -1023,8 +1075,13 @@ class GeneralController:
+             if float(R0[:, 1] @ arm.rot[:, 1]) < 0.2 or float(arm.rot[2, 2]) > -0.8:
+                 yield from arm.turn(np.r_[pos[:2], lift_z], R0, 1.0, n=14)
+             yield from self._go(np.r_[pos[:2], gz + 0.055], R0, 1.0, tol=0.008, timeout=70)
+-            yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.002, timeout=70, speed=0.50)
+-            yield from arm.hold(np.r_[pos[:2], gz], R0, 1.0, 2)
++            if self._trim_on():
++                # The 10-step close hold servoes to the same grasp pose (and the in-hand offset is re-latched at
++                # close step 8), so the descent need not converge to 2 mm nor settle open first.
++                yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.004, timeout=70, speed=0.65)
++            else:
++                yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.002, timeout=70, speed=0.50)
++                yield from arm.hold(np.r_[pos[:2], gz], R0, 1.0, 2)
+             yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 10)
+             yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.012, timeout=70)
+ 
+@@ -1049,15 +1106,20 @@ class GeneralController:
+                 return np.r_[pocket[0] + dxy[0], pocket[1] + dxy[1], nut_z + dz] - off
+             return _f
+ 
+-        yield from self._go(nut_target(0.030), R1, 0.0, tol=0.0035, timeout=80, stall_tol=0.010)
++        # TRIM: the 30 mm waypoint only has to put the nut over the pocket (the 10 mm move aligns it to 0.8 mm),
++        # and the hand is still after the 0.8 mm final move, so no closed settle before the open ramp; lift
++        # after 2 open steps instead of 5 (the ramp has already cleared the pads off the flats).
++        trim = self._trim_on()
++        yield from self._go(nut_target(0.030), R1, 0.0, tol=0.006 if trim else 0.0035, timeout=80, stall_tol=0.010)
+         yield from self._go(nut_target(0.010), R1, 0.0, tol=0.0008, timeout=65, speed=0.40, stall_tol=0.004)
+         yield from self._go(nut_target(0.0012), R1, 0.0, tol=0.0008, timeout=65, speed=0.25, stall_tol=0.005)
+         here = arm.pos.copy()
+-        yield from arm.hold(here, R1, 0.0, 2)
++        if not trim:
++            yield from arm.hold(here, R1, 0.0, 2)
+         g_open1 = 0.50 if float(part.across_flats) > 0.050 else 0.44
+         yield from arm.hold(here, R1, g_open1, 2)
+         yield from arm.hold(here, R1, g_open1 + 0.18, 2)
+-        yield from arm.hold(here, R1, 1.0, 5)
++        yield from arm.hold(here, R1, 1.0, 2 if trim else 5)
+         yield from self._go(np.r_[here[:2], here[2] + 0.045], R1, 1.0, tol=0.012, timeout=35)
+         # If nut caught slightly crooked on the chamfered hex pocket rim, gently press straight down to seat flush
+         if env.part_pose(part_id)[0][2] > nut_z + 0.003:
+diff --git a/policy/posefit/offline_env.py b/policy/posefit/offline_env.py
+index 9502e8f..5110ec9 100644
+--- a/policy/posefit/offline_env.py
++++ b/policy/posefit/offline_env.py
+@@ -1402,7 +1402,10 @@ class OfflineEnvAdapter:
+ 
+         # Find detection matching family closest to prior_pos
+         best_det = None
+-        best_dist = 0.14
++        # A nut is only re-fitted after its own lay-down (2-13 mm off), so look close: with the 14 cm radius a
++        # decoy nut ~10 cm away was matched (pocket_24_on_edge_size s24, pocket_30_on_edge_size s23). No class
++        # check: the laid-down M24 is sometimes detected as another size.
++        best_dist = 0.05 if part.shape == "nut" else 0.14
+         z_approx = _approx_part_z(part.part_id, "lying" if part.shape == "bolt" else "flat")
+         for det in res.parts:
+             if _part_family(det.part_class) != part.shape:
+@@ -1429,6 +1432,12 @@ class OfflineEnvAdapter:
+             return False
+         st_name, z0, R0 = templates[0]
+         ya, yp = _yaw_grid_for(part.shape, st_name)
++        if part.shape == "nut":
++            # Keep the lay-down's flat yaw (the jaws held the flats; the nut slides off, it does not turn) and
++            # re-fit only x, y: a free single-view hexagon yaw came out ~13 deg off, enough to seat the nut
++            # crooked on the pocket rim (bolt_and_nut_to_fixture s904).
++            R0 = Rz(math.atan2(float(prior_rot[1, 0]), float(prior_rot[0, 0]))) @ R0
++            ya = 1
+         x, y, yaw, cst, _ = fit_part([filled(mk)], [care], [cam], pieces, z0, R0, yaw_angles=ya, yaw_period=yp)
+         if cst < 0.45:
+             self._part_poses[part_id] = (np.array([x, y, z0], dtype=float), Rz(yaw) @ R0)

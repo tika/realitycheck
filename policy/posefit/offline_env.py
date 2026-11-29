@@ -1402,7 +1402,10 @@ class OfflineEnvAdapter:
 
         # Find detection matching family closest to prior_pos
         best_det = None
-        best_dist = 0.14
+        # A nut is only re-fitted after its own lay-down (2-13 mm off), so look close: with the 14 cm radius a
+        # decoy nut ~10 cm away was matched (pocket_24_on_edge_size s24, pocket_30_on_edge_size s23). No class
+        # check: the laid-down M24 is sometimes detected as another size.
+        best_dist = 0.05 if part.shape == "nut" else 0.14
         z_approx = _approx_part_z(part.part_id, "lying" if part.shape == "bolt" else "flat")
         for det in res.parts:
             if _part_family(det.part_class) != part.shape:
@@ -1429,6 +1432,12 @@ class OfflineEnvAdapter:
             return False
         st_name, z0, R0 = templates[0]
         ya, yp = _yaw_grid_for(part.shape, st_name)
+        if part.shape == "nut":
+            # Keep the lay-down's flat yaw (the jaws held the flats; the nut slides off, it does not turn) and
+            # re-fit only x, y: a free single-view hexagon yaw came out ~13 deg off, enough to seat the nut
+            # crooked on the pocket rim (bolt_and_nut_to_fixture s904).
+            R0 = Rz(math.atan2(float(prior_rot[1, 0]), float(prior_rot[0, 0]))) @ R0
+            ya = 1
         x, y, yaw, cst, _ = fit_part([filled(mk)], [care], [cam], pieces, z0, R0, yaw_angles=ya, yaw_period=yp)
         if cst < 0.45:
             self._part_poses[part_id] = (np.array([x, y, z0], dtype=float), Rz(yaw) @ R0)

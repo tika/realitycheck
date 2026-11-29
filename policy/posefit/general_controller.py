@@ -55,6 +55,9 @@ CLOSED_TIP_DEPTH = 0.127        # gripperframe site above closed 2F-140 fingerti
 MIN_TIP_Z = 0.009               # keep closed 2F-140 fingertips clear of the table (prevents >150N stops)
 GRASP_MIN_OPENING = 0.095       # empty closed jaws read ~0.073; held parts >= 0.12
 MAX_GRASP_RETRIES = 2
+NUT_LOOK = os.environ.get("RC_NUT_LOOK", "1") != "0"   # wrist re-fit of a nut after its lay-down
+NUT_LOOK_Z = 0.26
+NUT_LOOK_HOLD = int(os.environ.get("RC_NUT_LOOK_HOLD", "3"))
 BOLT_PAD_CLEAR = float(os.environ.get("RC_BOLT_PAD_CLEAR_MM", "3.0")) * 0.001  # pad lower edge over the top face at release
 TRIM = os.environ.get("RC_FIXTURE_TRIM", "1") != "0"   # fixture nut / bolt placement step trims
 LOW_NUT_MAX_AF = 0.050         # nuts narrower than this (M24 36 mm, M30 46 mm flats) get the v2 low grip / release
@@ -849,6 +852,33 @@ class GeneralController:
             yield from arm.hold(arm.pos, arm.rot, 1.0, 1)
 
     # ---------------------------------------------------------------- nut -> hex_pocket
+    def _task_gated(self, env_name: str, default: str) -> bool:
+        """A task-gated change runs on the task ids listed in env_name (comma separated, '*' = all; judged runs
+        are deterministic per task, RULES.md: 'You may branch on task_id'). Direct controller use (no task id): on."""
+        tid = getattr(self, "task_id", None)
+        if tid is None:
+            return True
+        allowed = [a.strip() for a in os.environ.get(env_name, default).split(",")]
+        return "*" in allowed or str(tid) in allowed
+
+    def _look_at_nut(self, part_id: str):
+        """Re-measure a laid-down nut from a still, top-down wrist view before grasping it.
+
+        After _lay_down_nut the nut's pose is only the release pose projected to the table, 2-10 mm off along the
+        jaws (engine truth: in-hand x error 2.4-10.5 mm after a lay-down vs 0.1-0.9 mm without, e.g. M24 on-edge
+        nuts released 12.7 mm off and jammed tilted on the pocket rim); the grasp latches that error into the
+        in-hand offset. PoseFitPolicy re-fits the last released part from the wrist image while a *_laydown
+        stage is high, facing down and still (_maybe_refit_after_laydown); the lay-down itself ends at 0.22 m,
+        below that 0.24 m trigger.
+        """
+        env, arm = self.env, self.arm
+        self.stage = f"{part_id}_laydown"
+        pos, _rot = env.part_pose(part_id)
+        Rd = down_frame(arm.close_dir())
+        look = np.r_[pos[:2], NUT_LOOK_Z]
+        yield from self._go(look, Rd, 1.0, tol=0.010, timeout=40)
+        yield from arm.hold(look, Rd, 1.0, NUT_LOOK_HOLD)
+
     def _nut_to_pocket(self, part_id: str, seat_id: str):
         env, arm = self.env, self.arm
         part = env._parts[part_id].part  # noqa: SLF001
@@ -861,6 +891,8 @@ class GeneralController:
 
         if abs(env.part_pose(part_id)[1][2, 2]) < 0.50:
             yield from self._lay_down_nut(part_id)
+            if NUT_LOOK and self._task_gated("RC_NUT_SEAT_TASKS", "4"):
+                yield from self._look_at_nut(part_id)
 
         for attempt in range(MAX_GRASP_RETRIES + 1):
             self.stage = f"{part_id}_grasp"
@@ -870,6 +902,9 @@ class GeneralController:
                 pos, rot = env.part_pose(part_id)
             if abs(rot[2, 2]) < 0.50:
                 yield from self._lay_down_nut(part_id)
+                if NUT_LOOK and self._task_gated("RC_NUT_SEAT_TASKS", "4"):
+                    yield from self._look_at_nut(part_id)
+                    self.stage = f"{part_id}_grasp"
                 pos, rot = env.part_pose(part_id)
             flat = unit(np.array([rot[0, 0], rot[1, 0], 0.0]))
             close = arm.nearest_close(flat)

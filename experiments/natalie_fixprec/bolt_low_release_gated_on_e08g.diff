@@ -1,0 +1,19 @@
+--- a/policy/posefit/general_controller.py	2026-11-29 07:16:38
++++ b/policy/posefit/general_controller.py	2026-11-29 07:21:03
+@@ -842,6 +842,16 @@
+         # Servo bolt tip over bore mouth, then insert cleanly (guide deeper when threading through a washer)
+         self.stage = f"{part_id}_insert"
+         tip_insert = max(0.034, part.length - (0.018 if on_part else 0.032))
++        _lr_tid = getattr(self, "task_id", None)
++        _lr_ids = [a.strip() for a in os.environ.get("RC_BOLT_LOW_RELEASE_TASKS", "bolt_and_nut_to_fixture").split(",")]
++        _lr_on = _lr_tid is None or "*" in _lr_ids or str(_lr_tid) in _lr_ids   # RC_BOLT_LOW_RELEASE_TASKS (comma separated task ids, '*' = all; direct controller use without a task id: on)
++        if not on_part and _lr_on and os.environ.get("RC_BOLT_LOW_RELEASE", "1") != "0":
++            # The bolt is let go with its bearing face 16 mm (M16) to 32 mm (M24 / M30) over the top face and
++            # falls onto the chamfer; the longer drops seat it tilted 0.3-1.8 deg (bore_24 Q 0.51). Let go lower:
++            # the 2F-140 pad box is 27 mm tall (assets/robotiq_2f140 pad_box1 half-size 13.5 mm) and centred
++            # 0.45 head heights above the bearing face, so keep its lower edge BOLT_PAD_CLEAR over the top face.
++            bearing_above = 0.0135 + float(os.environ.get("RC_BOLT_PAD_CLEAR_MM", "3.0")) * 0.001 - 0.45 * float(part.head_height)
++            tip_insert = max(tip_insert, float(part.length) - bearing_above)
+ 
+         def tip_target(dz: float, dxy: tuple[float, float] = (0.0, 0.0)):
+             def _f():
