@@ -283,6 +283,11 @@ _MM_SIZE_LEGACY_RE = re.compile(          # before the '24-millimetre' fix (norm
     r"\b(\d{2})\s*(?:mm|millimetres?|millimeters?)\b",
     re.IGNORECASE,
 )
+_POST_SEAT_PART_RE = re.compile(          # RC_PARSE_REWRITES: "...hole for the M16 bolt" -> "...M16 hole"
+    r"\b(?:(?:circular|round|hex|hexagonal)\s+)?(bore|hole|pocket)\s+for\s+(?:(?:an?|the)\s+)?([mM]\d{2})"
+    r"(?:x\d+)?\s+(?:hex\s+)?(?:bolts?|nuts?|screws?|fasteners?)\b",
+    re.IGNORECASE,
+)
 _POST_SEAT_SIZE_RE = re.compile(
     r"\b(?:(?:circular|round|hex|hexagonal)\s+)?(bore|hole|pocket)\s+for\s+(?:(?:an?|the)\s+)?([mM]\d{2})\b",
     re.IGNORECASE,
@@ -489,7 +494,7 @@ def _normalise_metric_sizes(text: str, legacy: bool = False) -> str:
     return (_MM_SIZE_LEGACY_RE if legacy else _MM_SIZE_RE).sub(_fix_mm, text)
 
 
-def _normalise_vocab(text: str) -> str:
+def _normalise_vocab(text: str, legacy: bool = False) -> str:
     if _POCKET_HINT_RE.search(text):
         text = _HEX_FASTENER_RE.sub(
             lambda m: _match_case("nuts" if m.group(1).lower().endswith("s") else "nut", m.group(0)),
@@ -511,6 +516,8 @@ def _normalise_vocab(text: str) -> str:
                 )
         text = "".join(chunks)
 
+    if REWRITES and not legacy:
+        text = _POST_SEAT_PART_RE.sub(lambda m: f"{m.group(2)} {m.group(1)}", text)
     text = _POST_SEAT_SIZE_RE.sub(lambda m: f"{m.group(2)} {m.group(1)}", text)
     text = _apply_table(text, _SIZE_WORD_SYN_RE, SIZE_WORD_SYNONYMS)
     return text
@@ -565,6 +572,26 @@ _COVER_WITH_RE = re.compile(
     r"((?:the|a|an)\s+[^,.;?!]*?\b(?:washers?|nuts?))\b",
     re.IGNORECASE,
 )
+
+
+_FRONTED_WITHOUT_RE = re.compile(
+    r"^((?:please|kindly)\s+)?(?:without|carefully,?\s+without|taking care not to|being careful not to)\s+"
+    r"(?:\w+ing|\w+)\s+(?:over\s+|into\s+)?((?:the|a)\s+[^,.;?!]*?\b(?:bolts?|nuts?|washers?|screws?|fasteners?))\s*,\s*"
+    r"([^.;?!]+)([.?!]?)$",
+    re.IGNORECASE,
+)
+
+
+def _rewrite_fronted_without(text: str) -> str:
+    """'Without moving the standing bolt, slide the washer onto it.' -> 'Slide the washer onto the standing bolt.'
+    (a fronted side note whose part the main clause then calls "it")."""
+    m = _FRONTED_WITHOUT_RE.match(text.strip())
+    if not m:
+        return text
+    np, main, punct = m.group(2), m.group(3), m.group(4)
+    if not re.search(r"\bit\b", main, re.IGNORECASE):
+        return _cap_first(main.strip()) + punct
+    return _cap_first(re.sub(r"\bit\b", _lower_first(np), main.strip(), count=1)) + punct
 
 
 def _rewrite_cover_with(text: str) -> str:
@@ -694,12 +721,14 @@ def normalise(text: str, legacy: bool = False) -> str:
 
     if TYPO_FIX and not legacy:
         text = _fix_typos(text)
+    if REWRITES and not legacy:
+        text = _rewrite_fronted_without(text)
     out = _strip_negations(text)
     if not out:
         return out
     out = _strip_polite(out)
     out = _normalise_metric_sizes(out, legacy)
-    out = _normalise_vocab(out)
+    out = _normalise_vocab(out, legacy)
     if REWRITES and not legacy:
         out = _rewrite_cover_with(out)
     out = _normalise_pose_and_stack(out)
