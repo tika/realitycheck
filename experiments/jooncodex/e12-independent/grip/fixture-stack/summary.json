@@ -1,0 +1,92 @@
+{
+  "all": {
+    "n": 32,
+    "base": {
+      "successes": 29,
+      "mean_score": 76.1515625,
+      "mean_steps": 491.1875,
+      "mean_quality": 0.6629079207317874,
+      "max_force_n": 165.6,
+      "stops": 3,
+      "max_act_s": 4.387
+    },
+    "patch": {
+      "successes": 29,
+      "mean_score": 76.100625,
+      "mean_steps": 491,
+      "mean_quality": 0.6625625164496832,
+      "max_force_n": 165.6,
+      "stops": 3,
+      "max_act_s": 4.202
+    },
+    "success_gains": 0,
+    "success_losses": 0,
+    "new_stop_keys": [],
+    "new_over_150n_keys": [],
+    "changed_score_base_success_count": 27,
+    "changed_score_base_success_range": [
+      -7.47,
+      8.0
+    ]
+  },
+  "fixture": {
+    "n": 16,
+    "base": {
+      "successes": 13,
+      "mean_score": 69.92125,
+      "mean_steps": 450.75,
+      "mean_quality": 0.5991818403369443,
+      "max_force_n": 165.6,
+      "stops": 3,
+      "max_act_s": 2.799
+    },
+    "patch": {
+      "successes": 13,
+      "mean_score": 69.93,
+      "mean_steps": 450.5625,
+      "mean_quality": 0.6041175315438745,
+      "max_force_n": 165.6,
+      "stops": 3,
+      "max_act_s": 2.738
+    },
+    "success_gains": 0,
+    "success_losses": 0,
+    "new_stop_keys": [],
+    "new_over_150n_keys": [],
+    "changed_score_base_success_count": 11,
+    "changed_score_base_success_range": [
+      -5.36,
+      2.21
+    ]
+  },
+  "stack": {
+    "n": 16,
+    "base": {
+      "successes": 16,
+      "mean_score": 82.38187500000001,
+      "mean_steps": 531.625,
+      "mean_quality": 0.7266340011266305,
+      "max_force_n": 86.1,
+      "stops": 0,
+      "max_act_s": 4.387
+    },
+    "patch": {
+      "successes": 16,
+      "mean_score": 82.27125,
+      "mean_steps": 531.4375,
+      "mean_quality": 0.721007501355492,
+      "max_force_n": 85.5,
+      "stops": 0,
+      "max_act_s": 4.202
+    },
+    "success_gains": 0,
+    "success_losses": 0,
+    "new_stop_keys": [],
+    "new_over_150n_keys": [],
+    "changed_score_base_success_count": 16,
+    "changed_score_base_success_range": [
+      -7.47,
+      8.0
+    ]
+  }
+}
