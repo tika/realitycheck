@@ -15,6 +15,7 @@ Generalises `experiments/es/fixture_expert.py` + `controller.py` to handle:
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
 from typing import Any
 
@@ -556,6 +557,7 @@ class GeneralController:
         part = env._parts[part_id].part  # noqa: SLF001
         lift_z = max(0.30, 0.25 + part.length)
 
+        fast_ld = os.environ.get("RC_STAND_LAYDOWN_SPEED", "1") != "0"
         for attempt in range(MAX_GRASP_RETRIES + 1):
             self.stage = f"{part_id}_laydown"
             pts = env.bolt_points(part_id)
@@ -631,10 +633,17 @@ class GeneralController:
         dz_down = max(0.0, bolt_low - 0.012)
         lay_z = max(MIN_TIP_Z + 0.08, float(arm.pos[2]) - dz_down)
         yield from self._go(np.r_[drop, lay_z], Rh, 0.0, tol=0.008, timeout=100, stall_tol=0.015)
-        yield from arm.hold(arm.pos, Rh, 1.0, 8)
-        yield from self._go(np.r_[drop, lay_z + 0.14], Rh, 1.0, tol=0.015, timeout=80)
-        yield from arm.turn(np.r_[drop, lay_z + 0.14], down_frame(arm.nearest_close(arm.rot[:, 1])), 1.0, n=18)
-        yield from arm.hold(arm.pos, arm.rot, 1.0, 4)
+        yield from arm.hold(arm.pos, Rh, 1.0, 7 if fast_ld else 8)
+        if fast_ld:
+            refit_z = max(lay_z + 0.14, 0.255)
+            R_refit = down_frame(arm.nearest_close(arm.rot[:, 1]))
+            yield from self._go(np.r_[drop, refit_z], R_refit, 1.0, tol=0.015, timeout=65)
+            # Short settle ensures qvel_norm < 0.20 and bolt stopped rolling before wrist refit
+            yield from arm.hold(np.r_[drop, refit_z], R_refit, 1.0, 4)
+        else:
+            yield from self._go(np.r_[drop, lay_z + 0.14], Rh, 1.0, tol=0.015, timeout=80)
+            yield from arm.turn(np.r_[drop, lay_z + 0.14], down_frame(arm.nearest_close(arm.rot[:, 1])), 1.0, n=18)
+            yield from arm.hold(arm.pos, arm.rot, 1.0, 4)
 
     # ---------------------------------------------------------------- bolt -> hole
     def _bolt_to_hole(self, part_id: str, seat_id: str, on_part: str | None = None):
@@ -1069,6 +1078,7 @@ class GeneralController:
         grasp_along = part.under_head_x - 0.55 * part.length
         R1 = down_frame(arm.close_dir())
         r = np.array([1.0, 0.0, 0.0])
+        fast_st = os.environ.get("RC_STAND_LAYDOWN_SPEED", "1") != "0"
         for attempt in range(MAX_GRASP_RETRIES + 1):
             self.stage = f"{part_id}_stand_grasp"
             pts = env.bolt_points(part_id)
@@ -1079,7 +1089,7 @@ class GeneralController:
                 gz = max(g[2] - 0.002 * attempt, MIN_TIP_Z) + OPEN_TIP_DEPTH
                 yield from self._go(np.r_[g[:2], lift_z], R0, 1.0, tol=0.010, timeout=100)
                 yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.006, timeout=90)
-                yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 10)
+                yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 7 if fast_st else 10)
                 yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.012, timeout=100)
                 if self._grasp_ok():
                     R1 = R0
@@ -1098,12 +1108,20 @@ class GeneralController:
             g = pts["centre"] + grasp_along * a
             gz = max(g[2] - 0.002 * attempt, MIN_TIP_Z) + OPEN_TIP_DEPTH
             hover = np.r_[g[:2], gz + 0.06]
-            if float(R0[:, 1] @ arm.rot[:, 1]) < 0.2:
-                yield from arm.turn(hover, R0, 1.0, n=16)
-            yield from self._go(hover, R0, 1.0, tol=0.010, timeout=100)
-            yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.006, timeout=90)
-            yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 10)
-            yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.012, timeout=100)
+            if fast_st:
+                if float(R0[:, 1] @ arm.rot[:, 1]) < 0.2:
+                    yield from arm.turn(hover, R0, 1.0, n=8)
+                yield from self._go(hover, R0, 1.0, tol=0.014, timeout=90)
+                yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.006, timeout=80)
+                yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 7)
+                yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.015, timeout=90)
+            else:
+                if float(R0[:, 1] @ arm.rot[:, 1]) < 0.2:
+                    yield from arm.turn(hover, R0, 1.0, n=16)
+                yield from self._go(hover, R0, 1.0, tol=0.010, timeout=100)
+                yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.006, timeout=90)
+                yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 10)
+                yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.012, timeout=100)
             if self._grasp_ok():
                 self.stage = f"{part_id}_stand_turn"
                 a_h = arm.rot.T @ env.bolt_points(part_id)["axis"]
@@ -1115,8 +1133,6 @@ class GeneralController:
             yield from arm.hold(arm.pos, R0, 1.0, 6)
 
         self.stage = f"{part_id}_stand_place"
-        above = np.r_[tray_xy - 0.05 * r[:2], lift_z]
-        yield from arm.turn(above, R1, 0.0, n=15)
 
         def head_target(dz: float):
             def _f():
@@ -1126,13 +1142,27 @@ class GeneralController:
                 return np.r_[tray_xy[0], tray_xy[1], tray.floor_z + dz] - off
             return _f
 
-        # Center directly over tray ABOVE the 115 mm fixture block first, then descend straight vertically
-        yield from self._go(head_target(0.135), R1, 0.0, tol=0.010, timeout=70, stall_tol=0.015)
-        yield from self._go(head_target(0.0015), R1, 0.0, tol=0.002, timeout=90, speed=0.45, stall_tol=0.005)
-        here = arm.pos
-        yield from arm.hold(here, R1, 1.0, 10)
-        back = here - 0.055 * r
-        yield from self._go(back, R1, 1.0, tol=0.012, timeout=50, speed=0.55)
+        if fast_st:
+            # Turn directly toward tray_xy high above the 115 mm fixture block (skips redundant tray_xy-5cm stop)
+            above = np.r_[tray_xy, lift_z]
+            yield from arm.turn(above, R1, 0.0, n=7)
+            yield from self._go(head_target(0.125), R1, 0.0, tol=0.018, timeout=45, stall_tol=0.022)
+            yield from self._go(head_target(0.020), R1, 0.0, tol=0.010, timeout=45, speed=1.0)
+            # stall_tol=0.016 catches floor contact immediately instead of burning all 90 timeout steps!
+            yield from self._go(head_target(0.0015), R1, 0.0, tol=0.002, timeout=45, speed=0.50, stall_tol=0.016)
+            here = arm.pos
+            yield from arm.hold(here, R1, 1.0, 6)
+            back = here - 0.048 * r
+            yield from self._go(back, R1, 1.0, tol=0.015, timeout=40, speed=1.0)
+        else:
+            above = np.r_[tray_xy - 0.05 * r[:2], lift_z]
+            yield from arm.turn(above, R1, 0.0, n=15)
+            yield from self._go(head_target(0.135), R1, 0.0, tol=0.010, timeout=70, stall_tol=0.015)
+            yield from self._go(head_target(0.0015), R1, 0.0, tol=0.002, timeout=90, speed=0.45, stall_tol=0.005)
+            here = arm.pos
+            yield from arm.hold(here, R1, 1.0, 10)
+            back = here - 0.055 * r
+            yield from self._go(back, R1, 1.0, tol=0.012, timeout=50, speed=0.55)
         if not getattr(self, "_is_last_goal", False):
             yield from self._go(np.r_[back[:2], lift_z], R1, 1.0, tol=0.015, timeout=60)
 
