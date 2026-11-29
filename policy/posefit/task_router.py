@@ -432,6 +432,14 @@ def _parse_detailed(instruction: str) -> list[dict[str, Any]]:
             "socket": "pocket" if shape == "nut" else "hole",
             "sockets": "pocket" if shape == "nut" else "hole",
         }.get(seat_word)
+        if seat_kind is None and on is None and clauses and clauses[-1]["seat_kind"] is not None and clauses[-1]["on"] is None:
+            # Elided second goal: "Place the M24 bolt in the tray, then the M30 nut." takes the same kind of seat
+            prev_seats = [s for s in seats if s[0] < pos]
+            gap = masked[prev_seats[-1][0]:pos] if prev_seats else ""
+            if re.fullmatch(r"\w+(?:\s+\w+)?\s*,?\s*(?:and\s+)?(?:then\s+)?(?:also\s+)?(?:the|a|an)\s+(?:[\w×-]+\s+){0,2}", gap) \
+                    and not re.search(r"\b(?:stays?|remains?|is|are|must|should)\b", clause):
+                prev_kind = clauses[-1]["seat_kind"]
+                seat_kind = "tray" if prev_kind == "tray" else ("pocket" if shape == "nut" else "hole" if shape == "bolt" else None)
 
         mb = SIZE_BEFORE_RE.search(masked[max(prev, pos - 16):pos])
         ma = SIZE_AFTER_RE.search(masked[pos:pos + 24])
@@ -491,6 +499,11 @@ def _parse_detailed(instruction: str) -> list[dict[str, Any]]:
                     cur["seat_kind"] = nxt_c["seat_kind"]
                     cur["plural"] = False
                     nxt_c["plural"] = False
+        elif (cur["seat_kind"] is None and cur["on"] is None and cur["shape"] != nxt_c["shape"]
+              and nxt_c["seat_kind"] == "tray" and nxt_c["on"] is None
+              and re.fullmatch(r"\w+s?\s*,?\s+and\s+(?:the|a|an)\s+(?:[\w×-]+\s+){0,2}", clause_texts[i])):
+            # Different parts sharing one seat: "Put the M24 bolt and the M30 nut in the tray."
+            cur["seat_kind"] = "tray"
 
     # Merge back-references ("Pick up the bolt and place it in the tray")
     merged: list[dict[str, Any]] = []
@@ -911,7 +924,11 @@ def route_task_detailed(
             # Stack on another part (no fixture seat) — resolve generic shape to actual part_id
             on_val = clause.get("on")
             if on_val in ("bolt", "nut", "washer"):
-                on_val = _select_base(clause, parts, part) or on_val
+                resolved = _select_base(clause, parts, part)
+                if resolved is None:
+                    # nothing detected to place it on: no goal rather than a part id the controller cannot find
+                    continue
+                on_val = resolved
             routed.append(RoutedGoal(
                 part_id=part["id"],
                 target_seat="",
