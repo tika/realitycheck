@@ -1,20 +1,32 @@
 """Coverage test matrix: every kind of task the judges could set, as engine task JSONs, one cell each.
 
-Re-run the whole matrix against any candidate (a git ref of this repo or a checkout dir) with one command,
-from the repo root, Modal CLI logged in (about 290 episodes, ~1-1.5 h wall, ~2 L40S GPU-hours):
+Re-run the whole matrix against any candidate (a branch of this repo = its pushed tip, a commit, or a checkout dir
+holding policy/) with one command, from the repo root, Modal CLI logged in (136 cells, 329 episodes; on L40S with
+8 containers about 15-20 min wall and ~1.3 GPU-hours; on CPU containers the same scores, ~5 min per episode):
 
-    tools/coverage_run.sh natalie/cand-0054n                # or origin/<branch>, a commit, or ~/path/to/checkout
+    tools/coverage_run.sh natalie/cand-0157                  # GPU (L40S), at most 8 containers at once
+    RC_EVAL_GPU= RC_COV_MAX_CONTAINERS=30 RC_COV_PER=8 tools/coverage_run.sh <ref>   # CPU containers, no GPU quota
+    RC_WEIGHTS_DIR=~/Desktop/hackathons/rc-weights-bolt tools/coverage_run.sh <ref>  # trees with the bolt specialist
     RC_COV_ONLY=stack_24_lying_size,ring_30_standing_bare tools/coverage_run.sh <ref>   # a subset of cells
+    RC_COV_KEYS=p1_washer_lying:50:eval,... tools/coverage_run.sh <ref>               # exact starts
     RC_COV_PROFILES=eval tools/coverage_run.sh <ref>         # skip the public-profile subset
-    tools/coverage_report.py <run>/out                        # reprint the table + aggregates of a finished run
+    tools/coverage_report.py <run>/out [<run2>/out ...] [--dest DIR]   # tables + aggregates (several runs merged)
+    tools/coverage_compare.py --a NAME <outs...> --b NAME <outs...>    # two candidates on their common starts
 
 What runs (tools/coverage_run.sh): this script regenerates and validates the cells (tools/coverage/tasks/*.json,
 tools/coverage/cells.json), snapshots the candidate's policy/ (+ rc_sdk/) next to this branch's tools/, runs
-tools/coverage_modal.py on Modal (L40S, --per-container 4, policy entry policy.router:RouterPolicy, judged safety
-settings, 2 seeds per cell on rc-data/wide_profile/profiles/eval.json + 1 seed on the public profile for the
-cells marked `public`), then tools/coverage_report.py writes table.md / table.csv / summary.md in the run dir.
-Knobs: RC_WEIGHTS_DIR (~/Desktop/hackathons/rc-weights-2148), RC_EVAL_GPU (L40S), RC_COV_PER (4),
-RC_COV_ENTRY (policy.router:RouterPolicy), RC_COV_DIR (~/Desktop/hackathons/rc-data/coverage), MODAL.
+tools/coverage_modal.py on Modal (one client, policy loaded once per container, entry policy.router:RouterPolicy,
+judged safety settings, 2 seeds per cell (3 for the stand rule/position cells) on
+rc-data/wide_profile/profiles/eval.json + 1 seed on the public profile for the cells marked `public`; the engine
+runs through tools/coverage_engine.py, which logs each episode's realised scene and final evaluation), then
+tools/coverage_report.py writes table.md (per episode), cells.md (per cell x profile), table.csv and summary.md
+(rates per goal type / start pose / wording / owner, failure categories by weighted points, decline reasons, zero
+cells, force peaks with the policy stage at the peak) in <run>/out. Results kept on this branch:
+tools/coverage/results/<candidate>/ (runs/*/rows.jsonl + the tables).
+Knobs: RC_WEIGHTS_DIR (~/Desktop/hackathons/rc-weights-2148), RC_EVAL_GPU (L40S; "" = CPU), RC_COV_MAX_CONTAINERS
+(8), RC_COV_PER (24 episodes per container), RC_COV_MAX_TASKS (9 cells per container), RC_COV_ENTRY,
+RC_COV_SEED_OFFSET / RC_COV_MIN_WEIGHT (more starts of the likely-hidden cells), RC_COV_DIR
+(~/Desktop/hackathons/rc-data/coverage), RC_BENCH_ENV (policy env flags), MODAL, PY.
 
     ~/Desktop/hackathons/rc-venv/bin/python tools/coverage_gen.py [--check-only]   # regenerate + validate
 
