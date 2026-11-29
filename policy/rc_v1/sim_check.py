@@ -411,6 +411,23 @@ class SimCheck:
                  max_steps: int = 600, stop_after: str | None = None, wall_budget_s: float = 5.0,
                  model=None, keep_data: bool = False, after_lift=None) -> dict:
         """Run `stages` through a fresh rc_v1 Mover against the simulated scene. Returns the outcome."""
+        ctl: dict = {}
+        gen = self.run(scene, stages, q, opening, q_cmd, settle_s, max_steps, stop_after, model, keep_data,
+                       after_lift, ctl)
+        t0 = time.perf_counter()
+        try:
+            while True:
+                next(gen)
+                if time.perf_counter() - t0 > wall_budget_s:
+                    ctl["stop"] = True
+        except StopIteration as done:
+            return done.value
+
+    def run(self, scene: Scene, stages, q, opening: float = 1.0, q_cmd=None, settle_s: float = 0.15,
+            max_steps: int = 600, stop_after: str | None = None, model=None, keep_data: bool = False,
+            after_lift=None, ctl: dict | None = None):
+        """The simulation as a generator: it yields after every control step, so a caller can spread one run
+        over several /act calls; set ctl["stop"] to end it as timed out. Its return value is the outcome."""
         mj = self.mj
         t0 = time.perf_counter()
         m = model if model is not None else self.build(scene)
@@ -476,7 +493,8 @@ class SimCheck:
                     "pads": pad_contacts(), "step": steps}
 
         while steps < max_steps:
-            if time.perf_counter() - t0 > wall_budget_s:
+            yield
+            if ctl is not None and ctl.get("stop"):
                 timed_out = True
                 break
             n_log = len(mover.log)
@@ -656,7 +674,7 @@ SIM_FAMILIES = set(filter(None, os.environ.get("RC_SIM_FAMILIES", "insert,standi
 CALL_BUDGET_S = float(os.environ.get("RC_SIM_CALL_S", "0.7"))       # simulation time per /act call
 # only these estimated poses (empty: every pose); e.g. "leaning", where rc_v1's insertion misses
 SIM_POSES = set(filter(None, os.environ.get("RC_SIM_POSES", "").split(",")))
-MAX_CALLS = 8                                                        # then decide with what has run
+MAX_CALLS = 14                                                       # then decide with what has run
 
 
 def register_candidate(family: str, name: str, builder) -> None:
@@ -725,6 +743,8 @@ class Pending:
     real: dict = field(default_factory=dict)
     makers: dict = field(default_factory=dict)
     kin: object = None
+    current: object = None              # ((sample, candidate), running simulation generator)
+    model: object = None                # (sample, compiled model)
     calls: int = 0
     wall_s: float = 0.0
 
@@ -811,10 +831,9 @@ def step(policy, st):
     left = getattr(policy, "_deadline", time.monotonic() + CALL_BUDGET_S + 0.1) - time.monotonic() - 0.1
     deadline = t0 + min(CALL_BUDGET_S, left)
     p.calls += 1
-    models = {}
     for name in [n for n, c in p.candidates.items() if c is None]:
-        try:
-            p.candidates[name] = p.makers[name](sim.kin)
+        try:      # a deferred candidate gets this call's budget for its own simulations
+            p.candidates[name] = p.makers[name](sim.kin, max(0.3, deadline - time.perf_counter()))
         except (ValueError, KeyError, TypeError, IndexError):
             p.candidates[name] = False
         if p.candidates[name] is False:
@@ -826,13 +845,21 @@ def step(policy, st):
     while p.jobs and time.perf_counter() < deadline - 0.02:
         i, name = p.jobs[0]
         sc = p.scenes[i]
-        if i not in models:
-            models = {i: sim.build(sc)}
-        out = sim.simulate(sc, p.candidates[name], p.q, p.opening, q_cmd=p.q_cmd, max_steps=900,
-                           wall_budget_s=max(0.05, deadline - time.perf_counter()), model=models[i],
-                           after_lift=p.after_lift)
-        if out["timed_out"]:
-            break                       # this job did not fit: it runs again next call
+        if p.current is None or p.current[0] != (i, name):
+            if p.model is None or p.model[0] != i:
+                p.model = (i, sim.build(sc))
+            p.current = ((i, name), sim.run(sc, p.candidates[name], p.q, p.opening, p.q_cmd, max_steps=900,
+                                            model=p.model[1], after_lift=p.after_lift))
+        gen = p.current[1]
+        out = None
+        try:
+            while time.perf_counter() < deadline - 0.02:
+                next(gen)
+        except StopIteration as done:
+            out = done.value
+        if out is None:
+            break                       # out of time: this run carries on in the next call
+        p.current = None
         p.jobs.pop(0)
         p.tally[name]["n"] += 1
         p.tally[name]["ok"] += int(predicted_ok(out, p.goal, sc.fixture, p.seat_name))
@@ -883,9 +910,9 @@ def _held_maker(st, q, opening, build):
     """Builder kin -> stages of rc_v1's insertion with the simulated in-hand pose (computed once, then cached)."""
     cache = {}
 
-    def make(kin):
+    def make(kin, budget_s: float = 0.7):
         if "measure" not in cache:
-            cache["measure"] = _held_measure_fn(st, q, opening, build)
+            cache["measure"] = _held_measure_fn(st, q, opening, build, budget_s)
         if cache["measure"] is None:
             return False
         tgt = copy.copy(st.target)
@@ -894,7 +921,7 @@ def _held_maker(st, q, opening, build):
     return make
 
 
-def _held_measure_fn(st, q, opening, build):
+def _held_measure_fn(st, q, opening, build, budget_s: float = 0.7):
     sim = _sim()
     probe = copy.copy(st.target)
     probe.measure_held = None
@@ -908,10 +935,11 @@ def _held_measure_fn(st, q, opening, build):
     t0 = time.perf_counter()
     rels = []
     for sc_ in scenes:
-        if time.perf_counter() - t0 > 0.5:
+        left = budget_s - (time.perf_counter() - t0)
+        if left < 0.1:
             break
         r = held_offsets(sim, sc_, stages, q, opening, HELD_OPENING, q_cmd=getattr(st, "q_cmd", None),
-                         after_lift=getattr(st.mover, "after_lift", None), budget_s=0.5)
+                         after_lift=getattr(st.mover, "after_lift", None), budget_s=left)
         if r is not None:
             rels.append(r)
     if not rels:
