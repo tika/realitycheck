@@ -9,6 +9,7 @@ with three changes found by testing (natalie/perception):
 from __future__ import annotations
 
 import math
+import os
 from dataclasses import dataclass
 
 import numpy as np
@@ -34,6 +35,17 @@ RELEASE_OPENING = 0.4
 RELEASE_MARGIN = 0.15            # the tray release opens at least this far past the held opening (a 60 mm washer
                                  # is held at ~0.43: opening to 0.4 kept it in the hand until the final wait stage)
 STALL_RELEASE = 0.03             # lowering that ends this close to its target lets go anyway
+# Soft contact (RC_SOFT_PLACE=1): rc_v1's place "lower" and pick "descend" stages come into contact at full command
+# lead (up to FLANGE_SPEED_CAP * CONTROL_DT = 22 mm ahead of the measured flange), and that lead becomes the push:
+# 180-400 N peaks in the tray / pocket placements (coverage matrix, cand-0054n). Within SOFT_ZONE of the stage target
+# the lead is capped to SOFT_SPEED * CONTROL_DT; a "lower" that then gains under SOFT_STALL_GAIN in SOFT_STALL_STEPS
+# steps within STALL_RELEASE has touched down and lets go there (as the existing stalled-release, earlier).
+SOFT_PLACE = os.environ.get("RC_SOFT_PLACE", "0") == "1"
+SOFT_NAMES = ("lower", "descend")
+SOFT_ZONE = float(os.environ.get("RC_SOFT_ZONE", "0.03"))
+SOFT_SPEED = float(os.environ.get("RC_SOFT_SPEED", "0.10"))   # m/s: a 5 mm lead per 50 ms step
+SOFT_STALL_STEPS = 3
+SOFT_STALL_GAIN = 0.0005
 
 
 @dataclass
@@ -78,10 +90,13 @@ class Mover:
         self.flange = kin.model.body("tool0").id
         self.box_ids = [kin.model.body(n).id for n in BOX_BODIES]
         self.after_lift = None   # optional callable(opening) -> bool: False drops the rest (empty grasp)
+        self.soft_dists: list[float] = []   # soft contact: this stage's distances to go inside SOFT_ZONE
+        self.soft_releases = 0
         self.box_holds = 0
 
     def load(self, stages: list[Stage]) -> None:
         self.stages, self.i, self.steps, self.still, self.last_opening = list(stages), 0, 0, 0, None
+        self.soft_dists = []
 
     @property
     def done(self) -> bool:
@@ -97,8 +112,9 @@ class Mover:
                          "grip_point": [round(float(v), 4) for v in self.kin.grip_point(self.last_opening or 1.0)]})
         self.i += 1
         self.steps, self.still, self.last_opening = 0, 0, None
+        self.soft_dists = []
 
-    def _safe(self, q: np.ndarray, dq: np.ndarray, q_cmd: np.ndarray | None) -> np.ndarray:
+    def _safe(self, q: np.ndarray, dq: np.ndarray, q_cmd: np.ndarray | None, cap: float = FLANGE_SPEED_CAP) -> np.ndarray:
         """Bound the flange speed implied by the whole command, not just this step's delta.
 
         The engine's commanded target is HOME plus every delta sent. If the arm is blocked (a part pressed
@@ -114,8 +130,8 @@ class Mover:
         kin.mj.mj_jacBody(kin.model, kin.data, jp, None, self.flange)
         lead = nxt - q                                   # where the servo will drive the arm next
         speed = float(np.linalg.norm(jp[:, :6] @ lead)) / CONTROL_DT
-        if speed > FLANGE_SPEED_CAP:
-            lead = lead * (FLANGE_SPEED_CAP / speed)
+        if speed > cap:
+            lead = lead * (cap / speed)
         nxt = q + lead
         dq_out = np.clip(nxt - base, -0.05, 0.05)
         # Never command a pose with a joint origin outside the safety box: shrink the step, else hold.
@@ -152,6 +168,15 @@ class Mover:
             if st.ends_on == "still" and self.still >= GRIPPER_STILL_STEPS:
                 self._finish(dist, "still")
                 continue
+            soft = SOFT_PLACE and st.name in SOFT_NAMES and st.ends_on == "reached" and dist < SOFT_ZONE
+            if soft:
+                self.soft_dists.append(float(dist))
+                k = SOFT_STALL_STEPS
+                if (st.name == "lower" and dist < STALL_RELEASE and len(self.soft_dists) > k
+                        and self.soft_dists[-1 - k] - dist < SOFT_STALL_GAIN):
+                    self.soft_releases += 1
+                    self._finish(dist, "stalled-release")   # touched down: let go here, no further push
+                    continue
             if self.steps >= st.limit:
                 if st.ends_on == "reached" and not (st.name == "lower" and dist < STALL_RELEASE):
                     self._finish(dist, "timeout")
@@ -160,7 +185,7 @@ class Mover:
                 self._finish(dist, "stalled-release" if st.name == "lower" else "count")
                 continue
             self.steps += 1
-            return self._safe(q, dq, q_cmd), st.gripper
+            return self._safe(q, dq, q_cmd, SOFT_SPEED if soft else FLANGE_SPEED_CAP), st.gripper
         return None
 
 
