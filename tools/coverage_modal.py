@@ -5,7 +5,9 @@ builds it and calls
 
   RC_EVAL_GPU=L40S RC_WEIGHTS_DIR=~/Desktop/hackathons/rc-weights-2148 ~/Desktop/hackathons/rc-venv/bin/modal run \
       tools/coverage_modal.py --out <dir> [--entry policy.router:RouterPolicy] [--per-container 24] \
-      [--only cell,cell] [--profiles eval,public]   (RC_COV_MAX_CONTAINERS=8)
+      [--only cell,cell] [--profiles eval,public] [--seed-offset 200] [--min-weight 1.5]   (RC_COV_MAX_CONTAINERS=8)
+--seed-offset adds to every cell's seeds (an even offset keeps the spawn_swap parity) for more starts of the same
+cells; --min-weight keeps only cells of at least that weight (1.5 = the likely-hidden families).
 
 Each container gets a pack of its cells' task JSONs (at most MAX_TASKS) plus profiles/eval.json
 (rc-data/wide_profile), starts the organisers' engine through tools/coverage_engine.py (scene log + final
@@ -188,15 +190,16 @@ def run(episodes: list, tasks: dict, profile_doc, entry: str) -> list[dict]:
     return rows
 
 
-def build_episodes(cells: list[dict], profiles: set[str], only: set[str] | None) -> list[dict]:
+def build_episodes(cells: list[dict], profiles: set[str], only: set[str] | None, seed_offset: int = 0,
+                   min_weight: float = 0.0) -> list[dict]:
     eps = []
     for c in sorted(cells, key=lambda c: -c["weight"]):   # likely-hidden families first (interim rows)
-        if only and c["cell"] not in only:
+        if (only and c["cell"] not in only) or c["weight"] < min_weight:
             continue
         for prof, seeds in (("eval", c["seeds_eval"]), ("public", c["seeds_public"])):
             if prof not in profiles:
                 continue
-            for s in seeds:
+            for s in (s + seed_offset for s in seeds):
                 eps.append({"key": f"{c['cell']}:{s}:{prof}", "cell": c["cell"], "task_id": c["cell"], "seed": s,
                             "profile": "eval" if prof == "eval" else ""})
     return eps
@@ -221,10 +224,10 @@ def chunk(eps: list[dict], per: int) -> list[list[dict]]:
 
 @app.local_entrypoint()
 def main(out: str, entry: str = "policy.router:RouterPolicy", per_container: int = 24, only: str = "",
-         profiles: str = "eval,public"):
+         profiles: str = "eval,public", seed_offset: int = 0, min_weight: float = 0.0):
     cells = json.loads((COV / "cells.json").read_text())
     want = set(only.split(",")) if only else None
-    eps = build_episodes(cells, set(profiles.split(",")), want)
+    eps = build_episodes(cells, set(profiles.split(",")), want, seed_offset, min_weight)
     jobs = chunk(eps, per_container)
     profile_doc = json.loads(WIDE_EVAL.read_text())
     outp = Path(os.path.expanduser(out))
@@ -232,6 +235,7 @@ def main(out: str, entry: str = "policy.router:RouterPolicy", per_container: int
     (outp / "meta.json").write_text(json.dumps({"entry": entry, "harness": str(HERE), "weights": str(WEIGHTS),
                                                 "gpu": EVAL_GPU, "extra_env": EXTRA_ENV, "n": len(eps),
                                                 "containers": len(jobs), "max_containers": MAX_CONTAINERS,
+                                                "seed_offset": seed_offset, "min_weight": min_weight, "profiles": profiles,
                                                 "eval_profile": profile_doc,
                                                 "started": time.strftime("%Y-%m-%d %H:%M:%S")}, indent=1))
     print(f"{len(eps)} episodes of {len({e['cell'] for e in eps})} cells in {len(jobs)} containers "

@@ -114,7 +114,7 @@ class Cells:
     def add(self, cid: str, *, goal_type: str, family: str, poses: dict, sizes: str, wording: str, variant: str,
             parts: list, goals: list, instructions: list[str], decoys: list | None = None, ordered: bool = False,
             clutter: list[str] | None = None, swap: bool = True, public: bool = False, weight: float | None = None,
-            note: str = ""):
+            note: str = "", n_eval: int = 2):
         task = {"task_id": cid, "kind": "tabletop", "visibility": "public",
                 "description": f"coverage cell: {goal_type} / {sizes} / start {poses} / {wording} wording / {variant}",
                 "instructions": instructions, "parts": parts, "goals": goals, "ordered": ordered,
@@ -131,7 +131,7 @@ class Cells:
         self.cells.append({"cell": cid, "goal_type": goal_type, "family": family, "n_place": len(goals),
                            "start_pose": "+".join(f"{k}:{v}" for k, v in poses.items()), "sizes": sizes,
                            "wording": wording, "variant": variant, "ordered": ordered, "weight": weight,
-                           "public": public, "seeds_eval": [2 * h, 2 * h + 1], "seeds_public": [2 * h + 2] if public else [],
+                           "public": public, "seeds_eval": [2 * h + i for i in range(n_eval)], "seeds_public": [2 * h + 2] if public else [],
                            "note": note, "task": task})
 
 
@@ -211,11 +211,26 @@ def build() -> list[dict]:
         C.add(f"stand_{s}_{p}_rule_{rule}", goal_type="stand", family="stand", poses={"bolt": p}, sizes=f"M{s} vs M{d}",
               wording="rule", variant=f"'{rule}'", parts=[part("bolt", BOLTS[s], R1, p), part("decoy", BOLTS[d], R2)],
               goals=[{"part": "bolt", "seat": "tray", "pose": "standing"}], decoys=[{"part": "decoy", "not_in": ["tray"]}],
-              instructions=pool(STAND_T, lambda i: bolt_ref("rule", s, rule, i)))
+              instructions=pool(STAND_T, lambda i: bolt_ref("rule", s, rule, i)), n_eval=3)
     C.add("stand_24_lying_pos", goal_type="stand", family="stand", poses={"bolt": "lying"}, sizes="M24 vs M16", wording="pos",
           variant="'nearer the tray/robot'", parts=[part("bolt", BOLTS[24], R1), part("decoy", BOLTS[16], R2)],
           goals=[{"part": "bolt", "seat": "tray", "pose": "standing"}], decoys=[{"part": "decoy", "not_in": ["tray"]}],
-          instructions=pool(STAND_T, lambda i: bolt_ref("pos", 24, i=i)), swap=False)
+          instructions=pool(STAND_T, lambda i: bolt_ref("pos", 24, i=i)), swap=False, n_eval=3)
+    # Two bolts of different sizes told apart by a size rule or a position only (the probable hidden-2 wording:
+    # 'Stand the larger bolt on its head in the tray'): the full rule x start-pose grid and nearer-robot/-tray, 3 seeds.
+    for rule, s, d, p in (("larger", 30, 16, "lying"), ("larger", 24, 16, "standing"), ("smaller", 16, 24, "standing"),
+                          ("smaller", 16, 30, "leaning"), ("shorter", 16, 24, "lying"), ("shorter", 24, 30, "standing"),
+                          ("shorter", 24, 30, "leaning"), ("longer", 30, 16, "standing"), ("longer", 30, 24, "leaning")):
+        C.add(f"stand_{s}_{p}_rule_{rule}", goal_type="stand", family="stand", poses={"bolt": p}, sizes=f"M{s} vs M{d}",
+              wording="rule", variant=f"'{rule}'", parts=[part("bolt", BOLTS[s], R1, p), part("decoy", BOLTS[d], R2)],
+              goals=[{"part": "bolt", "seat": "tray", "pose": "standing"}], decoys=[{"part": "decoy", "not_in": ["tray"]}],
+              instructions=pool(STAND_T, lambda i: bolt_ref("rule", s, rule, i)), n_eval=3)
+    for where, s, d, p in (("robot", 30, 16, "lying"), ("robot", 16, 30, "standing"), ("robot", 24, 30, "leaning"),
+                           ("tray", 16, 24, "standing"), ("tray", 30, 24, "leaning")):
+        C.add(f"stand_{s}_{p}_pos_{where}", goal_type="stand", family="stand", poses={"bolt": p}, sizes=f"M{s} vs M{d}",
+              wording="pos", variant=f"'nearer the {where}'", parts=[part("bolt", BOLTS[s], R1, p), part("decoy", BOLTS[d], R2)],
+              goals=[{"part": "bolt", "seat": "tray", "pose": "standing"}], decoys=[{"part": "decoy", "not_in": ["tray"]}],
+              instructions=pool(STAND_T, lambda i: f"the bolt nearer the {where}"), swap=False, n_eval=3)
     for s, p in ((30, "lying"), (16, "standing")):
         C.add(f"stand_{s}_{p}_bare", goal_type="stand", family="stand", poses={"bolt": p}, sizes=f"M{s}", wording="bare",
               variant="no decoy", parts=[part("bolt", BOLTS[s], R1, p)],

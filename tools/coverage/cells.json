@@ -626,7 +626,8 @@
   "public": false,
   "seeds_eval": [
    10,
-   11
+   11,
+   12
   ],
   "seeds_public": [],
   "note": ""
@@ -645,7 +646,8 @@
   "public": false,
   "seeds_eval": [
    20,
-   21
+   21,
+   22
   ],
   "seeds_public": [],
   "note": ""
@@ -664,7 +666,8 @@
   "public": false,
   "seeds_eval": [
    38,
-   39
+   39,
+   40
   ],
   "seeds_public": [],
   "note": ""
@@ -683,7 +686,288 @@
   "public": false,
   "seeds_eval": [
    74,
-   75
+   75,
+   76
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_30_lying_rule_larger",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M30 vs M16",
+  "wording": "rule",
+  "variant": "'larger'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   72,
+   73,
+   74
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_24_standing_rule_larger",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M24 vs M16",
+  "wording": "rule",
+  "variant": "'larger'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   62,
+   63,
+   64
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_16_standing_rule_smaller",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M16 vs M24",
+  "wording": "rule",
+  "variant": "'smaller'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   46,
+   47,
+   48
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_16_leaning_rule_smaller",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M16 vs M30",
+  "wording": "rule",
+  "variant": "'smaller'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   40,
+   41,
+   42
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_16_lying_rule_shorter",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M16 vs M24",
+  "wording": "rule",
+  "variant": "'shorter'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   22,
+   23,
+   24
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_24_standing_rule_shorter",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M24 vs M30",
+  "wording": "rule",
+  "variant": "'shorter'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   16,
+   17,
+   18
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_24_leaning_rule_shorter",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M24 vs M30",
+  "wording": "rule",
+  "variant": "'shorter'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   14,
+   15,
+   16
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_30_standing_rule_longer",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M30 vs M16",
+  "wording": "rule",
+  "variant": "'longer'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   26,
+   27,
+   28
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_30_leaning_rule_longer",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M30 vs M24",
+  "wording": "rule",
+  "variant": "'longer'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   28,
+   29,
+   30
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_30_lying_pos_robot",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:lying",
+  "sizes": "M30 vs M16",
+  "wording": "pos",
+  "variant": "'nearer the robot'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   0,
+   1,
+   2
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_16_standing_pos_robot",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M16 vs M30",
+  "wording": "pos",
+  "variant": "'nearer the robot'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   2,
+   3,
+   4
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_24_leaning_pos_robot",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M24 vs M30",
+  "wording": "pos",
+  "variant": "'nearer the robot'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   32,
+   33,
+   34
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_16_standing_pos_tray",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:standing",
+  "sizes": "M16 vs M24",
+  "wording": "pos",
+  "variant": "'nearer the tray'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   44,
+   45,
+   46
+  ],
+  "seeds_public": [],
+  "note": ""
+ },
+ {
+  "cell": "stand_30_leaning_pos_tray",
+  "goal_type": "stand",
+  "family": "stand",
+  "n_place": 1,
+  "start_pose": "bolt:leaning",
+  "sizes": "M30 vs M24",
+  "wording": "pos",
+  "variant": "'nearer the tray'",
+  "ordered": false,
+  "weight": 1.5,
+  "public": false,
+  "seeds_eval": [
+   40,
+   41,
+   42
   ],
   "seeds_public": [],
   "note": ""

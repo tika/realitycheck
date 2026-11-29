@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Coverage matrix report: one row per episode with a failure category, then aggregates.
 
-  python3 tools/coverage_report.py <run>/out [--cells tools/coverage/cells.json] [--source "ref ... @ sha"]
+  python3 tools/coverage_report.py <run>/out [<run2>/out ...] [--dest DIR] [--cells tools/coverage/cells.json] [--source "ref ... @ sha"]
 
 Reads <out>/rows.jsonl (tools/coverage_modal.py) and the cell metadata; writes <out>/table.md (per episode), <out>/cells.md
 (per cell x profile), <out>/table.csv and <out>/summary.md, and prints the summary. Plain python3, no dependencies.
@@ -268,12 +268,18 @@ def classify_exec(r, cell, task, notes, kit, goals, fe, fgoals, real_parts, gi, 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("out")
+    ap.add_argument("out", nargs="+", help="one or more run out dirs (rows merged; outputs go to the first or --dest)")
+    ap.add_argument("--dest", default="")
     ap.add_argument("--cells", default=str(Path(__file__).resolve().parent / "coverage" / "cells.json"))
     ap.add_argument("--source", default="")
     a = ap.parse_args()
-    out = Path(a.out).expanduser()
-    cells, tasks, rows = load(out, Path(a.cells))
+    outs = [Path(o).expanduser() for o in a.out]
+    rows = []
+    for o in outs:
+        cells, tasks, rs = load(o, Path(a.cells))
+        rows += rs
+    out = Path(a.dest).expanduser() if a.dest else outs[0]
+    out.mkdir(parents=True, exist_ok=True)
     votes: dict = defaultdict(lambda: defaultdict(int))
     for r in rows:
         cid = r.get("task") or ""
