@@ -53,6 +53,13 @@ Runtime guard (natalie/router-robust-runtime). Once routed, a specialist keeps t
   output    whatever happens inside, act() returns a valid action (a hold at the last grip on any error) and
             a hand-over that would put a second heavy step (rc_v1's plan) into an already slow call holds
             one step instead, so no call stacks two perception passes.
+  measured  (Modal L40S, judged safety, 0 protective stops in every run below)
+            ring_act forced, off the pads (design_ring, 24 eval starts): 0/24 0.01 -> 19/24 64.52 (rc_v1 alone
+            21/24 76.55, so ring stays rc_v1's); on the pads (design_ring_matrix, 20): 18/20 81.81 -> 19/20 85.72,
+            all 18 ring_act successes kept at the same steps; lean_stack stack_24/30 0:8 eval: base tree 2/16
+            12.00, this 2/16 11.99 (same steps on 15/16; the 16th handed over by the slow-call rule, same score),
+            public 12/16 57.35 with no hand-over; worst call 1.4 s (step 0's routing checks), hand-overs less.
+            Fault injection: tests/test_router_runtime.py (base router 10/20 cases failed, this 22/22).
 On this words-only router the act loop also hands an episode to rc_v1 at its first request when the
 request is not step 0, the arm is not at home or a camera view is missing (rc_v1 copes with those).
 """
