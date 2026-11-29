@@ -1188,11 +1188,14 @@ class NataliePolicyV1(Policy):
                            f" mm away, beyond the gate")
         if unconfirmed:
             mine = [n for n in st.notes if n.startswith(f"goal {st.gi}: ")]
-            if named and (spec.get("second") or goal.get("size") in ("small", "large")
-                          or any("fit measured" in n for n in mine)):
-                # A smaller/larger wording, a look that already measured another size, or the second bolt: without
-                # the survey's confirmation this may be the decoy, so do not place it (eval
-                # stand_24_leaning_rule_larger 39: the wrist search's 'M30' had no bolt under the survey's aim).
+            weak = (getattr(rough, "detector", "network") == "classical" or getattr(rough, "searched", False))
+            if named and (spec.get("second") or any("fit measured" in n for n in mine)
+                          or (goal.get("size") in ("small", "large") and weak)):
+                # The second bolt, a look that already measured another size, or a smaller/larger pick that only the
+                # classical detector or the wrist search found: without the survey's confirmation this may be the
+                # decoy, so do not place it (eval stand_24_leaning_rule_larger 39: the wrist search's classical
+                # 'M30' had no bolt under the survey's aim). A network pick from the look is kept (eval
+                # stand_30_lying_rule_longer 22: the specialist abstained on the right M30, which then completed).
                 spec["decline"] = f"{unconfirmed}; the bolt's size is not confirmed"
                 st.notes.append(f"goal {st.gi}: stand survey ({spec['why']}): {spec['decline']}")
                 return
