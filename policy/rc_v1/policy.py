@@ -29,6 +29,7 @@ from . import hidden_ring as hr
 from . import hidden_stack as hk
 from . import hidden_stand as hs
 from . import insert_plan as ip
+from . import stand_laydown as sl
 from . import ring_look as rl
 from . import wrist_search as ws
 from .fixture import (LARGE_NUTS, bolt_insert_stages, bolt_pinch, nut_approach_stages, nut_grasp_axis,
@@ -752,6 +753,13 @@ class NataliePolicyV1(Policy):
                         stages = hk.plan_bolt_through_washer(self.kin, q, tgt, seat, st.fixture)
                         what = f"bolt-through-washer into {seat_name}"
                 except (ValueError, KeyError, TypeError) as exc:
+                    # Never decline a leaning bolt in the stand family (RC_STAND_LAYDOWN): lay it flat, look again.
+                    stages = (sl.plan(self, st, q, tgt, views, cams, int(obs.get("step", 0)), f"plan declined ({exc})")
+                              if goal.get("pose") == "standing" and getattr(tgt, "pose", None) == bs.LEANING else None)
+                    if stages is not None:
+                        st.mover.load(stages)
+                        st.phase = "place"
+                        return self._act(st, obs)
                     st.notes.append(f"goal {st.gi}: plan declined ({exc}), skipping")
                     self._next_goal(st)
                     return self._hold()
@@ -980,6 +988,11 @@ class NataliePolicyV1(Policy):
             a = st.mover.action(q, opening, st.q_cmd)
             if a is not None:
                 return self._out(a)
+            if getattr(st, "sl_relook", False):   # stand lay-down done: home, then look again for the same goal
+                st.sl_relook = False
+                st.mover.load([Stage("home", self.home_point, self.home_rot, 1.0, 220, "reached")])
+                st.phase = "go_look"
+                return self._act(st, obs)
             st.done_goals.append(st.target.part_id)
             self._next_goal(st)
             if st.phase == "go_look":
