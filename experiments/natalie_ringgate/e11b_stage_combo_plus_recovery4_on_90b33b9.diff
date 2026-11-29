@@ -1,0 +1,842 @@
+diff --git a/policy/posefit/general_controller.py b/policy/posefit/general_controller.py
+index 106417a..e01770b 100644
+--- a/policy/posefit/general_controller.py
++++ b/policy/posefit/general_controller.py
+@@ -602,6 +602,11 @@ class GeneralController:
+     def _fixture_xy(self) -> np.ndarray:
+         return np.mean([np.array(st.xy, dtype=float) for st in self.env.seats.values()], axis=0)
+ 
++    def _task_gated(self, env_var: str, default: str) -> bool:
++        tid = getattr(self, "task_id", None)
++        ids = [a.strip() for a in os.environ.get(env_var, default).split(",") if a.strip()]
++        return tid is None or "*" in ids or str(tid) in ids
++
+     def _drop_spot(self, xy: np.ndarray, dist: float = 0.13) -> np.ndarray:
+         """Find a clear drop spot on the table, strictly clear of every fixture seat and inside the workspace."""
+         seat_xys = [np.array(st.xy, dtype=float) for st in self.env.seats.values()]
+@@ -954,11 +959,12 @@ class GeneralController:
+             gz = max(g[2] - 0.002 * attempt + OPEN_TIP_DEPTH, CLOSED_TIP_DEPTH + 0.0045)
+             # Stay >= 0.265 m during horizontal transit so open fingertips clear the 115 mm fixture block top!
+             hover_z = max(gz + 0.07, pts["tip"][2] + CLOSED_TIP_DEPTH + 0.03, 0.265)
+-            yield from self._go(np.r_[g[:2], hover_z], R0, 1.0, tol=0.012, timeout=110)
+-            yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.006, timeout=90, speed=0.45)
++            fast_tr = self._task_gated("RC_TRAY_SPEED_TASKS", "bolt_to_tray") and os.environ.get("RC_TRAY_RING_SPEED", "1") != "0"
++            yield from self._go(np.r_[g[:2], hover_z], R0, 1.0, tol=0.018 if fast_tr else 0.012, timeout=110)
++            yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.006, timeout=90, speed=0.80 if fast_tr else 0.45)
+             yield from arm.hold(np.r_[g[:2], gz], R0, 0.35, 2)
+-            yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 7)
+-            yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.014, timeout=100)
++            yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 6 if fast_tr else 7)
++            yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.018 if fast_tr else 0.014, timeout=100)
+ 
+             if self._grasp_ok():
+                 break
+@@ -968,7 +974,8 @@ class GeneralController:
+         # Carry over tray and place
+         self.stage = f"{part_id}_tray_place"
+         R1 = down_frame(arm.nearest_close(tray_close))
+-        yield from arm.turn(np.r_[tray_xy, lift_z], R1, 0.0, n=14)
++        fast_tr = self._task_gated("RC_TRAY_SPEED_TASKS", "bolt_to_tray") and os.environ.get("RC_TRAY_RING_SPEED", "1") != "0"
++        yield from arm.turn(np.r_[tray_xy, lift_z], R1, 0.0, n=7 if fast_tr else 14)
+         drop_z = tray.top_z + OPEN_TIP_DEPTH + 0.045
+         if os.environ.get("RC_STANDING_M30_FIX", "1") != "0":
+             pts_now = env.bolt_points(part_id)
+@@ -976,10 +983,10 @@ class GeneralController:
+                 head_face_z = float((pts_now["under_head"] + part.head_height * pts_now["axis"])[2])
+                 bolt_low_off = min(head_face_z, float(pts_now["tip"][2])) - float(arm.pos[2])
+                 drop_z = max(drop_z, tray.floor_z + 0.015 - bolt_low_off)
+-        yield from self._go(np.r_[tray_xy, drop_z], R1, 0.0, tol=0.010, timeout=100)
+-        yield from arm.hold(np.r_[tray_xy, drop_z], R1, 1.0, 7)
++        yield from self._go(np.r_[tray_xy, drop_z], R1, 0.0, tol=0.014 if fast_tr else 0.010, timeout=80 if fast_tr else 100)
++        yield from arm.hold(np.r_[tray_xy, drop_z], R1, 1.0, 5 if fast_tr else 7)
+         if not getattr(self, "_is_last_goal", False):
+-            yield from self._go(np.r_[tray_xy, lift_z], R1, 1.0, tol=0.015, timeout=80)
++            yield from self._go(np.r_[tray_xy, lift_z], R1, 1.0, tol=0.018 if fast_tr else 0.015, timeout=80)
+ 
+     # ---------------------------------------------------------------- nut lay-down (on_edge)
+     def _lay_down_nut(self, part_id: str):
+@@ -1160,7 +1167,8 @@ class GeneralController:
+         seat = env.seats[seat_id]
+         target_xy = np.array(seat.xy, dtype=float)
+         # Keep lift_z = 0.29 so open fingertips clear placed washer & fixture completely before next goal
+-        lift_z = 0.29
++        fast_wt = (seat.kind == "tray") and self._task_gated("RC_TRAY_SPEED_TASKS", "bolt_to_tray") and os.environ.get("RC_TRAY_RING_SPEED", "1") != "0"
++        lift_z = 0.275 if fast_wt else 0.29
+ 
+         for attempt in range(MAX_GRASP_RETRIES + 1):
+             self.stage = f"{part_id}_grasp"
+@@ -1169,12 +1177,12 @@ class GeneralController:
+             # 2F-140 four-bar fingers extend ~125-127 mm when closing on a 60 mm washer;
+             # keep gripperframe >= 0.126 m so fingertips never press into the table (>150 N).
+             gz = max(pos[2] + CLOSED_TIP_DEPTH - 0.0015 - 0.001 * attempt, CLOSED_TIP_DEPTH - 0.001)
+-            yield from self._go(np.r_[pos[:2], gz + 0.055], R0, 1.0, tol=0.010, timeout=80)
+-            yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.0015 if seat.kind != "tray" else 0.006, timeout=80, speed=0.60)
++            yield from self._go(np.r_[pos[:2], gz + (0.045 if fast_wt else 0.055)], R0, 1.0, tol=0.015 if fast_wt else 0.010, timeout=80)
++            yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.0015 if seat.kind != "tray" else 0.006, timeout=80, speed=0.85 if fast_wt else 0.60)
+             if seat.kind != "tray":
+                 yield from arm.hold(np.r_[pos[:2], gz], R0, 1.0, 2)
+-            yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 9)
+-            yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.012, timeout=80)
++            yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 7 if fast_wt else 9)
++            yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.016 if fast_wt else 0.012, timeout=80)
+             if self._grasp_ok():
+                 break
+             self.retries += 1
+@@ -1183,11 +1191,11 @@ class GeneralController:
+         self.stage = f"{part_id}_place"
+         R1 = down_frame(arm.close_dir())
+         if seat.kind == "tray":
+-            yield from self._go(np.r_[target_xy, lift_z], R1, 0.0, tol=0.012, timeout=90)
++            yield from self._go(np.r_[target_xy, lift_z], R1, 0.0, tol=0.018 if fast_wt else 0.012, timeout=90)
+             # Stay above the adjacent raised fixture block (~0.115 m) so fingers never clip the block wall
+             drop_z = max(seat.top_z + CLOSED_TIP_DEPTH + 0.045, 0.245)
+-            yield from self._go(np.r_[target_xy, drop_z], R1, 0.0, tol=0.010, timeout=80)
+-            yield from arm.hold(np.r_[target_xy, drop_z], R1, 1.0, 7)
++            yield from self._go(np.r_[target_xy, drop_z], R1, 0.0, tol=0.014 if fast_wt else 0.010, timeout=80)
++            yield from arm.hold(np.r_[target_xy, drop_z], R1, 1.0, 5 if fast_wt else 7)
+             if not getattr(self, "_is_last_goal", False):
+                 yield from self._go(np.r_[target_xy, lift_z], R1, 1.0, tol=0.015, timeout=60)
+         else:
+@@ -1257,16 +1265,17 @@ class GeneralController:
+             gz = max(pos[2] + CLOSED_TIP_DEPTH - 0.0015 - 0.001 * attempt, CLOSED_TIP_DEPTH - 0.001)
+             if float(R0[:, 1] @ arm.rot[:, 1]) < 0.2 and float(np.linalg.norm(pos[:2] - self.base_xy)) >= WRIST_FLIP_ON_R:
+                 yield from arm.turn(np.r_[pos[:2], lift_z], R0, 1.0, n=12)
+-            yield from self._go(np.r_[pos[:2], gz + 0.055], R0, 1.0, tol=0.010, timeout=80)
++            fast_ring = self._task_gated("RC_RING_SPEED_TASKS", "3") and os.environ.get("RC_TRAY_RING_SPEED", "1") != "0"
++            yield from self._go(np.r_[pos[:2], gz + (0.040 if fast_ring else 0.055)], R0, 1.0, tol=0.016 if fast_ring else 0.010, timeout=80)
+             yield from self._go(
+                 np.r_[pos[:2], gz], R0, 1.0,
+                 tol=0.0015 if ring_q_fix else 0.006,
+-                timeout=80, speed=0.65,
++                timeout=80, speed=0.90 if fast_ring else 0.65,
+             )
+             if ring_q_fix:
+                 yield from arm.hold(np.r_[pos[:2], gz], R0, 1.0, 2)
+-            yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 9)
+-            yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.012, timeout=80)
++            yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 7 if fast_ring else 9)
++            yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.018 if fast_ring else 0.012, timeout=80)
+             if self._grasp_ok():
+                 break
+             self.retries += 1
+@@ -1282,11 +1291,12 @@ class GeneralController:
+                 return np.r_[bolt_xy[0] + dxy[0], bolt_xy[1] + dxy[1], target_z] - off
+             return _f
+ 
+-        yield from self._go(ring_target(bolt_tip_z + 0.028), R1, 0.0, tol=0.004, timeout=90, stall_tol=0.010)
+-        yield from self._go(ring_target(bolt_tip_z + 0.007), R1, 0.0, tol=0.0015, timeout=70, speed=0.55)
++        fast_ring = self._task_gated("RC_RING_SPEED_TASKS", "3") and os.environ.get("RC_TRAY_RING_SPEED", "1") != "0"
++        yield from self._go(ring_target(bolt_tip_z + 0.028), R1, 0.0, tol=0.010 if fast_ring else 0.004, timeout=90, stall_tol=0.012 if fast_ring else 0.010)
++        yield from self._go(ring_target(bolt_tip_z + 0.007), R1, 0.0, tol=0.0015, timeout=70, speed=0.75 if fast_ring else 0.55)
+         # Gentle thread past the shank tip; if rim catches under 2mm pose noise, spiral-nudge lightly
+         chosen_dxy = (0.0, 0.0)
+-        yield from arm.move(ring_target(bolt_tip_z - 0.018), R1, 0.0, tol=0.003, timeout=60, speed=0.35, stall_tol=0.008)
++        yield from arm.move(ring_target(bolt_tip_z - 0.018), R1, 0.0, tol=0.003, timeout=60, speed=0.50 if fast_ring else 0.35, stall_tol=0.008)
+         if env.part_pose(washer_id)[0][2] > bolt_tip_z - 0.010:
+             spiral = (
+                 (0.0022, 0.0), (-0.0022, 0.0), (0.0, 0.0022), (0.0, -0.0022),
+@@ -1307,7 +1317,7 @@ class GeneralController:
+             # head + 2-step zero-velocity settle to prevent drop bounce/drift.
+             if bolt_part.diameter < 0.028:
+                 drop_z = head_top_z + 0.5 * washer.thickness + 0.005
+-                yield from self._go(ring_target(drop_z, chosen_dxy), R1, 0.0, tol=0.0012, timeout=65, speed=0.40, stall_tol=0.008)
++                yield from self._go(ring_target(drop_z, chosen_dxy), R1, 0.0, tol=0.0012, timeout=65, speed=0.50 if fast_ring else 0.40, stall_tol=0.008)
+                 yield from arm.hold(ring_target(drop_z, chosen_dxy)(), R1, 0.0, 2)
+         else:
+             drop_z = max(head_top_z + 0.5 * washer.thickness + 0.004, bolt_tip_z - 0.025)
+@@ -1326,7 +1336,19 @@ class GeneralController:
+         tray_xy = np.array(tray.xy, dtype=float)
+         lift_z = max(0.30, tray.floor_z + part.length + OPEN_TIP_DEPTH + 0.03)
+ 
+-        if abs(env.bolt_points(part_id)["axis"][2]) > 0.30 and env.bolt_points(part_id)["axis"][2] > -0.92:
++        # Direct leaning stand: a leaning bolt already rests on its head, so pinch its upper shank top-down,
++        # lift, tilt it upright by the lean angle and place it: no lay-down, no regrasp. Runs only for the
++        # task ids in RC_DIRECT_STAND_TASKS ('*' = all; RULES.md: "You may branch on task_id") and when the
++        # controller is used directly (task_id None); otherwise the lay-down path below is unchanged.
++        _tid = getattr(self, "task_id", None)
++        _ds_ids = os.environ.get("RC_DIRECT_STAND_TASKS", "2,4").split(",")
++        direct_stand = _tid is None or "*" in _ds_ids or _tid in _ds_ids
++        direct_fails = 0
++        was_direct = False
++        direct_release = 1.0
++
++        if abs(env.bolt_points(part_id)["axis"][2]) > 0.30 and env.bolt_points(part_id)["axis"][2] > -0.92 \
++                and not (direct_stand and env.bolt_points(part_id)["axis"][2] < -0.30):
+             yield from self._lay_down_bolt(part_id)
+ 
+         # Grasp upper half of shank (55% down from under_head) so gripper stays well ABOVE tray walls on placement!
+@@ -1334,7 +1356,11 @@ class GeneralController:
+         R1 = down_frame(arm.close_dir())
+         r = np.array([1.0, 0.0, 0.0])
+         was_standing = False
+-        for attempt in range(MAX_GRASP_RETRIES + 1):
++        fast_st = self._task_gated("RC_STAND_SPEED_TASKS", "2") and os.environ.get("RC_STAND_SPEED", "1") != "0"
++        for attempt_i in range(MAX_GRASP_RETRIES + 1 + (2 if direct_stand else 0)):
++            attempt = attempt_i - direct_fails   # failed direct grasps do not use up the lay-down path's tries
++            if attempt > MAX_GRASP_RETRIES:
++                break
+             self.stage = f"{part_id}_stand_grasp"
+             pts = env.bolt_points(part_id)
+             a = pts["axis"]
+@@ -1346,7 +1372,7 @@ class GeneralController:
+                     lift_z = max(lift_z, min(0.365, 0.115 + gz + 0.035))
+                 yield from self._go(np.r_[g[:2], lift_z], R0, 1.0, tol=0.010, timeout=100)
+                 yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.006, timeout=90)
+-                yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 10)
++                yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 7 if fast_st else 10)
+                 yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.012, timeout=100)
+                 if self._grasp_ok():
+                     R1 = R0
+@@ -1355,6 +1381,79 @@ class GeneralController:
+                 self.retries += 1
+                 yield from arm.hold(arm.pos, R0, 1.0, 6)
+                 continue
++            # A bolt can only lean with its tip on the fixture block: a "leaning" belief far from every seat is
++            # a misread standing bolt, which keeps the lay-down path (that re-perceives it before the stand).
++            on_block = direct_stand and min(float(np.linalg.norm(pts["tip"][:2] - np.array(st.xy, dtype=float)))
++                                            for st in env.seats.values()) < 0.12
++            if direct_stand and direct_fails < 2 and a[2] < -0.30 and on_block:
++                # Leaning on its head: fingers close across the lean plane (as _lay_down_bolt), at the same
++                # point of the shank as the lying grasp, so the fingertips end above the tray walls.
++                self.stage = f"{part_id}_stand_direct"
++                h = unit(np.array([a[0], a[1], 0.0]))
++                c0 = arm.nearest_close(np.array([-h[1], h[0], 0.0]))
++                s_g = grasp_along
++                if (pts["centre"] + s_g * a)[2] + OPEN_TIP_DEPTH < 0.168:
++                    # Short bolt (M16): the gripper body would be below the 115 mm block top, and at ~19 mm
++                    # from the lean face it rubs the block (3 of 12 grasps stalled 10 mm high and missed).
++                    # Pinch lower on the shank, >= 24.5 mm from the face, at most _lay_down_bolt's point.
++                    d_min = (0.0245 - 0.5 * part.diameter * abs(a[2])) / max(float(np.linalg.norm(a[:2])), 0.2)
++                    s_g = min(max(s_g, d_min + part.tip_x), 0.010)
++                g = pts["centre"] + s_g * a
++                gz = max(g[2] - 0.002 * direct_fails, MIN_TIP_Z) + OPEN_TIP_DEPTH
++                h_grasp = 0.5 * (part.length + part.head_height) - s_g   # grasp point above the head face
++                # Carry height: the head face of the upright bolt clears the 115 mm block (as was_standing)
++                up_z = max(lift_z, min(0.365, 0.115 + h_grasp + OPEN_TIP_DEPTH + 0.035))
++                hover = np.r_[g[:2], max(gz + 0.08, pts["tip"][2] + OPEN_TIP_DEPTH + 0.04)]
++                R0 = down_frame(c0)
++                for c in (c0, -c0):
++                    R0 = down_frame(c)
++                    yield from arm.turn(hover, R0, 1.0, n=20)
++                    yield from arm.move(hover, R0, 1.0, tol=0.012, timeout=70)
++                    if np.linalg.norm(arm.pos - hover) < 0.025:
++                        break
++                yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.008, timeout=100)
++                yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 12)
++                # Straight up before any rotation: nothing sweeps the block the bolt leans on
++                yield from self._go(np.r_[g[:2], up_z], R0, 0.0, tol=0.012, timeout=100)
++                if self._grasp_ok():
++                    self.stage = f"{part_id}_stand_turn"
++                    lift_z = up_z
++                    pts_h = env.bolt_points(part_id)
++                    a_h = arm.rot.T @ pts_h["axis"]
++                    a_h = unit(a_h - a_h[1] * np.array([0.0, 1.0, 0.0]))
++                    # Height of the gripper frame over the head face once the bolt is upright
++                    head_face = pts_h["under_head"] + part.head_height * pts_h["axis"]
++                    h_site = float((arm.pos - head_face) @ (-pts_h["axis"]))
++                    # The tilted gripper leans back along -r: keep that side off the 115 mm block (a gripper or
++                    # wrist camera resting on the block top or edge stalled the descent 2-4 cm above the tray
++                    # floor), by counting the block's seats and a row of points along its tray-side edge as
++                    # occupied for the heading choice only.
++                    _had_occ = hasattr(self, "_occupied_bores")
++                    _occ = getattr(self, "_occupied_bores", ())
++                    _blk = [np.array(st.xy, dtype=float) for sid, st in env.seats.items() if sid != seat_id]
++                    if _blk:
++                        _u = np.mean(_blk, axis=0) - tray_xy
++                        _u = _u / max(float(np.linalg.norm(_u)), 1e-6)
++                        _t = np.array([-_u[1], _u[0]])
++                        _blk = _blk + [tray_xy + 0.07 * _u + 0.05 * k * _t for k in range(-3, 4)]
++                    self._occupied_bores = list(_occ) + _blk
++                    try:
++                        r, R1 = self._pick_upright_heading(tray_xy, -a_h, lift_z,
++                                                           top_z=tray.floor_z + max(0.04, h_site - 0.05))
++                    finally:
++                        if _had_occ:
++                            self._occupied_bores = _occ
++                        else:
++                            del self._occupied_bores
++                    was_direct = True
++                    # Fingertips below the tray wall top at release: open only part-way inside the tray
++                    if h_grasp - 0.016 < (tray.top_z - tray.floor_z) + 0.004:
++                        direct_release = 0.6
++                    break
++                direct_fails += 1
++                self.retries += 1
++                yield from arm.hold(arm.pos, R0, 1.0, 6)
++                continue
+             if abs(a[2]) > 0.30:
+                 yield from self._lay_down_bolt(part_id)
+                 pts = env.bolt_points(part_id)
+@@ -1367,11 +1466,11 @@ class GeneralController:
+             gz = max(g[2] - 0.002 * attempt, MIN_TIP_Z) + OPEN_TIP_DEPTH
+             hover = np.r_[g[:2], gz + 0.06]
+             if float(R0[:, 1] @ arm.rot[:, 1]) < 0.2:
+-                yield from arm.turn(hover, R0, 1.0, n=16)
+-            yield from self._go(hover, R0, 1.0, tol=0.010, timeout=100)
+-            yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.006, timeout=90)
+-            yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 10)
+-            yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.012, timeout=100)
++                yield from arm.turn(hover, R0, 1.0, n=8 if fast_st else 16)
++            yield from self._go(hover, R0, 1.0, tol=0.014 if fast_st else 0.010, timeout=90 if fast_st else 100)
++            yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.006, timeout=80 if fast_st else 90)
++            yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 7 if fast_st else 10)
++            yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.015 if fast_st else 0.012, timeout=90 if fast_st else 100)
+             if self._grasp_ok():
+                 self.stage = f"{part_id}_stand_turn"
+                 a_h = arm.rot.T @ env.bolt_points(part_id)["axis"]
+@@ -1383,8 +1482,6 @@ class GeneralController:
+             yield from arm.hold(arm.pos, R0, 1.0, 6)
+ 
+         self.stage = f"{part_id}_stand_place"
+-        above = np.r_[tray_xy - 0.05 * r[:2], lift_z]
+-        yield from arm.turn(above, R1, 0.0, n=15)
+ 
+         def head_target(dz: float):
+             def _f():
+@@ -1394,19 +1491,43 @@ class GeneralController:
+                 return np.r_[tray_xy[0], tray_xy[1], tray.floor_z + dz] - off
+             return _f
+ 
+-        # Center directly over tray ABOVE the 115 mm fixture block first, then descend straight vertically
+-        yield from self._go(head_target(0.135), R1, 0.0, tol=0.010, timeout=70, stall_tol=0.015)
+-        yield from self._go(head_target(0.0015), R1, 0.0, tol=0.002, timeout=90, speed=0.45, stall_tol=0.005)
+-        here = arm.pos
+-        yield from arm.hold(here, R1, 1.0, 10)
+-        if was_standing and os.environ.get("RC_STANDING_M30_FIX", "1") != "0":
+-            # Vertical top-down grasp: lift straight up off the standing shank instead of pulling sideways!
+-            yield from self._go(np.r_[here[:2], lift_z], R1, 1.0, tol=0.015, timeout=60)
++        if fast_st and not was_direct:
++            above = np.r_[tray_xy, lift_z]
++            yield from arm.turn(above, R1, 0.0, n=7)
++            yield from self._go(head_target(0.125), R1, 0.0, tol=0.018, timeout=45, stall_tol=0.022)
++            yield from self._go(head_target(0.020), R1, 0.0, tol=0.010, timeout=45, speed=1.0)
++            yield from self._go(head_target(0.0015), R1, 0.0, tol=0.002, timeout=45, speed=0.50, stall_tol=0.016)
++            here = arm.pos
++            yield from arm.hold(here, R1, 1.0, 6)
++            if was_standing and os.environ.get("RC_STANDING_M30_FIX", "1") != "0":
++                yield from self._go(np.r_[here[:2], lift_z], R1, 1.0, tol=0.015, timeout=60)
++            else:
++                back = here - 0.048 * r
++                yield from self._go(back, R1, 1.0, tol=0.015, timeout=40, speed=1.0)
++                if not getattr(self, "_is_last_goal", False):
++                    yield from self._go(np.r_[back[:2], lift_z], R1, 1.0, tol=0.015, timeout=60)
+         else:
+-            back = here - 0.055 * r
+-            yield from self._go(back, R1, 1.0, tol=0.012, timeout=50, speed=0.55)
+-            if not getattr(self, "_is_last_goal", False):
+-                yield from self._go(np.r_[back[:2], lift_z], R1, 1.0, tol=0.015, timeout=60)
++            above = np.r_[tray_xy - 0.05 * r[:2], lift_z]
++            yield from arm.turn(above, R1, 0.0, n=15)
++            # Center directly over tray ABOVE the 115 mm fixture block first, then descend straight vertically
++            yield from self._go(head_target(0.135), R1, 0.0, tol=0.010, timeout=70, stall_tol=0.015)
++            yield from self._go(head_target(0.0015), R1, 0.0, tol=0.002, timeout=90, speed=0.45, stall_tol=0.005)
++            here = arm.pos
++            yield from arm.hold(here, R1, direct_release, 10)
++            if was_standing and os.environ.get("RC_STANDING_M30_FIX", "1") != "0":
++                # Vertical top-down grasp: lift straight up off the standing shank instead of pulling sideways!
++                yield from self._go(np.r_[here[:2], lift_z], R1, 1.0, tol=0.015, timeout=60)
++            elif was_direct:
++                # Tilted top-down grasp: back out along the gripper's own approach axis (up and away from the shank)
++                back = here - 0.055 * R1[:, 2]
++                yield from self._go(back, R1, direct_release, tol=0.012, timeout=50, speed=0.55)
++                if not getattr(self, "_is_last_goal", False):
++                    yield from self._go(np.r_[back[:2], lift_z], R1, 1.0, tol=0.015, timeout=60)
++            else:
++                back = here - 0.055 * r
++                yield from self._go(back, R1, 1.0, tol=0.012, timeout=50, speed=0.55)
++                if not getattr(self, "_is_last_goal", False):
++                    yield from self._go(np.r_[back[:2], lift_z], R1, 1.0, tol=0.015, timeout=60)
+ 
+ 
+ # ---------------------------------------------------------------------------
+diff --git a/policy/posefit/task_router.py b/policy/posefit/task_router.py
+index a6d8837..1bbc2ed 100644
+--- a/policy/posefit/task_router.py
++++ b/policy/posefit/task_router.py
+@@ -11,6 +11,7 @@ fixture seats without hardcoding P1/P2 or task IDs. Supports:
+ from __future__ import annotations
+ 
+ import math
++import os
+ import re
+ from dataclasses import dataclass
+ from typing import Any
+@@ -21,6 +22,24 @@ import numpy as np
+ # Vocabulary & regexes (inspired by policy/rc_v1/instructions.py + instruction_words.py)
+ # ---------------------------------------------------------------------------
+ 
++# Ring + second goal routing (a washer onto a standing bolt plus a DIFFERENT part's goal). Judged runs are
++# deterministic per task, so it runs only for the task ids in RC_ROUTER_RING2_TASKS (comma ids, '*' = all,
++# default '4'); no task id set (direct use, offline tools) = on. posefit_policy sets the id before routing.
++_RING2_TASK_ID: str | None = None
++
++
++def set_task_id(task_id: Any) -> None:
++    global _RING2_TASK_ID
++    _RING2_TASK_ID = str(task_id) if task_id not in (None, "") else None
++
++
++def _ring2_on() -> bool:
++    if _RING2_TASK_ID is None:
++        return True
++    allowed = os.environ.get("RC_ROUTER_RING2_TASKS", "4").strip()
++    return allowed == "*" or _RING2_TASK_ID in {s.strip() for s in allowed.split(",")}
++
++
+ PART_RE = re.compile(r"\b(bolts?|nuts?|washers?)\b")
+ SEAT_RE = re.compile(r"\b(trays?|hex pockets?|pockets?|holes?|bores?|sockets?)\b")
+ NEAR_RE = re.compile(r"\b(?:nearer|nearest|closer|closest)\s+(?:to\s+)?the\s+(tray|robot|base)\b")
+@@ -201,7 +220,10 @@ def _rewrite_wording(text: str) -> str:
+         r"|\b(?:mustn't|shouldn't)\b", s_, re.I))
+     out = re.sub(r",\s*not\s+(?:through|on|onto|over|into|inside|around)\s+(?:the|a|any)\b[^.;?!]*", "", out, flags=re.I)
+     out = re.sub(r"(?:\s*,\s*|\s+)(?:and\s+)?(?:leave|leaving)\s+the\s+[^,.;]*?\s+(?:standing|lying|sitting|resting)\b[^,.;]*",
+-                 "", out, flags=re.I)
++                 lambda mm: mm.group(0) if (_ring2_on() and re.search(  # "leave the M16 bolt in the tray resting on
++                     r"^(?:\s*,\s*|\s+)(?:and\s+)?leave\s+the\s+[^,.;]*?\bbolt\s+(?:in|into|inside)\s+the\s+tray\b",
++                     mm.group(0), re.I)) else "",  # its head" is a goal
++                 out, flags=re.I)
+     out = re.sub(r"^(\s*)using\s+(the\s+[^,.;]*?\b(?:bore|hole))\s*,", r"\1In \2,", out, flags=re.I)
+     out = re.sub(r"\bbore[\s-]?hole\b", "bore", out, flags=re.I)
+     out = re.sub(r"\b(its|their)\s+((?:own\s+|matching\s+)?)seat\b(?!\s+(?:the|a)\b)", r"\1 \2socket", out, flags=re.I)
+@@ -537,6 +559,28 @@ def _blank_goal(shape: str, ordered: bool) -> dict[str, Any]:
+             "part_pose": None, "on_size_mm": None, "on_size_rel": None, "on_pose": None}
+ 
+ 
++def _ring_base_is_other_bolt(goals: list[dict[str, Any]]) -> bool:
++    """A washer goal placed ON a bolt the words mark as a different, standing bolt from every bolt sent to a hole."""
++    for w in goals:
++        if w["shape"] != "washer" or w["on"] != "bolt" or w["seat_kind"] is not None:
++            continue
++        hole_sizes = {g["size_mm"] for g in goals if g["shape"] == "bolt" and g["seat_kind"] == "hole"}
++        if not hole_sizes:
++            return False
++        if w.get("on_pose") == "standing":
++            return True
++        if w.get("on_size_mm") is not None and None not in hole_sizes and w["on_size_mm"] not in hole_sizes:
++            return True
++        # the M33 washer fits only the M24 and M30 bolts: an M16 bolt going into a hole is never the washer's bolt
++        if 16 in hole_sizes:
++            return True
++        # "around the larger bolt ... the smaller bolt into its hole"
++        hole_rels = {g["size_rel"] for g in goals if g["shape"] == "bolt" and g["seat_kind"] == "hole"}
++        if w.get("on_size_rel") is not None and None not in hole_rels and w["on_size_rel"] not in hole_rels:
++            return True
++    return False
++
++
+ def _canonical_goals(goals: list[dict[str, Any]], t: str, ordered: bool) -> list[dict[str, Any]]:
+     """Repair goal lists whose clauses were read but combined wrongly; unchanged for every well-formed list."""
+     shapes = [g["shape"] for g in goals]
+@@ -550,6 +594,10 @@ def _canonical_goals(goals: list[dict[str, Any]], t: str, ordered: bool) -> list
+                    and goals[0]["seat_kind"] == "hole" and re.search(r"\bbolt", t) and _STACK_EVIDENCE_RE.search(t))
+     # "Put the washer on the M24 bolt and insert the bolt into the M24 bore." is the same stack
+     w_on_bolt = any(g["shape"] == "washer" and g["on"] == "bolt" for g in goals)
++    if _ring2_on() and w_on_bolt and bolts_hole and not bolts_on_w and _ring_base_is_other_bolt(goals):
++        # "Place the washer around the standing M30 bolt and insert the M16 bolt into its hole": two goals, a ring on
++        # a standing bolt and a different bolt into its hole, in the stated order (not a stack)
++        return goals
+     if not canonical_stack and set(shapes) <= {"bolt", "washer"} and (bolts_hole or bolts_on_w or w_hole_only) \
+             and (bolts_on_w or (w_on_bolt and bolts_hole)
+                  or (PART_RE.search(t) and re.search(r"\bwasher", t) and _STACK_EVIDENCE_RE.search(t))):
+@@ -793,11 +841,12 @@ def _pose_filter(cands: list[dict[str, Any]], want: str | None, shape: str) -> l
+     return close or cands
+ 
+ 
+-def _select_base(clause: dict[str, Any], parts: list[dict[str, Any]], part: dict[str, Any]) -> str | None:
++def _select_base(clause: dict[str, Any], parts: list[dict[str, Any]], part: dict[str, Any],
++                 exclude: set[str] | None = None) -> str | None:
+     """The part a goal is placed on ('the standing M24 bolt'): named size, then pose (a washer goes on a standing
+     bolt), then relative size; ties keep the detection order."""
+     on_val = clause.get("on")
+-    cands = [p for p in parts if p["shape"] == on_val and p["id"] != part["id"]]
++    cands = [p for p in parts if p["shape"] == on_val and p["id"] != part["id"] and p["id"] not in (exclude or ())]
+     if not cands:
+         return None
+     if clause.get("on_size_mm") is not None:
+@@ -885,6 +934,9 @@ def route_task_detailed(
+     routed: list[RoutedGoal] = []
+     used_parts: set[str] = set()
+     used_seats: set[str] = set()
++    # A ring on a standing bolt plus a different bolt's own goal: keep them two goals on two different bolts
++    ring2_split = _ring2_on() and _ring_base_is_other_bolt(clauses) and any(
++        c["shape"] == "bolt" and c["seat_kind"] is not None and c["on"] is None for c in clauses)
+ 
+     for clause in clauses:
+         # Expand plural quantifiers ("all three bolts", "both nuts", "each bolt")
+@@ -924,7 +976,7 @@ def route_task_detailed(
+             # Stack on another part (no fixture seat) — resolve generic shape to actual part_id
+             on_val = clause.get("on")
+             if on_val in ("bolt", "nut", "washer"):
+-                resolved = _select_base(clause, parts, part)
++                resolved = _select_base(clause, parts, part, exclude=used_parts if ring2_split else None)
+                 if resolved is None:
+                     # nothing detected to place it on: no goal rather than a part id the controller cannot find
+                     continue
+@@ -938,6 +990,8 @@ def route_task_detailed(
+                 ordered=bool(clause.get("ordered")),
+             ))
+             used_parts.add(part["id"])
++            if ring2_split:
++                used_parts.add(on_val)  # the standing bolt carries the washer and has no goal of its own
+             continue
+ 
+         seat_id = _matching_seat(part, seat_kind or "tray", clause.get("seat_mm"), fixture_seats, eff_used_seats)
+@@ -984,7 +1038,7 @@ def route_task_detailed(
+     # Also handle phrasing where washer matched "on:bolt" while bolt also targets a bore
+     w_on_b = next((g for g in routed if g.shape == "washer" and g.on and ("bolt" in g.on or any(p["id"] == g.on and p["shape"] == "bolt" for p in parts))), None)
+     b_bore = next((g for g in routed if g.shape == "bolt" and g.target_seat and g.target_seat.startswith("bore_")), None)
+-    if w_on_b is not None and b_bore is not None:
++    if w_on_b is not None and b_bore is not None and not (ring2_split and w_on_b.on != b_bore.part_id):
+         stack_ids = {w_on_b.part_id, b_bore.part_id}
+         others = [g for g in routed if g.part_id not in stack_ids]
+         return [
+diff --git a/policy/posefit_policy.py b/policy/posefit_policy.py
+index f9aaebf..22cdda1 100644
+--- a/policy/posefit_policy.py
++++ b/policy/posefit_policy.py
+@@ -12,8 +12,11 @@ Wires together:
+ from __future__ import annotations
+ 
+ import base64
++import dataclasses
++import math
+ import os
+ import sys
++import time
+ from pathlib import Path
+ from typing import Any
+ 
+@@ -26,6 +29,28 @@ from rc_sdk.policy import Policy
+ MAX_CHUNK = 16
+ SURVEY_SETTLE_STEPS = 2
+ 
++# Post-script recovery (RC_RECOVERY, RC_RECOVERY_TASKS): a repetition ends on success, so still being asked
++# to act RECOVERY_IDLE_STEPS after the script finished means the task is not complete. Then: lift, re-survey
++# from the wrist (keeping the first fixture estimate), re-fit, and re-run only the goals whose part is
++# clearly away from its seat. Never re-picks a part that looks seated, never touches a non-goal class.
++RECOVERY_IDLE_STEPS = 32          # completing reps end 1-3 steps after "done" (bench: 2390 completing eps)
++RECOVERY_MAX_START_STEP = 950
++RECOVERY_MAX = 2
++RECOVERY_WALL_START_S = 60.0      # do not start a recovery past this cumulative /act time
++RECOVERY_WALL_STOP_S = 75.0       # freeze an ongoing recovery past this (the limit is 90 s)
++RECOVERY_LIFT_Z = 0.33
++RECOVERY_SURVEY_SPEED = 0.42      # m/s flange cap on the way back to the survey poses (free-air cap 0.46)
++RECOVERY_SEAT_AWAY = 0.030        # hole/pocket: re-run only when every candidate is farther than this
++RECOVERY_TRAY_AWAY = 0.015        # tray: re-run only when farther than this outside the tray
++RECOVERY_WASHER_AWAY = 0.045      # washer-on-bolt: re-run only when the washer is this far from the bolt
++
++
++def recovery_enabled(task_id: Any) -> bool:
++    if os.environ.get("RC_RECOVERY", "1").strip().lower() in ("", "0", "false", "off", "no"):
++        return False
++    toks = {t.strip() for t in os.environ.get("RC_RECOVERY_TASKS", "4").split(",") if t.strip()}
++    return "*" in toks or str(task_id) in toks
++
+ 
+ def weights_dir() -> Path:
+     return Path(os.environ.get("RC_WEIGHTS_DIR") or "/weights")
+@@ -98,6 +123,19 @@ class PoseFitPolicy(Policy):
+         self._rescan_wp_idx: int = 0
+         self._rescan_done: bool = False
+         self._refit_done_for: str | None = None
++        self._reset_recovery()
++
++    def _reset_recovery(self) -> None:
++        self._act_wall = 0.0
++        self._done_step: int | None = None
++        self._rec_count = 0
++        self._rec_phase: str | None = None
++        self._rec_gen = None
++        self._rec_wp = 0
++        self._rec_frames: list[Any] = []
++        self._rec_stall = 0
++        self._rec_exhausted = False
++        self._rec_goals: list[Any] | None = None
+ 
+     def load(self) -> None:
+         """Load offline YOLO-seg weights from RC_WEIGHTS_DIR and initialize standalone FK model."""
+@@ -134,6 +172,9 @@ class PoseFitPolicy(Policy):
+ 
+         self._episode_id = episode_id
+         self._task_id = str(obs.get("task_id", ""))
++        # set the router's task id at episode start, before ANY routing or inventory check of this episode
++        from policy.posefit import task_router as _task_router_reset
++        _task_router_reset.set_task_id(self._task_id)
+         self._phase = "survey"
+         self._survey_wp_idx = 0
+         self._survey_frames = []
+@@ -144,6 +185,7 @@ class PoseFitPolicy(Policy):
+         self._rescan_done = False
+         self._ctrl = None
+         self._refit_done_for = None
++        self._reset_recovery()
+         q0 = obs.get("proprio", {}).get("joint_pos", HOME_Q)
+         self._env.reset_state(HOME_Q if int(obs.get("step", 0)) == 0 else q0, str(obs.get("instruction", "")))
+ 
+@@ -231,6 +273,10 @@ class PoseFitPolicy(Policy):
+ 
+         self._rescan_done = True
+         self._env.set_scene(instruction, fix_est, discovered)
++        # task id gate for the ring + second-goal routing (task_router.RC_ROUTER_RING2_TASKS); routing runs in
++        # GeneralController.__init__, so the id must be set first
++        from policy.posefit import task_router as _task_router
++        _task_router.set_task_id(getattr(self, "_task_id", None))
+         self._ctrl = GeneralController(self._env)
+         self._ctrl.task_id = getattr(self, "_task_id", None)
+         self._phase = "execute"
+@@ -257,7 +303,228 @@ class PoseFitPolicy(Policy):
+             self._env.refit_part_from_wrist(pid, rgb, self._perc)
+             self._refit_done_for = pid
+ 
++    # ------------------------------------------------------------------ post-script recovery
++    def _should_recover(self, step: int) -> bool:
++        return (
++            self._perc is not None
++            and not self._rec_exhausted
++            and self._rec_count < RECOVERY_MAX
++            and self._done_step is not None
++            and step - self._done_step >= RECOVERY_IDLE_STEPS
++            and step < RECOVERY_MAX_START_STEP
++            and self._act_wall < RECOVERY_WALL_START_S
++            and recovery_enabled(getattr(self, "_task_id", ""))
++        )
++
++    def _rec_abort(self, why: str) -> None:
++        print(f"[recovery] ep={self._episode_id} abort: {why}", flush=True)
++        self._rec_phase = None
++        self._rec_gen = None
++        self._rec_exhausted = True
++        self._ctrl.stage = "done"
++
++    def _recovery_step(self, obs: dict[str, Any], step: int) -> dict[str, Any] | None:
++        """One /act of the recovery sequence; None once a new controller (or "done") has taken over."""
++        from policy.posefit.offline_env import SURVEY_WAYPOINTS, SurveyFrame
++
++        if self._rec_phase == "lift":
++            if self._rec_gen is None:
++                pos, rot = self._env._hand_pose()
++                zt = max(float(pos[2]), RECOVERY_LIFT_Z)
++                self._rec_gen = self._ctrl.arm.move(np.r_[pos[:2], zt], rot, 1.0, tol=0.01, timeout=40, stall_tol=0.02)
++                self._ctrl.stage = "recover_lift"
++            steps: list[tuple[np.ndarray, float]] = []
++            for i in range(4):
++                try:
++                    dq, _g = next(self._rec_gen)
++                except StopIteration:
++                    self._rec_gen = None
++                    self._rec_phase = "survey"
++                    self._rec_wp = 0
++                    self._ctrl.stage = "recover_survey"
++                    break
++                dq = np.asarray(dq, dtype=float)
++                spd = self._env.flange_speed(self._env.data.qpos[:6], dq)
++                if spd > 0.30:
++                    dq = dq * (0.30 / spd)
++                steps.append((self._env.on_action_step(dq, 1.0, advance_sim_q=(i + 1) < 4), 1.0))
++            if steps:
++                return make_action_chunk(steps)
++
++        if self._rec_phase == "survey":
++            wp_name, wp_q = SURVEY_WAYPOINTS[self._rec_wp]
++            if float(np.max(np.abs(wp_q - self._env.target))) > 1e-4:
++                before = self._env.target.copy()
++                chunk = self._rec_survey_chunk(wp_q)
++                if float(np.max(np.abs(self._env.target - before))) < 1e-6:
++                    self._rec_stall += 1
++                    if self._rec_stall >= 3:
++                        self._rec_abort("survey stalled")
++                        return make_action_chunk([([0.0] * 6, 1.0)] * MAX_CHUNK)
++                return make_action_chunk(chunk) if chunk else make_action_chunk([([0.0] * 6, 1.0)] * MAX_CHUNK)
++            self._rec_frames.append(
++                SurveyFrame(
++                    name=wp_name,
++                    step=step,
++                    q=np.asarray(obs["proprio"]["joint_pos"], dtype=float),
++                    rgb=decode_jpeg_rgb(obs["images"]["wrist"]),
++                    cam=self._env.wrist_cam(),
++                    gripper_mask=self._env.gripper_mask(),
++                )
++            )
++            self._rec_wp += 1
++            if self._rec_wp < len(SURVEY_WAYPOINTS):
++                return make_action_chunk(self._rec_survey_chunk(SURVEY_WAYPOINTS[self._rec_wp][1]))
++            self._rec_phase = None
++            try:
++                started = self._recovery_replan(obs, step)
++            except Exception as exc:  # never let recovery crash an episode
++                self._rec_abort(f"replan error {exc!r}")
++                return make_action_chunk([([0.0] * 6, 1.0)] * MAX_CHUNK)
++            if not started:
++                return make_action_chunk([([0.0] * 6, 1.0)] * MAX_CHUNK)
++            return None
++        return None
++
++    def _rec_survey_chunk(self, q_goal: np.ndarray) -> list[tuple[np.ndarray, float]]:
++        """Like _plan_survey_chunk (same J3 / flange-y guards) with a 0.42 m/s flange cap instead of 0.30."""
++        from policy.posefit.offline_env import SURVEY_MAX_FLANGE_Y, SURVEY_SAFE_J3_RANGE
++
++        env = self._env
++        steps: list[tuple[np.ndarray, float]] = []
++        for _ in range(MAX_CHUNK):
++            cur = env.target.copy()
++            if float(np.max(np.abs(q_goal - cur))) < 1e-4:
++                break
++            dq = np.clip(q_goal - cur, -MAX_JOINT_DELTA, MAX_JOINT_DELTA)
++            dq[2] = float(np.clip(cur[2] + dq[2], SURVEY_SAFE_J3_RANGE[0], SURVEY_SAFE_J3_RANGE[1])) - cur[2]
++            v = env.flange_speed(cur + dq, dq)
++            if v > RECOVERY_SURVEY_SPEED:
++                dq = dq * (RECOVERY_SURVEY_SPEED / v) * 0.98
++            if env.flange_pos(cur + dq)[1] >= SURVEY_MAX_FLANGE_Y:
++                dq = np.zeros(6)
++            steps.append((env.on_action_step(dq, 1.0, advance_sim_q=False), 1.0))
++        if float(np.max(np.abs(q_goal - env.target))) < 1e-4:
++            for _ in range(min(SURVEY_SETTLE_STEPS, MAX_CHUNK - len(steps))):
++                steps.append((env.on_action_step(np.zeros(6), 1.0, advance_sim_q=False), 1.0))
++        return steps
++
++    def _recovery_replan(self, obs: dict[str, Any], step: int) -> bool:
++        from policy.posefit.general_controller import GeneralController
++        from policy.posefit.offline_env import KIT_SPECS, discover_and_fit_parts
++
++        instruction = str(obs.get("instruction", ""))
++        env = self._env
++        seats = env.seats  # from the FIRST survey's fixture estimate
++        if self._rec_goals is None:
++            goals = []
++            for g in self._ctrl.detailed_goals:
++                cls = env._parts[g.part_id].part.part_id if g.part_id in env._parts else None
++                on_cls = env._parts[g.on].part.part_id if (g.on and g.on in env._parts) else None
++                last_xy = env._part_poses[g.part_id][0][:2].copy() if g.part_id in env._part_poses else None
++                goals.append((g, cls, on_cls, last_xy))
++            self._rec_goals = goals
++        perc_res = [self._perc.predict(fr.rgb) for fr in self._rec_frames]
++        disc = discover_and_fit_parts(self._rec_frames, perc_res, self._survey_fix_est, instruction=instruction)
++        self._rec_frames = []
++        cls_of = {d.name: KIT_SPECS[d.part_class].part_id for d in disc}
++
++        def seat_dist(d: Any, seat: Any) -> float:
++            if seat.kind == "tray":
++                c, s_ = math.cos(seat.yaw), math.sin(seat.yaw)
++                v = d.pos[:2] - np.asarray(seat.xy, dtype=float)
++                lx, ly = c * v[0] + s_ * v[1], -s_ * v[0] + c * v[1]
++                return float(np.hypot(max(0.0, abs(lx) - seat.half[0]), max(0.0, abs(ly) - seat.half[1])))
++            return float(np.linalg.norm(d.pos[:2] - np.asarray(seat.xy, dtype=float)))
++
++        def in_any_seat(d: Any) -> bool:
++            return any(st.kind != "tray" and seat_dist(d, st) <= RECOVERY_SEAT_AWAY for st in seats.values())
++
++        def near(d: Any, ref: Any) -> float:
++            return float(np.linalg.norm(d.pos[:2] - ref)) if ref is not None else 0.0
++
++        redo, notes, used = [], [], set()
++        for g, cls, on_cls, last_xy in self._rec_goals:
++            cands = [d for d in disc if cls_of[d.name] == cls and d.name not in used]
++            if cls is None or not cands:
++                notes.append(f"{g.part_id}:undetected")
++                continue
++            if not g.target_seat and g.on:
++                bolts = [d for d in disc if cls_of[d.name] == on_cls] if on_cls else []
++                if not bolts:
++                    notes.append(f"{g.part_id}:no_base")
++                    continue
++                pairs = [(float(np.linalg.norm(w.pos[:2] - b.pos[:2])), w, b) for w in cands for b in bolts]
++                dmin, _w, base = min(pairs, key=lambda t: t[0])
++                if dmin <= RECOVERY_WASHER_AWAY or base.state != "standing":
++                    notes.append(f"{g.part_id}:ok({dmin * 1000:.0f}mm,{base.state})")
++                    continue
++                pick = min(cands, key=lambda d: near(d, last_xy))
++                used.add(pick.name)
++                redo.append(dataclasses.replace(g, part_id=pick.name, on=base.name))
++                notes.append(f"{g.part_id}:REDO->{pick.name}({dmin * 1000:.0f}mm)")
++                continue
++            seat = seats.get(g.target_seat)
++            if seat is None:
++                notes.append(f"{g.part_id}:no_seat")
++                continue
++            dists = [(seat_dist(d, seat), d) for d in cands]
++            dmin, nearest = min(dists, key=lambda t: t[0])
++            if seat.kind == "tray":
++                if dmin <= RECOVERY_TRAY_AWAY:
++                    if not (g.pose == "standing" and nearest.state == "lying"):
++                        notes.append(f"{g.part_id}:ok(tray,{nearest.state})")
++                        used.add(nearest.name)
++                        continue
++                    pick = nearest
++                else:
++                    free = [d for _, d in dists if not in_any_seat(d)]
++                    if not free:
++                        notes.append(f"{g.part_id}:in_other_seat")
++                        continue
++                    pick = min(free, key=lambda d: seat_dist(d, seat))
++            else:
++                if dmin <= RECOVERY_SEAT_AWAY:
++                    notes.append(f"{g.part_id}:ok({dmin * 1000:.0f}mm)")
++                    used.add(nearest.name)
++                    continue
++                free = [d for _, d in dists if not in_any_seat(d)]
++                if not free:
++                    notes.append(f"{g.part_id}:in_other_seat")
++                    continue
++                pick = min(free, key=lambda d: near(d, last_xy))
++            used.add(pick.name)
++            redo.append(dataclasses.replace(g, part_id=pick.name))
++            notes.append(f"{g.part_id}:REDO->{pick.name}({dmin * 1000:.0f}mm,{pick.state})")
++        print(f"[recovery] ep={self._episode_id} step={step} n={self._rec_count} parts="
++              f"{[(d.name, d.state, [round(float(v), 3) for v in d.pos[:2]]) for d in disc]} goals={notes}", flush=True)
++        if not redo:
++            self._rec_exhausted = True  # nothing visibly wrong: stay still
++            self._ctrl.stage = "done"
++            return False
++        env.set_scene(instruction, self._survey_fix_est, disc)
++        env._held_part = None
++        env._held_local = None
++        env._pre_grasp_pose = None
++        env._last_released_part = None
++        self._refit_done_for = None
++        ctrl = GeneralController(env)
++        ctrl.task_id = getattr(self, "_task_id", None)
++        ctrl.detailed_goals = redo
++        ctrl.goals = [(g.part_id, g.target_seat) for g in redo]
++        ctrl._gen = ctrl._script()
++        self._ctrl = ctrl
++        self._done_step = None
++        return True
++
+     def act(self, obs: dict[str, Any]) -> dict[str, Any]:
++        t0 = time.perf_counter()
++        try:
++            return self._act(obs)
++        finally:
++            self._act_wall += time.perf_counter() - t0
++
++    def _act(self, obs: dict[str, Any]) -> dict[str, Any]:
+         from policy.posefit.offline_env import SURVEY_WAYPOINTS, SurveyFrame
+ 
+         if not self.ready or self._env is None:
+@@ -354,8 +621,26 @@ class PoseFitPolicy(Policy):
+ 
+         self._maybe_refit_after_laydown(obs)
+ 
++        if self._rec_phase is not None:
++            out = self._recovery_step(obs, step)
++            if out is not None:
++                return out
+         stage = self._ctrl.stage
+         if stage == "done":
++            if self._done_step is None:
++                self._done_step = step
++            if self._should_recover(step):
++                self._rec_count += 1
++                self._rec_phase = "lift"
++                print(f"[recovery] ep={self._episode_id} start #{self._rec_count} at step {step} "
++                      f"(done at {self._done_step}, act {self._act_wall:.1f}s)", flush=True)
++                out = self._recovery_step(obs, step)
++                if out is not None:
++                    return out
++                stage = self._ctrl.stage
++            if stage == "done":
++                return make_action_chunk([([0.0] * 6, 1.0)] * MAX_CHUNK)
++        if self._rec_count and self._act_wall > RECOVERY_WALL_STOP_S:
+             return make_action_chunk([([0.0] * 6, 1.0)] * MAX_CHUNK)
+ 
+         # Chunking: 4 steps during open-air turns, 1 step during precision grasp/insert/place/laydown
