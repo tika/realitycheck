@@ -585,6 +585,7 @@ class FilteredEpisode:
         self.delegate_s = 0.0           # seconds spent in the specialist's act() this episode
         self.max_call_s = 0.0
         self.handed: str | None = None  # why the episode left the specialist
+        self.hold_stuck = False         # finished, and a full catch-up run could not bring the command to the delegate's
 
     @property
     def notes(self) -> list[str]:
@@ -665,7 +666,13 @@ class SafetyFilter:
 
     def act(self, st: FilteredEpisode, obs: dict) -> dict:
         q = np.asarray(obs["proprio"]["joint_pos"], float)
-        if (not st.queue and self.sync is None and st.calls and st.catchup < CATCHUP_MAX_STEPS
+        # Finished, and CATCHUP_MAX_STEPS catch-up steps could not bring the command to what the delegate believes it
+        # sent (a blocked arm, the box or a J1/J3 margin keeps it short): hold where the command is, 16 steps per call
+        # (natalie/chunked-moves 9374ef7; without it that case answered ~1150 single steps).
+        stuck = st.phase == "hold" and st.hold_stuck and not st.queue
+        if stuck:
+            pass
+        elif (not st.queue and self.sync is None and st.calls and st.catchup < CATCHUP_MAX_STEPS
                 and float(np.max(np.abs(st.q_intent - st.q_cmd))) > CATCHUP_TOL):
             # A delegate that keeps its own command (it cannot be re-synced) is not asked again until the real
             # command has caught up with what it believes it sent: its next look and its waypoint timing then
@@ -673,6 +680,8 @@ class SafetyFilter:
             st.queue.append((st.q_intent.copy(), st.grip))
             st.catchup += 1
             st.catchup_steps += 1
+            if st.phase == "hold" and st.catchup >= CATCHUP_MAX_STEPS:
+                st.hold_stuck = True
         elif not st.queue:
             st.catchup = 0
             if self.sync is not None and st.calls:
@@ -696,13 +705,15 @@ class SafetyFilter:
                     st.phase = str(self.state_of(self.delegate))
                 except Exception as exc:   # a phase we cannot read is no phase change, never a failure
                     st.phase = f"{st.owner}:state unreadable ({type(exc).__name__})"
+            if st.phase != "hold":
+                st.hold_stuck = False
         # A finished delegate whose command has caught up (within CATCHUP_TOL, where catch-up stops too: the filter
         # rounds every delta to 6 decimals, so an exact check never held) answers one 16-step hold chunk per /act,
         # not one step: a finished lean_stack episode made ~1150 single-step calls, and #187's policy_timeout was a
         # connect timeout on the HTTP/1.0, listen(5) runtime (keanudevin TIMEOUT_AUDIT.md). The first step is a zero
         # step through the filter on the measured joints (it backs a blocked arm's command off as a per-step hold
         # would); the other 15 keep that command (natalie/chunked-moves a3d68de + 9374ef7, hold part only).
-        hold_chunk = st.phase == "hold" and float(np.max(np.abs(st.q_intent - st.q_cmd))) <= CATCHUP_TOL
+        hold_chunk = stuck or (st.phase == "hold" and float(np.max(np.abs(st.q_intent - st.q_cmd))) <= CATCHUP_TOL)
         if hold_chunk:
             st.queue[:] = [(st.q_cmd.copy(), st.grip)]
         target, grip = st.queue.pop(0)
