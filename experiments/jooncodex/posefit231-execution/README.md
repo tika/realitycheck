@@ -1,3 +1,7 @@
+# 04:01 integration decision
+
+Hold the execution branch. The final candidate also missed the release gate. [Final 153 matched starts](held/e934222/summary.json), [per-start measurements](held/e934222/paired.csv), [cumulative patch](held/e934222/posefit-execution.diff) and [export selftest](held/e934222/selftest.txt).
+
 # Integration status
 
 Hold both `7d59bcf` and `7041e2c`. Both lost stack seed 11302 in the full HTTP harness and exceeded the one-point family regression threshold. See [first HTTP comparison](held/7d59bcf/summary.json) and [second HTTP comparison](held/7041e2c/summary.json). The direct GPU comparison below is superseded for integration decisions.
