@@ -150,6 +150,9 @@ BOLT_SPEC_GOALS = os.environ.get("RC_BOLT_SPEC_GOALS", "hole")
 # leaning or standing bolts the look read as lying). Confident lying/standing looks without a rule skip it.
 STAND_SPEC = os.environ.get("RC_STAND_SPEC", "1") == "1"
 STAND_SPEC_SIZE_P = 0.7    # size read at least this sure counts as a measurement of the bolt's size
+# A stand goal with a position rule ("the bolt nearer the tray") picks only between two or more bolts in view;
+# with one, the wrist search looks for the other (RC_STAND_NEAR_TWO=0: off, the lone bolt is taken).
+STAND_NEAR_TWO = os.environ.get("RC_STAND_NEAR_TWO", "1") == "1"
 EPISODE_STEPS = 1200
 
 
@@ -411,6 +414,11 @@ class NataliePolicyV1(Policy):
         if goal["size"] in ("small", "large") and (len(ests) < 2 or len({e.part_id for e in ests}) < 2):
             # Only one size in view: we cannot tell which is the smaller/larger. Pick nothing rather than
             # risk the decoy; the goal is skipped and other goals still score.
+            return None
+        if STAND_NEAR_TWO and goal.get("near") and goal.get("pose") == "standing" and len(ests) < 2:
+            # "The bolt nearer the tray/robot" means two bolts; with one in view it may be the decoy (a standing
+            # bolt seen from above is easily missed: eval stand_16_standing_pos_tray 44 put the lying decoy in
+            # the tray). Pick nothing: the wrist search looks for the other one first.
             return None
         if goal.get("near") == "tray" and fixture is not None:
             tray = fixture_to_world(keypoint_local3("tray"), *fixture)[:2]
