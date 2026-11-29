@@ -45,6 +45,8 @@ RETRY_STEPS = {"hole": 380, "pocket": 340, "tray": 260, "stand": 340}
 NEAR_ATTEMPT = 0.10      # metres: the part seen again this close to where it was picked (or laid down) ...
 NEAR_SEAT = 0.30         # ... or this close to its seat is the same part
 BLOCKED_MOVE = 0.03      # a pick that stopped on the way (timeout) is retried only if its part moved this far
+RELEASE_ON_ABORT = os.environ.get("RC_RELEASE_ON_ABORT", "1") == "1"
+OVER_BORE_STAGES = ("insert", "bore-desc", "bore-align", "bore-approach")   # stages that hold the bolt over its bore
 LIFT_UP, LIFT_MIN_Z, LIFT_STEPS = 0.06, 0.20, 30   # before the check's home move: up 6 cm (to z >= 0.20), 30 steps
 FOOT_MARGIN = 0.02       # metres outside the block footprint: on the table
 TRAY_MARGIN = 0.01
@@ -143,14 +145,25 @@ def take_over(pol, st) -> bool:
         if aborted and not closed:     # stopped on the way to the part (blocked): the same pick would block again
             st.cr_blocked[gi] = True
     st.cr_lay_pending = None
-    if moved and aborted and closed:
-        # The plan stopped after the fingers closed: the part may still be in the hand. Going home would carry it
-        # away from its seat (bore_16 7: partial credit 2.7 -> 0.8); hold there as before.
-        st.notes.append(f"check: goal {gi} stopped at {log[-1].get('stage')} after the grasp; holding as before")
+    last = gi + 1 >= len(st.goals)
+    if moved and aborted and closed and (last or st.cr_retrying):
+        # The plan stopped after the fingers closed: the part may still be in the hand. (A goal that is not the last
+        # goes on to the next goal as before.) Over its own bore (an insertion stage), let go there and look again:
+        # it may drop in, and if it falls to the table the check finds it. Elsewhere, going home would carry it away
+        # from its seat (bore_16 7: partial credit 2.7 -> 0.8): hold there as before.
+        stage = str(log[-1].get("stage", ""))
+        goal = st.goals[gi]
+        st.cr_retrying = False
+        if (RELEASE_ON_ABORT and kind_of(goal) == "hole" and stage.startswith(OVER_BORE_STAGES)
+                and steps_left(st) >= 60):
+            st.notes.append(f"check: goal {gi} stopped at {stage} over its bore with the bolt in hand: letting go there")
+            st.mover.load([Stage("check-release", _here, _same, 1.0, 20, "count")] + _lift_then_home(pol))
+            st.phase = "check_home"
+            return True
+        st.notes.append(f"check: goal {gi} stopped at {stage} after the grasp; holding as before")
         st.gi = len(st.goals) - 1
         st.phase = "hold"
         return True
-    last = gi + 1 >= len(st.goals)
     if not st.cr_retrying:
         if last:
             st.cr_resume = None
@@ -173,6 +186,16 @@ def take_over(pol, st) -> bool:
     st.mover.load(_lift_then_home(pol))
     st.phase = "check_home"
     return True
+
+
+def _here(kin, q, log):
+    kin.set_joints(q)
+    return kin.grip_point(1.0)
+
+
+def _same(kin, q, log):
+    kin.set_joints(q)
+    return kin.rotation()
 
 
 def _lift_then_home(pol) -> list:

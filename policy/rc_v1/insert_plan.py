@@ -18,9 +18,9 @@ from .geometry import BASE_Z, CELL, fixture_to_world, keypoint_local3
 from .strategy import BOX_BODIES, BOX_HI, BOX_LO, J1_RANGE, J3_RANGE, Stage
 
 # keanudevin's standing-M16 tilted side-grasp and insertion (keanudevin/detection-audit b855a72,
-# experiments/detection_audit/standing_m16.diff): RC_STANDING_M16=1 turns it on (off: the M16 standing insertion
+# experiments/detection_audit/standing_m16.diff), on by default (RC_STANDING_M16=0: the M16 standing insertion
 # declines, and check_retry's lay-down takes it).
-STANDING_M16 = os.environ.get("RC_STANDING_M16", "0") == "1"
+STANDING_M16 = os.environ.get("RC_STANDING_M16", "1") == "1"
 UP = np.array([0., 0., 1.])
 CLOSING = np.array([0., 1., 0.])
 TURN_HEADINGS = (0, 20, -20, 40, -40, 65, -65, 90, -90, 120, -120, 150, -150, 180)
