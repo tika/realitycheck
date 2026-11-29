@@ -97,6 +97,7 @@ class PoseFitPolicy(Policy):
         self._refit_done_for: str | None = None
         self._fit_pool = ThreadPoolExecutor(max_workers=1)
         self._fit: Future | None = None
+        self._stack_survey_dwell = False
 
     def load(self) -> None:
         """Load offline YOLO-seg weights from RC_WEIGHTS_DIR and initialize standalone FK model."""
@@ -232,10 +233,23 @@ class PoseFitPolicy(Policy):
                 return make_action_chunk(chunk)
 
             # All 3 viewpoints captured -> run RGB perception + 3D fit + GeneralController
+            from policy.posefit.task_router import parse_instruction
+
+            # Stacking starts with a washer placement that is sensitive to the
+            # arm's settling pose. Give it one deliberate stationary step after
+            # the final survey picture, independently of whether the fit is ready.
+            clauses = parse_instruction(str(obs.get("instruction", "")))
+            self._stack_survey_dwell = any(c["shape"] == "washer" and c["seat_kind"] == "hole" for c in clauses)
             self._fit = self._fit_pool.submit(
                 self._fit_scene, self._survey_frames, self._survey_perc, str(obs.get("instruction", ""))
             )
             self._phase = "fit"
+            if self._stack_survey_dwell:
+                try:
+                    self._fit.result(timeout=1.35)
+                except TimeoutError:
+                    pass
+                return clamp_joint_delta([0.0] * 6, 1.0)
 
         if self._phase == "fit":
             from policy.posefit.general_controller import GeneralController
@@ -243,7 +257,7 @@ class PoseFitPolicy(Policy):
             # The geometric fit uses the frozen survey. Keep the arm at the last
             # waypoint while it runs, with fresh proprioception on the next call.
             try:
-                fixture, parts = self._fit.result(timeout=0.95)
+                fixture, parts = self._fit.result(timeout=1.45 if self._stack_survey_dwell else 0.95)
             except TimeoutError:
                 return clamp_joint_delta([0.0] * 6, 1.0)
             self._fit = None
