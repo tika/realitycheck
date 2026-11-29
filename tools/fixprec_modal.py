@@ -21,6 +21,7 @@ import time
 from pathlib import Path
 
 import modal
+import numpy as np
 
 HERE = Path(__file__).resolve().parents[1]
 ENGINE = Path(os.path.expanduser(os.environ.get("RC_ENGINE_SRC", "~/Desktop/hackathons/rc-pack-new/reality-check-practice/engine")))
@@ -49,6 +50,7 @@ image = (
     .pip_install("mujoco==4.0.1", "numpy==2.2.6", "pillow==13.0.0", "ultralytics==8.4.216",
                  "opencv-python-headless==4.13.0.92", "scipy==1.18.1")
     .pip_install("mink==1.4.0", "qpsolvers==4.13.0", "daqp==0.11.2")
+    .pip_install("imageio==2.34.2", "imageio-ffmpeg==0.5.1")
     .env({**GL, "YOLO_OFFLINE": "1", "YOLO_CONFIG_DIR": "/tmp/ultralytics", "OMP_NUM_THREADS": "2",
           "RC_WEIGHTS_DIR": "/weights"})
     .add_local_dir(str(ENGINE / "rc_engine"), "/engine/rc_engine", ignore=["__pycache__"])
@@ -71,6 +73,52 @@ def _post(port: int, path: str, body: dict) -> dict:
 
 def _r(v, k=2):
     return [round(float(x), k) for x in v]
+
+
+class _Video:
+    """RC_FP_VIDEO=1: an mp4 per episode (H.264, ~10 fps of control steps) tiling the left and right tripod views and
+    the wrist view as the policy receives them, with the step, the PoseFit stage and the gripper command overlaid."""
+
+    def __init__(self, task: str, seed: int, profile: str, every: int = 2, h: int = 240):
+        import imageio
+        self.path = f"/tmp/video_{task}_{seed}.mp4"
+        self.w = imageio.get_writer(self.path, fps=10, codec="libx264", quality=6, macro_block_size=16)
+        self.every, self.h, self.next_t = every, h, 0
+        self.title = f"{task} seed {seed} {profile or 'public'}"
+
+    def add(self, obs: dict, step: int, stage: str, grip) -> None:
+        if step < self.next_t:
+            return
+        self.next_t = step + self.every
+        import base64
+        import io
+
+        import cv2
+        from PIL import Image
+        tiles = []
+        for cam in ("left", "right", "wrist"):
+            b64 = (obs.get("images") or {}).get(cam)
+            if not b64:
+                continue
+            im = np.asarray(Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB"))
+            w = int(round(im.shape[1] * self.h / im.shape[0]))
+            tiles.append(cv2.resize(im, (w, self.h), interpolation=cv2.INTER_AREA))
+        if not tiles:
+            return
+        frame = np.concatenate(tiles, axis=1)
+        pad_w = (-frame.shape[1]) % 16
+        frame = np.pad(frame, ((32, 8), (0, pad_w), (0, 0)))
+        txt = f"{self.title} | step {step} | {stage} | grip {grip}"
+        cv2.putText(frame, txt, (6, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 0), 1, cv2.LINE_AA)
+        self.w.append_data(frame)
+
+    def finish(self, last: dict):
+        import base64
+        try:
+            self.w.close()
+            return base64.b64encode(open(self.path, "rb").read()).decode()
+        except Exception:  # noqa: BLE001
+            return None
 
 
 def _belief(policy) -> dict:
@@ -137,6 +185,7 @@ def _play(policy, port: int, task: str, seed: int, profile: str) -> dict:
     last: dict = {}
     step = 0
     stages: list = []
+    vid = _Video(task, seed, profile) if os.environ.get("RC_FP_VIDEO", "") not in ("", "0") else None
     while step < MAX_STEPS:
         env = {**obs, "episode_id": ep, "step": obs.get("step", step), "task_id": obs.get("task_id", task)}
         t = time.time()
@@ -158,6 +207,8 @@ def _play(policy, port: int, task: str, seed: int, profile: str) -> dict:
         s = _post(port, "/step", {"episode_id": ep, "step": env["step"], "action": action})
         last = s
         step = int(s.get("step", step + 1))
+        if vid is not None and "observation" in s:
+            vid.add(s["observation"], step, b.get("stage", ""), b.get("grip_cmd"))
         for k, v in ((s.get("info") or {}).get("safety_peaks") or {}).items():
             if isinstance(v, (int, float)) and v > peaks.get(k, -1.0):
                 peaks[k] = float(v)
@@ -170,7 +221,8 @@ def _play(policy, port: int, task: str, seed: int, profile: str) -> dict:
             pass
     info = last.get("info") or {}
     ctrl = getattr(policy, "_ctrl", None)
-    return {"task": task, "seed": seed, "profile": profile or "public", "success": bool(last.get("success")),
+    video_b64 = vid.finish(last) if vid is not None else None
+    return {"video_b64": video_b64, "task": task, "seed": seed, "profile": profile or "public", "success": bool(last.get("success")),
             "score": round(float(last.get("score") or 0), 3), "steps": step, "quality": last.get("quality"),
             "quality_limit": last.get("quality_limit"), "act_s": round(act_s, 2), "act_max_s": round(act_max, 3),
             "calls": calls, "wall_s": round(time.time() - t0, 1),
@@ -315,6 +367,12 @@ def main(out: str, starts: str, entry: str = "policy.posefit_policy:PoseFitPolic
                 print("[fixprec] container failed:", repr(res)[:300], flush=True)
                 continue
             for r in res:
+                vb = r.pop("video_b64", None)
+                if vb:
+                    import base64
+                    vd = Path(out) / "videos"
+                    vd.mkdir(exist_ok=True)
+                    (vd / (r["key"].replace(":", "_") + ".mp4")).write_bytes(base64.b64decode(vb))
                 fh.write(json.dumps(r) + "\n")
                 fh.flush()
                 print(json.dumps({k: r.get(k) for k in ("key", "success", "score", "steps", "quality", "quality_limit",
