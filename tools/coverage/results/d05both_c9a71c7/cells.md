@@ -42,14 +42,22 @@
 | mixed_pocket36_washer_tray | mixed | nut:lying+washer:lying | M36 nut pocket + washer tray | size | pocket + washer to tray | eval | 2/2 | 94.3 | 249/248 | 0 | 140 | - | - |
 | mixed_stand24_pocket30 | mixed | bolt:lying+nut:lying | M24 bolt stand + M30 nut pocket | size | stand + pocket | eval | 2/2 | 81.5 | 722/728 | 0 | 51 | - | - |
 | nuts2_30_36_on_edge_lying | nuts2 | nut30:on_edge+nut36:lying | M30 + M36 nuts | size | two nuts, no decoy | eval | 0/2 | 8.6 | 719/373 | 0 | 57 | - | s8: insertion missed / not seated (g0: d 4.4 mm, pose_ok False, released True, at_rest True [1/2 met]); s9: parse wrong (parsed 1 goals [('nut', 'pocket')], true [('nut', 'pocket'), ('nut', 'pocket')]) |
+| pair_16_24_leaning_lying | pair | bolt:leaning+nut:lying | M16 bolt + M24 nut (decoy M24) | size | decoy bolt | eval | 2/2 | 82.1 | 492/694 | 0 | 62 | - | - |
+| pair_16_24_leaning_lying | pair | bolt:leaning+nut:lying | M16 bolt + M24 nut (decoy M24) | size | decoy bolt | public | 1/1 | 83.3 | 650 | 0 | 61 | - | - |
 | pair_16_24_lying_lying | pair | bolt:lying+nut:lying | M16 bolt + M24 nut (decoy M24) | size | decoy bolt | eval | 1/2 | 45.3 | 381/501 | 0 | 58 | - | s17: insertion missed / not seated (g1: d 2.7 mm, pose_ok False, released True, at_rest True [1/2 met]) |
 | pair_16_30_lying_lying | pair | bolt:lying+nut:lying | M16 bolt + M30 nut (decoy M24) | size | decoy bolt | eval | 2/2 | 85.6 | 355/352 | 0 | 34 | - | - |
 | pair_16_30_lying_lying | pair | bolt:lying+nut:lying | M16 bolt + M30 nut (decoy M24) | size | decoy bolt | public | 1/1 | 91.6 | 381 | 0 | 33 | - | - |
 | pair_16_36_lying_lying | pair | bolt:lying+nut:lying | M16 bolt + M36 nut (decoy M24) | size | decoy bolt | eval | 2/2 | 89.5 | 373/402 | 0 | 34 | - | - |
 | pair_24_24_lying_lying | pair | bolt:lying+nut:lying | M24 bolt + M24 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 89.0 | 368/343 | 0 | 26 | - | - |
 | pair_24_30_lying_lying | pair | bolt:lying+nut:lying | M24 bolt + M30 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 85.2 | 365/333 | 0 | 28 | - | - |
+| pair_24_30_standing_lying | pair | bolt:standing+nut:lying | M24 bolt + M30 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 80.8 | 645/647 | 0 | 27 | - | - |
 | pair_24_36_lying_lying | pair | bolt:lying+nut:lying | M24 bolt + M36 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 81.8 | 371/337 | 0 | 28 | - | - |
 | pair_24_36_lying_lying | pair | bolt:lying+nut:lying | M24 bolt + M36 nut (decoy M16) | size | decoy bolt | public | 1/1 | 75.9 | 332 | 0 | 65 | - | - |
+| pair_30_24_lying_lying | pair | bolt:lying+nut:lying | M30 bolt + M24 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 87.2 | 360/392 | 0 | 11 | - | - |
+| pair_30_24_lying_lying | pair | bolt:lying+nut:lying | M30 bolt + M24 nut (decoy M16) | size | decoy bolt | public | 1/1 | 73.5 | 323 | 0 | 8 | - | - |
+| pair_30_30_lying_lying | pair | bolt:lying+nut:lying | M30 bolt + M30 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 89.4 | 350/413 | 0 | 14 | - | - |
+| pair_30_36_leaning_lying | pair | bolt:leaning+nut:lying | M30 bolt + M36 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 73.4 | 553/481 | 0 | 16 | - | - |
+| pair_30_36_lying_lying | pair | bolt:lying+nut:lying | M30 bolt + M36 nut (decoy M16) | size | decoy bolt | eval | 2/2 | 87.8 | 310/387 | 0 | 11 | - | - |
 | pocket_24_lying_rule_smaller | pocket | nut:lying | M24 vs M36 nut | rule | 'smaller' | eval | 2/2 | 100.0 | 146/169 | 0 | 1 | - | - |
 | pocket_24_lying_size | pocket | nut:lying | M24 nut | size | decoy nut | eval | 2/2 | 101.2 | 172/165 | 0 | 1 | - | - |
 | pocket_24_lying_size | pocket | nut:lying | M24 nut | size | decoy nut | public | 1/1 | 100.2 | 149 | 0 | 1 | - | - |
@@ -63,11 +71,19 @@
 | pocket_36_on_edge_size | pocket | nut:on_edge | M36 nut | size | decoy nut | eval | 2/2 | 80.6 | 315/419 | 0 | 11 | - | - |
 | ring_24_standing_bare | ring | bolt:standing+washer:lying | M24 | bare | no decoy | eval | 2/2 | 102.7 | 141/137 | 0 | 38 | - | - |
 | ring_24_standing_decoy_standing | ring | bolt:standing+washer:lying+decoy:standing | M24 vs M30 (both standing) | size | decoy bolt also standing | eval | 2/2 | 105.9 | 137/144 | 0 | 32 | - | - |
+| ring_24_standing_size | ring | bolt:standing+washer:lying | M24 vs M16 | size | decoy bolt lying | eval | 2/2 | 99.6 | 138/144 | 0 | 31 | - | - |
+| ring_24_standing_size | ring | bolt:standing+washer:lying | M24 vs M16 | size | decoy bolt lying | public | 1/1 | 96.2 | 137 | 0 | 27 | - | - |
 | ring_30_standing_bare | ring | bolt:standing+washer:lying | M30 | bare | no decoy | eval | 2/2 | 84.9 | 137/139 | 0 | 34 | - | - |
 | ring_30_standing_nut_decoy | ring | bolt:standing+washer:lying | M30 + M30 nut | size | nut on the table (decoy) | eval | 2/2 | 99.9 | 140/145 | 0 | 27 | - | - |
 | ring_30_standing_rule_larger | ring | bolt:standing+washer:lying | M30 vs M24 | rule | 'larger', decoy M24 lying | eval | 2/2 | 87.3 | 139/146 | 0 | 27 | - | - |
 | ring_30_standing_size | ring | bolt:standing+washer:lying | M30 vs M16 | size | decoy bolt lying | eval | 2/2 | 83.1 | 138/145 | 0 | 32 | - | - |
 | ring_30_standing_size | ring | bolt:standing+washer:lying | M30 vs M16 | size | decoy bolt lying | public | 1/1 | 84.2 | 138 | 0 | 27 | - | - |
+| stack_24_lying_rule_smaller | stack | bolt:lying+washer:lying | M24 vs M30 | rule | 'smaller', decoy M30 | eval | 0/2 | 1.1 | 479/504 | 0 | 96 | - | s72: wrong part (g0: bolt in wrong seat bore_m30 [0/2 met]); s73: wrong part (g0: bolt in wrong seat bore_m30 [0/2 met]) |
+| stack_24_lying_unordered | stack | bolt:lying+washer:lying | M24 vs M16 | size | decoy bolt, unordered | eval | 2/2 | 85.9 | 326/339 | 0 | 62 | - | - |
+| stack_30_leaning_size | stack | bolt:leaning+washer:lying | M30 vs M16 | size | decoy bolt | eval | 2/2 | 81.1 | 598/619 | 0 | 66 | - | - |
+| stack_30_leaning_size | stack | bolt:leaning+washer:lying | M30 vs M16 | size | decoy bolt | public | 1/1 | 78.8 | 607 | 0 | 72 | - | - |
+| stack_30_lying_rule_larger | stack | bolt:lying+washer:lying | M30 vs M24 | rule | 'larger', decoy M24 | eval | 2/2 | 85.6 | 332/338 | 0 | 77 | - | - |
+| stack_30_standing_bare | stack | bolt:standing+washer:lying | M30 | bare | no decoy | eval | 2/2 | 77.4 | 931/737 | 0 | 60 | - | - |
 | stand_16_leaning_rule_smaller | stand | bolt:leaning | M16 vs M30 | rule | 'smaller' | eval | 3/3 | 87.4 | 486/413/560 | 0 | 131 | - | - |
 | stand_16_leaning_size | stand | bolt:leaning | M16 | size | decoy bolt | eval | 2/2 | 89.5 | 467/414 | 0 | 86 | - | - |
 | stand_16_leaning_size | stand | bolt:leaning | M16 | size | decoy bolt | public | 1/1 | 87.6 | 502 | 0 | 110 | - | - |

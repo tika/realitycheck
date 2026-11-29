@@ -2,7 +2,7 @@
 
 candidate: d05both keanucz/realitycheck-policy c9a71c7 (CPU)
 
-106 cells, 260 episodes, 246 completed (95%), mean score 89.0; protective stops 0; episodes over 150 N 8 (max 714 N).
+118 cells, 288 episodes, 272 completed (94%), mean score 88.0; protective stops 0; episodes over 150 N 8 (max 714 N).
 
 ## By goal type
 
@@ -13,9 +13,10 @@ candidate: d05both keanucz/realitycheck-policy c9a71c7 (CPU)
 | fixture | 15/16 | 78.1 | 5/6 | 73.2 | 20/22 | 91% | 256! | 0 |
 | mixed | 7/8 | 73.4 | - | - | 7/8 | 88% | 714! | 0 |
 | nuts2 | 0/2 | 8.6 | - | - | 0/2 | 0% | 57 | 0 |
-| pair | 11/12 | 79.4 | 2/2 | 83.8 | 13/14 | 93% | 65 | 0 |
+| pair | 23/24 | 81.4 | 4/4 | 81.1 | 27/28 | 96% | 65 | 0 |
 | pocket | 14/16 | 84.5 | 3/3 | 102.7 | 17/19 | 89% | 39 | 0 |
-| ring | 12/12 | 94.0 | 1/1 | 84.2 | 13/13 | 100% | 38 | 0 |
+| ring | 14/14 | 94.8 | 2/2 | 90.2 | 16/16 | 100% | 38 | 0 |
+| stack | 8/10 | 66.2 | 1/1 | 78.8 | 9/11 | 82% | 96 | 0 |
 | stand | 73/76 | 93.1 | 7/7 | 93.5 | 80/83 | 96% | 292! | 0 |
 | tray | 43/44 | 99.0 | 5/5 | 101.2 | 48/49 | 98% | 278! | 0 |
 | tray2 | 2/2 | 95.7 | 1/1 | 96.5 | 3/3 | 100% | 40 | 0 |
@@ -39,11 +40,16 @@ candidate: d05both keanucz/realitycheck-policy c9a71c7 (CPU)
 | mixed / bolt:standing+nut:on_edge | 1/2 | 37.2 | - | - | 1/2 | 50% | 714! | 0 |
 | mixed / nut:lying+washer:lying | 2/2 | 94.3 | - | - | 2/2 | 100% | 140 | 0 |
 | nuts2 / nut30:on_edge+nut36:lying | 0/2 | 8.6 | - | - | 0/2 | 0% | 57 | 0 |
-| pair / bolt:lying+nut:lying | 11/12 | 79.4 | 2/2 | 83.8 | 13/14 | 93% | 65 | 0 |
+| pair / bolt:leaning+nut:lying | 4/4 | 77.8 | 1/1 | 83.3 | 5/5 | 100% | 62 | 0 |
+| pair / bolt:lying+nut:lying | 17/18 | 82.3 | 3/3 | 80.3 | 20/21 | 95% | 65 | 0 |
+| pair / bolt:standing+nut:lying | 2/2 | 80.8 | - | - | 2/2 | 100% | 27 | 0 |
 | pocket / nut:lying | 10/10 | 100.6 | 3/3 | 102.7 | 13/13 | 100% | 2 | 0 |
 | pocket / nut:on_edge | 4/6 | 57.7 | - | - | 4/6 | 67% | 39 | 0 |
-| ring / bolt:standing+washer:lying | 10/10 | 91.6 | 1/1 | 84.2 | 11/11 | 100% | 38 | 0 |
+| ring / bolt:standing+washer:lying | 12/12 | 92.9 | 2/2 | 90.2 | 14/14 | 100% | 38 | 0 |
 | ring / bolt:standing+washer:lying+decoy:standing | 2/2 | 105.9 | - | - | 2/2 | 100% | 32 | 0 |
+| stack / bolt:leaning+washer:lying | 2/2 | 81.1 | 1/1 | 78.8 | 3/3 | 100% | 72 | 0 |
+| stack / bolt:lying+washer:lying | 4/6 | 57.5 | - | - | 4/6 | 67% | 96 | 0 |
+| stack / bolt:standing+washer:lying | 2/2 | 77.4 | - | - | 2/2 | 100% | 60 | 0 |
 | stand / bolt:leaning | 21/24 | 77.2 | 3/3 | 87.7 | 24/27 | 89% | 292! | 0 |
 | stand / bolt:lying | 26/26 | 96.4 | 3/3 | 95.3 | 29/29 | 100% | 100 | 0 |
 | stand / bolt:standing | 26/26 | 104.4 | 1/1 | 105.6 | 27/27 | 100% | 36 | 0 |
@@ -61,15 +67,17 @@ candidate: d05both keanucz/realitycheck-policy c9a71c7 (CPU)
 |  | eval ok/n | eval mean | public ok/n | public mean | all ok/n | rate | Fmax | stops |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | bolt:leaning | 36/40 | 79.5 | 5/5 | 90.1 | 41/45 | 91% | 292! | 0 |
-| bolt:leaning+nut:lying | 2/2 | 80.8 | 1/1 | 78.6 | 3/3 | 100% | 60 | 0 |
+| bolt:leaning+nut:lying | 6/6 | 78.8 | 2/2 | 80.9 | 8/8 | 100% | 62 | 0 |
 | bolt:leaning+nut:on_edge | 1/2 | 41.6 | 0/1 | 9.0 | 1/3 | 33% | 119 | 0 |
+| bolt:leaning+washer:lying | 2/2 | 81.1 | 1/1 | 78.8 | 3/3 | 100% | 72 | 0 |
 | bolt:lying | 54/54 | 96.8 | 7/7 | 95.1 | 61/61 | 100% | 100 | 0 |
-| bolt:lying+nut:lying | 23/24 | 83.5 | 6/6 | 88.7 | 29/30 | 97% | 65 | 0 |
+| bolt:lying+nut:lying | 29/30 | 84.4 | 7/7 | 86.5 | 36/37 | 97% | 65 | 0 |
 | bolt:lying+nut:on_edge | 2/2 | 75.3 | 1/1 | 83.6 | 3/3 | 100% | 256! | 0 |
-| bolt:lying+washer:lying | 2/2 | 80.5 | - | - | 2/2 | 100% | 58 | 0 |
+| bolt:lying+washer:lying | 6/8 | 63.2 | - | - | 6/8 | 75% | 96 | 0 |
 | bolt:standing | 42/42 | 100.0 | 2/2 | 106.3 | 44/44 | 100% | 45 | 0 |
+| bolt:standing+nut:lying | 2/2 | 80.8 | - | - | 2/2 | 100% | 27 | 0 |
 | bolt:standing+nut:on_edge | 3/4 | 58.0 | - | - | 3/4 | 75% | 714! | 0 |
-| bolt:standing+washer:lying | 12/12 | 94.0 | 1/1 | 84.2 | 13/13 | 100% | 38 | 0 |
+| bolt:standing+washer:lying | 16/16 | 92.6 | 2/2 | 90.2 | 18/18 | 100% | 60 | 0 |
 | bolt_a:lying+bolt_b:lying | 1/2 | 36.9 | 0/1 | 0.8 | 1/3 | 33% | 537! | 0 |
 | nut:lying | 16/16 | 101.9 | 3/3 | 102.7 | 19/19 | 100% | 46 | 0 |
 | nut:lying+washer:lying | 2/2 | 94.3 | - | - | 2/2 | 100% | 140 | 0 |
@@ -81,16 +89,16 @@ candidate: d05both keanucz/realitycheck-policy c9a71c7 (CPU)
 
 |  | eval ok/n | eval mean | public ok/n | public mean | all ok/n | rate | Fmax | stops |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| bare | 18/18 | 98.3 | 4/4 | 103.0 | 22/22 | 100% | 53 | 0 |
+| bare | 20/20 | 96.2 | 4/4 | 103.0 | 24/24 | 100% | 60 | 0 |
 | pos | 23/24 | 91.7 | 1/1 | 84.4 | 24/25 | 96% | 292! | 0 |
-| rule | 70/72 | 90.5 | 4/5 | 71.0 | 74/77 | 96% | 256! | 0 |
-| size | 107/116 | 86.5 | 19/20 | 89.1 | 126/136 | 93% | 714! | 0 |
+| rule | 72/76 | 88.0 | 4/5 | 71.0 | 76/81 | 94% | 256! | 0 |
+| size | 125/134 | 86.3 | 23/24 | 88.0 | 148/158 | 94% | 714! | 0 |
 
 ## By routed owner
 
 |  | eval ok/n | eval mean | public ok/n | public mean | all ok/n | rate | Fmax | stops |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| - | 218/230 | 89.2 | 28/30 | 87.8 | 246/260 | 95% | 714! | 0 |
+| - | 240/254 | 88.1 | 32/34 | 87.2 | 272/288 | 94% | 714! | 0 |
 
 ## Failure categories by weighted points lost
 
@@ -98,10 +106,10 @@ Points lost = (85 - score) x cell weight / the cell's rows (1.5 likely-hidden: s
 
 | category | rows | eval rows | weighted pts lost | cells (rows) |
 | --- | --- | --- | --- | --- |
+| wrong part | 3 | 3 | 168.4 | stack_24_lying_rule_smaller(2), stand_24_leaning_size(1) |
 | insertion missed / not seated | 5 | 4 | 141.1 | pocket_24_on_edge_size(2), p2_leaning_on_edge_rule(1), nuts2_30_36_on_edge_lying(1), pair_16_24_lying_lying(1) |
 | time out | 3 | 2 | 77.0 | bolts2_16_30_lying_lying(2), mixed_bore30_nut24tray(1) |
 | grasp missed | 2 | 2 | 63.8 | stand_30_leaning_pos_tray(1), tray_b30_leaning_size(1) |
-| wrong part | 1 | 1 | 42.5 | stand_24_leaning_size(1) |
 | dropped / not delivered | 1 | 1 | 41.8 | stand_24_leaning_rule_larger(1) |
 | pose misread | 1 | 1 | 25.8 | p2_leaning_on_edge_rule(1) |
 | parse wrong | 1 | 1 | 19.4 | nuts2_30_36_on_edge_lying(1) |
@@ -116,10 +124,11 @@ Points lost = (85 - score) x cell weight / the cell's rows (1.5 likely-hidden: s
 
 - nuts2_30_36_on_edge_lying: eval:8 9.6 insertion missed / not seated; eval:9 7.5 parse wrong
 - pocket_24_on_edge_size: eval:26 4.2 insertion missed / not seated; eval:27 4.2 insertion missed / not seated
+- stack_24_lying_rule_smaller: eval:72 1.0 wrong part; eval:73 1.1 wrong part
 
 ## Policy time guard (hold steps answered while a slow /act step ran)
 
-0 of 260 rows had more than 1 time-guard hold step (1 at step 0 is the usual first-call cost); max act_s 15.3 s per episode. CPU-container rows can differ from GPU rows here only through these holds.
+0 of 288 rows had more than 1 time-guard hold step (1 at step 0 is the usual first-call cost); max act_s 15.3 s per episode. CPU-container rows can differ from GPU rows here only through these holds.
 
 ## Rows over 150 N or with a protective stop
 

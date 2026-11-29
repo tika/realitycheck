@@ -1,5 +1,13 @@
 # Failure examples with stage traces (tools/coverage/results/d05both_c9a71c7)
 
+## wrong part (3 rows, 168.4 weighted points)
+- `stack_24_lying_rule_smaller:72:eval` score 1.0, 479 steps: g0: bolt in wrong seat bore_m30 [0/2 met]
+  - instruction: Centre the washer over the hole that matches the smaller bolt, then insert the smaller bolt through it.
+  - trace: posefit final stage done; stages 0:survey 23:execute/washer_m33_0_grasp 98:execute/washer_m33_0_place 158:execute/bolt_m24x70_0_grasp 222:execute/bolt_m24x70_0_turn 287:execute/bolt_m24x70_0_insert 334:execute/done
+- `stand_24_leaning_size:1:eval` score 0.0, 417 steps: decoy decoy in tray
+  - instruction: Stand the M24 bolt on its head in the tray.
+  - trace: posefit final stage done; stages 0:survey 23:execute/bolt_m24x70_0_stand_grasp 92:execute/bolt_m24x70_0_stand_place 272:execute/done
+
 ## insertion missed / not seated (5 rows, 141.1 weighted points)
 - `pair_16_24_lying_lying:17:eval` score 9.6, 501 steps: g1: d 2.7 mm, pose_ok False, released True, at_rest True [1/2 met]
   - instruction: Seat the M24 nut in its hex pocket and the M16 bolt in its hole.
@@ -26,11 +34,6 @@
 - `tray_b30_leaning_size:43:eval` score 0.0, 588 steps: part barely moved (doneness 0.0, d 318.1 mm, Fmax 68.9 N): planned, picked nothing, held
   - instruction: Pick up the M30 bolt and place it in the tray.
   - trace: posefit final stage done; stages 0:survey 23:execute/bolt_m30x100_0_laydown 221:execute/bolt_m30x100_0_tray_grasp 395:execute/bolt_m30x100_0_tray_place 443:execute/done
-
-## wrong part (1 rows, 42.5 weighted points)
-- `stand_24_leaning_size:1:eval` score 0.0, 417 steps: decoy decoy in tray
-  - instruction: Stand the M24 bolt on its head in the tray.
-  - trace: posefit final stage done; stages 0:survey 23:execute/bolt_m24x70_0_stand_grasp 92:execute/bolt_m24x70_0_stand_place 272:execute/done
 
 ## dropped / not delivered (1 rows, 41.8 weighted points)
 - `stand_24_leaning_rule_larger:39:eval` score 1.4, 750 steps: d 132.6 mm, pose_ok False, released True, at_rest True, doneness 0.334: picked and moved, left away from the seat
