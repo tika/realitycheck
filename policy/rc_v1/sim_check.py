@@ -796,7 +796,9 @@ def step(policy, st):
     p: Pending = st.sim_pending
     sim = _sim()
     t0 = time.perf_counter()
-    deadline = min(t0 + CALL_BUDGET_S, getattr(policy, "_deadline", t0 + CALL_BUDGET_S) - 0.1)
+    # policy._deadline is on time.monotonic(): convert it to perf_counter time
+    left = getattr(policy, "_deadline", time.monotonic() + CALL_BUDGET_S + 0.1) - time.monotonic() - 0.1
+    deadline = t0 + min(CALL_BUDGET_S, left)
     p.calls += 1
     models = {}
     for name in [n for n, c in p.candidates.items() if c is None]:
