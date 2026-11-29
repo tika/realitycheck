@@ -60,6 +60,9 @@ HOME_Q = np.asarray(CELL["home_q"], float)
 MAX_DELTA = 0.05
 CATCHUP_TOL = 0.002        # rad: a non-synced delegate is asked again once the command is this close to its own
 CATCHUP_MAX_STEPS = 60     # at most this many catch-up steps in a row (contact can keep the command short)
+# lean_stack's survey registers the fixture from the cyan silhouette in the exact wrist camera (survey_register)
+# instead of its learned bore model, which extrapolates past its public-profile training poses (+-4 cm / +-15 deg).
+STACK_REGISTER = os.environ.get("RC_STACK_REGISTER", "1") == "1"
 
 # family -> owners in order of preference: the first one that loaded and accepts the instruction gets the
 # episode; rc_v1 always accepts (and takes anything no listed owner could). Chosen from measured mean points
@@ -207,6 +210,8 @@ def load_lean_stack(weights_root: str):
     from .rc_v1 import policy as rc_policy
     from .stack_goal import hidden_stack as stack_hk
 
+    from .lean_stack.survey_register import SurveyRegistration, bores
+
     class RouterLeanStack(LeanStackPolicy):
         def _act(self, st, obs):
             saved = rc_policy.hk
@@ -215,6 +220,30 @@ def load_lean_stack(weights_root: str):
                 return super()._act(st, obs)
             finally:
                 rc_policy.hk = saved
+
+        def _observe_stack(self, st, image, q):
+            """LeanStackPolicy's survey look, with the fixture registered from the cyan silhouette in the exact
+            wrist camera (survey_register) instead of the learned bore regression, when STACK_REGISTER is on
+            and the silhouette fits. The washer template match and the leaning-bolt face scan are Joon's,
+            the face scan now on the registered fixture."""
+            if not STACK_REGISTER:
+                return super()._observe_stack(st, image, q)
+            pose = self.survey_reg.fixture(image, q)
+            if pose is None:
+                st.notes.append(f"stack survey: registration declined {self.survey_reg.last}; bore model kept")
+                return super()._observe_stack(st, image, q)
+            size = st.goals[0]["seat_mm"]
+            k = (24, 30).index(size)
+            st.fixture = pose
+            washer = self.stack_vision.washer_position(image, q)
+            seat = np.r_[bores(pose)[k], 0.115]
+            x, heads, tips, _ = self.face_scan.candidates(image, q, st.fixture, size)
+            scores = x @ self.face_coef[k]
+            best = int(np.argmax(scores))
+            if scores[best] > 0.65:
+                st.goals[1]["face_estimate"] = heads[best], tips[best], float(scores[best])
+            st.notes.append(f"stack survey: fixture registered {self.survey_reg.last}")
+            return washer, seat
 
     folder = os.path.join(weights_root, "lean_stack")
     files = ("m36_pose.pt", "m30_pose.pt", "stack_pose.npz", "stack_goal.npz", "face_scan.npz")
@@ -232,6 +261,7 @@ def load_lean_stack(weights_root: str):
     pol.face_scan = FaceScan(pol.stack_vision.survey)                           # LeanStackPolicy
     with np.load(os.path.join(folder, "face_scan.npz")) as data:
         pol.face_coef = data["w"]
+    pol.survey_reg = SurveyRegistration(pol.kin, pol.fixture_refiner)
     return pol
 
 
