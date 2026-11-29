@@ -42,10 +42,12 @@ STALL_RELEASE = 0.03             # lowering that ends this close to its target l
 # steps within STALL_RELEASE has touched down and lets go there (as the existing stalled-release, earlier).
 SOFT_PLACE = os.environ.get("RC_SOFT_PLACE", "0") == "1"
 SOFT_NAMES = ("lower", "descend")
-SOFT_ZONE = float(os.environ.get("RC_SOFT_ZONE", "0.03"))
+SOFT_ZONE = float(os.environ.get("RC_SOFT_ZONE", "0.06"))   # first run at 3 cm: tray parts touched down 2-5 cm early
+SOFT_RELEASE = 0.06      # a stalled "lower" lets go within this of its target (the plain stall release: STALL_RELEASE)
 SOFT_SPEED = float(os.environ.get("RC_SOFT_SPEED", "0.10"))   # m/s: a 5 mm lead per 50 ms step
 SOFT_STALL_STEPS = 3
 SOFT_STALL_GAIN = 0.0005
+SOFT_LEAD_RAD = 0.004    # a stall counts as contact only while the command leads the measured joints by this much
 
 
 @dataclass
@@ -92,6 +94,7 @@ class Mover:
         self.after_lift = None   # optional callable(opening) -> bool: False drops the rest (empty grasp)
         self.soft_dists: list[float] = []   # soft contact: this stage's distances to go inside SOFT_ZONE
         self.soft_releases = 0
+        self.soft_unload = False
         self.box_holds = 0
 
     def load(self, stages: list[Stage]) -> None:
@@ -168,15 +171,28 @@ class Mover:
             if st.ends_on == "still" and self.still >= GRIPPER_STILL_STEPS:
                 self._finish(dist, "still")
                 continue
-            soft = SOFT_PLACE and st.name in SOFT_NAMES and st.ends_on == "reached" and dist < SOFT_ZONE
-            if soft:
+            named = SOFT_PLACE and st.name in SOFT_NAMES and st.ends_on == "reached"
+            soft = named and dist < SOFT_ZONE
+            if named:
                 self.soft_dists.append(float(dist))
                 k = SOFT_STALL_STEPS
-                if (st.name == "lower" and dist < STALL_RELEASE and len(self.soft_dists) > k
-                        and self.soft_dists[-1 - k] - dist < SOFT_STALL_GAIN):
-                    self.soft_releases += 1
-                    self._finish(dist, "stalled-release")   # touched down: let go here, no further push
-                    continue
+                lead = 0.0 if q_cmd is None else float(np.max(np.abs(q_cmd - q)))
+                if (self.soft_unload or (self.steps > k and len(self.soft_dists) > k and lead > SOFT_LEAD_RAD
+                                         and self.soft_dists[-1 - k] - dist < SOFT_STALL_GAIN)):
+                    # Contact: the command leads but the measured flange no longer follows. Take the command back to
+                    # the measured joints first (the lead left in it is the push, and it stays after a plan stops),
+                    # then end the stage: a lower lets go, a descend closes (both within SOFT_RELEASE), else stop.
+                    if lead > 2e-4 and not self.soft_unload:
+                        self.soft_unload = True
+                        return np.clip(q - q_cmd, -0.05, 0.05), st.gripper
+                    self.soft_unload = False
+                    if dist < SOFT_RELEASE:
+                        self.soft_releases += 1
+                        self._finish(dist, "stalled-release" if st.name == "lower" else "contact")
+                        continue
+                    self._finish(dist, "timeout")               # blocked far from the target: stop, unloaded
+                    self.stages = self.stages[: self.i]
+                    return None
             if self.steps >= st.limit:
                 if st.ends_on == "reached" and not (st.name == "lower" and dist < STALL_RELEASE):
                     self._finish(dist, "timeout")
