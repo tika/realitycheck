@@ -622,14 +622,11 @@ class SafetyFilter:
     def act(self, st: FilteredEpisode, obs: dict) -> dict:
         q = np.asarray(obs["proprio"]["joint_pos"], float)
         free = False               # this call's answer is a marked free-space chunk
-        if (CHUNK_HOLDS and not self.raw and st.phase == "hold" and st.hold_stuck and not st.queue
-                and self._lead_speed(q, st.q_cmd - q, st.mover) <= HOLD_LEAD_SPEED):
+        if CHUNK_HOLDS and not self.raw and st.phase == "hold" and st.hold_stuck and not st.queue:
             # Finished, and a full catch-up run could not bring the command to what the delegate believes it sent
-            # (the box or a J1/J3 margin keeps it short): the base answered single catch-up steps that move
-            # nothing for the rest of the episode. Hold 16 steps per call where the command is.
-            st.steps += MAX_CHUNK
-            st.hold_chunks += 1
-            return {"type": "action_chunk", "actions": [hold_action(st.grip) for _ in range(MAX_CHUNK)]}
+            # (contact, the box or a J1/J3 margin keeps it short): the base answered single catch-up steps for the
+            # rest of the episode. Hold where the command is, 16 steps per call (see _finished_hold).
+            return self._finished_hold(st, q, st.grip)
         if (not st.queue and self.sync is None and st.calls and st.catchup < CATCHUP_MAX_STEPS
                 and float(np.max(np.abs(st.q_intent - st.q_cmd))) > CATCHUP_TOL):
             # A delegate that keeps its own command (it cannot be re-synced) is not asked again until the real
@@ -642,7 +639,6 @@ class SafetyFilter:
                 st.hold_stuck = True
         elif not st.queue:
             st.catchup = 0
-            st.hold_stuck = False
             if self.sync is not None and st.calls:
                 # The delegate replans from the command as it really is (it re-issues what was held back).
                 self.sync(self.delegate, st.q_cmd.copy())
@@ -666,6 +662,8 @@ class SafetyFilter:
                     st.phase = str(self.state_of(self.delegate))
                 except Exception as exc:   # a phase we cannot read is no phase change, never a failure
                     st.phase = f"{st.owner}:state unreadable ({type(exc).__name__})"
+            if st.phase != "hold":
+                st.hold_stuck = False
         try:
             chunk = self._chunk(st, q, free)
         except Exception as exc:    # the chunking is an optimisation only: single steps on any error
@@ -685,11 +683,13 @@ class SafetyFilter:
         n = 0
         while n < len(st.queue) and float(np.max(np.abs(st.queue[n][0] - st.q_cmd))) <= tol:
             n += 1
-        if n and (n >= 2 or st.phase == "hold") and self._lead_speed(q, st.q_cmd - q, st.mover) <= HOLD_LEAD_SPEED:
+        if n and st.phase == "hold":
             grips = [g for _, g in st.queue[:n]]
             del st.queue[:n]
-            if st.phase == "hold" and not st.queue:      # finished: hold 16 steps per call at its grip
-                grips += [grips[-1]] * (MAX_CHUNK - len(grips))
+            return self._finished_hold(st, q, grips[-1])
+        if n >= 2 and self._lead_speed(q, st.q_cmd - q, st.mover) <= HOLD_LEAD_SPEED:
+            grips = [g for _, g in st.queue[:n]]
+            del st.queue[:n]
             st.grip = grips[-1]
             st.steps += len(grips)
             st.hold_chunks += 1
@@ -722,6 +722,15 @@ class SafetyFilter:
             return acts[0]
         st.free_chunks += 1
         return {"type": "action_chunk", "actions": acts}
+
+    def _finished_hold(self, st: FilteredEpisode, q: np.ndarray, grip: float) -> dict:
+        """A finished delegate's hold as one 16-step chunk: the first step is a zero step through the filter on
+        the measured joints (it backs the command off when its lead over a blocked arm is past the cap, as a
+        per-step hold would), the other 15 keep that command (a zero step never adds lead)."""
+        first = self._one(st, q, st.q_cmd.copy(), grip)
+        st.steps += MAX_CHUNK - 1
+        st.hold_chunks += 1
+        return {"type": "action_chunk", "actions": [first] + [hold_action(grip) for _ in range(MAX_CHUNK - 1)]}
 
     def _one(self, st: FilteredEpisode, q: np.ndarray, target: np.ndarray, grip: float) -> dict:
         """One queued step through the filter on the measured joints (the per-step path)."""
