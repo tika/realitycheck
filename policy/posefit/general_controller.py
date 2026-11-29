@@ -15,6 +15,7 @@ Generalises `experiments/es/fixture_expert.py` + `controller.py` to handle:
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
 from typing import Any
 
@@ -1004,13 +1005,20 @@ class GeneralController:
         head_top_z = float(bolt_pts["under_head"][2])
         lift_z = max(0.26, bolt_tip_z + OPEN_TIP_DEPTH + 0.038)
 
+        ring_q_fix = os.environ.get("RC_RING_Q_FIX", "1") != "0"
         for attempt in range(MAX_GRASP_RETRIES + 1):
             self.stage = f"{washer_id}_grasp"
             pos, _ = env.part_pose(washer_id)
             R0 = down_frame(arm.close_dir())
             gz = max(pos[2] + CLOSED_TIP_DEPTH - 0.0015 - 0.001 * attempt, CLOSED_TIP_DEPTH - 0.001)
             yield from self._go(np.r_[pos[:2], gz + 0.055], R0, 1.0, tol=0.010, timeout=80)
-            yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.006, timeout=80, speed=0.65)
+            yield from self._go(
+                np.r_[pos[:2], gz], R0, 1.0,
+                tol=0.0015 if ring_q_fix else 0.006,
+                timeout=80, speed=0.65,
+            )
+            if ring_q_fix:
+                yield from arm.hold(np.r_[pos[:2], gz], R0, 1.0, 2)
             yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 9)
             yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.012, timeout=80)
             if self._grasp_ok():
@@ -1046,8 +1054,18 @@ class GeneralController:
                     break
         # Once cleanly threaded around the shank tip, release gently (ramped unclamp) so gravity
         # drops the washer straight onto the bolt head with zero lateral rub/drift on the standing bolt.
-        drop_z = max(head_top_z + 0.5 * washer.thickness + 0.004, bolt_tip_z - 0.025)
-        yield from self._go(ring_target(drop_z, chosen_dxy), R1, 0.0, tol=0.002, timeout=65, speed=0.40, stall_tol=0.008)
+        bolt_part = env._parts[bolt_id].part  # noqa: SLF001
+        if ring_q_fix:
+            # M30 (2mm radial gap): already cleanly threaded at bolt_tip_z - 0.018 (skip extra 7mm
+            # descent to avoid shank rub & save steps). M16/M24 (5-9mm gap): lower to +5mm above
+            # head + 2-step zero-velocity settle to prevent drop bounce/drift.
+            if bolt_part.diameter < 0.028:
+                drop_z = head_top_z + 0.5 * washer.thickness + 0.005
+                yield from self._go(ring_target(drop_z, chosen_dxy), R1, 0.0, tol=0.0012, timeout=65, speed=0.40, stall_tol=0.008)
+                yield from arm.hold(ring_target(drop_z, chosen_dxy)(), R1, 0.0, 2)
+        else:
+            drop_z = max(head_top_z + 0.5 * washer.thickness + 0.004, bolt_tip_z - 0.025)
+            yield from self._go(ring_target(drop_z, chosen_dxy), R1, 0.0, tol=0.002, timeout=65, speed=0.40, stall_tol=0.008)
         here = arm.pos
         yield from arm.hold(here, R1, 0.55, 3)
         yield from arm.hold(here, R1, 1.0, 5)
