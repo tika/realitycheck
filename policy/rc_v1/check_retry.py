@@ -45,6 +45,7 @@ RETRY_STEPS = {"hole": 380, "pocket": 340, "tray": 260, "stand": 340}
 NEAR_ATTEMPT = 0.10      # metres: the part seen again this close to where it was picked (or laid down) ...
 NEAR_SEAT = 0.30         # ... or this close to its seat is the same part
 BLOCKED_MOVE = 0.03      # a pick that stopped on the way (timeout) is retried only if its part moved this far
+LIFT_UP, LIFT_MIN_Z, LIFT_STEPS = 0.06, 0.20, 30   # before the check's home move: up 6 cm (to z >= 0.20), 30 steps
 FOOT_MARGIN = 0.02       # metres outside the block footprint: on the table
 TRAY_MARGIN = 0.01
 DROP_OUT = 0.09          # C2: lay a leaning bolt down this far out from the block face it leans on
@@ -169,9 +170,25 @@ def take_over(pol, st) -> bool:
         st.gi = len(st.goals) - 1
         st.phase = "hold"
         return True
-    st.mover.load([Stage("home", pol.home_point, pol.home_rot, 1.0, 220, "reached")])
+    st.mover.load(_lift_then_home(pol))
     st.phase = "check_home"
     return True
+
+
+def _lift_then_home(pol) -> list:
+    """Straight up first (open fingers off whatever they just let go of), then the home look pose. The plain home move
+    from a low release dragged a pocketed nut out of its seat (bolt_and_nut_to_fixture 906: 7.5 -> 2.1)."""
+    def up(kin, q, log):
+        kin.set_joints(q)
+        here = kin.grip_point(1.0)
+        return np.r_[here[:2], max(float(here[2]) + LIFT_UP, LIFT_MIN_Z)]
+
+    def same(kin, q, log):
+        kin.set_joints(q)
+        return kin.rotation()
+
+    return [Stage("check-up", up, same, 1.0, LIFT_STEPS, "count"),
+            Stage("home", pol.home_point, pol.home_rot, 1.0, 220, "reached")]
 
 
 def _any_left(st, upto: int) -> bool:
