@@ -143,9 +143,35 @@ def _state_adjective(phrase: str) -> str:
 _LANDMARK_RE = re.compile(
     r"\b(over|onto|on\s+top\s+of|on|above|across|atop)\s+(the\s+)?((?:matching\s+)?)(hole|bore)\s+"
     r"(?:for|that\s+(?:fits|matches|suits)|which\s+(?:fits|matches)|matching|sized\s+for|that\s+is\s+sized\s+for)\s+"
-    r"(?:the\s+|its\s+)?((?:[\w×-]+\s+){0,3}?)bolt('s)?\b(?:\s+(?:size|diameter))?",
+    r"(?:the\s+|its\s+)?((?:[\w×-]+\s+){0,3}?)bolt('s)?\b(?:\s+(?:size|diameter))?"
+    r"((?:\s+(?:nearer|nearest|closer|closest)\s+(?:to\s+)?the\s+(?:tray|robot|base))"
+    r"|(?:\s+(?:farther|further|farthest|furthest)\s+(?:from\s+)?the\s+(?:tray|robot|base)))?",
     re.I,
 )
+# "over the larger bolt's hole"
+_POSSESSIVE_LANDMARK_RE = re.compile(
+    r"\b(over|onto|on\s+top\s+of|above|atop)\s+the\s+((?:[\w×-]+\s+){0,2}?)bolt's\s+((?:matching\s+)?)(hole|bore)\b", re.I)
+_LANDMARK_SIZE_RE = re.compile(r"\bm(\d{2})|\b(\d{2})[\s-]*(?:mm|millimet(?:er|re)s?)\b", re.I)
+
+
+def _inherit_landmark_bolt(text: str) -> str:
+    """'over the hole that matches the smaller bolt, then insert that bolt': the bolt named only through the
+    landmark is the bolt meant later. Give the first later bare 'that bolt' / 'the bolt' the landmark's words."""
+    for rx, gdesc, gsp in ((_LANDMARK_RE, 5, 7), (_POSSESSIVE_LANDMARK_RE, 2, None)):
+        m = rx.search(text)
+        if not m:
+            continue
+        desc = (m.group(gdesc) or "").strip()
+        sp = (m.group(gsp) or "") if gsp else ""
+        if not (desc or sp) or desc.lower() in ("matching", "same"):
+            continue
+        tail = text[m.end():]
+        mb = re.search(r"\b(?:that|the|this)\s+bolt\b(?!'s)(?!\s+(?:nearer|nearest|closer|closest|farther|further|farthest|furthest)\b)",
+                       tail, re.I)
+        if mb:
+            text = text[:m.end()] + tail[:mb.start()] + f"the {desc + ' ' if desc else ''}bolt{sp}" + tail[mb.end():]
+    return text
+
 # "Into its matching hex pocket, place the M24 nut." -> "place the M24 nut into its matching hex pocket."
 _FRONT_FILLER = r"((?:(?:now|please|kindly|then|first|next|finally)\s*,?\s+)*)"
 _FRONT_SEAT_RE = re.compile(
@@ -226,13 +252,13 @@ def _rewrite_wording(text: str) -> str:
     out = _STATE_REL_RE.sub(_state, out)
 
     def _landmark(mm: re.Match[str]) -> str:
-        size = re.search(r"\bm(\d{2})", mm.group(5) or "", re.I)
-        word = f"m{size.group(1)} " if size else ""
+        size = _LANDMARK_SIZE_RE.search(mm.group(5) or "")
+        word = f"m{size.group(1) or size.group(2)} " if size else ""
         return f"{mm.group(1)} {mm.group(2) or ''}{mm.group(3)}{word}{mm.group(4)}"
 
+    out = _inherit_landmark_bolt(out)
     out = _LANDMARK_RE.sub(_landmark, out)
-    out = re.sub(r"\b(over|onto|on\s+top\s+of|above|atop)\s+the\s+bolt's\s+((?:matching\s+)?)(hole|bore)\b",
-                 r"\1 the \2\3", out, flags=re.I)
+    out = _POSSESSIVE_LANDMARK_RE.sub(lambda mm: f"{mm.group(1)} the {mm.group(3)}{mm.group(4)}", out)
     # The bolt's centre / the hole in the washer is the washer itself
     out = re.sub(r"\bthrough\s+(?:the\s+)?(?:hole|opening|bore|centre|center|middle)\s+(?:in|of)\s+the\s+((?:m\d{2}\s+)?washer)\b",
                  r"through the \1", out, flags=re.I)
@@ -969,7 +995,8 @@ def route_task_detailed(
                 (g.target_seat for g in routed if g.target_seat and g.target_seat.startswith("bore_")), ""
             )
             if not bore_seat:
-                bore_seat = _matching_seat(b_part, "hole_vertical", None, fixture_seats, set()) or "bore_m30"
+                # the bolt's own matching hole (a "hole_vertical" seat kind never matched, so this fell to M30)
+                bore_seat = _matching_seat(b_part, "hole", None, fixture_seats, set()) or "bore_m30"
             stack_ids = {w_part["id"], b_part["id"]}
             others = [g for g in routed if g.part_id not in stack_ids]
             stack_goals = [
