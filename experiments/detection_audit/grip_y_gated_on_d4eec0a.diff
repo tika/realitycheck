@@ -1,0 +1,74 @@
+Binary files a/policy/__pycache__/__init__.cpython-311.pyc and b/policy/__pycache__/__init__.cpython-311.pyc differ
+Binary files a/policy/__pycache__/posefit_policy.cpython-311.pyc and b/policy/__pycache__/posefit_policy.cpython-311.pyc differ
+Binary files a/policy/posefit/__pycache__/__init__.cpython-311.pyc and b/policy/posefit/__pycache__/__init__.cpython-311.pyc differ
+Binary files a/policy/posefit/__pycache__/general_controller.cpython-311.pyc and b/policy/posefit/__pycache__/general_controller.cpython-311.pyc differ
+Binary files a/policy/posefit/__pycache__/offline_env.cpython-311.pyc and b/policy/posefit/__pycache__/offline_env.cpython-311.pyc differ
+Binary files a/policy/posefit/__pycache__/rgb_perception.cpython-311.pyc and b/policy/posefit/__pycache__/rgb_perception.cpython-311.pyc differ
+Binary files a/policy/posefit/__pycache__/task_router.cpython-311.pyc and b/policy/posefit/__pycache__/task_router.cpython-311.pyc differ
+Binary files a/policy/posefit/__pycache__/wrist_rescan.cpython-311.pyc and b/policy/posefit/__pycache__/wrist_rescan.cpython-311.pyc differ
+diff -ruN a/policy/posefit/offline_env.py b/policy/posefit/offline_env.py
+--- a/policy/posefit/offline_env.py	2026-11-29 11:03:35
++++ b/policy/posefit/offline_env.py	2026-11-29 11:14:46
+@@ -14,6 +14,7 @@
+ from __future__ import annotations
+ 
+ import math
++import os
+ import time
+ from dataclasses import dataclass, field
+ from typing import Any, Sequence
+@@ -1314,6 +1315,16 @@
+             return np.array([float(pos[0]), float(pos[1]), z_flat], dtype=float), Rz(yaw)
+         return np.array([float(pos[0]), float(pos[1]), 0.5 * part.thickness], dtype=float), np.eye(3)
+ 
++    def _grip_y_offset(self, pid: str | None = None) -> float:
++        tid = getattr(self, "task_id", None)
++        ids = [a.strip() for a in os.environ.get("RC_GRIP_Y_TASKS", "bolt_and_nut_to_fixture,1,3,4").split(",") if a.strip()]
++        if not (tid is None or "*" in ids or str(tid) in ids):
++            return 0.0
++        if pid is not None and pid in self._parts and os.environ.get("RC_GRIP_Y_BOLTS", "0") != "1":
++            if self._parts[pid].part.shape == "bolt":
++                return 0.0
++        return float(os.environ.get("RC_GRIP_Y_M", "0.00070"))
++
+     def _latch_nearest_part(self) -> None:
+         if not self._part_poses:
+             return
+@@ -1335,7 +1346,7 @@
+         R_local = hand_rot.T @ prot
+         # Parallel jaws center the grasped part laterally along hand +y when grasping from above
+         if hand_rot[2, 2] < -0.7:
+-            p_local[1] = 0.0
++            p_local[1] = self._grip_y_offset(best_id)
+         self._held_part = best_id
+         self._held_local = (p_local, R_local)
+         self._pre_grasp_pose = (ppos.copy(), prot.copy())
+@@ -1360,7 +1371,7 @@
+                 ppos, prot = self._pre_grasp_pose
+                 if hand_rot[2, 2] < -0.85 and abs(float(prot[2, 2])) > 0.85:
+                     p_local = hand_rot.T @ (ppos - hand_pos)
+-                    p_local[1] = 0.0
++                    p_local[1] = self._grip_y_offset(self._held_part)
+                     self._held_local = (p_local, hand_rot.T @ prot)
+         else:
+             if self._prev_grip_cmd < 0.5 and self._held_part is not None:
+diff -ruN a/policy/posefit_policy.py b/policy/posefit_policy.py
+--- a/policy/posefit_policy.py	2026-11-29 11:03:35
++++ b/policy/posefit_policy.py	2026-11-29 11:14:46
+@@ -134,6 +134,8 @@
+ 
+         self._episode_id = episode_id
+         self._task_id = str(obs.get("task_id", ""))
++        if self._env is not None:
++            self._env.task_id = self._task_id
+         # set the router's task id at episode start, before ANY routing or inventory check of this episode
+         from policy.posefit import task_router as _task_router_reset
+         _task_router_reset.set_task_id(self._task_id)
+@@ -240,6 +242,7 @@
+         _task_router.set_task_id(getattr(self, "_task_id", None))
+         self._ctrl = GeneralController(self._env)
+         self._ctrl.task_id = getattr(self, "_task_id", None)
++        self._env.task_id = getattr(self, "_task_id", None)
+         self._phase = "execute"
+         return True
+ 
