@@ -203,6 +203,12 @@ def _rewrite_wording(text: str) -> str:
     out = re.sub(r"(?:\s*,\s*|\s+)(?:and\s+)?(?:leave|leaving)\s+the\s+[^,.;]*?\s+(?:standing|lying|sitting|resting)\b[^,.;]*",
                  "", out, flags=re.I)
     out = re.sub(r"^(\s*)using\s+(the\s+[^,.;]*?\b(?:bore|hole))\s*,", r"\1In \2,", out, flags=re.I)
+    # "Seat the M24 bolt in its matching hole with the washer between its head and the fixture": a stack
+    out = re.sub(r"(\bbolt\b[^.;]*?\b(?:hole|bore))\s+with\s+the\s+((?:m\d{2}\s+)?washer)\s+"
+                 r"(?:between|under|underneath|beneath|below)\b[^.;?!]*", r"\1, through the \2", out, flags=re.I)
+    # "the smaller bolt's hole" names the hole by its bolt, like "the hole that matches the smaller bolt"
+    out = re.sub(r"\b(over|onto|on\s+top\s+of|above|atop)\s+the\s+(?:[\w×-]+\s+)?bolt's\s+((?:matching\s+)?)(hole|bore)\b",
+                 r"\1 the \2\3", out, flags=re.I)
     out = re.sub(r"\bbore[\s-]?hole\b", "bore", out, flags=re.I)
     out = re.sub(r"\b(its|their)\s+((?:own\s+|matching\s+)?)seat\b(?!\s+(?:the|a)\b)", r"\1 \2socket", out, flags=re.I)
     # Only a bolt stands on its head or has a length ("the m24x70 fastener", "stand the fastener upright")
@@ -969,7 +975,8 @@ def route_task_detailed(
                 (g.target_seat for g in routed if g.target_seat and g.target_seat.startswith("bore_")), ""
             )
             if not bore_seat:
-                bore_seat = _matching_seat(b_part, "hole_vertical", None, fixture_seats, set()) or "bore_m30"
+                # the bolt's own matching hole ("hole_vertical" is not a seat kind here, so this always fell to M30)
+                bore_seat = _matching_seat(b_part, "hole", None, fixture_seats, set()) or "bore_m30"
             stack_ids = {w_part["id"], b_part["id"]}
             others = [g for g in routed if g.part_id not in stack_ids]
             stack_goals = [
