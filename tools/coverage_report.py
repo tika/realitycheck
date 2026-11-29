@@ -503,7 +503,7 @@ def main() -> None:
         S.append(f"- {t['cell']}:{t['seed']}:{t['profile']} ({t['goal_type']}, {t['start_pose']}) Fmax {t['fmax']} N at step "
                  f"{t['fpeak_step']}/{t['steps']} stage {t['fpeak_stage'] or '?'} ok {t['ok']} stop {t['stop'] or '-'}"
                  + (f"; trace {tr}" if tr else ""))
-        stage_count[(t["fpeak_stage"] or "?").split("/", 1)[-1]] += 1
+        stage_count[re.sub(r"^[a-z]+_m\d+(x\d+)?_\d+_", "", (t["fpeak_stage"] or "?").split("/")[-1]) if "/" in (t["fpeak_stage"] or "") else (t["fpeak_stage"] or "?")] += 1
     if over:
         S.append("\nover-150 N rows by stage at the peak: "
                  + ", ".join(f"{k} {v}" for k, v in sorted(stage_count.items(), key=lambda kv: -kv[1])))
