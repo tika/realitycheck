@@ -1,0 +1,210 @@
+# Coverage: c04c vs d05both (260 common starts)
+
+| cell | start pose | wording | prof | c04c ok/n | mean | d05both ok/n | mean | d mean | c04c failures | d05both failures |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bolts2_16_30_lying_lying | bolt16:lying+bolt30:lying | size | eval | 1/2 | 40.2 | 1/2 | 36.9 | -3.3 | s38: wrong part (g1: bolt_b in wrong seat bore_m24 [1/2 met] (survey read the parts as:) | s38: time out (g0: d 369.7 mm, pose_ok False, released True, at_rest True [0/2 met]) |
+| bolts2_16_30_lying_lying | bolt16:lying+bolt30:lying | size | public | 0/1 | 7.5 | 0/1 | 0.8 | -6.7 | s40: wrong part (g1: bolt_b in wrong seat bore_m24 [1/2 met] (survey read the parts as:) | s40: time out (g0: d 311.9 mm, pose_ok False, released True, at_rest True [0/2 met]) |
+| bore_16_leaning_size | bolt:leaning | size | eval | 2/2 | 88.5 | 2/2 | 88.5 | +0.0 | - | - |
+| bore_16_lying_pos | bolt:lying | pos | eval | 2/2 | 96.3 | 2/2 | 96.3 | +0.0 | - | - |
+| bore_16_lying_rule_smaller | bolt:lying | rule | eval | 2/2 | 94.3 | 2/2 | 94.3 | +0.0 | - | - |
+| bore_16_lying_size | bolt:lying | size | eval | 2/2 | 89.3 | 2/2 | 89.3 | +0.0 | - | - |
+| bore_16_lying_size | bolt:lying | size | public | 1/1 | 82.9 | 1/1 | 82.9 | +0.0 | - | - |
+| bore_16_standing_size | bolt:standing | size | eval | 2/2 | 83.2 | 2/2 | 83.2 | +0.0 | - | - |
+| bore_24_leaning_rule_shorter | bolt:leaning | rule | eval | 2/2 | 82.5 | 2/2 | 84.0 | +1.5 | - | - |
+| bore_24_leaning_size | bolt:leaning | size | eval | 2/2 | 83.8 | 2/2 | 86.6 | +2.8 | - | - |
+| bore_24_lying_pos | bolt:lying | pos | eval | 2/2 | 88.3 | 2/2 | 88.3 | +0.0 | - | - |
+| bore_24_lying_size | bolt:lying | size | eval | 2/2 | 93.8 | 2/2 | 93.8 | +0.0 | - | - |
+| bore_24_lying_size | bolt:lying | size | public | 1/1 | 101.1 | 1/1 | 101.1 | +0.0 | - | - |
+| bore_24_standing_rule_longer | bolt:standing | rule | eval | 2/2 | 83.0 | 2/2 | 83.0 | +0.0 | - | - |
+| bore_24_standing_size | bolt:standing | size | eval | 2/2 | 81.5 | 2/2 | 81.5 | +0.0 | - | - |
+| bore_30_leaning_size | bolt:leaning | size | eval | 2/2 | 77.3 | 2/2 | 77.3 | +0.0 | - | - |
+| bore_30_lying_bare | bolt:lying | bare | eval | 2/2 | 85.8 | 2/2 | 85.8 | +0.0 | - | - |
+| bore_30_lying_rule_larger | bolt:lying | rule | eval | 2/2 | 83.2 | 2/2 | 83.2 | +0.0 | - | - |
+| bore_30_lying_size | bolt:lying | size | eval | 2/2 | 99.8 | 2/2 | 99.8 | +0.0 | - | - |
+| bore_30_lying_size | bolt:lying | size | public | 1/1 | 90.6 | 1/1 | 90.6 | +0.0 | - | - |
+| bore_30_standing_size | bolt:standing | size | eval | 1/2 | 40.8 | 2/2 | 76.7 | +35.9 | s17: size misread (bolt_m30x100 not among the survey's parts; same-shape parts read: bolt) | - |
+| mixed_bore24_washer16 | bolt:lying+washer:lying | size | eval | 2/2 | 80.5 | 2/2 | 80.5 | +0.0 | - | - |
+| mixed_bore30_nut24tray | bolt:standing+nut:on_edge | size | eval | 1/2 | 37.2 | 1/2 | 37.2 | +0.0 | s1: time out (g0: d 109.1 mm, pose_ok False, released True, at_rest True [0/2 met]) | s1: time out (g0: d 109.1 mm, pose_ok False, released True, at_rest True [0/2 met]) |
+| mixed_pocket36_washer_tray | nut:lying+washer:lying | size | eval | 2/2 | 89.8 | 2/2 | 94.3 | +4.5 | - | - |
+| mixed_stand24_pocket30 | bolt:lying+nut:lying | size | eval | 2/2 | 79.9 | 2/2 | 81.5 | +1.6 | - | - |
+| nuts2_30_36_on_edge_lying | nut30:on_edge+nut36:lying | size | eval | 0/2 | 8.6 | 0/2 | 8.6 | +0.0 | s8: insertion missed / not seated (g1: d 7.4 mm, pose_ok False, released True, at_rest True [1/2 met]); s9: parse wrong (parsed 1 goals [('nut', 'pocket')], true [('nut', 'pocket'), ('nut', ') | s8: insertion missed / not seated (g0: d 4.4 mm, pose_ok False, released True, at_rest True [1/2 met]); s9: parse wrong (parsed 1 goals [('nut', 'pocket')], true [('nut', 'pocket'), ('nut', ') |
+| p1_bolt_leaning | bolt:leaning | bare | eval | 2/2 | 94.0 | 2/2 | 94.0 | +0.0 | - | - |
+| p1_bolt_leaning | bolt:leaning | bare | public | 1/1 | 93.6 | 1/1 | 93.6 | +0.0 | - | - |
+| p1_bolt_lying | bolt:lying | bare | eval | 2/2 | 105.0 | 2/2 | 105.0 | +0.0 | - | - |
+| p1_bolt_lying | bolt:lying | bare | public | 1/1 | 105.5 | 1/1 | 105.5 | +0.0 | - | - |
+| p1_bolt_standing | bolt:standing | bare | eval | 2/2 | 106.2 | 2/2 | 106.4 | +0.2 | - | - |
+| p1_bolt_standing | bolt:standing | bare | public | 1/1 | 106.8 | 1/1 | 107.0 | +0.2 | - | - |
+| p1_washer_lying | washer:lying | bare | eval | 2/2 | 105.9 | 2/2 | 105.9 | +0.0 | - | - |
+| p1_washer_lying | washer:lying | bare | public | 1/1 | 106.1 | 1/1 | 106.1 | +0.0 | - | - |
+| p2_leaning_lying_rule | bolt:leaning+nut:lying | rule | eval | 0/2 | 0.9 | 2/2 | 80.8 | +79.9 | s52: time out (g0: d 86.2 mm, pose_ok False, released False, at_rest True [0/2 met]); s53: time out (g0: d 88.7 mm, pose_ok False, released False, at_rest True [0/2 met]) | - |
+| p2_leaning_lying_rule | bolt:leaning+nut:lying | rule | public | 1/1 | 78.7 | 1/1 | 78.6 | -0.1 | - | - |
+| p2_leaning_on_edge_rule | bolt:leaning+nut:on_edge | rule | eval | 0/2 | 4.2 | 1/2 | 41.6 | +37.4 | s68: pose misread (g0: policy saw lying, engine start pose leaning [1/2 met]); s69: time out (g0: d 87.0 mm, pose_ok False, released False, at_rest True [0/2 met]) | s68: pose misread (g0: policy saw lying, engine start pose leaning [1/2 met]) |
+| p2_leaning_on_edge_rule | bolt:leaning+nut:on_edge | rule | public | 0/1 | 9.0 | 0/1 | 9.0 | +0.0 | s70: insertion missed / not seated (g1: d 73.8 mm, pose_ok False, released True, at_rest True [1/2 met]) | s70: insertion missed / not seated (g1: d 74.9 mm, pose_ok False, released True, at_rest True [1/2 met]) |
+| p2_lying_lying_pos | bolt:lying+nut:lying | pos | eval | 2/2 | 85.7 | 2/2 | 86.7 | +1.0 | - | - |
+| p2_lying_lying_pos | bolt:lying+nut:lying | pos | public | 1/1 | 76.3 | 1/1 | 84.4 | +8.1 | - | - |
+| p2_lying_lying_rule | bolt:lying+nut:lying | rule | eval | 2/2 | 83.2 | 2/2 | 86.2 | +3.0 | - | - |
+| p2_lying_lying_rule | bolt:lying+nut:lying | rule | public | 1/1 | 88.6 | 1/1 | 91.9 | +3.3 | - | - |
+| p2_lying_lying_shorter | bolt:lying+nut:lying | rule | eval | 2/2 | 83.2 | 2/2 | 86.2 | +3.0 | - | - |
+| p2_lying_lying_shorter | bolt:lying+nut:lying | rule | public | 1/1 | 88.6 | 1/1 | 91.9 | +3.3 | - | - |
+| p2_lying_on_edge_rule | bolt:lying+nut:on_edge | rule | eval | 2/2 | 78.8 | 2/2 | 75.3 | -3.4 | - | - |
+| p2_lying_on_edge_rule | bolt:lying+nut:on_edge | rule | public | 1/1 | 78.5 | 1/1 | 83.6 | +5.1 | - | - |
+| p2like_24_24_larger_standing | bolt:standing+nut:on_edge | rule | eval | 2/2 | 75.2 | 2/2 | 78.7 | +3.5 | - | - |
+| p2like_30_36_larger | bolt:lying+nut:lying | rule | eval | 2/2 | 84.9 | 2/2 | 89.3 | +4.4 | - | - |
+| pair_16_24_lying_lying | bolt:lying+nut:lying | size | eval | 2/2 | 86.0 | 1/2 | 45.3 | -40.6 | - | s17: insertion missed / not seated (g1: d 2.7 mm, pose_ok False, released True, at_rest True [1/2 met]) |
+| pair_16_30_lying_lying | bolt:lying+nut:lying | size | eval | 2/2 | 83.6 | 2/2 | 85.6 | +2.0 | - | - |
+| pair_16_30_lying_lying | bolt:lying+nut:lying | size | public | 1/1 | 81.1 | 1/1 | 91.6 | +10.5 | - | - |
+| pair_16_36_lying_lying | bolt:lying+nut:lying | size | eval | 2/2 | 85.2 | 2/2 | 89.5 | +4.2 | - | - |
+| pair_24_24_lying_lying | bolt:lying+nut:lying | size | eval | 2/2 | 88.7 | 2/2 | 89.0 | +0.2 | - | - |
+| pair_24_30_lying_lying | bolt:lying+nut:lying | size | eval | 2/2 | 77.9 | 2/2 | 85.2 | +7.3 | - | - |
+| pair_24_36_lying_lying | bolt:lying+nut:lying | size | eval | 2/2 | 80.2 | 2/2 | 81.8 | +1.6 | - | - |
+| pair_24_36_lying_lying | bolt:lying+nut:lying | size | public | 1/1 | 87.3 | 1/1 | 75.9 | -11.4 | - | - |
+| pocket_24_lying_rule_smaller | nut:lying | rule | eval | 2/2 | 105.2 | 2/2 | 100.0 | -5.2 | - | - |
+| pocket_24_lying_size | nut:lying | size | eval | 2/2 | 93.7 | 2/2 | 101.2 | +7.5 | - | - |
+| pocket_24_lying_size | nut:lying | size | public | 1/1 | 105.8 | 1/1 | 100.2 | -5.6 | - | - |
+| pocket_24_on_edge_size | nut:on_edge | size | eval | 0/2 | 4.2 | 0/2 | 4.2 | +0.0 | s26: insertion missed / not seated (d 6.7 mm, pose_ok False, released True, at_rest True); s27: insertion missed / not seated (d 4.7 mm, pose_ok False, released True, at_rest True) | s26: insertion missed / not seated (d 6.3 mm, pose_ok False, released True, at_rest True); s27: insertion missed / not seated (d 3.5 mm, pose_ok False, released True, at_rest True) |
+| pocket_30_lying_size | nut:lying | size | eval | 1/2 | 42.7 | 2/2 | 99.5 | +56.8 | s11: size misread (nut_m30 not among the survey's parts; same-shape parts read: nut_m36, ) | - |
+| pocket_30_lying_size | nut:lying | size | public | 1/1 | 103.7 | 1/1 | 103.6 | -0.1 | - | - |
+| pocket_30_on_edge_size | nut:on_edge | size | eval | 1/2 | 44.9 | 2/2 | 88.3 | +43.4 | s45: wrong part (nut in wrong seat hex_m36 (survey read the parts as: nut_m36 on_edge () | - |
+| pocket_36_lying_rule_larger | nut:lying | rule | eval | 2/2 | 104.4 | 2/2 | 98.8 | -5.6 | - | - |
+| pocket_36_lying_size | nut:lying | size | eval | 2/2 | 94.7 | 2/2 | 103.2 | +8.5 | - | - |
+| pocket_36_lying_size | nut:lying | size | public | 1/1 | 86.4 | 1/1 | 104.3 | +17.9 | - | - |
+| pocket_36_on_edge_size | nut:on_edge | size | eval | 2/2 | 84.0 | 2/2 | 80.6 | -3.5 | - | - |
+| ring_24_standing_bare | bolt:standing+washer:lying | bare | eval | 2/2 | 102.7 | 2/2 | 102.7 | +0.0 | - | - |
+| ring_24_standing_decoy_standing | bolt:standing+washer:lying+decoy:standing | size | eval | 2/2 | 105.9 | 2/2 | 105.9 | +0.0 | - | - |
+| ring_30_standing_bare | bolt:standing+washer:lying | bare | eval | 2/2 | 84.8 | 2/2 | 84.9 | +0.1 | - | - |
+| ring_30_standing_nut_decoy | bolt:standing+washer:lying | size | eval | 2/2 | 94.5 | 2/2 | 99.9 | +5.4 | - | - |
+| ring_30_standing_rule_larger | bolt:standing+washer:lying | rule | eval | 2/2 | 87.2 | 2/2 | 87.3 | +0.2 | - | - |
+| ring_30_standing_size | bolt:standing+washer:lying | size | eval | 2/2 | 82.9 | 2/2 | 83.1 | +0.1 | - | - |
+| ring_30_standing_size | bolt:standing+washer:lying | size | public | 1/1 | 84.1 | 1/1 | 84.2 | +0.1 | - | - |
+| stand_16_leaning_rule_smaller | bolt:leaning | rule | eval | 3/3 | 87.4 | 3/3 | 87.4 | +0.0 | - | - |
+| stand_16_leaning_size | bolt:leaning | size | eval | 2/2 | 89.5 | 2/2 | 89.5 | +0.0 | - | - |
+| stand_16_leaning_size | bolt:leaning | size | public | 1/1 | 87.6 | 1/1 | 87.6 | +0.0 | - | - |
+| stand_16_lying_rule_shorter | bolt:lying | rule | eval | 3/3 | 95.2 | 3/3 | 95.2 | +0.0 | - | - |
+| stand_16_lying_rule_smaller | bolt:lying | rule | eval | 3/3 | 93.3 | 3/3 | 93.3 | +0.0 | - | - |
+| stand_16_lying_size | bolt:lying | size | eval | 2/2 | 95.8 | 2/2 | 95.8 | +0.0 | - | - |
+| stand_16_lying_size | bolt:lying | size | public | 1/1 | 89.7 | 1/1 | 89.7 | +0.0 | - | - |
+| stand_16_standing_bare | bolt:standing | bare | eval | 2/2 | 105.3 | 2/2 | 105.3 | -0.0 | - | - |
+| stand_16_standing_pos_robot | bolt:standing | pos | eval | 3/3 | 105.4 | 3/3 | 105.5 | +0.1 | - | - |
+| stand_16_standing_pos_tray | bolt:standing | pos | eval | 3/3 | 105.3 | 3/3 | 105.3 | +0.0 | - | - |
+| stand_16_standing_rule_smaller | bolt:standing | rule | eval | 3/3 | 104.7 | 3/3 | 104.7 | -0.0 | - | - |
+| stand_16_standing_size | bolt:standing | size | eval | 2/2 | 104.7 | 2/2 | 104.7 | +0.0 | - | - |
+| stand_24_leaning_pos_robot | bolt:leaning | pos | eval | 3/3 | 90.0 | 3/3 | 90.0 | +0.0 | - | - |
+| stand_24_leaning_rule_larger | bolt:leaning | rule | eval | 2/3 | 59.6 | 2/3 | 59.6 | +0.0 | s39: dropped / not delivered (d 132.6 mm, pose_ok False, released True, at_rest True, doneness 0.334) | s39: dropped / not delivered (d 132.6 mm, pose_ok False, released True, at_rest True, doneness 0.334) |
+| stand_24_leaning_rule_shorter | bolt:leaning | rule | eval | 3/3 | 83.8 | 3/3 | 83.8 | +0.0 | - | - |
+| stand_24_leaning_size | bolt:leaning | size | eval | 1/2 | 44.6 | 1/2 | 44.6 | +0.0 | s1: wrong part (decoy decoy in tray) | s1: wrong part (decoy decoy in tray) |
+| stand_24_leaning_size | bolt:leaning | size | public | 1/1 | 88.6 | 1/1 | 88.6 | +0.0 | - | - |
+| stand_24_lying_pos | bolt:lying | pos | eval | 3/3 | 92.0 | 3/3 | 92.0 | +0.0 | - | - |
+| stand_24_lying_size | bolt:lying | size | eval | 2/2 | 93.8 | 2/2 | 93.8 | +0.0 | - | - |
+| stand_24_lying_size | bolt:lying | size | public | 1/1 | 96.1 | 1/1 | 96.1 | +0.0 | - | - |
+| stand_24_standing_rule_larger | bolt:standing | rule | eval | 3/3 | 105.2 | 3/3 | 105.0 | -0.2 | - | - |
+| stand_24_standing_rule_shorter | bolt:standing | rule | eval | 3/3 | 104.9 | 3/3 | 104.7 | -0.2 | - | - |
+| stand_24_standing_size | bolt:standing | size | eval | 2/2 | 104.5 | 2/2 | 104.5 | -0.1 | - | - |
+| stand_24_standing_size | bolt:standing | size | public | 1/1 | 105.7 | 1/1 | 105.6 | -0.1 | - | - |
+| stand_30_leaning_pos_tray | bolt:leaning | pos | eval | 2/3 | 58.6 | 2/3 | 58.6 | +0.0 | s42: grasp missed (goal 0: grasp missed (posefit stage bolt_m30x100_1_stand_grasp failed)) | s42: grasp missed (goal 0: grasp missed (posefit stage bolt_m30x100_1_stand_grasp failed)) |
+| stand_30_leaning_rule_longer | bolt:leaning | rule | eval | 3/3 | 90.0 | 3/3 | 90.0 | +0.0 | - | - |
+| stand_30_leaning_size | bolt:leaning | size | eval | 2/2 | 88.3 | 2/2 | 88.3 | +0.0 | - | - |
+| stand_30_leaning_size | bolt:leaning | size | public | 1/1 | 86.9 | 1/1 | 86.9 | +0.0 | - | - |
+| stand_30_lying_bare | bolt:lying | bare | eval | 2/2 | 94.8 | 2/2 | 94.8 | +0.0 | - | - |
+| stand_30_lying_pos_robot | bolt:lying | pos | eval | 3/3 | 101.4 | 3/3 | 101.4 | +0.0 | - | - |
+| stand_30_lying_rule_larger | bolt:lying | rule | eval | 3/3 | 97.0 | 3/3 | 97.0 | +0.0 | - | - |
+| stand_30_lying_rule_longer | bolt:lying | rule | eval | 3/3 | 100.9 | 3/3 | 100.9 | +0.0 | - | - |
+| stand_30_lying_size | bolt:lying | size | eval | 2/2 | 98.6 | 2/2 | 98.6 | +0.0 | - | - |
+| stand_30_lying_size | bolt:lying | size | public | 1/1 | 100.0 | 1/1 | 100.0 | +0.0 | - | - |
+| stand_30_standing_rule_longer | bolt:standing | rule | eval | 1/3 | 30.9 | 3/3 | 100.4 | +69.5 | s26: dropped / not delivered (d 169.3 mm, pose_ok False, released True, at_rest True, doneness 0.551); s28: dropped / not delivered (d 202.2 mm, pose_ok False, released True, at_rest True, doneness 0.384) | - |
+| stand_30_standing_size | bolt:standing | size | eval | 0/2 | 2.4 | 2/2 | 105.1 | +102.7 | s62: dropped / not delivered (d 171.0 mm, pose_ok False, released True, at_rest True, doneness 0.465); s63: dropped / not delivered (d 162.2 mm, pose_ok False, released True, at_rest True, doneness 0.663) | - |
+| tray2_b24_n30 | bolt:lying+nut:lying | size | eval | 0/2 | 7.5 | 2/2 | 95.7 | +88.2 | s66: parse wrong (parsed 1 goals [('bolt', 'tray')], true [('bolt', 'tray'), ('nut', 'tr); s67: parse wrong (parsed 1 goals [('nut', 'tray')], true [('bolt', 'tray'), ('nut', 'tra) | - |
+| tray2_b24_n30 | bolt:lying+nut:lying | size | public | 0/1 | 7.5 | 1/1 | 96.5 | +89.0 | s68: parse wrong (parsed 1 goals [('bolt', 'tray')], true [('bolt', 'tray'), ('nut', 'tr) | - |
+| tray_b16_leaning_size | bolt:leaning | size | eval | 2/2 | 93.8 | 2/2 | 93.8 | +0.0 | - | - |
+| tray_b16_leaning_size | bolt:leaning | size | public | 1/1 | 93.9 | 1/1 | 93.9 | +0.0 | - | - |
+| tray_b16_lying_rule_shorter | bolt:lying | rule | eval | 2/2 | 104.8 | 2/2 | 104.8 | +0.0 | - | - |
+| tray_b16_lying_size | bolt:lying | size | eval | 2/2 | 105.0 | 2/2 | 105.0 | +0.0 | - | - |
+| tray_b16_standing_size | bolt:standing | size | eval | 2/2 | 105.4 | 2/2 | 105.4 | +0.0 | - | - |
+| tray_b24_leaning_size | bolt:leaning | size | eval | 2/2 | 93.4 | 2/2 | 93.4 | +0.0 | - | - |
+| tray_b24_lying_size | bolt:lying | size | eval | 2/2 | 105.0 | 2/2 | 105.0 | +0.0 | - | - |
+| tray_b24_standing_size | bolt:standing | size | eval | 2/2 | 105.5 | 2/2 | 105.6 | +0.0 | - | - |
+| tray_b30_leaning_size | bolt:leaning | size | eval | 1/2 | 46.1 | 1/2 | 46.1 | +0.0 | s43: grasp missed (part barely moved (doneness 0.0, d 308.4 mm, Fmax 68.9 N): planned, pi) | s43: grasp missed (part barely moved (doneness 0.0, d 318.1 mm, Fmax 68.9 N): planned, pi) |
+| tray_b30_lying_rule_larger | bolt:lying | rule | eval | 2/2 | 104.7 | 2/2 | 104.7 | +0.0 | - | - |
+| tray_b30_lying_size | bolt:lying | size | eval | 2/2 | 104.6 | 2/2 | 104.6 | +0.0 | - | - |
+| tray_b30_standing_size | bolt:standing | size | eval | 2/2 | 98.3 | 2/2 | 101.2 | +2.8 | - | - |
+| tray_n24_lying_size | nut:lying | size | eval | 2/2 | 104.2 | 2/2 | 104.2 | +0.0 | - | - |
+| tray_n24_on_edge_size | nut:on_edge | size | eval | 2/2 | 93.4 | 2/2 | 93.4 | +0.0 | - | - |
+| tray_n30_lying_size | nut:lying | size | eval | 1/2 | 52.5 | 2/2 | 104.0 | +51.5 | s59: size misread (nut_m30 not among the survey's parts; same-shape parts read: nut_m36, ) | - |
+| tray_n30_on_edge_size | nut:on_edge | size | eval | 2/2 | 93.8 | 2/2 | 93.8 | -0.1 | - | - |
+| tray_n36_lying_size | nut:lying | size | eval | 2/2 | 104.1 | 2/2 | 104.1 | +0.0 | - | - |
+| tray_n36_on_edge_size | nut:on_edge | size | eval | 2/2 | 91.4 | 2/2 | 91.4 | +0.0 | - | - |
+| tray_w33_lying_rule | washer:lying | rule | eval | 2/2 | 105.5 | 2/2 | 105.5 | +0.0 | - | - |
+| washer_hole_16 | washer:lying | size | eval | 2/2 | 97.7 | 2/2 | 97.7 | +0.0 | - | - |
+| washer_hole_24 | washer:lying | size | eval | 2/2 | 105.3 | 2/2 | 105.3 | +0.0 | - | - |
+| washer_hole_24 | washer:lying | size | public | 1/1 | 101.1 | 1/1 | 101.1 | +0.0 | - | - |
+| washer_hole_30 | washer:lying | size | eval | 2/2 | 83.0 | 2/2 | 83.0 | +0.0 | - | - |
+| washer_hole_30_rule | washer:lying | rule | eval | 2/2 | 91.8 | 2/2 | 91.8 | +0.0 | - | - |
+
+## Totals by goal type
+
+| goal type | n | c04c ok | c04c mean | d05both ok | d05both mean | d mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| bolts2 | 3 | 1 | 29.3 | 1 | 24.9 | -4.4 |
+| bore | 35 | 34 | 85.1 | 35 | 87.4 | +2.3 |
+| fixture | 22 | 17 | 64.2 | 20 | 76.8 | +12.6 |
+| mixed | 8 | 7 | 71.9 | 7 | 73.4 | +1.5 |
+| nuts2 | 2 | 0 | 8.6 | 0 | 8.6 | +0.0 |
+| pair | 14 | 14 | 83.7 | 13 | 80.0 | -3.7 |
+| pocket | 19 | 15 | 76.0 | 17 | 87.4 | +11.4 |
+| ring | 13 | 13 | 92.3 | 13 | 93.2 | +0.9 |
+| stand | 83 | 76 | 88.1 | 80 | 93.1 | +5.0 |
+| tray | 49 | 47 | 97.0 | 48 | 99.2 | +2.2 |
+| tray2 | 3 | 0 | 7.5 | 3 | 95.9 | +88.4 |
+| washer_hole | 9 | 9 | 95.2 | 9 | 95.2 | +0.0 |
+
+## Totals by goal type x start pose
+
+| goal type x start pose | n | c04c ok | c04c mean | d05both ok | d05both mean | d mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| bolts2 / bolt16:lying+bolt30:lying | 3 | 1 | 29.3 | 1 | 24.9 | -4.4 |
+| bore / bolt:leaning | 8 | 8 | 83.0 | 8 | 84.1 | +1.1 |
+| bore / bolt:lying | 19 | 19 | 91.4 | 19 | 91.4 | +0.0 |
+| bore / bolt:standing | 8 | 7 | 72.1 | 8 | 81.1 | +9.0 |
+| fixture / bolt:leaning+nut:lying | 3 | 1 | 26.8 | 3 | 80.1 | +53.3 |
+| fixture / bolt:leaning+nut:on_edge | 3 | 0 | 5.8 | 1 | 30.8 | +25.0 |
+| fixture / bolt:lying+nut:lying | 11 | 11 | 84.3 | 11 | 87.7 | +3.4 |
+| fixture / bolt:lying+nut:on_edge | 3 | 3 | 78.7 | 3 | 78.1 | -0.6 |
+| fixture / bolt:standing+nut:on_edge | 2 | 2 | 75.2 | 2 | 78.7 | +3.5 |
+| mixed / bolt:lying+nut:lying | 2 | 2 | 79.9 | 2 | 81.5 | +1.6 |
+| mixed / bolt:lying+washer:lying | 2 | 2 | 80.5 | 2 | 80.5 | +0.0 |
+| mixed / bolt:standing+nut:on_edge | 2 | 1 | 37.2 | 1 | 37.2 | +0.0 |
+| mixed / nut:lying+washer:lying | 2 | 2 | 89.8 | 2 | 94.3 | +4.5 |
+| nuts2 / nut30:on_edge+nut36:lying | 2 | 0 | 8.6 | 0 | 8.6 | +0.0 |
+| pair / bolt:lying+nut:lying | 14 | 14 | 83.7 | 13 | 80.0 | -3.7 |
+| pocket / nut:lying | 13 | 12 | 90.6 | 13 | 101.1 | +10.5 |
+| pocket / nut:on_edge | 6 | 3 | 44.4 | 4 | 57.7 | +13.3 |
+| ring / bolt:standing+washer:lying | 11 | 11 | 89.8 | 11 | 90.9 | +1.1 |
+| ring / bolt:standing+washer:lying+decoy:standing | 2 | 2 | 105.9 | 2 | 105.9 | +0.0 |
+| stand / bolt:leaning | 27 | 24 | 78.4 | 24 | 78.4 | +0.0 |
+| stand / bolt:lying | 29 | 29 | 96.3 | 29 | 96.3 | +0.0 |
+| stand / bolt:standing | 27 | 23 | 89.2 | 27 | 104.5 | +15.3 |
+| tray / bolt:leaning | 10 | 9 | 84.2 | 9 | 84.2 | +0.0 |
+| tray / bolt:lying | 13 | 13 | 104.9 | 13 | 104.9 | +0.0 |
+| tray / bolt:standing | 9 | 9 | 104.2 | 9 | 104.9 | +0.7 |
+| tray / nut:lying | 6 | 5 | 87.0 | 6 | 104.1 | +17.2 |
+| tray / nut:on_edge | 6 | 6 | 92.9 | 6 | 92.9 | -0.0 |
+| tray / washer:lying | 5 | 5 | 105.8 | 5 | 105.8 | +0.0 |
+| tray2 / bolt:lying+nut:lying | 3 | 0 | 7.5 | 3 | 95.9 | +88.4 |
+| washer_hole / washer:lying | 9 | 9 | 95.2 | 9 | 95.2 | +0.0 |
+
+## Totals by wording kind
+
+| wording kind | n | c04c ok | c04c mean | d05both ok | d05both mean | d mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| bare | 22 | 22 | 99.2 | 22 | 99.2 | +0.0 |
+| pos | 25 | 24 | 91.0 | 24 | 91.4 | +0.4 |
+| rule | 77 | 69 | 83.3 | 74 | 89.3 | +5.9 |
+| size | 136 | 118 | 80.6 | 126 | 86.9 | +6.3 |
+
+## Totals by profile
+
+| profile | n | c04c ok | c04c mean | d05both ok | d05both mean | d mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| eval | 230 | 206 | 84.0 | 218 | 89.2 | +5.2 |
+| public | 30 | 27 | 84.0 | 28 | 87.8 | +3.8 |
+
+all: c04c 233/260 mean 84.0, >150 N 10; d05both 246/260 mean 89.0, >150 N 8
