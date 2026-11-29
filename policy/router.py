@@ -739,6 +739,7 @@ TRANSPORT_S = float(os.environ.get("RC_TRANSPORT_S", "0.04"))   # per call: a te
 CHEAP_AFTER_S = float(os.environ.get("RC_CHEAP_AFTER_S", "60"))
 HOLD_AFTER_S = float(os.environ.get("RC_HOLD_AFTER_S", "75"))
 CHEAP_SOFT_BUDGET_S = 0.3
+STUCK_S = float(os.environ.get("RC_STUCK_S", "5.0"))   # a policy step running this long is waited on only briefly
 
 
 class _Worker:
@@ -1063,8 +1064,12 @@ class RouterPolicy(Policy):
                 self.rc.ACT_SOFT_BUDGET_S = CHEAP_SOFT_BUDGET_S if clock.mode == "cheap" else self._soft_budget
                 if clock.pending is None:
                     clock.pending = (self._worker.submit(self._route_act, obs), step_now)
+                    clock.pending_since = time.monotonic()
                 fut, asked = clock.pending
-                wait = max(0.0, CALL_WAIT_S - (time.monotonic() - t0))
+                # A step that has run for STUCK_S already is waited on only briefly: holds then cost the budget
+                # almost nothing while it finishes (or never does).
+                stuck = time.monotonic() - getattr(clock, "pending_since", t0) > STUCK_S
+                wait = 0.02 if stuck else max(0.0, CALL_WAIT_S - (time.monotonic() - t0))
                 try:
                     action = fut.result(timeout=wait)
                     clock.pending = None
