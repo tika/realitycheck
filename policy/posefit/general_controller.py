@@ -15,6 +15,7 @@ Generalises `experiments/es/fixture_expert.py` + `controller.py` to handle:
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
 from typing import Any
 
@@ -54,7 +55,8 @@ CLOSED_TIP_DEPTH = 0.127        # gripperframe site above closed 2F-140 fingerti
 MIN_TIP_Z = 0.009               # keep closed 2F-140 fingertips clear of the table (prevents >150N stops)
 GRASP_MIN_OPENING = 0.095       # empty closed jaws read ~0.073; held parts >= 0.12
 MAX_GRASP_RETRIES = 2
-LOW_NUT_MAX_AF = 0.050          # nuts narrower than this (M24 36 mm, M30 46 mm flats) get the v2 low grip / release
+BOLT_PAD_CLEAR = float(os.environ.get("RC_BOLT_PAD_CLEAR_MM", "3.0")) * 0.001  # pad lower edge over the top face at release
+LOW_NUT_MAX_AF = 0.050         # nuts narrower than this (M24 36 mm, M30 46 mm flats) get the v2 low grip / release
 
 TURN_HEADINGS_DEG = (0.0, 25.0, -25.0, 50.0, -50.0, 75.0, -75.0, 100.0, -100.0, 125.0, -125.0, 150.0, -150.0, 180.0)
 
@@ -694,6 +696,13 @@ class GeneralController:
         # Servo bolt tip over bore mouth, then insert cleanly (M16: 34mm, M24: 38mm, M30: 68mm)
         self.stage = f"{part_id}_insert"
         tip_insert = max(0.034, part.length - 0.032)
+        if not on_part and os.environ.get("RC_BOLT_LOW_RELEASE", "1") != "0":
+            # The bolt is let go with its bearing face 16 mm (M16) to 32 mm (M24 / M30) over the top face and
+            # falls onto the chamfer; the longer drops seat it tilted 0.3-1.8 deg (bore_24 Q 0.51). Let go lower:
+            # the 2F-140 pad box is 27 mm tall (assets/robotiq_2f140 pad_box1 half-size 13.5 mm) and centred
+            # 0.45 head heights above the bearing face, so keep its lower edge BOLT_PAD_CLEAR over the top face.
+            bearing_above = 0.0135 + BOLT_PAD_CLEAR - 0.45 * float(part.head_height)
+            tip_insert = max(tip_insert, float(part.length) - bearing_above)
 
         def tip_target(dz: float, dxy: tuple[float, float] = (0.0, 0.0)):
             def _f():
