@@ -1,5 +1,16 @@
 # Failure examples with stage traces (tools/coverage/results/d05both_c9a71c7)
 
+## insertion missed / not seated (7 rows, 254.2 weighted points)
+- `pair_16_24_lying_lying:17:eval` score 9.6, 501 steps: g1: d 2.7 mm, pose_ok False, released True, at_rest True [1/2 met]
+  - instruction: Seat the M24 nut in its hex pocket and the M16 bolt in its hole.
+  - trace: posefit final stage done; stages 0:survey 23:execute/nut_m24_0_grasp 93:execute/nut_m24_0_place 164:execute/bolt_m16x50_0_grasp 232:execute/bolt_m16x50_0_turn 301:execute/bolt_m16x50_0_insert 356:execute/done
+- `pair_16_36_lying_lying_nb:47:eval` score 9.6, 480 steps: g0: d 5.0 mm, pose_ok False, released False, at_rest True [1/2 met]
+  - instruction: First put the M36 nut in the hex pocket that matches its size, then the M16 bolt in the hole that matches its size.
+  - trace: posefit final stage done; stages 0:survey 23:execute/nut_m36_0_grasp 92:execute/nut_m36_0_place 153:execute/bolt_m16x50_0_grasp 215:execute/bolt_m16x50_0_turn 280:execute/bolt_m16x50_0_insert 335:execute/done
+- `pair_16_36_lying_on_edge:19:eval` score 9.6, 749 steps: g1: d 11.9 mm, pose_ok False, released True, at_rest True [1/2 met]
+  - instruction: Insert the M16 bolt into the hole that matches its size, then seat the M36 nut in the hex pocket that matches its size.
+  - trace: posefit final stage done; stages 0:survey 23:execute/bolt_m16x50_0_grasp 97:execute/bolt_m16x50_0_turn 174:execute/bolt_m16x50_0_insert 234:execute/nut_m36_0_laydown 415:execute/nut_m36_0_grasp 494:execute/nut_m36_0_place 604:execute/done
+
 ## wrong part (3 rows, 168.4 weighted points)
 - `stack_24_lying_rule_smaller:72:eval` score 1.0, 479 steps: g0: bolt in wrong seat bore_m30 [0/2 met]
   - instruction: Centre the washer over the hole that matches the smaller bolt, then insert the smaller bolt through it.
@@ -7,17 +18,6 @@
 - `stand_24_leaning_size:1:eval` score 0.0, 417 steps: decoy decoy in tray
   - instruction: Stand the M24 bolt on its head in the tray.
   - trace: posefit final stage done; stages 0:survey 23:execute/bolt_m24x70_0_stand_grasp 92:execute/bolt_m24x70_0_stand_place 272:execute/done
-
-## insertion missed / not seated (5 rows, 141.1 weighted points)
-- `pair_16_24_lying_lying:17:eval` score 9.6, 501 steps: g1: d 2.7 mm, pose_ok False, released True, at_rest True [1/2 met]
-  - instruction: Seat the M24 nut in its hex pocket and the M16 bolt in its hole.
-  - trace: posefit final stage done; stages 0:survey 23:execute/nut_m24_0_grasp 93:execute/nut_m24_0_place 164:execute/bolt_m16x50_0_grasp 232:execute/bolt_m16x50_0_turn 301:execute/bolt_m16x50_0_insert 356:execute/done
-- `p2_leaning_on_edge_rule:70:public` score 9.0, 885 steps: g1: d 74.9 mm, pose_ok False, released True, at_rest True [1/2 met]
-  - instruction: Seat the nut in its hex pocket and the smaller bolt in its hole.
-  - trace: posefit final stage done; stages 0:survey 23:execute/nut_m30_0_laydown 190:execute/nut_m30_0_grasp 270:execute/nut_m30_0_place 333:execute/bolt_m16x50_0_laydown 593:execute/bolt_m16x50_0_grasp 640:execute/bolt_m16x50_0_turn 689:execute/bolt_m16x50_0_insert 740:execute/done
-- `pocket_24_on_edge_size:26:eval` score 4.2, 464 steps: d 6.3 mm, pose_ok False, released True, at_rest True
-  - instruction: Place the M24 nut in its hex pocket.
-  - trace: posefit final stage done; stages 0:survey 23:execute/nut_m24_0_laydown 204:execute/nut_m24_0_grasp 249:execute/nut_m24_0_place 319:execute/done
 
 ## time out (3 rows, 77.0 weighted points)
 - `bolts2_16_30_lying_lying:40:public` score 0.8, 1200 steps: g0: d 311.9 mm, pose_ok False, released True, at_rest True [0/2 met]
@@ -35,10 +35,13 @@
   - instruction: Pick up the M30 bolt and place it in the tray.
   - trace: posefit final stage done; stages 0:survey 23:execute/bolt_m30x100_0_laydown 221:execute/bolt_m30x100_0_tray_grasp 395:execute/bolt_m30x100_0_tray_place 443:execute/done
 
-## dropped / not delivered (1 rows, 41.8 weighted points)
+## dropped / not delivered (2 rows, 60.8 weighted points)
 - `stand_24_leaning_rule_larger:39:eval` score 1.4, 750 steps: d 132.6 mm, pose_ok False, released True, at_rest True, doneness 0.334: picked and moved, left away from the seat
   - instruction: Stand the larger bolt on its head in the tray.
   - trace: posefit final stage done; stages 0:survey 23:execute/bolt_m24x70_0_laydown 291:execute/bolt_m24x70_0_stand_grasp 332:execute/bolt_m24x70_0_stand_place 605:execute/done
+- `tray2_b30_w33_standing:58:eval` score 9.0, 388 steps: g1: d 109.7 mm, pose_ok False, released True, at_rest True, doneness 0.719: picked and moved, left away from the seat [1/2 met]
+  - instruction: Put the bolt and the washer in the tray.
+  - trace: posefit final stage done; stages 0:survey 23:execute/bolt_m30x100_0_tray_grasp 83:execute/bolt_m30x100_0_tray_place 136:execute/washer_m33_0_grasp 198:execute/washer_m33_0_place 243:execute/done
 
 ## pose misread (1 rows, 25.8 weighted points)
 - `p2_leaning_on_edge_rule:68:eval` score 7.5, 737 steps: g0: policy saw lying, engine start pose leaning [1/2 met]
