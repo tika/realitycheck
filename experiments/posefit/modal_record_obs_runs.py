@@ -276,6 +276,6 @@ def main():
         (d / "video.mp4").write_bytes(item["mp4"])
         if item["thumb"]:
             (d / "thumb.jpg").write_bytes(item["thumb"])
-        (d / "meta.json").write_text(json.dumps(item["meta"], indent=2))
+        (d / "run.json").write_text(json.dumps(item["meta"], indent=2))
         m = item["meta"]
         print(f"  Saved {m['run_id']}: {'PASS' if m['success'] else 'FAIL'} {m['score']} ({m['steps']}st, fix_err={m['diagnostics'][0]['pos_err_mm'] if m['diagnostics'] else '?'}mm)")

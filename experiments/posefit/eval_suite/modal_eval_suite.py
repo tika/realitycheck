@@ -345,7 +345,7 @@ def main(
             (d / "video.mp4").write_bytes(v["mp4"])
             if v["thumb"]:
                 (d / "thumb.jpg").write_bytes(v["thumb"])
-            (d / "meta.json").write_text(json.dumps(v["meta"], indent=2))
+            (d / "run.json").write_text(json.dumps(v["meta"], indent=2))
             saved_vids += 1
 
     wall = time.monotonic() - t0

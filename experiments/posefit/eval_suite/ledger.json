@@ -1,0 +1,42 @@
+[
+  {
+    "iter": 0,
+    "commit": "da78b6f",
+    "hypothesis": "Baseline: Wave-2 PoseFit + YOLO v2 (yolo11s-seg@960) on 24-task Red-Team Eval Suite (RC_SAFETY_STOP=enforce)",
+    "router_stress": "33/66 (50.0%)",
+    "core6_weighted": 56.26,
+    "redteam18_mean": 33.90,
+    "all24_pass": "41/96 (42.7%)",
+    "pstops": 22,
+    "over_150n": 22,
+    "decision": "BASELINE"
+  },
+  {
+    "iter": 1,
+    "commit": "iter12",
+    "hypothesis": "Fix 2F-140 four-bar washer clearance + ramped release + tray drop_z AND push task_router.py 33/66 -> 66/66 (100%)",
+    "router_stress": "66/66 (100.0%)",
+    "core6_weighted": 76.84,
+    "redteam18_mean": 80.16,
+    "all24_pass": "86/96 (89.6%)",
+    "gained_finishes": 45,
+    "lost_finishes": 0,
+    "pstops": 6,
+    "over_150n": 6,
+    "decision": "KEEP"
+  },
+  {
+    "iter": 3,
+    "commit": "iter3_pending",
+    "hypothesis": "Softer nut pocket descent/press + raised bolt_to_tray grasp clearance to cut remaining >150N stops",
+    "router_stress": "66/66 (100.0%)",
+    "core6_weighted": 76.95,
+    "redteam18_mean": 82.50,
+    "all24_pass": "88/96 (91.7%)",
+    "gained_finishes": 2,
+    "lost_finishes": 0,
+    "pstops": 4,
+    "over_150n": 4,
+    "decision": "KEEP"
+  }
+]
