@@ -1,0 +1,36 @@
+--- a/policy/posefit/general_controller.py	2026-11-29 10:26:20
++++ b/policy/posefit/general_controller.py	2026-11-29 10:45:40
+@@ -871,8 +871,22 @@
+         guard = (bool(on_part) and (_sg_tid is None or "*" in _sg_ids or str(_sg_tid) in _sg_ids)
+                  and float(part.diameter) >= float(os.environ.get("RC_STACK_GUARD_MIN_DIAM_MM", "28")) * 0.001)
+         mode = os.environ.get("RC_STACK_GUARD_MODE", "a") if guard else ""
+-        yield from self._go(tip_target(0.035), R1, 0.0, tol=0.005, timeout=90, stall_tol=0.012)
+-        aim = (0.0, 0.0)
++        # RC_STACK_M24_TASKS (default "1", bolt diameter < 28 mm only -> M30 path stays 100% byte-identical):
++        # Closing 2F-140 pads on a <28 mm lying bolt settles the bolt +4.0 mm along hand +z and +0.8 mm
++        # along hand +y relative to the step-0 OPEN_TIP_DEPTH latch; after turning 90 deg upright into R1, hand +z/+y
++        # lie in world XY. Cancelling that linkage shift centers the shank through the 34 mm washer with 0 extra steps.
++        _m24_ids = [a.strip() for a in os.environ.get("RC_STACK_M24_TASKS", "1").split(",")]
++        m24_align = (bool(on_part) and (_sg_tid is None or "*" in _m24_ids or str(_sg_tid) in _m24_ids)
++                     and float(part.diameter) < 0.028)
++        aim = (
++            (
++                float(-(0.0040 * R1[0, 2] + 0.0008 * R1[0, 1])),
++                float(-(0.0040 * R1[1, 2] + 0.0008 * R1[1, 1])),
++            )
++            if m24_align
++            else (0.0, 0.0)
++        )
++        yield from self._go(tip_target(0.035, aim), R1, 0.0, tol=0.005, timeout=90, stall_tol=0.012)
+         if mode:
+             w_top = float(env._parts[on_part].part.thickness) if on_part in env._parts else 0.005  # noqa: SLF001
+             if "b" in mode and on_part in env._parts:  # noqa: SLF001
+@@ -888,7 +902,7 @@
+             if "a" in mode:
+                 yield from self._go(tip_target(-0.004, aim), R1, 0.0, tol=0.0012, timeout=80, speed=0.30, stall_tol=0.006)
+         else:
+-            yield from self._go(tip_target(0.010), R1, 0.0, tol=0.0012, timeout=70, speed=0.40, stall_tol=0.005)
++            yield from self._go(tip_target(0.010, aim), R1, 0.0, tol=0.0012, timeout=70, speed=0.40, stall_tol=0.005)
+         yield from self._go(tip_target(-tip_insert, aim), R1, 0.0, tol=0.003, timeout=110, speed=0.34, stall_tol=0.022)
+         # If bolt tip caught on the bore rim (e.g. under pose noise), spiral-nudge to seat it
+         if env.bolt_points(part_id)["tip"][2] > seat.top_z - 0.015:
