@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reality Check — 3-Camera Robot Teleop</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span id="studyTitle">Reality Check — 3-Camera Robot Teleop</span>
+    </div>
+    <div class="topbar-right">
+      <span id="backendBadge" class="pill">Sim: loading...</span>
+      <span id="pidBadge" class="pill hidden">PID: —</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="globalAlert" class="alert err hidden"></div>
+
+    <!-- STEP 1: Prolific Welcome & Consent -->
+    <section id="stepSetup" class="card">
+      <h1>Teleoperate the Simulated UR12e Robot Arm</h1>
+      <p class="muted">
+        Control the simulated robot arm from 3 live camera views (Left, Wrist, Right) to pick up bolts and nuts and place them into the cyan Reality Check fixture. Every trajectory is recorded in exact <code class="mono">rc_sdk</code> format for policy training.
+      </p>
+
+      <div class="form-grid">
+        <label class="field">
+          Prolific Participant ID *
+          <input type="text" id="prolificPidInput" placeholder="e.g. 65f1a2b3c4d5e6f7a8b9c0d1" autocomplete="off" />
+        </label>
+        <label class="field">
+          Study ID (auto-filled from Prolific)
+          <input type="text" id="studyIdInput" placeholder="Optional" autocomplete="off" />
+        </label>
+        <label class="field">
+          Session ID (auto-filled from Prolific)
+          <input type="text" id="sessionIdInput" placeholder="Optional" autocomplete="off" />
+        </label>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="consentCheckbox" />
+        <span>
+          I consent to my simulated robot teleoperation trajectories being stored with my Prolific ID and used for robotics machine learning research.
+        </span>
+      </label>
+
+      <div class="btn-row">
+        <button id="startSessionBtn" class="primary">Launch 3-Camera Simulator</button>
+        <button id="demoIdBtn" class="ghost" type="button">Fill Demo Participant ID</button>
+      </div>
+    </section>
+
+    <!-- STEP 2: 3-Camera Teleop Workspace -->
+    <section id="stepTeleop" class="hidden">
+      <div class="card">
+        <div class="progress-wrap">
+          <strong id="progressText">0 / 3 episodes submitted</strong>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <button id="viewCodeBtn" class="sm success hidden" type="button">View Completion Code</button>
+        </div>
+
+        <div id="taskPills" class="task-pills"></div>
+
+        <div class="prompt-box">
+          <div>
+            <h2 class="prompt-title" id="taskTitle">Bolt to Tray</h2>
+            <p class="prompt-text" id="taskInstruction"></p>
+          </div>
+          <div class="btn-row">
+            <span id="taskStatusPill" class="pill warn">IN PROGRESS</span>
+            <button id="toggleGoalBtn" class="sm" type="button">Show Goal Views</button>
+          </div>
+        </div>
+
+        <!-- Live 3-Camera Feeds -->
+        <div class="cam-grid">
+          <div class="cam-frame">
+            <img id="camLeft" alt="Left camera view" />
+            <span class="cam-caption">Left (640×360)</span>
+          </div>
+          <div class="cam-frame">
+            <img id="camWrist" alt="Wrist camera view" />
+            <span class="cam-caption">Wrist (640×360)</span>
+          </div>
+          <div class="cam-frame">
+            <img id="camRight" alt="Right camera view" />
+            <span class="cam-caption">Right (640×360)</span>
+          </div>
+        </div>
+
+        <!-- Collapsible Goal Views -->
+        <div id="goalStrip" class="hidden" style="margin-bottom:12px;">
+          <div class="small muted" style="margin-bottom:6px;font-weight:600;">Target Goal Views (finished scene):</div>
+          <div class="cam-grid">
+            <div class="cam-frame"><img id="goalLeft" alt="Goal left" /><span class="cam-caption">Goal Left</span></div>
+            <div class="cam-frame"><img id="goalWrist" alt="Goal wrist" /><span class="cam-caption">Goal Wrist</span></div>
+            <div class="cam-frame"><img id="goalRight" alt="Goal right" /><span class="cam-caption">Goal Right</span></div>
+          </div>
+        </div>
+
+        <!-- Controls + Live Telemetry -->
+        <div class="teleop-panel">
+          <div>
+            <div class="pad-group">
+              <div class="dpad" aria-label="XY movement controls">
+                <div></div>
+                <button type="button" data-move="0,0.015,0,0" title="Forward (W)">W ↑</button>
+                <div></div>
+                <button type="button" data-move="-0.015,0,0,0" title="Left (A)">A ←</button>
+                <button type="button" id="gripperBtn" class="primary" title="Toggle Gripper (Space)">GRIP</button>
+                <button type="button" data-move="0.015,0,0,0" title="Right (D)">D →</button>
+                <div></div>
+                <button type="button" data-move="0,-0.015,0,0" title="Back (S)">S ↓</button>
+                <div></div>
+              </div>
+
+              <div class="zpad">
+                <button type="button" class="sm" data-move="0,0,0.015,0" title="Move Up (E)">E · Up ▲</button>
+                <button type="button" class="sm" data-move="0,0,-0.015,0" title="Move Down (Q)">Q · Down ▼</button>
+              </div>
+
+              <div class="zpad">
+                <button type="button" class="sm" data-move="0,0,0,-0.12" title="Rotate Left (Z)">Z · Yaw ↺</button>
+                <button type="button" class="sm" data-move="0,0,0,0.12" title="Rotate Right (C)">C · Yaw ↻</button>
+              </div>
+            </div>
+
+            <p class="small muted" style="margin:10px 0 0;">
+              Keyboard: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move XY · <kbd>Q</kbd>/<kbd>E</kbd> down/up · <kbd>Z</kbd>/<kbd>C</kbd> yaw · <kbd>Space</kbd> gripper · <kbd>R</kbd> reset
+            </p>
+          </div>
+
+          <div>
+            <div class="hud-grid">
+              <div class="hud-item">
+                <div class="hud-label">Step</div>
+                <div id="hudStep" class="hud-val mono">0 / 400</div>
+              </div>
+              <div class="hud-item">
+                <div class="hud-label">Gripper</div>
+                <div id="hudGripper" class="hud-val">OPEN (0.0)</div>
+              </div>
+              <div class="hud-item">
+                <div class="hud-label">Holding Part</div>
+                <div id="hudHolding" class="hud-val mono">None</div>
+              </div>
+              <div class="hud-item">
+                <div class="hud-label">EE Pos (m)</div>
+                <div id="hudEe" class="hud-val mono">0.00, -0.14, 0.21</div>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:10px;">
+              <input type="text" id="episodeNotesInput" placeholder="Optional note..." style="flex:1;min-width:140px;" />
+              <button id="saveEpisodeBtn" class="success" type="button">Save Episode</button>
+              <button id="resetEpisodeBtn" class="ghost" type="button">Reset (R)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: Prolific Completion -->
+    <section id="stepComplete" class="card hidden">
+      <h1>Thank you — Teleoperation Complete!</h1>
+      <p class="muted">
+        All required simulated episodes have been recorded and linked to your Prolific ID (<span id="completePid" class="mono"></span>).
+      </p>
+
+      <div class="code-box">
+        <div>
+          <div class="small muted">Prolific Completion Code</div>
+          <div id="completionCodeValue" class="code-value"></div>
+        </div>
+        <button id="copyCodeBtn" class="primary" type="button">Copy Code</button>
+      </div>
+
+      <div class="btn-row">
+        <a id="prolificReturnLink" class="btn success" href="#" target="_blank" rel="noopener">Return to Prolific</a>
+        <button id="recordMoreBtn" type="button">Record Additional Episodes</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

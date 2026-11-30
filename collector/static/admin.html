@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Researcher Dashboard — Reality Check Teleop Collector</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Reality Check — Researcher Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <span id="adminBackendBadge" class="pill">Sim: —</span>
+      <a href="/" class="pill">Participant Teleop View</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="adminAlert" class="alert err hidden"></div>
+
+    <!-- Optional Admin Token Gate (only shown if server returns 401) -->
+    <section id="authCard" class="card hidden">
+      <h3>Researcher Token Required</h3>
+      <div class="url-copy-row">
+        <input type="password" id="adminTokenInput" placeholder="Enter RC_ADMIN_TOKEN" />
+        <button id="saveTokenBtn" class="primary sm" type="button">Unlock</button>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Episodes</div>
+        <div id="statTotal" class="stat-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Participants</div>
+        <div id="statParticipants" class="stat-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Steps</div>
+        <div id="statSteps" class="stat-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Task Complete</div>
+        <div id="statCompleted" class="stat-val" style="color:#38bdf8;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Approved</div>
+        <div id="statApproved" class="stat-val" style="color:#86efac;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Rejected</div>
+        <div id="statRejected" class="stat-val" style="color:#fca5a5;">0</div>
+      </div>
+    </section>
+
+    <!-- Prolific URL & Exports -->
+    <section class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-end;">
+        <div style="flex:1;min-width:280px;">
+          <h3 style="margin-bottom:6px;">Prolific Study URL Template</h3>
+          <p class="small muted" style="margin-top:0;">
+            Completion code: <strong id="adminCompletionCode" class="mono">—</strong>
+          </p>
+          <div class="url-copy-row">
+            <input type="text" id="prolificTemplateInput" readonly />
+            <button id="copyTemplateBtn" class="sm primary" type="button">Copy URL</button>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-bottom:8px;">Export Dataset (rc_sdk format)</h3>
+          <div class="btn-row">
+            <a id="exportZipAll" href="/api/export/zip" class="btn primary sm">ZIP (All Episodes)</a>
+            <a id="exportZipApproved" href="/api/export/zip?status=approved" class="btn success sm">ZIP (Approved Only)</a>
+            <a id="exportJsonl" href="/api/export/jsonl" class="btn sm">manifest.jsonl</a>
+            <a id="exportCsv" href="/api/export/csv" class="btn sm">metadata.csv</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="card" style="padding:14px 18px;">
+      <div class="form-grid" style="margin:0;">
+        <label class="field">
+          Filter by Prolific PID
+          <input type="search" id="filterPid" placeholder="Search participant ID..." />
+        </label>
+        <label class="field">
+          Review Status
+          <select id="filterStatus">
+            <option value="all">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </label>
+        <label class="field">
+          Task
+          <select id="filterTask">
+            <option value="all">All tasks</option>
+          </select>
+        </label>
+        <div style="display:flex;align-items:flex-end;">
+          <button id="refreshBtn" type="button">Refresh</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Episode List -->
+    <section id="episodeList"></section>
+    <div id="loadMoreWrap" class="hidden" style="text-align:center;margin:16px 0;">
+      <button id="loadMoreBtn" type="button">Load More Episodes</button>
+    </div>
+    <p id="emptyState" class="muted hidden" style="text-align:center;padding:40px 0;">
+      No episodes yet. Launch the <a href="/">Participant Teleop View</a> to record a test trajectory.
+    </p>
+  </main>
+
+  <script src="/static/admin.js"></script>
+</body>
+</html>

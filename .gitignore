@@ -11,6 +11,9 @@ weights/
 *.safetensors
 *.ckpt
 
+# Local pickup data collection database and uploaded clips
+collector/data/
+
 # hivemind secrets and state
 coord/.topic
 coord/.tokens

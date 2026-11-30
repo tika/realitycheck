@@ -1,0 +1,4 @@
+starlette>=0.36
+uvicorn>=0.27
+websockets>=12.0
+Pillow>=9.0
