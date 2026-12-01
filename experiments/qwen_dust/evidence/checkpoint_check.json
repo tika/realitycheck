@@ -1,0 +1,12 @@
+{
+  "parameter": "language_model.model.norm.weight",
+  "elements": 2048,
+  "changed_after_bfloat16_rounding": 2009,
+  "rms_change": 0.41779178380966187,
+  "sha256": "ca9f0f34722a32aeb8a49e735e6b085e480615efadfc1d323ec98cc2863e3e03",
+  "replayed_target": "bolt_to_tray-0/bolt",
+  "replayed_paths": {
+    "base": "JGI",
+    "dust": "JGM"
+  }
+}

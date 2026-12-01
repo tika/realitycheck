@@ -1,0 +1,39 @@
+{
+  "task": "bolt_to_tray",
+  "seed": 0,
+  "steps": 1200,
+  "seconds": 60.0,
+  "success": false,
+  "score": 0.0,
+  "quality": 0.0,
+  "goals": {
+    "bolt": {
+      "seat": "tray",
+      "met": false,
+      "pose_ok": false,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    }
+  },
+  "violations": [],
+  "pixels": {
+    "bolt": {
+      "camera": "right",
+      "uv": [
+        245,
+        222
+      ]
+    }
+  },
+  "selected_world": {
+    "bolt": [
+      0.6301984781806913,
+      -0.1781175097115252,
+      0.06272893479817242
+    ]
+  },
+  "controller_mode": "astra",
+  "mode": "qwen_dust",
+  "selector": "Qwen3-VL 2B + Dust"
+}

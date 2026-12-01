@@ -1,0 +1,29 @@
+{
+  "task": "bolt_to_tray",
+  "seed": 3,
+  "mode": "noise",
+  "checkpoint_sha256": "f32c2e436ca13ece2142b9900b856ee7b18d3789224ea862a5ee084a1c2a7c4a",
+  "steps": 1200,
+  "seconds": 60.0,
+  "success": false,
+  "score": 0.0,
+  "quality": 0.0,
+  "goals": {
+    "washer": {
+      "seat": "tray",
+      "met": false,
+      "pose_ok": false,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    }
+  },
+  "violations": [],
+  "pixels": {},
+  "targets_touching_robot_at_control_steps": [],
+  "goals_ever_met": [],
+  "max_joint_excursion_rad": 6.899275290934467,
+  "policy_time_seconds": 1.8995303621341009,
+  "policy_median_ms": 1.3861045008525252,
+  "policy_p95_ms": 2.6936687703710045
+}

@@ -1,0 +1,17 @@
+variant,task,seed,success,score,steps,goals_met
+base,bolt_to_tray,0,False,0.0,1200,0
+base,bolt_to_tray,1,False,0.0,1200,0
+base,bolt_to_tray,2,False,0.0,1200,0
+base,bolt_to_tray,3,False,0.0,1200,0
+base,bolt_and_nut_to_fixture,0,False,0.0,1200,0
+base,bolt_and_nut_to_fixture,1,False,3.595442391083337,1200,0
+base,bolt_and_nut_to_fixture,2,False,2.011414404441968,1200,0
+base,bolt_and_nut_to_fixture,3,False,1.639147922724785,1200,0
+dust,bolt_to_tray,0,False,0.0,1200,0
+dust,bolt_to_tray,1,False,0.3629645203945313,1200,0
+dust,bolt_to_tray,2,False,0.0,1200,0
+dust,bolt_to_tray,3,True,111.43856189774725,96,1
+dust,bolt_and_nut_to_fixture,0,False,0.0,1200,0
+dust,bolt_and_nut_to_fixture,1,False,3.5947429079195445,1200,0
+dust,bolt_and_nut_to_fixture,2,False,2.010641940492798,1200,0
+dust,bolt_and_nut_to_fixture,3,False,1.6384669237692948,1200,0

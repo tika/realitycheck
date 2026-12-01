@@ -1,0 +1,59 @@
+{
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 0,
+  "steps": 1200,
+  "seconds": 60.0,
+  "success": false,
+  "score": 0.0,
+  "quality": 0.0,
+  "goals": {
+    "small_bolt": {
+      "seat": "bore_m16",
+      "met": false,
+      "pose_ok": false,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    },
+    "nut": {
+      "seat": "hex_m30",
+      "met": false,
+      "pose_ok": false,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    }
+  },
+  "violations": [],
+  "pixels": {
+    "small_bolt": {
+      "camera": "right",
+      "uv": [
+        265,
+        323
+      ]
+    },
+    "nut": {
+      "camera": "right",
+      "uv": [
+        425,
+        323
+      ]
+    }
+  },
+  "selected_world": {
+    "small_bolt": [
+      0.8141944628540605,
+      -0.20517430940016917,
+      0.01022697253978254
+    ],
+    "nut": [
+      0.6747458320863657,
+      0.37550056592670455,
+      -0.7790612745022988
+    ]
+  },
+  "controller_mode": "repaired",
+  "mode": "qwen_base",
+  "selector": "Qwen3-VL 2B"
+}

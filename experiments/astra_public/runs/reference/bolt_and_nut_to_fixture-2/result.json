@@ -1,0 +1,31 @@
+{
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 2,
+  "mode": "reference",
+  "steps": 1200,
+  "seconds": 60.0,
+  "success": false,
+  "score": 9.510700518256332,
+  "quality": 0.0,
+  "goals": {
+    "small_bolt": {
+      "seat": "bore_m16",
+      "met": true,
+      "pose_ok": true,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    },
+    "nut": {
+      "seat": "hex_m30",
+      "met": false,
+      "pose_ok": false,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    }
+  },
+  "violations": [],
+  "pixels": {},
+  "selected_world": {}
+}

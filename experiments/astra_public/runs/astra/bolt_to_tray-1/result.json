@@ -1,0 +1,37 @@
+{
+  "task": "bolt_to_tray",
+  "seed": 1,
+  "mode": "astra",
+  "steps": 103,
+  "seconds": 5.15,
+  "success": true,
+  "score": 110.42318163312663,
+  "quality": 1.0,
+  "goals": {
+    "washer": {
+      "seat": "tray",
+      "met": true,
+      "pose_ok": true,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    }
+  },
+  "violations": [],
+  "pixels": {
+    "washer": {
+      "camera": "right",
+      "uv": [
+        168,
+        274
+      ]
+    }
+  },
+  "selected_world": {
+    "washer": [
+      0.6563432650119695,
+      -0.3082251059616881,
+      0.002495904770509464
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "task": "bolt_to_tray",
+  "seed": 0,
+  "mode": "reference",
+  "steps": 95,
+  "seconds": 4.75,
+  "success": true,
+  "score": 111.58963082164934,
+  "quality": 1.0,
+  "goals": {
+    "bolt": {
+      "seat": "tray",
+      "met": true,
+      "pose_ok": true,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    }
+  },
+  "violations": [],
+  "pixels": {},
+  "selected_world": {}
+}

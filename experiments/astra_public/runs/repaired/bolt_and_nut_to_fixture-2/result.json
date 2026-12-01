@@ -1,0 +1,57 @@
+{
+  "task": "bolt_and_nut_to_fixture",
+  "seed": 2,
+  "mode": "repaired",
+  "steps": 813,
+  "seconds": 40.65,
+  "success": true,
+  "score": 76.0601592110641,
+  "quality": 0.5707938596888777,
+  "goals": {
+    "small_bolt": {
+      "seat": "bore_m16",
+      "met": true,
+      "pose_ok": true,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    },
+    "nut": {
+      "seat": "hex_m30",
+      "met": true,
+      "pose_ok": true,
+      "released": true,
+      "at_rest": true,
+      "wrong_seat": null
+    }
+  },
+  "violations": [],
+  "pixels": {
+    "small_bolt": {
+      "camera": "right",
+      "uv": [
+        171,
+        238
+      ]
+    },
+    "nut": {
+      "camera": "right",
+      "uv": [
+        220,
+        296
+      ]
+    }
+  },
+  "selected_world": {
+    "small_bolt": [
+      0.6093392435369207,
+      -0.30298687444696853,
+      0.01022697253978254
+    ],
+    "nut": [
+      0.7871466389337514,
+      -0.2465713978516837,
+      0.022938725497740457
+    ]
+  }
+}
