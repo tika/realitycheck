@@ -1,0 +1,85 @@
+{
+ "task_id": "cb_ring_025",
+ "kind": "tabletop",
+ "visibility": "public",
+ "instructions": [
+  "Put the M33 washer onto the upright M30 bolt so it rests on the bolt head."
+ ],
+ "parts": [
+  {
+   "id": "small_bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.69,
+     -0.17
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "standing"
+   }
+  },
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.67,
+     -0.36
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 30,
+    "pose": "lying"
+   }
+  },
+  {
+   "id": "other_bolt",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.88,
+     -0.16
+    ],
+    "jitter": [
+     0.017,
+     0.017
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "washer",
+   "on": "small_bolt"
+  }
+ ],
+ "ordered": false,
+ "decoys": [
+  {
+   "part": "other_bolt",
+   "not_in": [
+    "tray"
+   ]
+  }
+ ],
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "nut_m16"
+  },
+  {
+   "part": "nut_m20"
+  }
+ ],
+ "spawn_swap": true
+}

@@ -1,0 +1,2170 @@
+[
+  {
+    "id": "tray_pack_01",
+    "family": "tray",
+    "instruction": "Pick up the bolt and place it in the tray.",
+    "expected": [["bolt", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 0"
+  },
+  {
+    "id": "tray_pack_02",
+    "family": "tray",
+    "instruction": "Put the bolt in the tray.",
+    "expected": [["bolt", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 0"
+  },
+  {
+    "id": "tray_pack_03",
+    "family": "tray",
+    "instruction": "Drop the bolt into the tray.",
+    "expected": [["bolt", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 0"
+  },
+  {
+    "id": "tray_pack_04",
+    "family": "tray",
+    "instruction": "Move the bolt to the tray.",
+    "expected": [["bolt", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 0"
+  },
+  {
+    "id": "tray_pack_05",
+    "family": "tray",
+    "instruction": "Place the bolt in the tray.",
+    "expected": [["bolt", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 0"
+  },
+  {
+    "id": "tray_pack_06",
+    "family": "tray",
+    "instruction": "Pick up the bolt and put it in the tray.",
+    "expected": [["bolt", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 0"
+  },
+  {
+    "id": "tray_pack_07",
+    "family": "tray",
+    "instruction": "Set the bolt down in the tray.",
+    "expected": [["bolt", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 0"
+  },
+  {
+    "id": "tray_pack_08",
+    "family": "tray",
+    "instruction": "Carry the bolt over to the tray.",
+    "expected": [["bolt", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 0"
+  },
+  {
+    "id": "tray_pack_09",
+    "family": "tray",
+    "instruction": "Pick up the washer and place it in the tray.",
+    "expected": [["washer", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 1"
+  },
+  {
+    "id": "tray_pack_10",
+    "family": "tray",
+    "instruction": "Put the washer in the tray.",
+    "expected": [["washer", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 1"
+  },
+  {
+    "id": "tray_pack_11",
+    "family": "tray",
+    "instruction": "Move the washer to the tray.",
+    "expected": [["washer", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 1"
+  },
+  {
+    "id": "tray_pack_12",
+    "family": "tray",
+    "instruction": "Place the washer in the tray.",
+    "expected": [["washer", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 1"
+  },
+  {
+    "id": "tray_pack_13",
+    "family": "tray",
+    "instruction": "Pick up the washer and put it in the tray.",
+    "expected": [["washer", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 1"
+  },
+  {
+    "id": "tray_pack_14",
+    "family": "tray",
+    "instruction": "Drop the washer into the tray.",
+    "expected": [["washer", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 1"
+  },
+  {
+    "id": "tray_pack_15",
+    "family": "tray",
+    "instruction": "Set the washer down in the tray.",
+    "expected": [["washer", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 1"
+  },
+  {
+    "id": "tray_pack_16",
+    "family": "tray",
+    "instruction": "Carry the washer over to the tray.",
+    "expected": [["washer", null, null, "tray"]],
+    "source": "pack",
+    "note": "ref/bolt_to_tray.json variant 1"
+  },
+  {
+    "id": "tray_pack_17",
+    "family": "tray",
+    "instruction": "Place the bolt m16x50 in the tray.",
+    "expected": [["bolt", "m16", null, "tray"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/tray_16_{lying,leaning,standing}.json; extended size slot with metric 'm16' from size_mm"
+  },
+  {
+    "id": "tray_pack_18",
+    "family": "tray",
+    "instruction": "Place the bolt m24x70 in the tray.",
+    "expected": [["bolt", "m24", null, "tray"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/tray_24_{lying,leaning,standing}.json; extended size slot with metric 'm24' from size_mm"
+  },
+  {
+    "id": "tray_pack_19",
+    "family": "tray",
+    "instruction": "Place the bolt m30x100 in the tray.",
+    "expected": [["bolt", "m30", null, "tray"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/tray_30_{lying,leaning,standing}.json; extended size slot with metric 'm30' from size_mm"
+  },
+  {
+    "id": "tray_pack_20",
+    "family": "tray",
+    "instruction": "Place the nut m24 in the tray.",
+    "expected": [["nut", "m24", null, "tray"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/tray_n24_{lying,on_edge}.json; extended size slot with metric 'm24' from size_mm"
+  },
+  {
+    "id": "tray_pack_21",
+    "family": "tray",
+    "instruction": "Place the nut m30 in the tray.",
+    "expected": [["nut", "m30", null, "tray"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/tray_n30_{lying,on_edge}.json; extended size slot with metric 'm30' from size_mm"
+  },
+  {
+    "id": "tray_pack_22",
+    "family": "tray",
+    "instruction": "Place the nut m36 in the tray.",
+    "expected": [["nut", "m36", null, "tray"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/tray_n36_{lying,on_edge}.json; extended size slot with metric 'm36' from size_mm"
+  },
+  {
+    "id": "tray_pack_23",
+    "family": "tray",
+    "instruction": "Place the washer m33 in the tray.",
+    "expected": [["washer", "m33", null, "tray"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/tray_w33_lying.json; extended size slot with metric 'm33' from size_mm"
+  },
+  {
+    "id": "tray_para_01",
+    "family": "tray",
+    "instruction": "Put the screw into the bin.",
+    "expected": [["bolt", null, null, "tray"]],
+    "source": "paraphrase",
+    "note": "part synonym screw=bolt, seat synonym bin=tray"
+  },
+  {
+    "id": "tray_para_02",
+    "family": "tray",
+    "instruction": "Drop the hex bolt inside the container.",
+    "expected": [["bolt", null, null, "tray"]],
+    "source": "paraphrase",
+    "note": "hex bolt=bolt, container=tray"
+  },
+  {
+    "id": "tray_para_03",
+    "family": "tray",
+    "instruction": "Please move the M16 bolt into the box.",
+    "expected": [["bolt", "m16", null, "tray"]],
+    "source": "paraphrase",
+    "note": "polite form, box=tray, extended size slot 'm16'"
+  },
+  {
+    "id": "tray_para_04",
+    "family": "tray",
+    "instruction": "Place the 24 mm hex nut in the parts tray.",
+    "expected": [["nut", "m24", null, "tray"]],
+    "source": "paraphrase",
+    "note": "24 mm size phrasing, hex nut=nut, parts tray=tray"
+  },
+  {
+    "id": "tray_para_05",
+    "family": "tray",
+    "instruction": "Transfer the spacer into the catch tray.",
+    "expected": [["washer", null, null, "tray"]],
+    "source": "paraphrase",
+    "note": "spacer=washer, catch tray=tray"
+  },
+  {
+    "id": "tray_para_06",
+    "family": "tray",
+    "instruction": "Set the M33 ring down inside the bin.",
+    "expected": [["washer", "m33", null, "tray"]],
+    "source": "paraphrase",
+    "note": "ring=washer, bin=tray, extended size slot 'm33'"
+  },
+  {
+    "id": "tray_para_07",
+    "family": "tray",
+    "instruction": "The 30 millimetre bolt should be placed in the tray.",
+    "expected": [["bolt", "m30", null, "tray"]],
+    "source": "paraphrase",
+    "note": "passive voice, British spelling millimetre, extended size slot 'm30'"
+  },
+  {
+    "id": "tray_para_08",
+    "family": "tray",
+    "instruction": "The 36 millimeter nut must be deposited in the container.",
+    "expected": [["nut", "m36", null, "tray"]],
+    "source": "paraphrase",
+    "note": "passive voice, American spelling millimeter, container=tray"
+  },
+  {
+    "id": "tray_para_09",
+    "family": "tray",
+    "instruction": "Could you put the m24 bolt into the fixture tray?",
+    "expected": [["bolt", "m24", null, "tray"]],
+    "source": "paraphrase",
+    "note": "polite question form, lowercase m24"
+  },
+  {
+    "id": "tray_para_10",
+    "family": "tray",
+    "instruction": "Pick up the flat washer. Drop it into the box.",
+    "expected": [["washer", null, null, "tray"]],
+    "source": "paraphrase",
+    "note": "two sentences with pronoun back-reference, box=tray"
+  },
+  {
+    "id": "tray_para_11",
+    "family": "tray",
+    "instruction": "Slide the hex nut over and drop it in the tray.",
+    "expected": [["nut", null, null, "tray"]],
+    "source": "paraphrase",
+    "note": "multi-clause single goal with pronoun"
+  },
+  {
+    "id": "tray_para_12",
+    "family": "tray",
+    "instruction": "Position the 16 mm screw inside the container.",
+    "expected": [["bolt", "m16", null, "tray"]],
+    "source": "paraphrase",
+    "note": "verb position, screw=bolt, 16 mm -> m16, container=tray"
+  },
+  {
+    "id": "tray_para_13",
+    "family": "tray",
+    "instruction": "Lay the M30x100 bolt flat in the tray.",
+    "expected": [["bolt", "m30", null, "tray"]],
+    "source": "paraphrase",
+    "note": "explicit flat pose in tray (not standing), uppercase M30x100"
+  },
+  {
+    "id": "tray_para_14",
+    "family": "tray",
+    "instruction": "Kindly place the 33 millimetre spacer into the bin.",
+    "expected": [["washer", "m33", null, "tray"]],
+    "source": "paraphrase",
+    "note": "polite form, British millimetre, spacer=washer, bin=tray"
+  },
+  {
+    "id": "tray_para_15",
+    "family": "tray",
+    "instruction": "Put the m30 hex nut in the box.",
+    "expected": [["nut", "m30", null, "tray"]],
+    "source": "paraphrase",
+    "note": "lowercase m30, hex nut=nut, box=tray"
+  },
+  {
+    "id": "tray_para_16",
+    "family": "tray",
+    "instruction": "Collect the M16 bolt and the M30 nut and place both in the tray.",
+    "expected": [["bolt", "m16", null, "tray"], ["nut", "m30", null, "tray"]],
+    "source": "paraphrase",
+    "note": "two parts sharing a single seat word at the end"
+  },
+  {
+    "id": "tray_para_17",
+    "family": "tray",
+    "instruction": "Place the M24 fastener in the tray.",
+    "expected": [["bolt", "m24", null, "tray"]],
+    "source": "paraphrase",
+    "note": "ambiguous"
+  },
+  {
+    "id": "tray_para_18",
+    "family": "tray",
+    "instruction": "Set the M16 fastener down in the bin.",
+    "expected": [["bolt", "m16", null, "tray"]],
+    "source": "paraphrase",
+    "note": "fastener=bolt (M16 target part is bolt_m16x50), bin=tray"
+  },
+  {
+    "id": "tray_para_19",
+    "family": "tray",
+    "instruction": "Lift the ring and rest it in the container.",
+    "expected": [["washer", null, null, "tray"]],
+    "source": "paraphrase",
+    "note": "ring=washer, container=tray"
+  },
+  {
+    "id": "tray_para_20",
+    "family": "tray",
+    "instruction": "Move the 24mm bolt into the tray.",
+    "expected": [["bolt", "m24", null, "tray"]],
+    "source": "paraphrase",
+    "note": "no-space 24mm size phrasing"
+  },
+  {
+    "id": "tray_para_21",
+    "family": "tray",
+    "instruction": "Into the tray, place the M33 washer.",
+    "expected": [["washer", "m33", null, "tray"]],
+    "source": "paraphrase",
+    "note": "seat mentioned before part"
+  },
+  {
+    "id": "tray_standing_pack_01",
+    "family": "tray_standing",
+    "instruction": "Stand the M16 bolt on its head inside the tray.",
+    "expected": [["bolt", "m16", null, "tray_standing"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/stand_16.json; extended size='m16' and seat='tray_standing' for standing bolt in tray"
+  },
+  {
+    "id": "tray_standing_pack_02",
+    "family": "tray_standing",
+    "instruction": "Stand the M24 bolt on its head inside the tray.",
+    "expected": [["bolt", "m24", null, "tray_standing"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/stand_24.json; extended size='m24' and seat='tray_standing' for standing bolt in tray"
+  },
+  {
+    "id": "tray_standing_pack_03",
+    "family": "tray_standing",
+    "instruction": "Stand the M30 bolt on its head inside the tray.",
+    "expected": [["bolt", "m30", null, "tray_standing"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/stand_30.json; extended size='m30' and seat='tray_standing' for standing bolt in tray"
+  },
+  {
+    "id": "tray_standing_pack_04",
+    "family": "tray_standing",
+    "instruction": "Stand the bolt on its head in the tray.",
+    "expected": [["bolt", null, null, "tray_standing"]],
+    "source": "pack",
+    "note": "ref/tika_hidden_specs_excerpt.py hidden_stand_bolt_tray; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_pack_05",
+    "family": "tray_standing",
+    "instruction": "Pick up the bolt and stand it upright on its head inside the tray.",
+    "expected": [["bolt", null, null, "tray_standing"]],
+    "source": "pack",
+    "note": "ref/tika_hidden_specs_excerpt.py hidden_stand_bolt_tray; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_01",
+    "family": "tray_standing",
+    "instruction": "Stand the M24 bolt in the tray.",
+    "expected": [["bolt", "m24", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "verb 'Stand' precedes part with no trailing pose phrase; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_02",
+    "family": "tray_standing",
+    "instruction": "Place the M30 bolt upright in the bin.",
+    "expected": [["bolt", "m30", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "upright pose, bin=tray; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_03",
+    "family": "tray_standing",
+    "instruction": "Set the M16 screw head-down in the container.",
+    "expected": [["bolt", "m16", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "screw=bolt, head-down pose, container=tray; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_04",
+    "family": "tray_standing",
+    "instruction": "Balance the 24 mm hex bolt on its head inside the box.",
+    "expected": [["bolt", "m24", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "verb balance, 24 mm -> m24, box=tray; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_05",
+    "family": "tray_standing",
+    "instruction": "Position the bolt vertically in the tray with its head resting on the bottom.",
+    "expected": [["bolt", null, null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "vertically / head resting on bottom; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_06",
+    "family": "tray_standing",
+    "instruction": "Put the m24x70 fastener head down in the parts tray.",
+    "expected": [["bolt", "m24", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "lowercase m24x70, fastener=bolt (head down only applies to bolts); extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_07",
+    "family": "tray_standing",
+    "instruction": "The 30 millimetre bolt must be stood upright in the tray.",
+    "expected": [["bolt", "m30", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "passive voice, British millimetre; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_08",
+    "family": "tray_standing",
+    "instruction": "Please stand the 16 millimeter bolt on its head inside the bin.",
+    "expected": [["bolt", "m16", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "polite form, American millimeter, bin=tray; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_09",
+    "family": "tray_standing",
+    "instruction": "Move the M24 bolt to the tray. Stand it upright on its head.",
+    "expected": [["bolt", "m24", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "two sentences where standing pose is in second sentence; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_10",
+    "family": "tray_standing",
+    "instruction": "Could you set the shorter bolt upright on its head in the tray?",
+    "expected": [["bolt", "small", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "polite question, shorter=small; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_11",
+    "family": "tray_standing",
+    "instruction": "Stand the larger bolt vertically inside the container.",
+    "expected": [["bolt", "large", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "larger=large, vertically, container=tray; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_12",
+    "family": "tray_standing",
+    "instruction": "Rest the M30 hex bolt standing on its head in the fixture tray.",
+    "expected": [["bolt", "m30", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "verb rest, standing on its head; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_13",
+    "family": "tray_standing",
+    "instruction": "Pick up the screw and place it upright on its head in the box.",
+    "expected": [["bolt", null, null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "screw=bolt, box=tray; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_14",
+    "family": "tray_standing",
+    "instruction": "Stand the bolt nearest the tray on its head inside the tray.",
+    "expected": [["bolt", null, "tray", "tray_standing"]],
+    "source": "paraphrase",
+    "note": "spatial selector near='tray' combined with tray_standing; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_15",
+    "family": "tray_standing",
+    "instruction": "Set the M24 bolt down in the tray so that its shank points straight up.",
+    "expected": [["bolt", "m24", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "indirect upright phrasing 'shank points straight up'; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_16",
+    "family": "tray_standing",
+    "instruction": "The hex bolt should be placed head-down inside the tray.",
+    "expected": [["bolt", null, null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "passive voice, head-down; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_17",
+    "family": "tray_standing",
+    "instruction": "Put the middle bolt upright on its head in the tray.",
+    "expected": [["bolt", "middle", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "extended size='middle' and seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_18",
+    "family": "tray_standing",
+    "instruction": "Kindly stand the M16x50 bolt vertically in the catch tray.",
+    "expected": [["bolt", "m16", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "polite form, M16x50 -> m16, catch tray=tray; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_19",
+    "family": "tray_standing",
+    "instruction": "Inside the tray, stand the M24 bolt upright.",
+    "expected": [["bolt", "m24", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "seat precedes part; extended seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_20",
+    "family": "tray_standing",
+    "instruction": "Of the two bolts, stand the 24 millimetre one on its head in the tray.",
+    "expected": [["bolt", "m24", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "anaphoric 'the 24 millimetre one' referring to bolt; extended size='m24' and seat='tray_standing'"
+  },
+  {
+    "id": "tray_standing_para_21",
+    "family": "tray_standing",
+    "instruction": "Stand the bolt in the tray.",
+    "expected": [["bolt", null, null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "minimal phrasing with 'Stand' before part; extended seat='tray_standing'"
+  },
+  {
+    "id": "bore_pack_01",
+    "family": "bore",
+    "instruction": "Insert the M16 bolt into its matching bore.",
+    "expected": [["bolt", "m16", null, "hole"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/bore_16.json; extended size slot 'm16' from size_mm"
+  },
+  {
+    "id": "bore_pack_02",
+    "family": "bore",
+    "instruction": "Insert the M24 bolt into its matching bore.",
+    "expected": [["bolt", "m24", null, "hole"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/bore_24.json; extended size slot 'm24' from size_mm"
+  },
+  {
+    "id": "bore_pack_03",
+    "family": "bore",
+    "instruction": "Insert the M30 bolt into its matching bore.",
+    "expected": [["bolt", "m30", null, "hole"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/bore_30.json; extended size slot 'm30' from size_mm"
+  },
+  {
+    "id": "bore_para_01",
+    "family": "bore",
+    "instruction": "Slot the M16 screw into its matching hole.",
+    "expected": [["bolt", "m16", null, "hole"]],
+    "source": "paraphrase",
+    "note": "verb slot, screw=bolt, extended size='m16'"
+  },
+  {
+    "id": "bore_para_02",
+    "family": "bore",
+    "instruction": "Fit the M24 fastener into the matching socket.",
+    "expected": [["bolt", "m24", null, "hole"]],
+    "source": "paraphrase",
+    "note": "verb fit, fastener=bolt (socket=hole implies bolt), socket=hole"
+  },
+  {
+    "id": "bore_para_03",
+    "family": "bore",
+    "instruction": "Slide the 30 mm hex bolt into the corresponding opening.",
+    "expected": [["bolt", "m30", null, "hole"]],
+    "source": "paraphrase",
+    "note": "verb slide, 30 mm -> m30, opening=hole"
+  },
+  {
+    "id": "bore_para_04",
+    "family": "bore",
+    "instruction": "Thread the m16 bolt into its bore.",
+    "expected": [["bolt", "m16", null, "hole"]],
+    "source": "paraphrase",
+    "note": "verb thread, lowercase m16"
+  },
+  {
+    "id": "bore_para_05",
+    "family": "bore",
+    "instruction": "Put the bolt into the M24 bore.",
+    "expected": [["bolt", null, null, "hole_m24"]],
+    "source": "paraphrase",
+    "note": "explicit seat size on bore; extended seat='hole_m24' from seat_mm"
+  },
+  {
+    "id": "bore_para_06",
+    "family": "bore",
+    "instruction": "Drop the 16 millimetre bolt into its round hole.",
+    "expected": [["bolt", "m16", null, "hole"]],
+    "source": "paraphrase",
+    "note": "British millimetre, round hole=hole"
+  },
+  {
+    "id": "bore_para_07",
+    "family": "bore",
+    "instruction": "Please seat the 24 millimeter bolt inside the M24 opening.",
+    "expected": [["bolt", "m24", null, "hole_m24"]],
+    "source": "paraphrase",
+    "note": "polite form, American millimeter, explicit seat='hole_m24'"
+  },
+  {
+    "id": "bore_para_08",
+    "family": "bore",
+    "instruction": "The M30 bolt should be inserted into the M30 hole.",
+    "expected": [["bolt", "m30", null, "hole_m30"]],
+    "source": "paraphrase",
+    "note": "passive voice, explicit seat='hole_m30'"
+  },
+  {
+    "id": "bore_para_09",
+    "family": "bore",
+    "instruction": "Pick up the M16x50 bolt. Push it down into its matching socket.",
+    "expected": [["bolt", "m16", null, "hole"]],
+    "source": "paraphrase",
+    "note": "two sentences with pronoun, M16x50 -> m16, socket=hole"
+  },
+  {
+    "id": "bore_para_10",
+    "family": "bore",
+    "instruction": "Insert the bolt into the largest hole.",
+    "expected": [["bolt", null, null, "hole_large"]],
+    "source": "paraphrase",
+    "note": "explicit relative seat size on hole; extended seat='hole_large'"
+  },
+  {
+    "id": "bore_para_11",
+    "family": "bore",
+    "instruction": "Place the smaller bolt in its matching bore.",
+    "expected": [["bolt", "small", null, "hole"]],
+    "source": "paraphrase",
+    "note": "smaller -> small"
+  },
+  {
+    "id": "bore_para_12",
+    "family": "bore",
+    "instruction": "Fit the longer screw into the hole that matches its size.",
+    "expected": [["bolt", "large", null, "hole"]],
+    "source": "paraphrase",
+    "note": "longer -> large, screw=bolt"
+  },
+  {
+    "id": "bore_para_13",
+    "family": "bore",
+    "instruction": "Could you insert the m24x70 bolt into its circular bore?",
+    "expected": [["bolt", "m24", null, "hole"]],
+    "source": "paraphrase",
+    "note": "polite question, lowercase m24x70"
+  },
+  {
+    "id": "bore_para_14",
+    "family": "bore",
+    "instruction": "Move the 16mm fastener into the 16 mm bore.",
+    "expected": [["bolt", "m16", null, "hole_m16"]],
+    "source": "paraphrase",
+    "note": "16mm and 16 mm formats, explicit seat='hole_m16'"
+  },
+  {
+    "id": "bore_para_15",
+    "family": "bore",
+    "instruction": "Of the two bolts, fit the 16 millimetre one into its hole.",
+    "expected": [["bolt", "m16", null, "hole"]],
+    "source": "paraphrase",
+    "note": "anaphoric 'the 16 millimetre one' referring to bolt"
+  },
+  {
+    "id": "bore_para_16",
+    "family": "bore",
+    "instruction": "Lower the hex bolt into the socket that fits it.",
+    "expected": [["bolt", null, null, "hole"]],
+    "source": "paraphrase",
+    "note": "verb lower, socket=hole"
+  },
+  {
+    "id": "bore_para_17",
+    "family": "bore",
+    "instruction": "Position the M30 bolt vertically in its matching bore.",
+    "expected": [["bolt", "m30", null, "hole"]],
+    "source": "paraphrase",
+    "note": "bolts in bores are always vertical so seat remains 'hole', not 'tray_standing'"
+  },
+  {
+    "id": "bore_para_18",
+    "family": "bore",
+    "instruction": "Into its matching opening, insert the M24 bolt.",
+    "expected": [["bolt", "m24", null, "hole"]],
+    "source": "paraphrase",
+    "note": "seat precedes part, opening=hole"
+  },
+  {
+    "id": "bore_para_19",
+    "family": "bore",
+    "instruction": "Place the M30 bolt in its seat.",
+    "expected": [["bolt", "m30", null, "hole"]],
+    "source": "paraphrase",
+    "note": "ambiguous"
+  },
+  {
+    "id": "bore_para_20",
+    "family": "bore",
+    "instruction": "Kindly slot the middle bolt into its matching hole.",
+    "expected": [["bolt", "middle", null, "hole"]],
+    "source": "paraphrase",
+    "note": "polite form, extended size='middle'"
+  },
+  {
+    "id": "bore_para_21",
+    "family": "bore",
+    "instruction": "The shortest screw is to be fitted into the smallest bore.",
+    "expected": [["bolt", "small", null, "hole_small"]],
+    "source": "paraphrase",
+    "note": "passive voice, shortest -> small, screw=bolt, extended seat='hole_small'"
+  },
+  {
+    "id": "pocket_pack_01",
+    "family": "pocket",
+    "instruction": "Seat the M24 nut in its matching pocket.",
+    "expected": [["nut", "m24", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pocket_24.json; extended size slot 'm24' from size_mm"
+  },
+  {
+    "id": "pocket_pack_02",
+    "family": "pocket",
+    "instruction": "Seat the M30 nut in its matching pocket.",
+    "expected": [["nut", "m30", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pocket_30.json; extended size slot 'm30' from size_mm"
+  },
+  {
+    "id": "pocket_pack_03",
+    "family": "pocket",
+    "instruction": "Seat the M36 nut in its matching pocket.",
+    "expected": [["nut", "m36", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pocket_36.json; extended size slot 'm36' from size_mm"
+  },
+  {
+    "id": "pocket_para_01",
+    "family": "pocket",
+    "instruction": "Put the hex nut in its matching recess.",
+    "expected": [["nut", null, null, "pocket"]],
+    "source": "paraphrase",
+    "note": "hex nut=nut, recess=pocket"
+  },
+  {
+    "id": "pocket_para_02",
+    "family": "pocket",
+    "instruction": "Fit the M24 hex nut into its hex seat.",
+    "expected": [["nut", "m24", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "verb fit, hex seat=pocket"
+  },
+  {
+    "id": "pocket_para_03",
+    "family": "pocket",
+    "instruction": "Drop the 30 mm nut into the hexagonal recess that matches its size.",
+    "expected": [["nut", "m30", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "30 mm -> m30, hexagonal recess=pocket"
+  },
+  {
+    "id": "pocket_para_04",
+    "family": "pocket",
+    "instruction": "Slot the m36 nut into its seat.",
+    "expected": [["nut", "m36", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "lowercase m36, seat=pocket (for a nut)"
+  },
+  {
+    "id": "pocket_para_05",
+    "family": "pocket",
+    "instruction": "Place the nut in the M30 hex pocket.",
+    "expected": [["nut", null, null, "pocket_m30"]],
+    "source": "paraphrase",
+    "note": "explicit seat size on pocket; extended seat='pocket_m30' from seat_mm"
+  },
+  {
+    "id": "pocket_para_06",
+    "family": "pocket",
+    "instruction": "Please insert the 24 millimetre nut into the M24 pocket.",
+    "expected": [["nut", "m24", null, "pocket_m24"]],
+    "source": "paraphrase",
+    "note": "polite form, British millimetre, explicit seat='pocket_m24'"
+  },
+  {
+    "id": "pocket_para_07",
+    "family": "pocket",
+    "instruction": "The 36 millimeter hex nut should be seated in its hex pocket.",
+    "expected": [["nut", "m36", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "passive voice, American millimeter"
+  },
+  {
+    "id": "pocket_para_08",
+    "family": "pocket",
+    "instruction": "Move the smaller nut into its matching recess.",
+    "expected": [["nut", "small", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "smaller -> small, recess=pocket"
+  },
+  {
+    "id": "pocket_para_09",
+    "family": "pocket",
+    "instruction": "Position the largest nut inside the largest hex pocket.",
+    "expected": [["nut", "large", null, "pocket_large"]],
+    "source": "paraphrase",
+    "note": "largest -> large, extended seat='pocket_large'"
+  },
+  {
+    "id": "pocket_para_10",
+    "family": "pocket",
+    "instruction": "Set the M30 nut down inside its matching nut pocket.",
+    "expected": [["nut", "m30", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "nut pocket=pocket"
+  },
+  {
+    "id": "pocket_para_11",
+    "family": "pocket",
+    "instruction": "Pick up the M24 nut. Seat it flat inside the matching hexagonal pocket.",
+    "expected": [["nut", "m24", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "two sentences with pronoun"
+  },
+  {
+    "id": "pocket_para_12",
+    "family": "pocket",
+    "instruction": "Could you place the middle nut into its hex seat?",
+    "expected": [["nut", "middle", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "polite question, extended size='middle', hex seat=pocket"
+  },
+  {
+    "id": "pocket_para_13",
+    "family": "pocket",
+    "instruction": "Slide the 36mm hexagonal nut into the 36 mm recess.",
+    "expected": [["nut", "m36", null, "pocket_m36"]],
+    "source": "paraphrase",
+    "note": "no-space 36mm and spaced 36 mm, extended seat='pocket_m36'"
+  },
+  {
+    "id": "pocket_para_14",
+    "family": "pocket",
+    "instruction": "Of the two nuts, seat the 24 millimetre one in its hex pocket.",
+    "expected": [["nut", "m24", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "anaphoric 'the 24 millimetre one' referring to nut"
+  },
+  {
+    "id": "pocket_para_15",
+    "family": "pocket",
+    "instruction": "Kindly fit the m30 hex nut into the matching recess.",
+    "expected": [["nut", "m30", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "polite form, lowercase m30, recess=pocket"
+  },
+  {
+    "id": "pocket_para_16",
+    "family": "pocket",
+    "instruction": "The nut must be fitted into the M24 hex recess.",
+    "expected": [["nut", null, null, "pocket_m24"]],
+    "source": "paraphrase",
+    "note": "passive voice, explicit seat='pocket_m24'"
+  },
+  {
+    "id": "pocket_para_17",
+    "family": "pocket",
+    "instruction": "In its matching hex pocket, place the M36 nut.",
+    "expected": [["nut", "m36", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "seat precedes part"
+  },
+  {
+    "id": "pocket_para_18",
+    "family": "pocket",
+    "instruction": "Lower the bigger nut into its matching seat.",
+    "expected": [["nut", "large", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "bigger -> large, seat=pocket"
+  },
+  {
+    "id": "pocket_para_19",
+    "family": "pocket",
+    "instruction": "Lay the M24 nut flat in the smallest pocket.",
+    "expected": [["nut", "m24", null, "pocket_small"]],
+    "source": "paraphrase",
+    "note": "explicit relative seat size; extended seat='pocket_small'"
+  },
+  {
+    "id": "pocket_para_20",
+    "family": "pocket",
+    "instruction": "Put the nut nearer the robot in its hex pocket.",
+    "expected": [["nut", null, "robot", "pocket"]],
+    "source": "paraphrase",
+    "note": "spatial selector near='robot'"
+  },
+  {
+    "id": "pocket_para_21",
+    "family": "pocket",
+    "instruction": "Seat the hex fastener in the M30 pocket.",
+    "expected": [["nut", null, null, "pocket_m30"]],
+    "source": "paraphrase",
+    "note": "hex fastener into pocket implies nut; explicit seat='pocket_m30'"
+  },
+  {
+    "id": "pair_pack_01",
+    "family": "pair",
+    "instruction": "Insert the smaller bolt into the hole that matches its size, then seat the nut in the hex pocket that matches its size.",
+    "expected": [["bolt", "small", null, "hole"], ["nut", null, null, "pocket"]],
+    "source": "pack",
+    "note": "ref/bolt_and_nut_to_fixture.json and ref/tika_hidden_specs_excerpt.py hidden_m24_m36_match"
+  },
+  {
+    "id": "pair_pack_02",
+    "family": "pair",
+    "instruction": "Put the smaller bolt in the hole that matches its size and the nut in the hex pocket that matches its size.",
+    "expected": [["bolt", "small", null, "hole"], ["nut", null, null, "pocket"]],
+    "source": "pack",
+    "note": "ref/bolt_and_nut_to_fixture.json"
+  },
+  {
+    "id": "pair_pack_03",
+    "family": "pair",
+    "instruction": "Seat the smaller bolt in its matching hole and the nut in its matching hex pocket.",
+    "expected": [["bolt", "small", null, "hole"], ["nut", null, null, "pocket"]],
+    "source": "pack",
+    "note": "ref/bolt_and_nut_to_fixture.json"
+  },
+  {
+    "id": "pair_pack_04",
+    "family": "pair",
+    "instruction": "Insert the smaller bolt into its hole and seat the nut in its hex pocket.",
+    "expected": [["bolt", "small", null, "hole"], ["nut", null, null, "pocket"]],
+    "source": "pack",
+    "note": "ref/bolt_and_nut_to_fixture.json"
+  },
+  {
+    "id": "pair_pack_05",
+    "family": "pair",
+    "instruction": "Place the nut in the hex pocket that matches its size and the smaller bolt in the hole that matches its size.",
+    "expected": [["nut", null, null, "pocket"], ["bolt", "small", null, "hole"]],
+    "source": "pack",
+    "note": "ref/bolt_and_nut_to_fixture.json"
+  },
+  {
+    "id": "pair_pack_06",
+    "family": "pair",
+    "instruction": "Put the smaller of the two bolts in its matching hole, then the nut in its matching hex pocket.",
+    "expected": [["bolt", "small", null, "hole"], ["nut", null, null, "pocket"]],
+    "source": "pack",
+    "note": "ref/bolt_and_nut_to_fixture.json"
+  },
+  {
+    "id": "pair_pack_07",
+    "family": "pair",
+    "instruction": "Insert the bolt nearer the tray into the hole that matches its size, then seat the nut in the hex pocket that matches its size.",
+    "expected": [["bolt", null, "tray", "hole"], ["nut", null, null, "pocket"]],
+    "source": "pack",
+    "note": "ref/bolt_and_nut_to_fixture.json (when nearest:small_bolt:tray)"
+  },
+  {
+    "id": "pair_pack_08",
+    "family": "pair",
+    "instruction": "Insert the shorter bolt into the hole that matches its size, then seat the nut in the hex pocket that matches its size.",
+    "expected": [["bolt", "small", null, "hole"], ["nut", null, null, "pocket"]],
+    "source": "pack",
+    "note": "ref/bolt_and_nut_to_fixture.json"
+  },
+  {
+    "id": "pair_pack_09",
+    "family": "pair",
+    "instruction": "Seat the nut in its hex pocket and the smaller bolt in its hole.",
+    "expected": [["nut", null, null, "pocket"], ["bolt", "small", null, "hole"]],
+    "source": "pack",
+    "note": "ref/bolt_and_nut_to_fixture.json"
+  },
+  {
+    "id": "pair_pack_10",
+    "family": "pair",
+    "instruction": "Put the shorter bolt in its matching hole and the nut in its matching hex pocket.",
+    "expected": [["bolt", "small", null, "hole"], ["nut", null, null, "pocket"]],
+    "source": "pack",
+    "note": "ref/tika_hidden_specs_excerpt.py hidden_m24_m36_match"
+  },
+  {
+    "id": "pair_pack_11",
+    "family": "pair",
+    "instruction": "Insert the M16 bolt into its bore, then seat the M24 nut in its pocket.",
+    "expected": [["bolt", "m16", null, "hole"], ["nut", "m24", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_16_24_bn.json; extended size slots 'm16'/'m24'"
+  },
+  {
+    "id": "pair_pack_12",
+    "family": "pair",
+    "instruction": "Seat the M24 nut in its pocket, then insert the M16 bolt into its bore.",
+    "expected": [["nut", "m24", null, "pocket"], ["bolt", "m16", null, "hole"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_16_24_nb.json; ordered nut then bolt"
+  },
+  {
+    "id": "pair_pack_13",
+    "family": "pair",
+    "instruction": "Insert the M16 bolt into its bore and seat the M24 nut in its pocket.",
+    "expected": [["bolt", "m16", null, "hole"], ["nut", "m24", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_16_24_any.json"
+  },
+  {
+    "id": "pair_pack_14",
+    "family": "pair",
+    "instruction": "Insert the M16 bolt into its bore, then seat the M30 nut in its pocket.",
+    "expected": [["bolt", "m16", null, "hole"], ["nut", "m30", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_16_30_bn.json"
+  },
+  {
+    "id": "pair_pack_15",
+    "family": "pair",
+    "instruction": "Seat the M30 nut in its pocket, then insert the M16 bolt into its bore.",
+    "expected": [["nut", "m30", null, "pocket"], ["bolt", "m16", null, "hole"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_16_30_nb.json"
+  },
+  {
+    "id": "pair_pack_16",
+    "family": "pair",
+    "instruction": "Insert the M16 bolt into its bore and seat the M30 nut in its pocket.",
+    "expected": [["bolt", "m16", null, "hole"], ["nut", "m30", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_16_30_any.json"
+  },
+  {
+    "id": "pair_pack_17",
+    "family": "pair",
+    "instruction": "Insert the M16 bolt into its bore, then seat the M36 nut in its pocket.",
+    "expected": [["bolt", "m16", null, "hole"], ["nut", "m36", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_16_36_bn.json"
+  },
+  {
+    "id": "pair_pack_18",
+    "family": "pair",
+    "instruction": "Seat the M36 nut in its pocket, then insert the M16 bolt into its bore.",
+    "expected": [["nut", "m36", null, "pocket"], ["bolt", "m16", null, "hole"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_16_36_nb.json"
+  },
+  {
+    "id": "pair_pack_19",
+    "family": "pair",
+    "instruction": "Insert the M16 bolt into its bore and seat the M36 nut in its pocket.",
+    "expected": [["bolt", "m16", null, "hole"], ["nut", "m36", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_16_36_any.json"
+  },
+  {
+    "id": "pair_pack_20",
+    "family": "pair",
+    "instruction": "Insert the M24 bolt into its bore, then seat the M24 nut in its pocket.",
+    "expected": [["bolt", "m24", null, "hole"], ["nut", "m24", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_24_24_bn.json"
+  },
+  {
+    "id": "pair_pack_21",
+    "family": "pair",
+    "instruction": "Seat the M24 nut in its pocket, then insert the M24 bolt into its bore.",
+    "expected": [["nut", "m24", null, "pocket"], ["bolt", "m24", null, "hole"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_24_24_nb.json"
+  },
+  {
+    "id": "pair_pack_22",
+    "family": "pair",
+    "instruction": "Insert the M24 bolt into its bore and seat the M24 nut in its pocket.",
+    "expected": [["bolt", "m24", null, "hole"], ["nut", "m24", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_24_24_any.json"
+  },
+  {
+    "id": "pair_pack_23",
+    "family": "pair",
+    "instruction": "Insert the M24 bolt into its bore, then seat the M30 nut in its pocket.",
+    "expected": [["bolt", "m24", null, "hole"], ["nut", "m30", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_24_30_bn.json"
+  },
+  {
+    "id": "pair_pack_24",
+    "family": "pair",
+    "instruction": "Seat the M30 nut in its pocket, then insert the M24 bolt into its bore.",
+    "expected": [["nut", "m30", null, "pocket"], ["bolt", "m24", null, "hole"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_24_30_nb.json"
+  },
+  {
+    "id": "pair_pack_25",
+    "family": "pair",
+    "instruction": "Insert the M24 bolt into its bore and seat the M30 nut in its pocket.",
+    "expected": [["bolt", "m24", null, "hole"], ["nut", "m30", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_24_30_any.json"
+  },
+  {
+    "id": "pair_pack_26",
+    "family": "pair",
+    "instruction": "Insert the M24 bolt into its bore, then seat the M36 nut in its pocket.",
+    "expected": [["bolt", "m24", null, "hole"], ["nut", "m36", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_24_36_bn.json"
+  },
+  {
+    "id": "pair_pack_27",
+    "family": "pair",
+    "instruction": "Seat the M36 nut in its pocket, then insert the M24 bolt into its bore.",
+    "expected": [["nut", "m36", null, "pocket"], ["bolt", "m24", null, "hole"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_24_36_nb.json"
+  },
+  {
+    "id": "pair_pack_28",
+    "family": "pair",
+    "instruction": "Insert the M24 bolt into its bore and seat the M36 nut in its pocket.",
+    "expected": [["bolt", "m24", null, "hole"], ["nut", "m36", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_24_36_any.json"
+  },
+  {
+    "id": "pair_pack_29",
+    "family": "pair",
+    "instruction": "Insert the M30 bolt into its bore, then seat the M24 nut in its pocket.",
+    "expected": [["bolt", "m30", null, "hole"], ["nut", "m24", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_30_24_bn.json"
+  },
+  {
+    "id": "pair_pack_30",
+    "family": "pair",
+    "instruction": "Seat the M24 nut in its pocket, then insert the M30 bolt into its bore.",
+    "expected": [["nut", "m24", null, "pocket"], ["bolt", "m30", null, "hole"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_30_24_nb.json"
+  },
+  {
+    "id": "pair_pack_31",
+    "family": "pair",
+    "instruction": "Insert the M30 bolt into its bore and seat the M24 nut in its pocket.",
+    "expected": [["bolt", "m30", null, "hole"], ["nut", "m24", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_30_24_any.json"
+  },
+  {
+    "id": "pair_pack_32",
+    "family": "pair",
+    "instruction": "Insert the M30 bolt into its bore, then seat the M30 nut in its pocket.",
+    "expected": [["bolt", "m30", null, "hole"], ["nut", "m30", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_30_30_bn.json"
+  },
+  {
+    "id": "pair_pack_33",
+    "family": "pair",
+    "instruction": "Seat the M30 nut in its pocket, then insert the M30 bolt into its bore.",
+    "expected": [["nut", "m30", null, "pocket"], ["bolt", "m30", null, "hole"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_30_30_nb.json"
+  },
+  {
+    "id": "pair_pack_34",
+    "family": "pair",
+    "instruction": "Insert the M30 bolt into its bore and seat the M30 nut in its pocket.",
+    "expected": [["bolt", "m30", null, "hole"], ["nut", "m30", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_30_30_any.json"
+  },
+  {
+    "id": "pair_pack_35",
+    "family": "pair",
+    "instruction": "Insert the M30 bolt into its bore, then seat the M36 nut in its pocket.",
+    "expected": [["bolt", "m30", null, "hole"], ["nut", "m36", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_30_36_bn.json"
+  },
+  {
+    "id": "pair_pack_36",
+    "family": "pair",
+    "instruction": "Seat the M36 nut in its pocket, then insert the M30 bolt into its bore.",
+    "expected": [["nut", "m36", null, "pocket"], ["bolt", "m30", null, "hole"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_30_36_nb.json"
+  },
+  {
+    "id": "pair_pack_37",
+    "family": "pair",
+    "instruction": "Insert the M30 bolt into its bore and seat the M36 nut in its pocket.",
+    "expected": [["bolt", "m30", null, "hole"], ["nut", "m36", null, "pocket"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/pair_30_36_any.json"
+  },
+  {
+    "id": "pair_para_01",
+    "family": "pair",
+    "instruction": "First fit the M16 screw into its socket, then place the M30 hex nut into its recess.",
+    "expected": [["bolt", "m16", null, "hole"], ["nut", "m30", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "first ... then ... ordering, screw=bolt, socket=hole, recess=pocket"
+  },
+  {
+    "id": "pair_para_02",
+    "family": "pair",
+    "instruction": "Before inserting the M24 bolt into its bore, seat the M36 nut in its hex pocket.",
+    "expected": [["nut", "m36", null, "pocket"], ["bolt", "m24", null, "hole"]],
+    "source": "paraphrase",
+    "note": "'Before A, B' reverses execution order to [B, A]"
+  },
+  {
+    "id": "pair_para_03",
+    "family": "pair",
+    "instruction": "Insert the M16 bolt into its hole after seating the M30 nut in its hex recess.",
+    "expected": [["nut", "m30", null, "pocket"], ["bolt", "m16", null, "hole"]],
+    "source": "paraphrase",
+    "note": "'A after B' reverses execution order to [B, A]"
+  },
+  {
+    "id": "pair_para_04",
+    "family": "pair",
+    "instruction": "After placing the M24 nut in its seat, slot the M30 bolt into its opening.",
+    "expected": [["nut", "m24", null, "pocket"], ["bolt", "m30", null, "hole"]],
+    "source": "paraphrase",
+    "note": "'After A, B' execution order [A, B], seat=pocket, opening=hole"
+  },
+  {
+    "id": "pair_para_05",
+    "family": "pair",
+    "instruction": "Once the M30 nut is seated in its pocket, insert the M16 bolt into its matching hole.",
+    "expected": [["nut", "m30", null, "pocket"], ["bolt", "m16", null, "hole"]],
+    "source": "paraphrase",
+    "note": "'Once A, B' temporal ordering"
+  },
+  {
+    "id": "pair_para_06",
+    "family": "pair",
+    "instruction": "Seat the M36 nut in its pocket before inserting the M24 bolt into its bore.",
+    "expected": [["nut", "m36", null, "pocket"], ["bolt", "m24", null, "hole"]],
+    "source": "paraphrase",
+    "note": "'A before B' execution order [A, B]"
+  },
+  {
+    "id": "pair_para_07",
+    "family": "pair",
+    "instruction": "Put the 16 mm fastener into its opening. Then seat the 30 mm nut in its hex recess.",
+    "expected": [["bolt", "m16", null, "hole"], ["nut", "m30", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "two sentences, 16 mm / 30 mm sizes, fastener=bolt (opening=hole)"
+  },
+  {
+    "id": "pair_para_08",
+    "family": "pair",
+    "instruction": "Please place the 24 millimetre bolt in its bore and the 36 millimetre hex nut in its pocket.",
+    "expected": [["bolt", "m24", null, "hole"], ["nut", "m36", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "polite form, British millimetre"
+  },
+  {
+    "id": "pair_para_09",
+    "family": "pair",
+    "instruction": "The 16 millimeter bolt should be inserted into its hole, and then the 24 millimeter nut should be seated in its recess.",
+    "expected": [["bolt", "m16", null, "hole"], ["nut", "m24", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "passive voice, American millimeter"
+  },
+  {
+    "id": "pair_para_10",
+    "family": "pair",
+    "instruction": "Could you seat the nut in its hex pocket first and then insert the shorter screw into its socket?",
+    "expected": [["nut", null, null, "pocket"], ["bolt", "small", null, "hole"]],
+    "source": "paraphrase",
+    "note": "polite question, nut first then bolt, shorter -> small, screw=bolt, socket=hole"
+  },
+  {
+    "id": "pair_para_11",
+    "family": "pair",
+    "instruction": "Start by placing the larger bolt in its matching bore, and finish by dropping the smaller nut into its matching pocket.",
+    "expected": [["bolt", "large", null, "hole"], ["nut", "small", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "start by ... finish by ... ordering, larger/smaller"
+  },
+  {
+    "id": "pair_para_12",
+    "family": "pair",
+    "instruction": "Fit the bolt closer to the robot into its hole, then put the nut in its hex seat.",
+    "expected": [["bolt", null, "robot", "hole"], ["nut", null, null, "pocket"]],
+    "source": "paraphrase",
+    "note": "spatial selector near='robot', hex seat=pocket"
+  },
+  {
+    "id": "pair_para_13",
+    "family": "pair",
+    "instruction": "Slide the m24 bolt into the M24 hole and drop the m30 nut into the M30 pocket.",
+    "expected": [["bolt", "m24", null, "hole_m24"], ["nut", "m30", null, "pocket_m30"]],
+    "source": "paraphrase",
+    "note": "lowercase part sizes with explicit seat sizes 'hole_m24' and 'pocket_m30'"
+  },
+  {
+    "id": "pair_para_14",
+    "family": "pair",
+    "instruction": "Once the smaller bolt is fitted into its socket, place the nut in its matching hexagonal recess.",
+    "expected": [["bolt", "small", null, "hole"], ["nut", null, null, "pocket"]],
+    "source": "paraphrase",
+    "note": "once A, B ordering; socket=hole, hexagonal recess=pocket"
+  },
+  {
+    "id": "pair_para_15",
+    "family": "pair",
+    "instruction": "Place the hex nut in its pocket after putting the longer bolt in its bore.",
+    "expected": [["bolt", "large", null, "hole"], ["nut", null, null, "pocket"]],
+    "source": "paraphrase",
+    "note": "'A after B' reverses order to [bolt, nut]; longer -> large"
+  },
+  {
+    "id": "pair_para_16",
+    "family": "pair",
+    "instruction": "Before seating the M24 nut in its recess, insert the M16 hex bolt into its matching hole.",
+    "expected": [["bolt", "m16", null, "hole"], ["nut", "m24", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "'Before A, B' reverses order to [bolt, nut]"
+  },
+  {
+    "id": "pair_para_17",
+    "family": "pair",
+    "instruction": "Seat the M30 nut in its pocket. Insert the M24 bolt into its bore.",
+    "expected": [["nut", "m30", null, "pocket"], ["bolt", "m24", null, "hole"]],
+    "source": "paraphrase",
+    "note": "two sentences without conjunction"
+  },
+  {
+    "id": "pair_para_18",
+    "family": "pair",
+    "instruction": "Thread the 30mm bolt into its circular bore and position the 36mm nut in its hex pocket.",
+    "expected": [["bolt", "m30", null, "hole"], ["nut", "m36", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "no-space 30mm and 36mm sizes"
+  },
+  {
+    "id": "pair_para_19",
+    "family": "pair",
+    "instruction": "Kindly drop the nut into the M36 recess, then insert the M24x70 bolt into the M24 bore.",
+    "expected": [["nut", null, null, "pocket_m36"], ["bolt", "m24", null, "hole_m24"]],
+    "source": "paraphrase",
+    "note": "polite form, explicit seat sizes 'pocket_m36' and 'hole_m24'"
+  },
+  {
+    "id": "pair_para_20",
+    "family": "pair",
+    "instruction": "Put the bolt nearest to the tray into its opening, and seat the larger nut in its pocket.",
+    "expected": [["bolt", null, "tray", "hole"], ["nut", "large", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "spatial selector near='tray' plus larger nut"
+  },
+  {
+    "id": "pair_para_21",
+    "family": "pair",
+    "instruction": "The M30 hex nut is to be placed in its pocket first; afterwards, the M16 screw is to be fitted into its hole.",
+    "expected": [["nut", "m30", null, "pocket"], ["bolt", "m16", null, "hole"]],
+    "source": "paraphrase",
+    "note": "passive voice with semicolon and 'afterwards'"
+  },
+  {
+    "id": "pair_para_22",
+    "family": "pair",
+    "instruction": "Slot the middle bolt into its bore and seat the middle nut in its pocket.",
+    "expected": [["bolt", "middle", null, "hole"], ["nut", "middle", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "extended size='middle' for both bolt and nut"
+  },
+  {
+    "id": "stack_pack_01",
+    "family": "stack",
+    "instruction": "Centre the washer over the M24 bore, then insert the M24 bolt through it.",
+    "expected": [["washer", null, null, "hole_m24"], ["bolt", "m24", null, "hole_through_washer"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/stack_24.json; extended seat='hole_m24' for explicit bore size and seat='hole_through_washer' for bolt through washer"
+  },
+  {
+    "id": "stack_pack_02",
+    "family": "stack",
+    "instruction": "Centre the washer over the M30 bore, then insert the M30 bolt through it.",
+    "expected": [["washer", null, null, "hole_m30"], ["bolt", "m30", null, "hole_through_washer"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/stack_30.json; extended seat='hole_m30' and seat='hole_through_washer'"
+  },
+  {
+    "id": "stack_pack_03",
+    "family": "stack",
+    "instruction": "Place the washer over the M30 hole first, then insert the bolt through the washer into the hole.",
+    "expected": [["washer", null, null, "hole_m30"], ["bolt", null, null, "hole_through_washer"]],
+    "source": "pack",
+    "note": "ref/tika_hidden_specs_excerpt.py hidden_washer_bolt_stack; extended seat='hole_m30' and seat='hole_through_washer'"
+  },
+  {
+    "id": "stack_pack_04",
+    "family": "stack",
+    "instruction": "Lay the washer over the largest hole, then insert the bolt through it.",
+    "expected": [["washer", null, null, "hole_large"], ["bolt", null, null, "hole_through_washer"]],
+    "source": "pack",
+    "note": "ref/tika_hidden_specs_excerpt.py hidden_washer_bolt_stack; extended seat='hole_large' and seat='hole_through_washer'"
+  },
+  {
+    "id": "stack_para_01",
+    "family": "stack",
+    "instruction": "Centre the washer over the M30 bore, then insert the bolt through it.",
+    "expected": [["washer", null, null, "hole_m30"], ["bolt", null, null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "British spelling Centre, pronoun 'it' referring to washer; extended seat='hole_m30' and 'hole_through_washer'"
+  },
+  {
+    "id": "stack_para_02",
+    "family": "stack",
+    "instruction": "Center the washer over the M30 bore, then insert the M30 bolt through it.",
+    "expected": [["washer", null, null, "hole_m30"], ["bolt", "m30", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "American spelling Center; extended seat='hole_m30' and 'hole_through_washer'"
+  },
+  {
+    "id": "stack_para_03",
+    "family": "stack",
+    "instruction": "Position the spacer over the M24 opening, then thread the M24 screw through the spacer.",
+    "expected": [["washer", null, null, "hole_m24"], ["bolt", "m24", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "spacer=washer, opening=hole, screw=bolt, verb thread"
+  },
+  {
+    "id": "stack_para_04",
+    "family": "stack",
+    "instruction": "Place the M33 ring over the 30 mm socket and slide the 30 mm bolt through it.",
+    "expected": [["washer", "m33", null, "hole_m30"], ["bolt", "m30", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "ring=washer, socket=hole, 30 mm -> m30, verb slide"
+  },
+  {
+    "id": "stack_para_05",
+    "family": "stack",
+    "instruction": "First set the washer over the M30 hole. Then drop the M30 hex bolt through the washer into the bore.",
+    "expected": [["washer", null, null, "hole_m30"], ["bolt", "m30", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "two sentences, first ... then ..."
+  },
+  {
+    "id": "stack_para_06",
+    "family": "stack",
+    "instruction": "Before inserting the M30 bolt through it, centre the washer over the M30 bore.",
+    "expected": [["washer", null, null, "hole_m30"], ["bolt", "m30", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "'Before A, B' reverses clause order to [washer, bolt]"
+  },
+  {
+    "id": "stack_para_07",
+    "family": "stack",
+    "instruction": "Insert the M24 bolt through the washer after laying the washer over the M24 hole.",
+    "expected": [["washer", null, null, "hole_m24"], ["bolt", "m24", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "'A after B' reverses clause order to [washer, bolt]"
+  },
+  {
+    "id": "stack_para_08",
+    "family": "stack",
+    "instruction": "Once the washer is centred over the M30 opening, fit the M30 fastener through it.",
+    "expected": [["washer", null, null, "hole_m30"], ["bolt", "m30", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "'Once A, B' ordering, British centred, fastener=bolt"
+  },
+  {
+    "id": "stack_para_09",
+    "family": "stack",
+    "instruction": "After centering the M33 washer over the 24 millimeter bore, slot the 24 millimeter bolt through the washer.",
+    "expected": [["washer", "m33", null, "hole_m24"], ["bolt", "m24", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "American centering and millimeter, verb slot"
+  },
+  {
+    "id": "stack_para_10",
+    "family": "stack",
+    "instruction": "Please lay the flat washer over the 30 millimetre hole, then push the 30 millimetre bolt through it.",
+    "expected": [["washer", null, null, "hole_m30"], ["bolt", "m30", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "polite form, British millimetre"
+  },
+  {
+    "id": "stack_para_11",
+    "family": "stack",
+    "instruction": "The washer is to be centred over the M30 bore, and then the M30 bolt is to be inserted through it.",
+    "expected": [["washer", null, null, "hole_m30"], ["bolt", "m30", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "passive voice, British centred"
+  },
+  {
+    "id": "stack_para_12",
+    "family": "stack",
+    "instruction": "Could you align the spacer over the largest bore and then insert the largest bolt through it?",
+    "expected": [["washer", null, null, "hole_large"], ["bolt", "large", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "polite question, verb align, spacer=washer, largest bore -> hole_large"
+  },
+  {
+    "id": "stack_para_13",
+    "family": "stack",
+    "instruction": "Lay the m33 washer over the m24 hole before threading the m24 bolt through it.",
+    "expected": [["washer", "m33", null, "hole_m24"], ["bolt", "m24", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "'A before B' ordering, lowercase m33/m24"
+  },
+  {
+    "id": "stack_para_14",
+    "family": "stack",
+    "instruction": "Center the ring over the M30 hole. Insert the longer bolt through the ring into the hole.",
+    "expected": [["washer", null, null, "hole_m30"], ["bolt", "large", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "two sentences, American Center, ring=washer, longer -> large"
+  },
+  {
+    "id": "stack_para_15",
+    "family": "stack",
+    "instruction": "Put the washer over the middle bore first, then insert the middle bolt through it.",
+    "expected": [["washer", null, null, "hole_middle"], ["bolt", "middle", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "extended size='middle' and seat='hole_middle'"
+  },
+  {
+    "id": "stack_para_16",
+    "family": "stack",
+    "instruction": "Place the 33 mm washer flat over the M30 bore, then seat the M30x100 bolt through it.",
+    "expected": [["washer", "m33", null, "hole_m30"], ["bolt", "m30", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "33 mm -> m33, M30x100 -> m30"
+  },
+  {
+    "id": "stack_para_17",
+    "family": "stack",
+    "instruction": "Kindly position the washer over the circular bore for M24, then insert the M24 screw through the washer.",
+    "expected": [["washer", null, null, "hole_m24"], ["bolt", "m24", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "polite form, bore size stated after 'for M24', screw=bolt"
+  },
+  {
+    "id": "stack_para_18",
+    "family": "stack",
+    "instruction": "Place the washer over the hole, then thread the bolt through it.",
+    "expected": [["washer", null, null, "hole"], ["bolt", null, null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "unspecified bore and bolt size"
+  },
+  {
+    "id": "stack_para_19",
+    "family": "stack",
+    "instruction": "The M24x70 bolt must be slotted through the M33 spacer once the spacer is centered over the M24 socket.",
+    "expected": [["washer", "m33", null, "hole_m24"], ["bolt", "m24", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "passive voice with reversed 'A once B' ordering"
+  },
+  {
+    "id": "stack_para_20",
+    "family": "stack",
+    "instruction": "Put the bolt and washer together in the M30 hole.",
+    "expected": [["washer", null, null, "hole_m30"], ["bolt", null, null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "ambiguous"
+  },
+  {
+    "id": "stack_para_21",
+    "family": "stack",
+    "instruction": "Set the M33 washer on top of the M30 opening, then drop the M30 bolt down through the washer.",
+    "expected": [["washer", "m33", null, "hole_m30"], ["bolt", "m30", null, "hole_through_washer"]],
+    "source": "paraphrase",
+    "note": "'on top of' opening, 'down through' washer"
+  },
+  {
+    "id": "ring_pack_01",
+    "family": "ring",
+    "instruction": "Place the M33 washer around the standing M24 bolt.",
+    "expected": [["washer", "m33", null, "on_bolt_m24"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/ring_24.json; extended size='m33' and seat='on_bolt_m24' for washer around standing M24 bolt"
+  },
+  {
+    "id": "ring_pack_02",
+    "family": "ring",
+    "instruction": "Place the M33 washer around the standing M30 bolt.",
+    "expected": [["washer", "m33", null, "on_bolt_m30"]],
+    "source": "pack",
+    "note": "ref/practice_tasks/ring_30.json; extended size='m33' and seat='on_bolt_m30' for washer around standing M30 bolt"
+  },
+  {
+    "id": "ring_pack_03",
+    "family": "ring",
+    "instruction": "Drop the washer onto the standing bolt.",
+    "expected": [["washer", null, null, "on_bolt"]],
+    "source": "pack",
+    "note": "ref/tika_hidden_specs_excerpt.py hidden_washer_on_standing_bolt; extended seat='on_bolt'"
+  },
+  {
+    "id": "ring_pack_04",
+    "family": "ring",
+    "instruction": "Place the washer over the shank of the standing bolt so it rests on the head.",
+    "expected": [["washer", null, null, "on_bolt"]],
+    "source": "pack",
+    "note": "ref/tika_hidden_specs_excerpt.py hidden_washer_on_standing_bolt; extended seat='on_bolt'"
+  },
+  {
+    "id": "ring_para_01",
+    "family": "ring",
+    "instruction": "Slide the M33 washer over the upright M24 bolt.",
+    "expected": [["washer", "m33", null, "on_bolt_m24"]],
+    "source": "paraphrase",
+    "note": "verb slide, upright=standing; extended seat='on_bolt_m24'"
+  },
+  {
+    "id": "ring_para_02",
+    "family": "ring",
+    "instruction": "Slip the ring onto the standing M30 screw.",
+    "expected": [["washer", null, null, "on_bolt_m30"]],
+    "source": "paraphrase",
+    "note": "verb slip, ring=washer, screw=bolt; extended seat='on_bolt_m30'"
+  },
+  {
+    "id": "ring_para_03",
+    "family": "ring",
+    "instruction": "Thread the spacer down onto the upright bolt.",
+    "expected": [["washer", null, null, "on_bolt"]],
+    "source": "paraphrase",
+    "note": "verb thread, spacer=washer; extended seat='on_bolt'"
+  },
+  {
+    "id": "ring_para_04",
+    "family": "ring",
+    "instruction": "Lower the 33 mm washer around the standing 24 mm hex bolt.",
+    "expected": [["washer", "m33", null, "on_bolt_m24"]],
+    "source": "paraphrase",
+    "note": "33 mm -> m33, 24 mm -> on_bolt_m24"
+  },
+  {
+    "id": "ring_para_05",
+    "family": "ring",
+    "instruction": "Fit the m33 washer onto the vertical m30 bolt.",
+    "expected": [["washer", "m33", null, "on_bolt_m30"]],
+    "source": "paraphrase",
+    "note": "lowercase m33/m30, vertical=standing"
+  },
+  {
+    "id": "ring_para_06",
+    "family": "ring",
+    "instruction": "Please put the flat washer around the standing fastener.",
+    "expected": [["washer", null, null, "on_bolt"]],
+    "source": "paraphrase",
+    "note": "polite form, standing fastener implies bolt; extended seat='on_bolt'"
+  },
+  {
+    "id": "ring_para_07",
+    "family": "ring",
+    "instruction": "The 33 millimetre washer should be dropped onto the standing 24 millimetre bolt.",
+    "expected": [["washer", "m33", null, "on_bolt_m24"]],
+    "source": "paraphrase",
+    "note": "passive voice, British millimetre"
+  },
+  {
+    "id": "ring_para_08",
+    "family": "ring",
+    "instruction": "The washer must be placed around the standing 30 millimeter bolt.",
+    "expected": [["washer", null, null, "on_bolt_m30"]],
+    "source": "paraphrase",
+    "note": "passive voice, American millimeter"
+  },
+  {
+    "id": "ring_para_09",
+    "family": "ring",
+    "instruction": "Pick up the M33 washer. Drop it over the standing M24 bolt.",
+    "expected": [["washer", "m33", null, "on_bolt_m24"]],
+    "source": "paraphrase",
+    "note": "two sentences with pronoun"
+  },
+  {
+    "id": "ring_para_10",
+    "family": "ring",
+    "instruction": "Could you set the spacer onto the upright M30x100 bolt?",
+    "expected": [["washer", null, null, "on_bolt_m30"]],
+    "source": "paraphrase",
+    "note": "polite question, spacer=washer, M30x100 -> on_bolt_m30"
+  },
+  {
+    "id": "ring_para_11",
+    "family": "ring",
+    "instruction": "Position the washer around the larger standing bolt.",
+    "expected": [["washer", null, null, "on_bolt_large"]],
+    "source": "paraphrase",
+    "note": "relative size on target standing bolt; extended seat='on_bolt_large'"
+  },
+  {
+    "id": "ring_para_12",
+    "family": "ring",
+    "instruction": "Move the ring onto the shorter standing bolt.",
+    "expected": [["washer", null, null, "on_bolt_small"]],
+    "source": "paraphrase",
+    "note": "ring=washer, shorter -> small; extended seat='on_bolt_small'"
+  },
+  {
+    "id": "ring_para_13",
+    "family": "ring",
+    "instruction": "Centre the M33 washer over the standing M24 bolt and drop it down onto the head.",
+    "expected": [["washer", "m33", null, "on_bolt_m24"]],
+    "source": "paraphrase",
+    "note": "British Centre, multi-clause single ring goal"
+  },
+  {
+    "id": "ring_para_14",
+    "family": "ring",
+    "instruction": "Center the washer over the standing bolt and let it slide down the shaft.",
+    "expected": [["washer", null, null, "on_bolt"]],
+    "source": "paraphrase",
+    "note": "American Center, shaft=shank"
+  },
+  {
+    "id": "ring_para_15",
+    "family": "ring",
+    "instruction": "Put the washer on the bolt.",
+    "expected": [["washer", null, null, "on_bolt"]],
+    "source": "paraphrase",
+    "note": "ambiguous"
+  },
+  {
+    "id": "ring_para_16",
+    "family": "ring",
+    "instruction": "Drop the 33mm spacer around the standing bolt without knocking it over.",
+    "expected": [["washer", "m33", null, "on_bolt"]],
+    "source": "paraphrase",
+    "note": "no-space 33mm, trailing negative constraint on bolt"
+  },
+  {
+    "id": "ring_para_17",
+    "family": "ring",
+    "instruction": "Kindly slide the washer onto the upright M24x70 hex bolt.",
+    "expected": [["washer", null, null, "on_bolt_m24"]],
+    "source": "paraphrase",
+    "note": "polite form, M24x70 -> on_bolt_m24"
+  },
+  {
+    "id": "ring_para_18",
+    "family": "ring",
+    "instruction": "Around the standing M30 bolt, place the M33 washer.",
+    "expected": [["washer", "m33", null, "on_bolt_m30"]],
+    "source": "paraphrase",
+    "note": "target bolt precedes washer"
+  },
+  {
+    "id": "ring_para_19",
+    "family": "ring",
+    "instruction": "Place the M33 washer on top of the standing M24 bolt so it encircles the shank.",
+    "expected": [["washer", "m33", null, "on_bolt_m24"]],
+    "source": "paraphrase",
+    "note": "'on top of' + 'encircles the shank'"
+  },
+  {
+    "id": "ring_para_20",
+    "family": "ring",
+    "instruction": "Fit the ring over the vertical bolt nearest the tray.",
+    "expected": [["washer", null, null, "on_bolt"]],
+    "source": "paraphrase",
+    "note": "ambiguous"
+  },
+  {
+    "id": "ring_para_21",
+    "family": "ring",
+    "instruction": "Rest the M33 ring around the upright 30 mm bolt.",
+    "expected": [["washer", "m33", null, "on_bolt_m30"]],
+    "source": "paraphrase",
+    "note": "verb rest, ring=washer, 30 mm -> on_bolt_m30"
+  },
+  {
+    "id": "decoy_para_01",
+    "family": "decoy",
+    "instruction": "Put the smaller bolt in the tray.",
+    "expected": [["bolt", "small", null, "tray"]],
+    "source": "paraphrase",
+    "note": "singles out smaller of two bolts"
+  },
+  {
+    "id": "decoy_para_02",
+    "family": "decoy",
+    "instruction": "Put the larger bolt in the tray.",
+    "expected": [["bolt", "large", null, "tray"]],
+    "source": "paraphrase",
+    "note": "singles out larger of two bolts"
+  },
+  {
+    "id": "decoy_para_03",
+    "family": "decoy",
+    "instruction": "Insert the shorter bolt into its matching hole.",
+    "expected": [["bolt", "small", null, "hole"]],
+    "source": "paraphrase",
+    "note": "singles out bolt by length (shorter -> small)"
+  },
+  {
+    "id": "decoy_para_04",
+    "family": "decoy",
+    "instruction": "Insert the longer bolt into its matching hole.",
+    "expected": [["bolt", "large", null, "hole"]],
+    "source": "paraphrase",
+    "note": "singles out bolt by length (longer -> large)"
+  },
+  {
+    "id": "decoy_para_05",
+    "family": "decoy",
+    "instruction": "Drop the smallest bolt into the bin.",
+    "expected": [["bolt", "small", null, "tray"]],
+    "source": "paraphrase",
+    "note": "superlative smallest -> small, bin=tray"
+  },
+  {
+    "id": "decoy_para_06",
+    "family": "decoy",
+    "instruction": "Move the largest nut into the tray.",
+    "expected": [["nut", "large", null, "tray"]],
+    "source": "paraphrase",
+    "note": "superlative largest -> large"
+  },
+  {
+    "id": "decoy_para_07",
+    "family": "decoy",
+    "instruction": "Seat the middle nut in its matching hex pocket.",
+    "expected": [["nut", "middle", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "singles out middle of three nuts; extended size='middle'"
+  },
+  {
+    "id": "decoy_para_08",
+    "family": "decoy",
+    "instruction": "Insert the medium bolt into its matching bore.",
+    "expected": [["bolt", "middle", null, "hole"]],
+    "source": "paraphrase",
+    "note": "medium=middle; extended size='middle'"
+  },
+  {
+    "id": "decoy_para_09",
+    "family": "decoy",
+    "instruction": "Place the bolt closer to the tray in the tray.",
+    "expected": [["bolt", null, "tray", "tray"]],
+    "source": "paraphrase",
+    "note": "spatial selector near='tray' when seat is also 'tray'"
+  },
+  {
+    "id": "decoy_para_10",
+    "family": "decoy",
+    "instruction": "Insert the bolt closest to the robot into its matching bore.",
+    "expected": [["bolt", null, "robot", "hole"]],
+    "source": "paraphrase",
+    "note": "spatial selector near='robot'"
+  },
+  {
+    "id": "decoy_para_11",
+    "family": "decoy",
+    "instruction": "Seat the nut nearest to the tray in its matching pocket.",
+    "expected": [["nut", null, "tray", "pocket"]],
+    "source": "paraphrase",
+    "note": "spatial selector near='tray' on nut"
+  },
+  {
+    "id": "decoy_para_12",
+    "family": "decoy",
+    "instruction": "Put the bolt nearest the robot into the container.",
+    "expected": [["bolt", null, "robot", "tray"]],
+    "source": "paraphrase",
+    "note": "spatial selector near='robot', container=tray"
+  },
+  {
+    "id": "decoy_para_13",
+    "family": "decoy",
+    "instruction": "Insert the bolt further from the tray into its matching hole.",
+    "expected": [["bolt", null, "far_tray", "hole"]],
+    "source": "paraphrase",
+    "note": "extended near='far_tray' for further/farther from tray"
+  },
+  {
+    "id": "decoy_para_14",
+    "family": "decoy",
+    "instruction": "Seat the nut farther from the robot in its hex recess.",
+    "expected": [["nut", null, "far_robot", "pocket"]],
+    "source": "paraphrase",
+    "note": "extended near='far_robot' for farther/further from robot, recess=pocket"
+  },
+  {
+    "id": "decoy_para_15",
+    "family": "decoy",
+    "instruction": "Place the thinner bolt in its matching socket.",
+    "expected": [["bolt", "small", null, "hole"]],
+    "source": "paraphrase",
+    "note": "thinner -> small, socket=hole"
+  },
+  {
+    "id": "decoy_para_16",
+    "family": "decoy",
+    "instruction": "Slot the thicker screw into its matching opening.",
+    "expected": [["bolt", "large", null, "hole"]],
+    "source": "paraphrase",
+    "note": "thicker -> large, screw=bolt, opening=hole"
+  },
+  {
+    "id": "decoy_para_17",
+    "family": "decoy",
+    "instruction": "Of the two bolts, place the 16 millimetre one in the tray.",
+    "expected": [["bolt", "m16", null, "tray"]],
+    "source": "paraphrase",
+    "note": "anaphoric 'the 16 millimetre one' distinguishing decoy bolts"
+  },
+  {
+    "id": "decoy_para_18",
+    "family": "decoy",
+    "instruction": "Between the two hex nuts, seat the wider one in its hex pocket.",
+    "expected": [["nut", "large", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "anaphoric 'the wider one' -> large nut"
+  },
+  {
+    "id": "decoy_para_19",
+    "family": "decoy",
+    "instruction": "Pick up the smaller of the two nuts and place it in the box.",
+    "expected": [["nut", "small", null, "tray"]],
+    "source": "paraphrase",
+    "note": "'smaller of the two nuts', box=tray"
+  },
+  {
+    "id": "decoy_para_20",
+    "family": "decoy",
+    "instruction": "Stand the longest bolt upright on its head inside the tray.",
+    "expected": [["bolt", "large", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "longest -> large; extended seat='tray_standing'"
+  },
+  {
+    "id": "decoy_para_21",
+    "family": "decoy",
+    "instruction": "Put the smaller M16 bolt into its matching hole.",
+    "expected": [["bolt", "m16", null, "hole"]],
+    "source": "paraphrase",
+    "note": "both relative and explicit metric size present; explicit 'm16' takes precedence"
+  },
+  {
+    "id": "decoy_para_22",
+    "family": "decoy",
+    "instruction": "Move the bolt next to the nut into the tray.",
+    "expected": [["bolt", null, null, "tray"]],
+    "source": "paraphrase",
+    "note": "ambiguous"
+  },
+  {
+    "id": "negative_para_01",
+    "family": "negative",
+    "instruction": "Leave the M24 bolt where it is.",
+    "expected": [],
+    "source": "paraphrase",
+    "note": "pure prohibition; must not emit a goal for the bolt"
+  },
+  {
+    "id": "negative_para_02",
+    "family": "negative",
+    "instruction": "Do not put the M30 bolt in the tray.",
+    "expected": [],
+    "source": "paraphrase",
+    "note": "negated tray command; must return []"
+  },
+  {
+    "id": "negative_para_03",
+    "family": "negative",
+    "instruction": "Do not insert the M16 bolt into its bore.",
+    "expected": [],
+    "source": "paraphrase",
+    "note": "negated bore command; must return []"
+  },
+  {
+    "id": "negative_para_04",
+    "family": "negative",
+    "instruction": "Never seat the M24 nut in the hex pocket.",
+    "expected": [],
+    "source": "paraphrase",
+    "note": "negated pocket command with 'Never'; must return []"
+  },
+  {
+    "id": "negative_para_05",
+    "family": "negative",
+    "instruction": "Do not touch the washer or the nut.",
+    "expected": [],
+    "source": "paraphrase",
+    "note": "pure do-not-touch command; must return []"
+  },
+  {
+    "id": "negative_para_06",
+    "family": "negative",
+    "instruction": "Keep all bolts and nuts on the table and out of the fixture.",
+    "expected": [],
+    "source": "paraphrase",
+    "note": "pure prohibition naming multiple parts; must return []"
+  },
+  {
+    "id": "negative_para_07",
+    "family": "negative",
+    "instruction": "The M24 bolt must not be placed in any hole.",
+    "expected": [],
+    "source": "paraphrase",
+    "note": "passive voice negation; must return []"
+  },
+  {
+    "id": "negative_para_08",
+    "family": "negative",
+    "instruction": "Avoid moving the M33 washer into the bin.",
+    "expected": [],
+    "source": "paraphrase",
+    "note": "'Avoid moving' negation; must return []"
+  },
+  {
+    "id": "negative_para_09",
+    "family": "negative",
+    "instruction": "Ignore the smaller bolt and hold still.",
+    "expected": [],
+    "source": "paraphrase",
+    "note": "ignore + hold still; must return []"
+  },
+  {
+    "id": "negative_para_10",
+    "family": "negative",
+    "instruction": "Please do not stand the M30 bolt inside the tray.",
+    "expected": [],
+    "source": "paraphrase",
+    "note": "polite negated tray_standing command; must return []"
+  },
+  {
+    "id": "negative_para_11",
+    "family": "negative",
+    "instruction": "Leave the M24 bolt where it is and put the M16 bolt in the tray.",
+    "expected": [["bolt", "m16", null, "tray"]],
+    "source": "paraphrase",
+    "note": "must exclude forbidden M24 bolt and emit only M16 bolt -> tray"
+  },
+  {
+    "id": "negative_para_12",
+    "family": "negative",
+    "instruction": "Do not touch the M30 bolt; insert the M24 bolt into its matching bore.",
+    "expected": [["bolt", "m24", null, "hole"]],
+    "source": "paraphrase",
+    "note": "must exclude forbidden M30 bolt and emit only M24 bolt -> hole"
+  },
+  {
+    "id": "negative_para_13",
+    "family": "negative",
+    "instruction": "Put the M33 washer in the tray, leaving the M24 bolt untouched.",
+    "expected": [["washer", "m33", null, "tray"]],
+    "source": "paraphrase",
+    "note": "trailing leave-alone clause for M24 bolt must not become a goal"
+  },
+  {
+    "id": "negative_para_14",
+    "family": "negative",
+    "instruction": "Seat the M30 nut in its hex pocket and do not move the M24 nut.",
+    "expected": [["nut", "m30", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "must exclude forbidden M24 nut"
+  },
+  {
+    "id": "negative_para_15",
+    "family": "negative",
+    "instruction": "Insert the smaller bolt into its hole, not the larger bolt.",
+    "expected": [["bolt", "small", null, "hole"]],
+    "source": "paraphrase",
+    "note": "contrastive negation 'not the larger bolt' must not become a goal"
+  },
+  {
+    "id": "negative_para_16",
+    "family": "negative",
+    "instruction": "Place the washer in the bin without disturbing the standing M24 bolt.",
+    "expected": [["washer", null, null, "tray"]],
+    "source": "paraphrase",
+    "note": "must not treat 'without disturbing the standing M24 bolt' as a ring or bolt goal"
+  },
+  {
+    "id": "negative_para_17",
+    "family": "negative",
+    "instruction": "Only seat the M36 nut in its pocket; leave every bolt where it lies.",
+    "expected": [["nut", "m36", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "must emit only nut -> pocket and ignore bolt"
+  },
+  {
+    "id": "negative_para_18",
+    "family": "negative",
+    "instruction": "Keep the M16 bolt out of the tray and stand the M24 bolt on its head in the tray.",
+    "expected": [["bolt", "m24", null, "tray_standing"]],
+    "source": "paraphrase",
+    "note": "forbidden M16 bolt names 'tray', must not emit M16 -> tray"
+  },
+  {
+    "id": "negative_para_19",
+    "family": "negative",
+    "instruction": "Do not put the M24 nut in its recess. Instead, insert the M16 bolt into its matching bore.",
+    "expected": [["bolt", "m16", null, "hole"]],
+    "source": "paraphrase",
+    "note": "two sentences with negated nut+recess followed by valid bolt+bore"
+  },
+  {
+    "id": "negative_para_20",
+    "family": "negative",
+    "instruction": "The M24 bolt is a decoy and must stay untouched; insert the M16 bolt into its hole and seat the M30 nut in its pocket.",
+    "expected": [["bolt", "m16", null, "hole"], ["nut", "m30", null, "pocket"]],
+    "source": "paraphrase",
+    "note": "explicit decoy warning must not generate a goal for M24 bolt"
+  },
+  {
+    "id": "negative_para_21",
+    "family": "negative",
+    "instruction": "Drop the M33 ring around the standing M30 bolt without touching the lying M16 bolt.",
+    "expected": [["washer", "m33", null, "on_bolt_m30"]],
+    "source": "paraphrase",
+    "note": "ring task with negated decoy bolt clause"
+  },
+  {
+    "id": "negative_para_22",
+    "family": "negative",
+    "instruction": "Leave the M16 bolt on the table and move the other bolt to the tray.",
+    "expected": [["bolt", null, null, "tray"]],
+    "source": "paraphrase",
+    "note": "ambiguous"
+  }
+]

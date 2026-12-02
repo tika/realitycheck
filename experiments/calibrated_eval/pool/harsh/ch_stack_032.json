@@ -1,0 +1,91 @@
+{
+ "task_id": "ch_stack_032",
+ "kind": "tabletop",
+ "visibility": "public",
+ "instructions": [
+  "Without moving the M30 bolt, centre the washer on the M24 bore and insert the M24 bolt through the washer."
+ ],
+ "parts": [
+  {
+   "id": "small_bolt",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.508,
+     0.362
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "leaning"
+   }
+  },
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.488,
+     -0.241
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 30,
+    "pose": "lying"
+   }
+  },
+  {
+   "id": "other_bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.52,
+     -0.367
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "washer",
+   "seat": "bore_m24"
+  },
+  {
+   "part": "small_bolt",
+   "seat": "bore_m24",
+   "on": "washer"
+  }
+ ],
+ "ordered": true,
+ "decoys": [
+  {
+   "part": "other_bolt",
+   "not_in": [
+    "bore_m16",
+    "bore_m24",
+    "bore_m30"
+   ]
+  }
+ ],
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "nut_m16"
+  },
+  {
+   "part": "nut_m20"
+  }
+ ]
+}

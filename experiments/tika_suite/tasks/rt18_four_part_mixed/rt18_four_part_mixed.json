@@ -1,0 +1,96 @@
+{
+ "task_id": "rt18_four_part_mixed",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "2",
+ "instructions": [
+  "Insert the M16 bolt into bore_m16, insert the M24 bolt into bore_m24, seat the M30 nut in hex_m30, and put the washer in the tray.",
+  "Put each bolt in its matching bore, seat the nut in its matching hex pocket, and drop the M33 washer in the tray."
+ ],
+ "parts": [
+  {
+   "id": "b16",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.63,
+     -0.14
+    ],
+    "jitter": [
+     0.015,
+     0.015
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 35
+   }
+  },
+  {
+   "id": "b24",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.63,
+     -0.34
+    ],
+    "jitter": [
+     0.015,
+     0.015
+    ],
+    "yaw_deg": 15,
+    "yaw_jitter_deg": 35
+   }
+  },
+  {
+   "id": "n30",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.83,
+     -0.14
+    ],
+    "jitter": [
+     0.015,
+     0.015
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 60
+   }
+  },
+  {
+   "id": "w33",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.83,
+     -0.3
+    ],
+    "jitter": [
+     0.015,
+     0.015
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 30
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "b16",
+   "seat": "bore_m16"
+  },
+  {
+   "part": "b24",
+   "seat": "bore_m24"
+  },
+  {
+   "part": "n30",
+   "seat": "hex_m30"
+  },
+  {
+   "part": "w33",
+   "seat": "tray"
+  }
+ ],
+ "ordered": false,
+ "spawn_swap": false
+}

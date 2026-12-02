@@ -1,0 +1,56 @@
+{
+ "task_id": "rt11_washer_bore_and_nut",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "3",
+ "instructions": [
+  "Place the washer flat over the M30 bore and seat the M36 nut in its matching hex pocket.",
+  "Cover the largest bore with the M33 washer, then seat the nut in its hex pocket."
+ ],
+ "parts": [
+  {
+   "id": "w33",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.7,
+     -0.26
+    ],
+    "jitter": [
+     0.025,
+     0.025
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 30
+   }
+  },
+  {
+   "id": "n36",
+   "part": "nut_m36",
+   "spawn": {
+    "xy": [
+     0.85,
+     -0.18
+    ],
+    "jitter": [
+     0.025,
+     0.025
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 60
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "w33",
+   "seat": "bore_m30"
+  },
+  {
+   "part": "n36",
+   "seat": "hex_m36"
+  }
+ ],
+ "ordered": false,
+ "spawn_swap": true
+}

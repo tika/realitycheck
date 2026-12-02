@@ -1,0 +1,93 @@
+{
+ "task_id": "ch_pair_022",
+ "kind": "tabletop",
+ "visibility": "public",
+ "instructions": [
+  "Seat the M30 nut in its pocket, then insert the M24 bolt into its bore."
+ ],
+ "parts": [
+  {
+   "id": "small_bolt",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.544,
+     -0.092
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "standing"
+   }
+  },
+  {
+   "id": "nut",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.993,
+     0.286
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "on_edge"
+   }
+  },
+  {
+   "id": "other_bolt",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.448,
+     -0.154
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "nut",
+   "seat": "hex_m30"
+  },
+  {
+   "part": "small_bolt",
+   "seat": "bore_m24"
+  }
+ ],
+ "ordered": true,
+ "decoys": [
+  {
+   "part": "other_bolt",
+   "not_in": [
+    "bore_m16",
+    "bore_m24",
+    "bore_m30"
+   ]
+  }
+ ],
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "washer_m16"
+  },
+  {
+   "part": "washer_m20"
+  },
+  {
+   "part": "nut_m12"
+  }
+ ]
+}

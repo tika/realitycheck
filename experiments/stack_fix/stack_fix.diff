@@ -1,0 +1,115 @@
+diff -ruN -x COMMIT -x __pycache__ -x .git a/policy/rc_v1/hidden_stack.py b/policy/rc_v1/hidden_stack.py
+--- a/policy/rc_v1/hidden_stack.py	2026-11-28 21:00:14
++++ b/policy/rc_v1/hidden_stack.py	2026-11-28 21:17:14
+@@ -16,8 +16,21 @@
+ from .strategy import Stage
+ 
+ WASHER_ID = "washer_m33"
++JAW_AXIS = 1          # tool-frame axis the fingers close along (column 1 of strategy.tool_rotation)
++PINCH_SETTLE_STEPS = 10
+ 
+ 
++def with_pinch_settle(stages: list[Stage]) -> list[Stage]:
++    """The washer's pick stages with a short hold at pinch height before the fingers close, so the arm has
++    stopped moving sideways when the pads touch the washer (the place offset is taken from that close)."""
++    out = []
++    for stage in stages:
++        if stage.name == "close" and (not out or out[-1].name != "pinch-height"):
++            out.append(Stage("pinch-height", stage.target, stage.rotation, 1.0, PINCH_SETTLE_STEPS, "count"))
++        out.append(stage)
++    return out
++
++
+ def washer_fits(bolt_id: str, washer_id: str = WASHER_ID) -> bool:
+     """The engine's own stack rule: the shank passes the washer's hole and the head does not."""
+     bolt, washer = CELL["parts"].get(bolt_id), CELL["parts"].get(washer_id)
+@@ -35,7 +48,7 @@
+         raise ValueError(f"{washer_id} does not stack on {bolt.part_id} (its head would pass the washer's hole)")
+     thickness = float(CELL["parts"][washer_id]["thickness"])
+     raised = np.asarray(seat, float) + np.array([0.0, 0.0, thickness])
+-    return plan_insert_bolt(kin, q, bolt, raised, fixture)
++    return plan_insert_bolt(kin, q, bolt, raised, fixture, washer_thickness=thickness)
+ 
+ 
+ def plan_washer_over_bore(kin, q, washer, grasp_rot, grasp_point, fixture, seat_name: str) -> list[Stage]:
+@@ -58,6 +71,9 @@
+         closed = next((e for e in reversed(log) if e.get("stage") == "close" and e.get("grip_point")), None)
+         realised = np.asarray(closed["grip_point"], float) if closed else np.asarray(grasp_point, float)
+         c_tool = grasp_rot.T @ (centre_at_grasp - realised)
++        # Parallel jaws centre the washer between the pads: along the closing axis (tool y, see
++        # strategy.tool_rotation) the washer's centre IS the grip point, whatever perception said.
++        c_tool[JAW_AXIS] = 0.0
+         return target_centre - grasp_rot @ c_tool + np.array([0.0, 0.0, dz])
+ 
+     hover_z = max(HOVER_Z + 0.04, target_centre[2] + 0.10)
+diff -ruN -x COMMIT -x __pycache__ -x .git a/policy/rc_v1/insert_plan.py b/policy/rc_v1/insert_plan.py
+--- a/policy/rc_v1/insert_plan.py	2026-11-28 21:00:14
++++ b/policy/rc_v1/insert_plan.py	2026-11-28 21:17:14
+@@ -146,7 +146,7 @@
+         return min(trials, key=lambda trial: trial[0])[1:] if trials else None
+ 
+ 
+-def plan_insert_bolt(kin, q, part, seat, fixture) -> list[Stage]:
++def plan_insert_bolt(kin, q, part, seat, fixture, washer_thickness: float = 0.) -> list[Stage]:
+     """Return a whole pick, turn, insert and retreat plan for a lying or leaning bolt.
+ 
+     Use calibrated world head_xyz and tip_xyz when available, especially
+@@ -155,13 +155,19 @@
+     bore mouth. An optional part.measure_held(kin, q) callback can use the
+     current camera frame at "held-look" and return world (head_xyz, tip_xyz)
+     or None when the view is inconclusive.
++
++    For the washer-stack skill pass washer_thickness > 0 with the seat already
++    raised to the washer's top face: M24 and M30 bolts then take the large-bolt
++    plan too (near-head pinch, standing bolts laid flat first), measured from
++    the washer's top, where the bearing face comes to rest.
+     """
+     bolt = _BOLTS.get(part.part_id)
+     if bolt is None:
+         raise ValueError(f"unsupported bolt: {part.part_id}")
+-    # A raised seat is the washer-stack skill; keep its existing pick and release.
+-    if bolt.length > .05 and float(seat[2]) <= CELL["block_top_z"] + .001:
+-        return _plan_large_bolt(kin, q, part, np.asarray(seat, float), fixture, bolt)
++    # A raised seat without a declared washer keeps the legacy pick and release.
++    stacked = washer_thickness > 0.
++    if bolt.length > .05 and (stacked or float(seat[2]) <= CELL["block_top_z"] + .001):
++        return _plan_large_bolt(kin, q, part, np.asarray(seat, float), fixture, bolt, stacked)
+     if part.pose == "standing":
+         raise ValueError("standing insertion requires tipping and reacquiring the bolt")
+     seat = np.asarray(seat, float)
+@@ -531,8 +537,12 @@
+             for i in range(raise_count + return_count)]
+ 
+ 
+-def _plan_large_bolt(kin, q, part, seat, fixture, bolt):
+-    """Near-head pinch, safe turn, guided deep insertion and back-out for M24/M30."""
++def _plan_large_bolt(kin, q, part, seat, fixture, bolt, on_washer=False):
++    """Near-head pinch, safe turn, guided deep insertion and back-out for M24/M30.
++
++    With on_washer the seat is the top face of a washer lying on the bore's mouth:
++    the head comes to rest on that face, not in the bore's chamfer, so no chamfer
++    sink is added to the insertion depth (every height is measured from the seat)."""
+     q = np.asarray(q, float)
+     path = _Path(kin)
+     head, tip = _endpoints(part, bolt)
+@@ -582,6 +592,8 @@
+     dims = CELL["seats_nominal_world"]["bore_m24" if bolt.length < .08 else "bore_m30"]
+     sink = np.clip(.5 * dims["diameter"] + dims["chamfer"] - bolt.across_flats / np.sqrt(3.),
+                    0., dims["chamfer"])
++    if on_washer:
++        sink = 0.
+     requested_depth = bolt.length + sink - .014
+     state = {}
+ 
+diff -ruN -x COMMIT -x __pycache__ -x .git a/policy/rc_v1/policy.py b/policy/rc_v1/policy.py
+--- a/policy/rc_v1/policy.py	2026-11-28 21:01:02
++++ b/policy/rc_v1/policy.py	2026-11-28 21:17:14
+@@ -640,6 +640,8 @@
+                 stages = nut_pick_stages(self.kin, q, st.target)
+             else:
+                 stages = pick_stages(self.kin, q, *self._pinch(goal, st.target))[1:]
++                if goal["shape"] == "washer" and goal["seat"] == "hole":   # stack path only (hidden_stack)
++                    stages = hk.with_pinch_settle(stages)
+             st.grasp_rot = np.asarray(stages[0].rotation, float)
+             st.grasp_point = np.asarray(stages[0].target, float)
+             st.mover.load(stages)

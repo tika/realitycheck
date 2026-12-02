@@ -1,0 +1,84 @@
+{
+ "task_id": "cal_ring_041",
+ "kind": "tabletop",
+ "visibility": "public",
+ "instructions": [
+  "Drop the washer onto the bolt that is standing up."
+ ],
+ "parts": [
+  {
+   "id": "small_bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.46,
+     -0.306
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "standing"
+   }
+  },
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.69,
+     -0.296
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 30,
+    "pose": "lying"
+   }
+  },
+  {
+   "id": "other_bolt",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.66,
+     -0.096
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "washer",
+   "on": "small_bolt"
+  }
+ ],
+ "ordered": false,
+ "decoys": [
+  {
+   "part": "other_bolt",
+   "not_in": [
+    "tray"
+   ]
+  }
+ ],
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "nut_m16"
+  },
+  {
+   "part": "nut_m20"
+  }
+ ]
+}

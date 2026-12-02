@@ -1,0 +1,20 @@
+{
+ "instruction": "Place the M33 washer around the standing M24 bolt.",
+ "goals": [
+  [
+   "washer_m33",
+   "",
+   "",
+   "bolt_m24x70"
+  ]
+ ],
+ "ordered": false,
+ "joint_pos": [
+  -2.9320279878138145,
+  -1.2789594204432009,
+  -2.0761594414730618,
+  -1.3655259247614349,
+  1.5704740055981032,
+  0.615173306957949
+ ]
+}

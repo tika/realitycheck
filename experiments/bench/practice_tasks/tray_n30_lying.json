@@ -1,0 +1,67 @@
+{
+  "task_id": "tray_n30_lying",
+  "kind": "tabletop",
+  "visibility": "public",
+  "instruction": "Place the nut m30 in the tray.",
+  "parts": [
+    {
+      "id": "target",
+      "part": "nut_m30",
+      "spawn": {
+        "xy": [
+          0.69,
+          -0.17
+        ],
+        "jitter": [
+          0.017,
+          0.017
+        ],
+        "yaw_jitter_deg": 90,
+        "pose": "lying"
+      }
+    },
+    {
+      "id": "other",
+      "part": "nut_m24",
+      "spawn": {
+        "xy": [
+          0.67,
+          -0.36
+        ],
+        "jitter": [
+          0.017,
+          0.017
+        ],
+        "yaw_jitter_deg": 90,
+        "pose": "lying"
+      }
+    }
+  ],
+  "goals": [
+    {
+      "part": "target",
+      "seat": "tray"
+    }
+  ],
+  "ordered": false,
+  "clutter": [
+    {
+      "part": "washer_m12"
+    },
+    {
+      "part": "nut_m16"
+    },
+    {
+      "part": "washer_m20"
+    }
+  ],
+  "spawn_swap": true,
+  "decoys": [
+    {
+      "part": "other",
+      "not_in": [
+        "tray"
+      ]
+    }
+  ]
+}

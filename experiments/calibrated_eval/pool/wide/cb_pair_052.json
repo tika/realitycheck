@@ -1,0 +1,93 @@
+{
+ "task_id": "cb_pair_052",
+ "kind": "tabletop",
+ "visibility": "public",
+ "instructions": [
+  "Place the M30 nut around its pocket and the M30 bolt in its bore."
+ ],
+ "parts": [
+  {
+   "id": "small_bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.908,
+     0.02
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "standing"
+   }
+  },
+  {
+   "id": "nut",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.926,
+     0.394
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  },
+  {
+   "id": "other_bolt",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.431,
+     0.385
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "lying"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "small_bolt",
+   "seat": "bore_m30"
+  },
+  {
+   "part": "nut",
+   "seat": "hex_m30"
+  }
+ ],
+ "ordered": false,
+ "decoys": [
+  {
+   "part": "other_bolt",
+   "not_in": [
+    "bore_m16",
+    "bore_m24",
+    "bore_m30"
+   ]
+  }
+ ],
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "washer_m16"
+  },
+  {
+   "part": "washer_m20"
+  },
+  {
+   "part": "nut_m12"
+  }
+ ]
+}

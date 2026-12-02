@@ -1,0 +1,15 @@
+--- a/policy/rc_v1/insert_plan.py
++++ b/policy/rc_v1/insert_plan.py
+@@ -826,7 +826,11 @@
+             state["rounds"] = state.get("rounds", 0) + 1
+             state["probe"] = {"xy": here[:2].copy(), "z": float(here[2]), "tried": 1}
+             return np.r_[here[:2] + SEAT_PROBE * np.asarray(probes[state["order"][0]]), here[2] - .004]
+-        goal[2] = here[2] if stalled else max(bottom, here[2] - .009)
++        hold = stalled or here[2] - bottom < .002
++        if hold:
++            for stage in inserts[state["insert_i"]:]:
++                stage.limit = 0                        # at depth, or stopped for good: release now, not after idle stages
++        goal[2] = here[2] if hold else max(bottom, here[2] - .009)
+         return goal
+ 
+     def tapping():

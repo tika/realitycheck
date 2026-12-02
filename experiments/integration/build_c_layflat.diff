@@ -1,0 +1,268 @@
+diff --color -ruN -x __pycache__ -x *.pyc a/policy/rc_v1/lay_flat.py b/policy/rc_v1/lay_flat.py
+--- a/policy/rc_v1/lay_flat.py	1970-01-01 01:00:00
++++ b/policy/rc_v1/lay_flat.py	2026-11-28 22:10:16
+@@ -0,0 +1,153 @@
++"""Lay a leaning or standing bolt flat on a clear spot of the table, so the policy can re-look and pick it lying.
++
++Some hidden-pattern plans only start from a lying bolt: standing a bolt on its head in the tray
++(hidden_stand: from Keanu's leaning grasp the bolt sits ~55 deg tilted in the hand and no head-down pose
++passes the safety checks) and putting it through the washer (insert_plan declines standing starts).
++Tika's privileged expert (tikadevin/modal-vla-ik, experiments/modal_rc/expert.py) solves these by laying
++the bolt flat first and re-picking it. This is that first step for rc_v1's unmodified Mover:
++
++  pick      Keanu's grasp for the pose it has (bolt_strategies.leaning_grasp / standing_grasp + pick_stages,
++            the runner's grasp check after "lift")
++  lay down  bolt_strategies.place_stages' tilted release (tip the bolt past its tip-over angle with the head
++            just above the floor, open: it falls flat the way it leans), aimed at a clear spot of the table
++            instead of the tray: away from the fixture block (and its tray) and from every other part seen,
++            inside the reach the lying plans were run at
++  retreat   lift the open fingers straight up
++
++The policy then returns home, looks again and runs its normal lying-bolt plan for the same goal.
++seat-free: fixture = (x, y, yaw) of the fixture, obstacles = world xy of the other parts seen.
++"""
++from __future__ import annotations
++
++import math
++
++import numpy as np
++
++from . import bolt_strategies as bs
++from .geometry import CELL
++from .insert_plan import _Path
++from .strategy import REACHED, TURNED
++
++FIXTURE_HALF = np.asarray(CELL["half_footprint"], float)   # block footprint half-size, fixture frame (x, y)
++SPOT_XS = np.round(np.arange(0.56, 0.821, 0.02), 3)          # fallen bolt's middle: where lying bolts are picked from
++SPOT_YS = np.round(np.arange(-0.18, -0.401, -0.02), 3)
++LINES = ((1.0, 0.0), (0.0, 1.0), (math.sqrt(.5), math.sqrt(.5)), (math.sqrt(.5), -math.sqrt(.5)))
++FIXTURE_CLEAR = 0.045    # metres between the fallen bolt's centre line and the block's outline
++PART_CLEAR = 0.065       # and any other part's centre (a nut or washer is up to 33 mm in radius)
++END_MARGIN = 0.015       # the fallen bolt's extent is taken this much longer at each end (it slides as it lands)
++MAX_REACH = 0.86         # spot no further than this from the base (lying spawns are at 0.71 to 0.77)
++PREFERRED = np.array([0.68, -0.27])   # between the two lying spawns the hidden tasks use (0.69,-0.17) / (0.67,-0.36)
++TRAVEL_WEIGHT = 0.5      # cost per metre the hand travels from the pick to the spot
++WAIT_STEPS = 12          # the open-wide wait after the retreat (the home move that follows keeps it open)
++HELD_OPENING = 0.30      # gripper opening while it holds a bolt (0.2 to 0.33): sets the grip point for the checks
++FOLLOW_ITERS = 260       # IK steps a checked stage may take to converge
++CHECK_EVERY = 3          # safety-check every this many IK steps
++MAX_CHECKED = 40         # candidates whose motion is checked before giving up
++APPROACH_ZS = (0.17, 0.23)   # grip-point hover heights tried over the bolt when Keanu's lower one has no safe way
++
++
++def fixture_gap(xy, fixture) -> float:
++    """Distance of world xy from the fixture block's footprint (negative inside)."""
++    x, y, yaw = (float(v) for v in fixture)
++    c, s = math.cos(yaw), math.sin(yaw)
++    dx, dy = float(xy[0]) - x, float(xy[1]) - y
++    local = np.array([c * dx + s * dy, -s * dx + c * dy])
++    d = np.abs(local) - FIXTURE_HALF
++    outside = float(np.linalg.norm(np.maximum(d, 0.0)))
++    return outside if outside > 0 else float(np.max(d))
++
++
++def spots(drawing, fixture, obstacles, start_xy) -> list[tuple[float, np.ndarray, np.ndarray]]:
++    """Clear (cost, middle xy, unit line xy) candidates for the fallen bolt, cheapest first."""
++    half = 0.5 * drawing.head_to_tip + bs.FALL_SLIDE + END_MARGIN
++    obstacles = [np.asarray(o, float)[:2] for o in obstacles]
++    start_xy = np.asarray(start_xy, float)[:2]
++    out = []
++    for x in SPOT_XS:
++        for y in SPOT_YS:
++            mid = np.array([x, y])
++            if np.linalg.norm(mid) > MAX_REACH:
++                continue
++            for line in LINES:
++                line = np.asarray(line, float)
++                pts = [mid + t * line for t in np.linspace(-half, half, 9)]
++                fgap = min(fixture_gap(p, fixture) for p in pts)
++                if fgap < FIXTURE_CLEAR:
++                    continue
++                ogap = min((float(np.linalg.norm(p - o)) for p in pts for o in obstacles), default=1.0)
++                if ogap < PART_CLEAR:
++                    continue
++                cost = (float(np.linalg.norm(mid - PREFERRED)) + TRAVEL_WEIGHT * float(np.linalg.norm(mid - start_xy))
++                        - 0.3 * min(ogap, 0.15) - 0.2 * min(fgap, 0.10))
++                out.append((cost, mid, line))
++    out.sort(key=lambda c: c[0])
++    return out
++
++
++def _follow(path, q, opening, target, rotation):
++    """Joints after the runner's own IK steps (Kinematics.step_towards) carry the grip point to `target`,
++    or None if the way leaves the J1/J3 ranges, the safety box or self-collides (insert_plan._Path.safe)."""
++    kin = path.kin
++    q = np.asarray(q, float).copy()
++    for i in range(FOLLOW_ITERS):
++        dq, dist, turn = kin.step_towards(q, opening, target, rotation)
++        if dist < REACHED and turn < TURNED:
++            return q if path.safe(q) else None
++        q = q + dq
++        if i % CHECK_EVERY == 0 and not path.safe(q):
++            return None
++    return None
++
++
++def _feasible(path, q, stages, opening) -> bool:
++    """Do these stages (fixed or lazy targets, resolved with an empty log) all converge safely from q?"""
++    for st in stages:
++        target = st.target(path.kin, q, []) if callable(st.target) else st.target
++        rotation = st.rotation(path.kin, q, []) if callable(st.rotation) else st.rotation
++        q = _follow(path, q, opening, np.asarray(target, float), np.asarray(rotation, float))
++        if q is None:
++            return False
++    return True
++
++
++def plan_lay_flat(kin, q, part, fixture, obstacles=()) -> tuple[list, np.ndarray]:
++    """Pick a leaning or standing bolt and lay it flat on a clear table spot. Returns (stages, spot xy).
++
++    `part` is a PartEstimate with `pose` and (leaning) `head_xyz`/`tip_xyz` (bolt_strategies.with_pose).
++    Raises ValueError to decline (unknown pose, no drawing, no clear spot)."""
++    pose = getattr(part, "pose", None)
++    q = np.asarray(q, float)
++    if pose == bs.LEANING:
++        grasp = bs.leaning_grasp(kin, q, part)
++    elif pose == bs.STANDING:
++        seen = getattr(part, "seen_from", None)
++        grasp = bs.standing_grasp(kin, q, part, bs.RIGHT_CAMERA_XY if seen is None else seen)
++    else:
++        raise ValueError(f"lay-flat is for leaning or standing bolts, not {pose}")
++    cands = spots(grasp["drawing"], fixture, obstacles, grasp["point"][:2])
++    if not cands:
++        raise ValueError("no clear table spot to lay the bolt down")
++    path = _Path(kin)
++    low = grasp["approach_z"]
++    for approach_z in sorted({low, max(low, APPROACH_ZS[0]), max(low, APPROACH_ZS[1])}):
++        # Straight from the look pose to Keanu's low hover can bend the elbow into its J3 range for a bolt
++        # leaning near the base (stand_16: the approach stalled at J3 -152 deg): hover higher, descend further.
++        grasp["approach_z"] = approach_z
++        pick = bs.pick_stages(grasp)
++        lifted = q
++        for st in pick:      # where the lift ends, by the runner's IK (None: no safe way found)
++            lifted = _follow(path, lifted, 1.0 if st.gripper > .5 else HELD_OPENING, st.target, st.rotation)
++            if lifted is None:
++                break
++        if lifted is not None:
++            break
++    if lifted is None:   # no hover height checks out: keep Keanu's own (proven on the tray tasks)
++        grasp["approach_z"] = low
++        pick = bs.pick_stages(grasp)
++    for _, mid, line in cands[:MAX_CHECKED] if lifted is not None else cands[:1]:
++        place = bs.place_stages(grasp, np.r_[mid, 0.0], line, feel=False)
++        moves = [st for st in place if st.name.startswith("turn-") or st.name in ("carry", "lower")]
++        if lifted is None or _feasible(path, lifted, moves, HELD_OPENING):
++            place[-1].limit = WAIT_STEPS
++            return pick + place, mid
++    raise ValueError("no clear table spot the bolt can be laid down on safely")
+diff --color -ruN -x __pycache__ -x *.pyc a/policy/rc_v1/policy.py b/policy/rc_v1/policy.py
+--- a/policy/rc_v1/policy.py	2026-11-28 22:10:16
++++ b/policy/rc_v1/policy.py	2026-11-28 22:10:16
+@@ -29,6 +29,7 @@
+ from . import hidden_stack as hk
+ from . import hidden_stand as hs
+ from . import insert_plan as ip
++from . import lay_flat as lf
+ from .fixture import (LARGE_NUTS, bolt_insert_stages, bolt_pinch, nut_approach_stages, nut_grasp_axis,
+                       nut_lay_flat_stages, nut_pick_stages, nut_place_stages, seat_for,
+                       washer_over_hole_stages)
+@@ -113,6 +114,16 @@
+ PICTURE_PICK_RADIUS = 0.06   # metres: among several candidates, the one this close to where the pictures saw the part move from
+ 
+ 
++# Lay-flat regrasp (lay_flat.py, ported from natalie/lean-regrasp d07a21f): a leaning or standing bolt that the
++# direct plan cannot handle is first laid flat on a clear table spot, then looked at again and planned lying.
++# Once per goal. Used where the stand-in-tray plan declines (leaning bolts), where the insertion plan declines a
++# leaning or standing bolt (the standing M16), and BEFORE the leaning insertion plan for the sizes listed in
++# RC_LAY_FLAT_LEAN_INSERT (millimetres, default "16": no leaning M16 insertion completed on the 136 starts;
++# the leaning M24 and the large-bolt M30 plans do complete and stay direct). RC_LAY_FLAT=0 turns it all off.
++LAY_FLAT = os.environ.get("RC_LAY_FLAT", "1") != "0"
++LAY_FLAT_LEAN_INSERT = tuple(f"bolt_m{v.strip()}x" for v in os.environ.get("RC_LAY_FLAT_LEAN_INSERT", "16").split(",") if v.strip())
++
++
+ def weights_dir() -> Path:
+     return Path(os.environ.get("RC_WEIGHTS_DIR") or "/weights")
+ 
+@@ -205,6 +216,8 @@
+         self.q_cmd = None  # the engine's commanded target: HOME + every delta we have sent
+         self.done_goals: list[str] = []
+         self.goal_reading: list = []   # goal_reader's goals for this episode (read once, at the first step)
++        self.laid: set[int] = set()   # goals whose bolt was laid flat once (lay-flat regrasp: never twice)
++        self.relook = False           # the plan running is a lay-flat: when it ends, look again for the same goal
+ 
+ 
+ class NataliePolicyV1(Policy):
+@@ -530,6 +543,8 @@
+                         stages = hk.plan_bolt_through_washer(self.kin, q, tgt, seat, st.fixture)
+                         what = f"bolt-through-washer into {seat_name}"
+                 except (ValueError, KeyError, TypeError) as exc:
++                    if goal.get("pose") == "standing" and self._lay_flat(st, q, tgt, views, cams, f"plan declined ({exc})"):
++                        return self._act(st, obs)
+                     st.notes.append(f"goal {st.gi}: plan declined ({exc}), skipping")
+                     self._next_goal(st)
+                     return self._hold()
+@@ -553,8 +568,13 @@
+                     if seat_name is None or (tgt.pose == bs.LYING and not tgt.head_known and tgt.head_xyz is None):
+                         raise ValueError("no matching bore or no head direction")
+                     seat = fixture_to_world(keypoint_local3(seat_name), *st.fixture)
++                    if (tgt.pose == bs.LEANING and tgt.part_id.startswith(LAY_FLAT_LEAN_INSERT)
++                            and self._lay_flat(st, q, tgt, views, cams, "leaning insertion not attempted directly")):
++                        return self._act(st, obs)
+                     stages = ip.plan_insert_bolt(self.kin, q, tgt, seat, st.fixture)
+                 except ValueError as exc:
++                    if seat_name is not None and self._lay_flat(st, q, tgt, views, cams, f"insertion declined ({exc})"):
++                        return self._act(st, obs)
+                     st.notes.append(f"goal {st.gi}: insertion declined ({exc}), skipping")
+                     self._next_goal(st)
+                     return self._hold()
+@@ -717,11 +737,50 @@
+             a = st.mover.action(q, opening, st.q_cmd)
+             if a is not None:
+                 return self._out(a)
++            if st.relook:   # lay-flat regrasp done: back to the look pose, look again for the same goal
++                st.relook = False
++                st.mover.load([Stage("home", self.home_point, self.home_rot, 1.0, 220, "reached")])
++                st.phase = "go_look"
++                return self._act(st, obs)
+             st.done_goals.append(st.target.part_id)
+             self._next_goal(st)
+             if st.phase == "go_look":
+                 return self._act(st, obs)
+         return self._hold()
++
++    def _lay_flat(self, st: EpisodeState, q, tgt, views, cams, why: str) -> bool:
++        """Lay-flat regrasp: load the plan that lays the leaning/standing bolt `tgt` flat, to look again for the
++        same goal afterwards. False (nothing loaded) when it is off, not such a bolt, already used for this goal,
++        or lay_flat declines."""
++        if not LAY_FLAT or getattr(tgt, "pose", None) not in (bs.LEANING, bs.STANDING) or st.gi in st.laid:
++            return False
++        st.laid.add(st.gi)
++        try:
++            stages, spot = lf.plan_lay_flat(self.kin, q, tgt, st.fixture, self._others(views, cams, tgt))
++        except Exception as exc:   # ValueError declines; anything else must not cost the episode either
++            st.notes.append(f"goal {st.gi}: {why}; lay-flat declined ({type(exc).__name__}: {exc})")
++            return False
++        st.target, st.relook = tgt, True
++        st.mover.load(stages)
++        st.notes.append(f"goal {st.gi}: {why}; laying the {tgt.pose} {tgt.part_id} flat at "
++                        f"({spot[0]:.2f}, {spot[1]:.2f}) to re-look")
++        st.phase = "place"
++        return True
++
++    def _others(self, views, cams, target) -> list[np.ndarray]:
++        """World xy of every part seen except `target` (lay-flat regrasp keeps its spot clear of them)."""
++        near = [np.asarray(target.xy, float)[:2]] + [np.asarray(p, float)[:2] for p in
++                                                     (getattr(target, "head_xyz", None), getattr(target, "tip_xyz", None))
++                                                     if p is not None]
++        out = []
++        for cam_name, img in views.items():
++            if cam_name not in cams:
++                continue
++            for inst in self.perc.detect_parts(img, cam_name):
++                loc = self.perc.locate(inst, cams[cam_name])
++                if loc is not None and min(np.linalg.norm(loc[0] - n) for n in near) > 0.06:
++                    out.append(np.asarray(loc[0], float))
++        return out
+ 
+     def _silhouette_posed(self, st: EpisodeState, part, views, cams):
+         """Pose fix (P1): the bolt with pose, head and tip from the classical silhouette fit of the same bolt,

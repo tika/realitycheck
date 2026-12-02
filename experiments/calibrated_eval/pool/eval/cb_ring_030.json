@@ -1,0 +1,84 @@
+{
+ "task_id": "cb_ring_030",
+ "kind": "tabletop",
+ "visibility": "public",
+ "instructions": [
+  "Place the M33 washer around the standing M24 bolt."
+ ],
+ "parts": [
+  {
+   "id": "small_bolt",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.473,
+     0.104
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "standing"
+   }
+  },
+  {
+   "id": "washer",
+   "part": "washer_m33",
+   "spawn": {
+    "xy": [
+     0.902,
+     0.01
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 30,
+    "pose": "lying"
+   }
+  },
+  {
+   "id": "other_bolt",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.698,
+     -0.382
+    ],
+    "jitter": [
+     0.01,
+     0.01
+    ],
+    "yaw_jitter_deg": 90,
+    "pose": "standing"
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "washer",
+   "on": "small_bolt"
+  }
+ ],
+ "ordered": false,
+ "decoys": [
+  {
+   "part": "other_bolt",
+   "not_in": [
+    "tray"
+   ]
+  }
+ ],
+ "clutter": [
+  {
+   "part": "nut_m12"
+  },
+  {
+   "part": "nut_m16"
+  },
+  {
+   "part": "nut_m20"
+  }
+ ]
+}

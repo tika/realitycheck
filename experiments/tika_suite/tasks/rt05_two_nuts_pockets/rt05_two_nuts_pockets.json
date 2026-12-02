@@ -1,0 +1,72 @@
+{
+ "task_id": "rt05_two_nuts_pockets",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "instructions": [
+  "Seat both the M30 nut and the M36 nut in their matching hex pockets.",
+  "Put each nut into the hex pocket that matches its size."
+ ],
+ "clutter": [
+  {
+   "part": "washer_m12"
+  },
+  {
+   "part": "washer_m16"
+  }
+ ],
+ "parts": [
+  {
+   "id": "n30",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.74,
+     -0.16
+    ],
+    "jitter": [
+     0.025,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 60,
+    "pose": {
+     "lying": 3,
+     "on_edge": 1
+    }
+   }
+  },
+  {
+   "id": "n36",
+   "part": "nut_m36",
+   "spawn": {
+    "xy": [
+     0.84,
+     -0.28
+    ],
+    "jitter": [
+     0.025,
+     0.02
+    ],
+    "yaw_deg": 15,
+    "yaw_jitter_deg": 60,
+    "pose": {
+     "lying": 3,
+     "on_edge": 1
+    }
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "n30",
+   "seat": "hex_m30"
+  },
+  {
+   "part": "n36",
+   "seat": "hex_m36"
+  }
+ ],
+ "ordered": false,
+ "spawn_swap": true
+}

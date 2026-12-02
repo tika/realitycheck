@@ -1,0 +1,977 @@
+{
+ "source": "tikadevin/posefit-integrated da78b6f experiments/posefit/hidden_proxies (Core-6), seeds 100-111 as modal_eval_suite.py, plus 6 eval-profile seeds",
+ "jobs": [
+  {
+   "task": "bolt_to_tray",
+   "seed": 100,
+   "family": "tray",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 101,
+   "family": "tray",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 102,
+   "family": "tray",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 103,
+   "family": "tray",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 104,
+   "family": "tray",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 105,
+   "family": "tray",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 106,
+   "family": "tray",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 107,
+   "family": "tray",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 108,
+   "family": "tray",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 109,
+   "family": "tray",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 110,
+   "family": "tray",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 111,
+   "family": "tray",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 100,
+   "family": "fixture",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 101,
+   "family": "fixture",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 102,
+   "family": "fixture",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 103,
+   "family": "fixture",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 104,
+   "family": "fixture",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 105,
+   "family": "fixture",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 106,
+   "family": "fixture",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 107,
+   "family": "fixture",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 108,
+   "family": "fixture",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 109,
+   "family": "fixture",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 110,
+   "family": "fixture",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 111,
+   "family": "fixture",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 100,
+   "family": "stack",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 101,
+   "family": "stack",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 102,
+   "family": "stack",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 103,
+   "family": "stack",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 104,
+   "family": "stack",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 105,
+   "family": "stack",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 106,
+   "family": "stack",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 107,
+   "family": "stack",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 108,
+   "family": "stack",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 109,
+   "family": "stack",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 110,
+   "family": "stack",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 111,
+   "family": "stack",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 100,
+   "family": "ring",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 101,
+   "family": "ring",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 102,
+   "family": "ring",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 103,
+   "family": "ring",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 104,
+   "family": "ring",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 105,
+   "family": "ring",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 106,
+   "family": "ring",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 107,
+   "family": "ring",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 108,
+   "family": "ring",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 109,
+   "family": "ring",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 110,
+   "family": "ring",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 111,
+   "family": "ring",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 100,
+   "family": "stand",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 101,
+   "family": "stand",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 102,
+   "family": "stand",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 103,
+   "family": "stand",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 104,
+   "family": "stand",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 105,
+   "family": "stand",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 106,
+   "family": "stand",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 107,
+   "family": "stand",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 108,
+   "family": "stand",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 109,
+   "family": "stand",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 110,
+   "family": "stand",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 111,
+   "family": "stand",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 100,
+   "family": "pair",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 101,
+   "family": "pair",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 102,
+   "family": "pair",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 103,
+   "family": "pair",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 104,
+   "family": "pair",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 105,
+   "family": "pair",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 106,
+   "family": "pair",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 107,
+   "family": "pair",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 108,
+   "family": "pair",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 109,
+   "family": "pair",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 110,
+   "family": "pair",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 111,
+   "family": "pair",
+   "profile": "c6pub",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 200,
+   "family": "tray",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 201,
+   "family": "tray",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 202,
+   "family": "tray",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 203,
+   "family": "tray",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 204,
+   "family": "tray",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_to_tray",
+   "seed": 205,
+   "family": "tray",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 200,
+   "family": "fixture",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 201,
+   "family": "fixture",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 202,
+   "family": "fixture",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 203,
+   "family": "fixture",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 204,
+   "family": "fixture",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "bolt_and_nut_to_fixture",
+   "seed": 205,
+   "family": "fixture",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 200,
+   "family": "stack",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 201,
+   "family": "stack",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 202,
+   "family": "stack",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 203,
+   "family": "stack",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 204,
+   "family": "stack",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_washer_bolt_stack",
+   "seed": 205,
+   "family": "stack",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 200,
+   "family": "ring",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 201,
+   "family": "ring",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 202,
+   "family": "ring",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 203,
+   "family": "ring",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 204,
+   "family": "ring",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h2_washer_on_bolt",
+   "seed": 205,
+   "family": "ring",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 200,
+   "family": "stand",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 201,
+   "family": "stand",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 202,
+   "family": "stand",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 203,
+   "family": "stand",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 204,
+   "family": "stand",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h3_stand_bolt_tray",
+   "seed": 205,
+   "family": "stand",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 200,
+   "family": "pair",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 201,
+   "family": "pair",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 202,
+   "family": "pair",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 203,
+   "family": "pair",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 204,
+   "family": "pair",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  },
+  {
+   "task": "h1_m24_and_m36",
+   "seed": 205,
+   "family": "pair",
+   "profile": "c6eval",
+   "layout": "core6",
+   "wording": "core6",
+   "room": null
+  }
+ ]
+}

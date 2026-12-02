@@ -1,0 +1,40 @@
+diff -ruN a/policy/rc_v1/perception.py b/policy/rc_v1/perception.py
+--- a/policy/rc_v1/perception.py	2026-11-28 21:34:10
++++ b/policy/rc_v1/perception.py	2026-11-28 21:34:10
+@@ -426,10 +426,12 @@
+         wrist view (exact camera) is preferred when its fit is confident, else the right view. A confident
+         standing or leaning fit in either view is never replaced by a lying one. The part id stays the
+         network's: when the fit measured another size, only its pose label and its head and tip pixels are
+-        used and the 3D points are rebuilt with this part's drawing."""
++        used and the 3D points are rebuilt with this part's drawing. A bolt the classical detector supplied
++        (always from the right view) is treated the same way: it moves to the wrist view's fit when that one
++        is confident, and otherwise keeps its own."""
+         import copy
+         from . import bolt_strategies as bs
+-        if est.part_id not in bs.DRAWINGS or est.pose_source == "silhouette" or est.detector == "classical":
++        if est.part_id not in bs.DRAWINGS or est.pose_source == "silhouette":
+             return est, None
+         matched = {}
+         for cam_name, cam, p in fits:
+@@ -447,6 +449,9 @@
+         if (p.pose == bs.LYING and other is not None and other[2].pose in upright
+                 and other[2].conf >= SILHOUETTE_WRIST_MIN_CONF and bs.LYING not in other[2].alternatives):
+             name, (_, cam, p) = ("right" if name == "wrist" else "wrist"), other   # never downgrade to lying
++        if est.detector == "classical" and name == est.source and est.pose is not None:
++            # A bolt the classical detector supplied already carries this very fit: nothing to replace.
++            return est, f"bolt pose from silhouette fit: {est.pose} ({name} view, conf {est.conf:.2f})"
+         head_px, tip_px = np.asarray(p.head_px, float), np.asarray(p.tip_px, float)
+         if p.part_id == est.part_id:
+             head, tip = np.asarray(p.head_xyz, float), np.asarray(p.tip_xyz, float)
+diff -ruN a/policy/rc_v1/policy.py b/policy/rc_v1/policy.py
+--- a/policy/rc_v1/policy.py	2026-11-28 21:34:10
++++ b/policy/rc_v1/policy.py	2026-11-28 21:34:10
+@@ -717,7 +717,7 @@
+     def _silhouette_posed(self, st: EpisodeState, part, views, cams):
+         """Pose fix (P1): the bolt with pose, head and tip from the classical silhouette fit of the same bolt,
+         noted in the log; unchanged (the mask rule then decides, as before) when no confident fit matches."""
+-        if getattr(part, "detector", "network") == "classical" or getattr(part, "pose_source", "mask") == "silhouette":
++        if getattr(part, "pose_source", "mask") == "silhouette":
+             return part
+         try:
+             fits, notes = self.perc.silhouette_fits(views, cams, st.fixture)

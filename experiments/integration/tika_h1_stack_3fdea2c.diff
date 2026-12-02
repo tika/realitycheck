@@ -1,0 +1,38 @@
+diff --git a/policy/posefit/general_controller.py b/policy/posefit/general_controller.py
+index 0be9c9d..be53e51 100644
+--- a/policy/posefit/general_controller.py
++++ b/policy/posefit/general_controller.py
+@@ -671,7 +671,9 @@ class GeneralController:
+             if float(R0[:, 1] @ arm.rot[:, 1]) < 0.2:
+                 yield from arm.turn(hover, R0, 1.0, n=14)
+             yield from self._go(hover, R0, 1.0, tol=0.012, timeout=90)
+-            yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.006, timeout=80, speed=0.55)
++            yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.0015 if on_part else 0.006, timeout=80, speed=0.55)
++            if on_part:
++                yield from arm.hold(np.r_[g[:2], gz], R0, 1.0, 2)
+             yield from arm.hold(np.r_[g[:2], gz], R0, 0.35, 2)
+             yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 7)
+             yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.012, timeout=90)
+@@ -690,9 +692,9 @@ class GeneralController:
+         yield from arm.turn(above, R1, 0.0, n=18)
+         yield from self._go(above, R1, 0.0, tol=0.015, timeout=60)
+ 
+-        # Servo bolt tip over bore mouth, then insert cleanly (M16: 34mm, M24: 38mm, M30: 68mm)
++        # Servo bolt tip over bore mouth, then insert cleanly (guide deeper when threading through a washer)
+         self.stage = f"{part_id}_insert"
+-        tip_insert = max(0.034, part.length - 0.032)
++        tip_insert = max(0.034, part.length - (0.018 if on_part else 0.032))
+ 
+         def tip_target(dz: float, dxy: tuple[float, float] = (0.0, 0.0)):
+             def _f():
+@@ -957,7 +959,9 @@ class GeneralController:
+             # keep gripperframe >= 0.126 m so fingertips never press into the table (>150 N).
+             gz = max(pos[2] + CLOSED_TIP_DEPTH - 0.0015 - 0.001 * attempt, CLOSED_TIP_DEPTH - 0.001)
+             yield from self._go(np.r_[pos[:2], gz + 0.055], R0, 1.0, tol=0.010, timeout=80)
+-            yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.006, timeout=80, speed=0.60)
++            yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.0015 if seat.kind != "tray" else 0.006, timeout=80, speed=0.60)
++            if seat.kind != "tray":
++                yield from arm.hold(np.r_[pos[:2], gz], R0, 1.0, 2)
+             yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 9)
+             yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.012, timeout=80)
+             if self._grasp_ok():

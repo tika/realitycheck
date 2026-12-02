@@ -1,0 +1,56 @@
+{
+ "task_id": "rt07_large_bolt_tray_small_bore",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "3",
+ "instructions": [
+  "Put the longer bolt in the tray and insert the shorter bolt into its matching bore.",
+  "Tray for the M30 bolt, matching bore for the M16 bolt."
+ ],
+ "parts": [
+  {
+   "id": "b30",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.68,
+     -0.32
+    ],
+    "jitter": [
+     0.025,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 45
+   }
+  },
+  {
+   "id": "b16",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.68,
+     -0.14
+    ],
+    "jitter": [
+     0.025,
+     0.02
+    ],
+    "yaw_deg": 20,
+    "yaw_jitter_deg": 45
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "b30",
+   "seat": "tray"
+  },
+  {
+   "part": "b16",
+   "seat": "bore_m16"
+  }
+ ],
+ "ordered": false,
+ "spawn_swap": true
+}

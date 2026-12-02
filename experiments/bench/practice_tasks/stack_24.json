@@ -1,0 +1,96 @@
+{
+  "task_id": "stack_24",
+  "kind": "tabletop",
+  "visibility": "public",
+  "instruction": "Centre the washer over the M24 bore, then insert the M24 bolt through it.",
+  "parts": [
+    {
+      "id": "small_bolt",
+      "part": "bolt_m24x70",
+      "spawn": {
+        "xy": [
+          0.69,
+          -0.17
+        ],
+        "jitter": [
+          0.017,
+          0.017
+        ],
+        "yaw_jitter_deg": 90,
+        "pose": {
+          "lying": 1,
+          "leaning": 1,
+          "standing": 1
+        }
+      }
+    },
+    {
+      "id": "other_bolt",
+      "part": "bolt_m16x50",
+      "spawn": {
+        "xy": [
+          0.67,
+          -0.36
+        ],
+        "jitter": [
+          0.017,
+          0.017
+        ],
+        "yaw_jitter_deg": 90,
+        "pose": "lying"
+      }
+    },
+    {
+      "id": "washer",
+      "part": "washer_m33",
+      "spawn": {
+        "xy": [
+          0.88,
+          -0.16
+        ],
+        "jitter": [
+          0.017,
+          0.017
+        ],
+        "yaw_jitter_deg": 90,
+        "pose": {
+          "lying": 1
+        }
+      }
+    }
+  ],
+  "goals": [
+    {
+      "part": "washer",
+      "seat": "bore_m24"
+    },
+    {
+      "part": "small_bolt",
+      "seat": "bore_m24",
+      "on": "washer"
+    }
+  ],
+  "ordered": true,
+  "clutter": [
+    {
+      "part": "washer_m12"
+    },
+    {
+      "part": "nut_m16"
+    },
+    {
+      "part": "washer_m20"
+    }
+  ],
+  "spawn_swap": true,
+  "decoys": [
+    {
+      "part": "other_bolt",
+      "not_in": [
+        "bore_m16",
+        "bore_m24",
+        "bore_m30"
+      ]
+    }
+  ]
+}

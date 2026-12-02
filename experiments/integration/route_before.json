@@ -1,0 +1,130 @@
+{
+ "label": "before",
+ "table": {
+  "tray": {
+   "n": 76,
+   "rc_v1": 76
+  },
+  "tray_standing": {
+   "n": 26,
+   "rc_v1": 26
+  },
+  "bore": {
+   "n": 24,
+   "rc_v1": 24
+  },
+  "pocket": {
+   "n": 24,
+   "rc_v1": 24
+  },
+  "pair": {
+   "n": 91,
+   "rc_v1": 91
+  },
+  "stack": {
+   "n": 57,
+   "lean_stack": 51,
+   "rc_v1": 6,
+   "to_rc_v1_safe": 6
+  },
+  "ring": {
+   "n": 59,
+   "ring_act": 54,
+   "rc_v1": 5,
+   "to_rc_v1_safe": 5
+  },
+  "decoy": {
+   "n": 22,
+   "rc_v1": 22
+  },
+  "negative": {
+   "n": 21,
+   "rc_v1": 21
+  },
+  "negative>ring": {
+   "n": 1,
+   "ring_act": 1
+  },
+  "stand": {
+   "n": 32,
+   "rc_v1": 32
+  },
+  "fixture": {
+   "n": 32,
+   "rc_v1": 30,
+   "ring_act": 2,
+   "WRONG": 2
+  }
+ },
+ "wrong": [
+  [
+   "fixture",
+   "new",
+   "ring_act",
+   "Put the washer over the bolt seated in the fixture."
+  ],
+  [
+   "fixture",
+   "new",
+   "ring_act",
+   "Place the washer around each standing bolt."
+  ]
+ ],
+ "safe_miss": [
+  [
+   "stack",
+   "team",
+   "Put the bolt and washer together in the M30 hole."
+  ],
+  [
+   "ring",
+   "new",
+   "Ring the standing bolt with the washer."
+  ],
+  [
+   "ring",
+   "new",
+   "Take the washer and put it on the bolt that stands upright."
+  ],
+  [
+   "ring",
+   "new",
+   "Please put the washer round the bolt standing on the table."
+  ],
+  [
+   "ring",
+   "new",
+   "Place the washer on the head-down bolt."
+  ],
+  [
+   "ring",
+   "new",
+   "Encircle the standing bolt with the washer."
+  ],
+  [
+   "stack",
+   "new",
+   "Cover the M30 bore with the washer and insert the bolt through both."
+  ],
+  [
+   "stack",
+   "new",
+   "Insert the bolt through the washer into the M30 bore after placing the washer over it."
+  ],
+  [
+   "stack",
+   "new",
+   "Before inserting the M24 bolt, centre the washer over the M24 bore; the bolt goes through the washer."
+  ],
+  [
+   "stack",
+   "new",
+   "Put the washer over the M24 hole, then put the bolt through it into the hole."
+  ],
+  [
+   "stack",
+   "new",
+   "Cover the bore with the washer, then push the M30 bolt through."
+  ]
+ ]
+}

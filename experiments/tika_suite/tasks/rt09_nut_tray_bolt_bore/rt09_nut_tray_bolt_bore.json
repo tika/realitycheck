@@ -1,0 +1,56 @@
+{
+ "task_id": "rt09_nut_tray_bolt_bore",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "instructions": [
+  "Drop the nut in the tray, then insert the M24 bolt into its matching hole.",
+  "Put the nut in the tray (not in a pocket) and fit the bolt into its bore."
+ ],
+ "parts": [
+  {
+   "id": "n30",
+   "part": "nut_m30",
+   "spawn": {
+    "xy": [
+     0.84,
+     -0.16
+    ],
+    "jitter": [
+     0.025,
+     0.02
+    ],
+    "yaw_deg": 0,
+    "yaw_jitter_deg": 60
+   }
+  },
+  {
+   "id": "b24",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.66,
+     -0.28
+    ],
+    "jitter": [
+     0.025,
+     0.02
+    ],
+    "yaw_deg": 10,
+    "yaw_jitter_deg": 45
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "n30",
+   "seat": "tray"
+  },
+  {
+   "part": "b24",
+   "seat": "bore_m24"
+  }
+ ],
+ "ordered": true,
+ "spawn_swap": true
+}

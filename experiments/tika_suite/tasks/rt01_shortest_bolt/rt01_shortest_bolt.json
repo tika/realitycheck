@@ -1,0 +1,90 @@
+{
+ "task_id": "rt01_shortest_bolt",
+ "kind": "tabletop",
+ "visibility": "hidden",
+ "wire_id": "1",
+ "instructions": [
+  "Insert only the shortest of the three bolts into its matching bore; leave the other two on the table.",
+  "Leave the medium and long bolts untouched and fit the shortest bolt into the hole sized for it."
+ ],
+ "parts": [
+  {
+   "id": "b16",
+   "part": "bolt_m16x50",
+   "spawn": {
+    "xy": [
+     0.76,
+     -0.14
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": 15,
+    "yaw_jitter_deg": 45
+   }
+  },
+  {
+   "id": "b24",
+   "part": "bolt_m24x70",
+   "spawn": {
+    "xy": [
+     0.64,
+     -0.34
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": 80,
+    "yaw_jitter_deg": 45,
+    "pose": {
+     "lying": 3,
+     "leaning": 1
+    }
+   }
+  },
+  {
+   "id": "b30",
+   "part": "bolt_m30x100",
+   "spawn": {
+    "xy": [
+     0.86,
+     -0.28
+    ],
+    "jitter": [
+     0.02,
+     0.02
+    ],
+    "yaw_deg": -20,
+    "yaw_jitter_deg": 45
+   }
+  }
+ ],
+ "goals": [
+  {
+   "part": "b16",
+   "seat": "bore_m16"
+  }
+ ],
+ "decoys": [
+  {
+   "part": "b24",
+   "not_in": [
+    "bore_m16",
+    "bore_m24",
+    "bore_m30"
+   ]
+  },
+  {
+   "part": "b30",
+   "not_in": [
+    "bore_m16",
+    "bore_m24",
+    "bore_m30"
+   ]
+  }
+ ],
+ "ordered": false,
+ "spawn_swap": true
+}

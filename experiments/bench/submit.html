@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice submission</title>
+<style>
+  :root { --bg: #101418; --card: #1a2028; --line: #2c3642; --text: #efefef; --dim: #9c9c9c; --accent: #338ced; --good: #0aac23; --bad: #dc3c3d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  h3 { font-size: 14px; margin: 18px 0 8px; color: var(--dim); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  p { margin: 0 0 12px; }
+  .dim { color: var(--dim); }
+  .good { color: var(--good); }
+  .bad { color: var(--bad); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-top: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  label { display: block; font-size: 13px; color: var(--dim); }
+  input, select { display: block; width: 100%; margin-top: 4px; padding: 9px 10px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  input:focus, select:focus, button:focus-visible, tr.run:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { margin-top: 16px; padding: 10px 18px; background: var(--accent); color: #fff; border: 0; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  #notice { margin: 12px 0 0; min-height: 1.4em; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--dim); font-weight: 600; font-size: 13px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.run { cursor: pointer; }
+  tr.run:hover, tr.run.selected { background: #212a35; }
+  tr.group td { color: var(--dim); font-weight: 600; background: #151b22; }
+  .big { font-size: 56px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: var(--bg); }
+  .tile .value { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tile .name { font-size: 13px; color: var(--dim); word-break: break-word; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; }
+  .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .videos video { width: 100%; display: block; background: #000; border-radius: 6px; }
+  .videos figure { margin: 0; }
+  .videos figcaption { font-size: 13px; color: var(--dim); margin-top: 4px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+  dt { color: var(--dim); }
+  dd { margin: 0; word-break: break-all; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .big { font-size: 42px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Practice submission</h1>
+  <p class="dim">Our own copy of the judged flow, on our GPUs: the same four fields, a scored run in a few minutes, a video of every episode. Not the judges' starts: seeds 900 and up.</p>
+
+  <form class="card" id="form">
+    <h2>Submit a practice run</h2>
+    <div class="grid">
+      <label>GitHub repository<input name="repo_url" required placeholder="https://github.com/owner/repo" autocomplete="off"></label>
+      <label>Ref<input name="ref" required placeholder="commit hash, branch or tag" autocomplete="off"></label>
+      <label>Hugging Face model<input name="weights_repo" required placeholder="https://huggingface.co/org/name" autocomplete="off"></label>
+      <label>Model revision (optional)<input name="weights_revision" placeholder="main" autocomplete="off"></label>
+      <label>Suite<select name="suite"><option value="public">public: tray and fixture (2 tasks)</option><option value="full">full: public plus 16 hidden stand-ins (18 tasks)</option></select></label>
+      <label>Number of starts per task<input name="seeds" type="number" min="1" max="20" value="4" required></label>
+      <label>Submitted by (optional)<input name="submitted_by" maxlength="40" autocomplete="off"></label>
+      <label>Team token<input name="token" type="password" required autocomplete="current-password"></label>
+    </div>
+    <button type="submit" id="send">Submit practice run</button>
+    <p id="notice" class="dim" role="status"></p>
+  </form>
+
+  <section class="card">
+    <h2>Runs</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Run</th><th>State</th><th>Progress</th><th class="num">Total</th><th class="num">Tray</th><th class="num">Fixture</th><th>Repo</th><th>Suite</th><th>By</th></tr></thead>
+        <tbody id="runs"><tr><td colspan="9" class="dim">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="detail"></section>
+</main>
+
+<script>
+"use strict";
+const API = "https://keanucz--rc-bench-web.us-east.modal.run";
+const TOKEN_KEY = "rc-bench-token";
+const SENTENCE = "The total is the weighted mean of the task scores: each hidden task counts 1.5 times a public one. Hidden tasks here are our practice stand-ins.";
+const FAMILY_NAMES = { stack: "Stack", ring: "Ring", stand: "Stand", pair: "Pair", bore: "Bore", pocket: "Pocket" };
+const form = document.getElementById("form");
+const notice = document.getElementById("notice");
+let selected = null;
+let shownKey = "";
+
+function esc(value) {
+  return String(value === null || value === undefined ? "" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function points(value) { return typeof value === "number" ? value.toFixed(2) : "-"; }
+function when(seconds) { return seconds ? new Date(seconds * 1000).toLocaleString() : "-"; }
+function minutes(seconds) {
+  if (typeof seconds !== "number") return "";
+  return seconds < 90 ? "about " + Math.max(10, Math.round(seconds / 10) * 10) + " s" : "about " + Math.round(seconds / 60) + " min";
+}
+function progressText(run) {
+  const base = run.done + " of " + run.expected + " episodes";
+  if (run.state === "running") return base + (typeof run.remaining === "number" ? ", " + minutes(run.remaining) + " left" : "");
+  return base + (typeof run.elapsed === "number" ? ", took " + minutes(run.elapsed).replace("about ", "") : "");
+}
+function stateClass(state) { return state === "scored" ? "good" : (state === "failed" || state === "stalled" ? "bad" : ""); }
+function headline(run) {
+  if (run.total !== null && run.total !== undefined) return points(run.total);
+  if (run.public_only !== null && run.public_only !== undefined) return points(run.public_only) + " public only";
+  return "-";
+}
+
+async function getJson(path) {
+  const response = await fetch(API + path, { cache: "no-store" });
+  if (!response.ok) throw new Error("the server answered " + response.status);
+  return response.json();
+}
+
+function runRow(run) {
+  return '<tr class="run' + (run.id === selected ? " selected" : "") + '" tabindex="0" data-id="' + esc(run.id) + '">' +
+    "<td>" + esc(run.id) + "</td>" +
+    '<td class="' + stateClass(run.state) + '">' + esc(run.state) + "</td>" +
+    "<td>" + esc(progressText(run)) + "</td>" +
+    '<td class="num">' + esc(headline(run)) + "</td>" +
+    '<td class="num">' + esc(points(run.tray)) + "</td>" +
+    '<td class="num">' + esc(points(run.fixture)) + "</td>" +
+    "<td>" + esc(run.repo) + " @ " + esc(run.commit) + "</td>" +
+    "<td>" + esc(run.suite) + "</td>" +
+    "<td>" + esc(run.submitted_by || "") + "</td></tr>";
+}
+
+async function refreshRuns() {
+  const body = document.getElementById("runs");
+  try {
+    const runs = await getJson("/api/runs");
+    body.innerHTML = runs.length ? runs.map(runRow).join("") : '<tr><td colspan="9" class="dim">No runs yet.</td></tr>';
+  } catch (error) {
+    body.innerHTML = '<tr><td colspan="9" class="bad">Could not load the runs: ' + esc(error.message) + "</td></tr>";
+  }
+}
+
+function taskTile(name, entry) {
+  const played = entry ? entry.successes + " of " + entry.n + " succeeded" : "no episodes yet";
+  return '<div class="tile"><div class="name">' + esc(name) + '</div><div class="value">' + esc(points(entry ? entry.score : null)) +
+    '</div><div class="dim">' + esc(played) + "</div></div>";
+}
+function familyTile(key, family, scores, counted) {
+  const label = (FAMILY_NAMES[key] || key) + (counted ? "" : " (not in the total)");
+  if (!family || family.state !== "run") return '<div class="tile"><div class="name">' + esc(label) + '</div><div class="value dim">not run</div><div class="dim">' + (counted ? "counts 0" : "shown only") + "</div></div>";
+  const lines = family.tasks.map(function (task) { return esc(task) + " " + esc(points(scores[task] ? scores[task].score : null)); }).join("<br>");
+  return '<div class="tile"><div class="name">' + esc(label) + '</div><div class="value">' + esc(points(family.score)) + '</div><div class="dim">' + lines + "</div></div>";
+}
+
+function repetitions(run) {
+  let html = "";
+  (run.tasks || []).forEach(function (task) {
+    const rows = run.rows.filter(function (row) { return row.task === task; });
+    const score = run.task_scores[task];
+    html += '<tr class="group"><td colspan="5">' + esc(task) + (score ? ": " + esc(points(score.score)) + " points, " + esc(score.successes) + " of " + esc(score.n) : ": waiting") + "</td></tr>";
+    rows.forEach(function (row, index) {
+      const stop = row.protective_stop ? (typeof row.protective_stop === "object" ? JSON.stringify(row.protective_stop) : row.protective_stop) : "";
+      html += "<tr><td>" + esc(index + 1) + ' <span class="dim">seed ' + esc(row.seed) + "</span></td>" +
+        '<td class="' + (row.success ? "good" : "bad") + '" title="' + esc(row.message) + '">' + (row.success ? "success" : "failed") +
+        (row.success ? "" : ' <span class="dim">' + esc(String(row.message || "").slice(0, 70)) + "</span>") + "</td>" +
+        '<td class="num">' + esc(row.steps) + '</td><td class="num">' + esc(points(row.score)) + "</td><td>" + esc(stop || "none") + "</td></tr>";
+    });
+  });
+  return '<div class="scroll"><table><thead><tr><th>Rep</th><th>Result</th><th class="num">Steps</th><th class="num">Points</th><th>Protective stop</th></tr></thead><tbody>' + html + "</tbody></table></div>";
+}
+
+function videos(run) {
+  const withVideo = run.rows.filter(function (row) { return row.has_video; });
+  if (!withVideo.length) return '<p class="dim">No videos yet.</p>';
+  return '<div class="videos">' + withVideo.map(function (row) {
+    const base = API + "/api/media/" + encodeURIComponent(run.id) + "/" + encodeURIComponent(row.task + "-" + row.seed) + "/";
+    return '<figure><video controls preload="none" playsinline poster="' + esc(base + "end-right.jpg") + '" src="' + esc(base + "replay.mp4") + '"></video>' +
+      "<figcaption>" + esc(row.task) + ", seed " + esc(row.seed) + ': <span class="' + (row.success ? "good" : "bad") + '">' + (row.success ? "success" : "failed") +
+      "</span>, " + esc(points(row.score)) + " points, " + esc(row.steps) + " steps (right and wrist cameras, 4x speed)</figcaption></figure>";
+  }).join("") + "</div>";
+}
+
+function whatWasRun(run) {
+  const seeds = run.seeds || [];
+  const items = [
+    ["GitHub repository", run.repo_url], ["Ref", run.ref], ["Commit", run.commit], ["Hugging Face model", run.weights_repo],
+    ["Model revision", run.weights_revision], ["Suite", run.suite + " (" + (run.tasks || []).length + " tasks)"],
+    ["Starts per task", seeds.length + (seeds.length ? " (seeds " + seeds[0] + " to " + seeds[seeds.length - 1] + ")" : "")],
+    ["GPU", run.gpu], ["Submitted by", run.submitted_by || "-"], ["Submitted", when(run.submitted)], ["Finished", when(run.finished)],
+    [run.finished ? "Took" : "Elapsed", typeof run.elapsed === "number" ? run.elapsed + " s" : "-"]
+  ];
+  return "<dl>" + items.map(function (item) { return "<dt>" + esc(item[0]) + "</dt><dd>" + esc(item[1]) + "</dd>"; }).join("") + "</dl>";
+}
+
+function renderDetail(run) {
+  const scores = run.task_scores || {};
+  const families = run.families || {};
+  const extras = run.extras || {};
+  const full = run.total !== null && run.total !== undefined;
+  const label = (full ? "Total" : "Public tasks only: (tray + fixture) / 8, hidden stand-ins not run") + (run.final ? "" : ", provisional");
+  document.getElementById("detail").innerHTML = '<div class="card">' +
+    "<h2>Policy run " + esc(run.id) + ' <span class="pill ' + stateClass(run.state) + '">' + esc(run.state) + "</span></h2>" +
+    '<div class="big">' + esc(points(full ? run.total : run.public_only)) + '</div><p class="dim">' + esc(label) + '. <span id="progress">' + esc(progressText(run)) + "</span></p>" +
+    (run.error ? '<p class="bad">' + esc(run.error) + "</p>" : "") +
+    "<h3>Public tasks</h3><div class=\"tiles\">" + taskTile("bolt_to_tray", scores.bolt_to_tray) + taskTile("bolt_and_nut_to_fixture", scores.bolt_and_nut_to_fixture) + "</div>" +
+    "<h3>Hidden stand-ins</h3><div class=\"tiles\">" +
+    ["stack", "ring", "stand", "pair"].map(function (key) { return familyTile(key, families[key], scores, true); }).join("") +
+    ["bore", "pocket"].map(function (key) { return familyTile(key, extras[key], scores, false); }).join("") + "</div>" +
+    '<p class="dim" style="margin-top:14px">' + esc(SENTENCE) + "</p>" +
+    "<h3>Repetitions</h3>" + repetitions(run) +
+    "<h3>What was run</h3>" + whatWasRun(run) +
+    "<h3>Episode videos</h3>" + videos(run) + "</div>";
+}
+
+async function refreshDetail(force) {
+  if (!selected) return;
+  try {
+    const run = await getJson("/api/runs/" + encodeURIComponent(selected));
+    const key = run.id + "|" + run.state + "|" + run.rows.length;
+    if (force || key !== shownKey) {      // only redraw when something changed, so a playing video is not reset
+      shownKey = key;
+      renderDetail(run);
+    } else {
+      const line = document.getElementById("progress");
+      if (line) line.textContent = progressText(run);
+    }
+  } catch (error) {
+    document.getElementById("detail").innerHTML = '<div class="card bad">Could not load the run: ' + esc(error.message) + "</div>";
+    shownKey = "";
+  }
+}
+
+function choose(id) {
+  selected = id;
+  shownKey = "";
+  refreshRuns();
+  refreshDetail(true).then(function () { document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" }); });
+}
+
+function savedToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (error) { return ""; } }
+function keepToken(value) { try { localStorage.setItem(TOKEN_KEY, value); } catch (error) { /* private window: ask again next time */ } }
+
+async function submitRun(event) {
+  event.preventDefault();
+  const data = new FormData(form);
+  const body = {
+    repo_url: String(data.get("repo_url")).trim(), ref: String(data.get("ref")).trim(),
+    weights_repo: String(data.get("weights_repo")).trim(), suite: String(data.get("suite")), seeds: Number(data.get("seeds"))
+  };
+  const revision = String(data.get("weights_revision")).trim();
+  const by = String(data.get("submitted_by")).trim();
+  if (revision) body.weights_revision = revision;
+  if (by) body.submitted_by = by;
+  const token = String(data.get("token"));
+  const button = document.getElementById("send");
+  button.disabled = true;
+  notice.className = "dim";
+  notice.textContent = "Submitting...";
+  try {
+    const response = await fetch(API + "/api/runs", { method: "POST", headers: { "Content-Type": "application/json", "X-Team-Token": token }, body: JSON.stringify(body) });
+    const answer = await response.json().catch(function () { return {}; });
+    if (!response.ok) throw new Error(typeof answer.detail === "string" ? answer.detail : "the server answered " + response.status);
+    keepToken(token);
+    notice.className = "good";
+    notice.textContent = "Submitted as " + answer.id + ". The first episodes show in about two minutes.";
+    choose(answer.id);
+  } catch (error) {
+    notice.className = "bad";
+    notice.textContent = "Not submitted: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+form.elements.token.value = savedToken();
+form.addEventListener("submit", submitRun);
+document.getElementById("runs").addEventListener("click", function (event) {
+  const row = event.target.closest("tr.run");
+  if (row) choose(row.dataset.id);
+});
+document.getElementById("runs").addEventListener("keydown", function (event) {
+  const row = event.target.closest("tr.run");
+  if (row && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); choose(row.dataset.id); }
+});
+refreshRuns();
+setInterval(function () { refreshRuns(); refreshDetail(false); }, 5000);
+</script>
+</body>
+</html>

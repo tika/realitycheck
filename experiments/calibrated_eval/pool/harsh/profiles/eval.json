@@ -1,0 +1,45 @@
+{
+ "profile": "eval",
+ "light": {
+  "azimuth_deg": 90,
+  "elevation_deg": [
+   35,
+   89
+  ],
+  "intensity": [
+   0.5,
+   1.5
+  ],
+  "kelvin": [
+   3000,
+   9000
+  ],
+  "ambient": [
+   0.6,
+   1.4
+  ]
+ },
+ "table_tint": 0.15,
+ "fixture_shade": 0.15,
+ "part_shade": 0.1,
+ "camera_jitter": {
+  "pos_m": 0.03,
+  "rot_deg": 3.0
+ },
+ "sky_rotation": true,
+ "rooms": [
+  "workshop",
+  "office",
+  "industrial_bay",
+  "real_cell"
+ ],
+ "fixture_pose": {
+  "xy_m": 0.06,
+  "yaw_deg": 30
+ },
+ "clutter": {
+  "max": 4,
+  "touching": true
+ },
+ "notes": "harsh: extreme light, fixture 6 cm / 30 deg (engine cap), camera 3 cm / 3 deg, 4 touching clutter"
+}

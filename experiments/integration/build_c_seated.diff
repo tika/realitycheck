@@ -1,0 +1,99 @@
+diff --color -ruN -x __pycache__ -x *.pyc a/policy/rc_v1/perception.py b/policy/rc_v1/perception.py
+--- a/policy/rc_v1/perception.py	2026-11-28 22:01:28
++++ b/policy/rc_v1/perception.py	2026-11-28 22:01:28
+@@ -31,6 +31,9 @@
+ SILHOUETTE_POSE_MIN_CONF = 0.30   # the fit's confidence needed before its pose replaces the mask rule
+ SILHOUETTE_WRIST_MIN_CONF = 0.60  # ... and for the wrist view to be preferred over the right view
+ SILHOUETTE_SAME_VIEW_PX = 4.0     # pixels: the fitted bolt's middle must fall this close to the network's mask
++# P3: a detection that sits on a seat of the fixture block is a part already placed, not a candidate for a pick.
++SEATED_NEAR_SEAT = 0.025          # metres from a seat mouth's centre, with the detection cast onto the block's top
++SEATED_ABOVE_TOP = 0.005          # metres above the top: where the middle of a seated part's visible pixels is
+ SILHOUETTE_OTHER_VIEW_PX = 12.0   # ... when the fit comes from another camera (side calibration is about 5 mm)
+ 
+ 
+@@ -480,6 +483,37 @@
+             return np.asarray(head, float), np.asarray(tip, float)
+         head_z, tip_z = drawing.lying_heights
+         return np.asarray(bs.cut(cam, head_px, head_z), float), np.asarray(bs.cut(cam, tip_px, tip_z), float)
++
++    # ------------------------------------------------------------------ P3: parts already seated on the fixture
++    def seated_on(self, est: "PartEstimate", img: np.ndarray, cam: Camera, fixture) -> str | None:
++        """P3. The seat (bore or hex pocket) a network detection already sits on, else None. Both must hold:
++        at least half of its pixels lie inside the cyan block's outline (the classical detector's own rule
++        for "a part already seated on the block"), and its middle, cast onto the block's top, is at a seat
++        mouth. A part on the table, or a bolt leaning on the block's side, passes neither test."""
++        import cv2
++        from . import fallback_detect as fd
++        if fixture is None or est.mask is None:
++            return None
++        ys, xs = np.nonzero(est.mask)
++        if len(xs) == 0:
++            return None
++        hsv = cv2.cvtColor(np.ascontiguousarray(img[..., ::-1]), cv2.COLOR_BGR2HSV)
++        outline = fd.fixture_outline(hsv, cam, fixture)
++        if outline is None or not np.all(np.isfinite(outline)):
++            return None
++        block = np.zeros(est.mask.shape, np.uint8)
++        cv2.fillConvexPoly(block, np.round(outline).astype(np.int32), 1)
++        if float((block[ys, xs] > 0).mean()) < fd.ON_FIXTURE_FRACTION:
++            return None
++        middle = np.array([xs.mean(), ys.mean()])
++        for name in CELL["seats_nominal_world"]:
++            if not name.startswith(("bore_", "hex_")):
++                continue
++            seat = fixture_to_world(keypoint_local3(name), *fixture)
++            at_top = cam.to_plane(middle, float(seat[2]) + SEATED_ABOVE_TOP)
++            if at_top is not None and np.linalg.norm(at_top[:2] - seat[:2]) <= SEATED_NEAR_SEAT:
++                return name
++        return None
+ 
+     def _classical_estimate(self, p, cam_name: str, cam: Camera):
+         ys, xs = np.nonzero(p.mask)
+diff --color -ruN -x __pycache__ -x *.pyc a/policy/rc_v1/policy.py b/policy/rc_v1/policy.py
+--- a/policy/rc_v1/policy.py	2026-11-28 22:01:28
++++ b/policy/rc_v1/policy.py	2026-11-28 22:01:28
+@@ -59,6 +59,9 @@
+ CLASSICAL_POSE = True       # a bolt the classical detector found keeps its fitted pose and 3D head and tip
+ # Pose fix (P1): a bolt the network found also takes pose, head and tip from the silhouette fit of the same bolt.
+ SILHOUETTE_POSE = os.environ.get("RC_SILHOUETTE_POSE", "1") == "1"
++# P3 (a separate change from the pose fix): a part already seated on the fixture (a bolt head in a bore, a nut
++# in a pocket) is not offered as a candidate for a new pick. RC_SEATED_EXCLUDE=0 turns it off.
++SEATED_EXCLUDE = os.environ.get("RC_SEATED_EXCLUDE", "1") == "1"
+ 
+ 
+ def bolt_posed(part, fixture):
+@@ -275,8 +278,10 @@
+                             ests[next(i for i, o in enumerate(ests) if o is same[0])] = e  # identity: == on arrays raises
+         finally:
+             self.perc.detect_parts = raw_dp
++        ests, seated_notes = self._without_seated(ests, views, cams, fixture)   # P3
+         self.classical_notes = []   # what the classical detector changed in this choice (the look logs them)
+         ests = self._with_classical(goal, pids, ests, views, cams, fixture)
++        self.classical_notes = seated_notes + list(self.classical_notes)
+         if not ests:
+             return None
+         spot = goal.get("now_xy") if GOAL_IMAGES else None
+@@ -299,6 +304,23 @@
+         if goal["size"] == "large":
+             return max(ests, key=lambda e: (SIZE[e.part_id], e.conf))
+         return max(ests, key=lambda e: e.conf)
++
++    def _without_seated(self, ests: list, views, cams, fixture) -> tuple[list, list]:
++        """P3: the candidates without those already seated on the fixture, and a note for each one left out."""
++        if not SEATED_EXCLUDE or fixture is None:
++            return ests, []
++        kept, notes = [], []
++        for e in ests:
++            try:
++                seat = self.perc.seated_on(e, views[e.source], cams[e.source], fixture)
++            except Exception as exc:   # a check only: a failure keeps the candidate
++                seat = None
++                notes.append(f"seated check failed for {e.part_id} ({type(exc).__name__}: {exc})")
++            if seat is None:
++                kept.append(e)
++            else:
++                notes.append(f"{e.part_id} seen by {e.source} is already seated on {seat}: not a pick candidate")
++        return kept, notes
+ 
+     def _with_classical(self, goal: dict, pids, ests: list, views, cams, fixture) -> list:
+         """Network and classical parts as one candidate set. The classical detector (bright metal on the dark

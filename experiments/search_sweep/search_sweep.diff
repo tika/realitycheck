@@ -1,0 +1,289 @@
+--- a/policy/rc_v1/policy.py
++++ b/policy/rc_v1/policy.py
+@@ -34,6 +34,7 @@
+ from .instructions import parse_goals
+ from .kinematics import Kinematics
+ from .perception import Perception, decode_jpeg, nominal_cameras
++from .search_sweep import SWEEP_BUDGET, SearchSweep, merge_estimates, ring_base_goal, standing_base_estimates
+ from .strategy import Mover, Stage, pick_stages, place_in_tray_stages
+ 
+ KIT_TARGETS = {"bolt": ("bolt_m16x50", "bolt_m24x70", "bolt_m30x100"),
+@@ -83,6 +84,10 @@
+         self.gi = 0
+         self.mover: Mover | None = None
+         self.target = None
++        self.ring_base = None
++        self.sweep = None
++        self.sweep_steps = 0
++        self.sweep_log: list[dict] = []
+         self.fixture = None
+         self.grasp_rot = None
+         self.grasp_point = None
+@@ -122,25 +127,28 @@
+         dq, g = a
+         return {"type": "joint_delta", "values": [round(float(v), 6) for v in dq], "gripper": float(g)}
+ 
+-    def _choose(self, goal: dict, views, cams, fixture):
++    @staticmethod
++    def _part_ids(goal):
+         pids = KIT_TARGETS[goal["shape"]]
+         if goal.get("size_mm"):  # "the M24 bolt": only that size will do
+-            pids = tuple(p for p in pids if f"_m{goal['size_mm']}" in p) or pids
+-        # Every view, not just the first one that sees something: a size rule ("the smaller bolt") must
+-        # compare all candidates, or a lone decoy seen by the wrist camera gets picked (wrong part = 0).
+-        ests = []
+-        for cam_name in ("wrist", "right", "left"):
+-            if cam_name not in views:
+-                continue
+-            for pid in pids:
+-                for e in self.perc.find_all(pid, {cam_name: views[cam_name]}, cams, order=(cam_name,)):
+-                    # One physical part can be detected twice with different size labels: anything within
+-                    # 3 cm of a kept part is the same part (keep the more confident label; wrist first).
+-                    same = [o for o in ests if np.linalg.norm(e.xy - o.xy) <= 0.03]
+-                    if not same:
+-                        ests.append(e)
+-                    elif cam_name == same[0].source and e.conf > same[0].conf:
+-                        ests[ests.index(same[0])] = e
++            return tuple(p for p in pids if f"_m{goal['size_mm']}" in p) or pids
++        return pids
++
++    def _estimates(self, goal, views, cams):
++        # All three views contribute candidates for relative-size goals.
++        estimates = []
++        pids = self._part_ids(goal)
++        for name in ("wrist", "right", "left"):
++            if name in views:
++                for pid in pids:
++                    merge_estimates(estimates, self.perc.find_all(pid, {name: views[name]}, cams, order=(name,)))
++        return estimates
++
++    def _choose(self, goal, views, cams, fixture):
++        return self._select(goal, self._estimates(goal, views, cams), fixture)
++
++    @staticmethod
++    def _select(goal, ests, fixture):
+         if not ests:
+             return None
+         if goal["size"] in ("small", "large") and (len(ests) < 2 or len({e.part_id for e in ests}) < 2):
+@@ -218,19 +226,39 @@
+             if st.fixture is None:
+                 st.fixture = self.perc.fixture_pose(views, nominal, keypoints=kps)
+             cams = self.perc.calibrate_sides(kps, st.fixture, nominal)
+-            st.target = self._choose(goal, views, cams, st.fixture)
+-            skip = None
++            estimates = self._estimates(goal, views, cams)
++            st.target = self._select(goal, estimates, st.fixture)
++            base_goal = ring_base_goal(goal)
++            base_estimates = []
++            st.ring_base = None
++            if base_goal is not None:
++                base_estimates = list(standing_base_estimates(self._estimates(base_goal, views, cams), st.fixture))
++                st.ring_base = self._select(base_goal, base_estimates, st.fixture)
++            missing_part = st.target is None or (base_goal is not None and st.ring_base is None)
++            if missing_part and st.sweep_steps < SWEEP_BUDGET:
++                st.sweep = SearchSweep(self, st, q, int(obs.get("step", 0)), estimates, base_estimates)
++                st.phase = "sweep"
++            else:
++                st.phase = "plan_goal"
++
++        if st.phase == "sweep":
++            move = st.sweep.advance(self, st, obs, q, opening)
++            if move is not None:
++                return self._out(move)
++            st.sweep = None
++            st.phase = "plan_goal"
++
++        if st.phase == "plan_goal":
++            goal = st.goals[st.gi]
+             if st.fixture is None or st.target is None:
+-                skip = f"look failed (fixture={st.fixture is not None}, target={st.target is not None})"
+-            if skip:
+-                st.notes.append(f"goal {st.gi}: {skip}, skipping")
++                st.notes.append(f"goal {st.gi}: look failed (fixture={st.fixture is not None}, "
++                                f"target={st.target is not None}), skipping")
+                 self._next_goal(st)
+                 return self._hold()
+             st.mover.after_lift = bs.holding
+             if goal["shape"] == "washer" and goal.get("on") == "bolt":
+-                # Washer around a standing bolt (hidden_ring): find the bolt it goes on, then one whole plan.
+-                bolt_goal = {"shape": "bolt", "size": None, "size_mm": goal.get("on_mm"), "near": None}
+-                bolt = self._choose(bolt_goal, views, cams, st.fixture)
++                # Washer around a standing bolt (hidden_ring): use the located base in the normal plan.
++                bolt = st.ring_base
+                 try:
+                     if bolt is None:
+                         raise ValueError("standing bolt not found")
+--- /dev/null
++++ b/policy/rc_v1/search_sweep.py
+@@ -0,0 +1,171 @@
++"""Bounded wrist-camera search using the normal stage runner and part detector."""
++from __future__ import annotations
++
++import numpy as np
++
++from . import bolt_strategies as bs
++from .perception import PartEstimate, decode_jpeg
++from .strategy import Stage
++
++SWEEP_BUDGET = 250  # shared across goals in one episode
++VIEW_LIMIT = 75
++MIN_CONFIDENCE = 0.35
++ENTRY_CENTRE = (0.66, -0.11, 0.48)
++# Camera centres in world metres. Bias x toward the base so spawn patches land
++# in the upper image, clear of the open fingers in the lower half. Start on the
++# bolt lanes, then cover the far-side washer/nut patch and the tray side.
++VIEWPOINTS = (
++    ("central", (0.57, -0.19, 0.37)),
++    ("outer", (0.56, -0.34, 0.37)),
++    ("far", (0.76, -0.10, 0.37)),
++    ("tray_side", (0.61, 0.12, 0.40)),
++)
++
++
++def ring_base_goal(goal):
++    if goal["shape"] == "washer" and goal.get("on") == "bolt":
++        return {"shape": "bolt", "size": None, "size_mm": goal.get("on_mm"), "near": None}
++    return None
++
++
++def standing_base_estimates(estimates, fixture):
++    """Discard bases that the existing pose reconstruction shows are tilted."""
++    for estimate in estimates:
++        if estimate.head_px is not None:
++            try:
++                pose = bs.classify_bolt_pose(estimate.camera, estimate.head_px, estimate.tip_px,
++                                             estimate.part_id, fixture)
++            except ValueError:
++                pass
++            else:
++                if pose.pose != bs.STANDING:
++                    continue
++        yield estimate
++
++
++def merge_estimates(estimates, new):
++    """Keep one estimate per physical part, preferring wrist geometry."""
++    for est in new:
++        for i, old in enumerate(estimates):
++            if np.linalg.norm(est.xy - old.xy) <= 0.03:
++                same_camera = est.source == old.source
++                if (same_camera and est.conf > old.conf) or (est.source == "wrist" and not same_camera):
++                    estimates[i] = est
++                break
++        else:
++            estimates.append(est)
++
++
++class SearchSweep:
++    def __init__(self, policy, st, q, step, estimates, base_estimates):
++        kin = policy.kin
++        camera = kin.wrist_camera(q)
++        tool = kin.rotation()
++        camera_in_tool = tool.T @ camera.rot
++        camera_offset = tool.T @ (camera.pos - kin.grip_point(1.0))
++        # The wrist camera is pitched relative to the gripper. Level the camera
++        # frame, hold its current yaw, and convert each camera centre to a pad pose.
++        right = camera.rot[:, 0].copy()
++        right[2] = 0.0
++        right /= np.linalg.norm(right)
++        up = np.array([0.0, 0.0, 1.0])
++        self.rotation = np.column_stack((right, np.cross(up, right), up)) @ camera_in_tool.T
++        self.offset = self.rotation @ camera_offset
++
++        self.goal = st.goals[st.gi]
++        self.base_goal = ring_base_goal(self.goal)
++        self.target_ids = policy._part_ids(self.goal)
++        self.base_ids = policy._part_ids(self.base_goal) if self.base_goal is not None else ()
++        # A later goal can inherit a reduced budget. Check the far patch first
++        # for a missing nut or washer unless a ring goal still needs its bolt.
++        needs_bolt = self.goal["shape"] == "bolt" or (self.base_goal is not None and st.ring_base is None)
++        self.viewpoints = VIEWPOINTS if needs_bolt else (VIEWPOINTS[2], *VIEWPOINTS[:2], VIEWPOINTS[3])
++        self.estimates = estimates
++        self.base_estimates = base_estimates
++        self.next_view = 0
++        # Establish the tilted tool pose while high. Combining that turn with
++        # the full descent from home can dip the pads below the intended path.
++        self.active_view = "entry"
++        self._move_to(st, self.active_view, ENTRY_CENTRE)
++        self.record = {
++            "goal": st.gi, "start_step": step, "steps": 0, "views": [],
++            "target_view": "initial" if st.target is not None else None,
++            "base_view": "initial" if st.ring_base is not None else None,
++        }
++        st.sweep_log.append(self.record)
++
++    def _move_to(self, st, view, centre):
++        remaining = SWEEP_BUDGET - st.sweep_steps
++        st.mover.load([Stage(f"sweep-{view}", np.array(centre) - self.offset, self.rotation,
++                             1.0, min(VIEW_LIMIT, remaining), "reached")])
++
++    def _observe(self, policy, st, obs, q, view):
++        camera = policy.kin.wrist_camera(q)
++        image = decode_jpeg(obs["images"]["wrist"])
++        if st.fixture is None:
++            st.fixture = policy.perc.fixture_pose({"wrist": image}, {"wrist": camera})
++        visible = []
++        instances = policy.perc.detect_parts(image, "wrist")
++        for instance in instances:
++            if instance.conf < MIN_CONFIDENCE:
++                continue
++            if instance.part_id not in self.target_ids and instance.part_id not in self.base_ids:
++                continue
++            location = policy.perc.locate(instance, camera)
++            if location is not None:
++                xy, axis = location
++                estimate = PartEstimate(instance.part_id, xy, axis, "wrist", instance.conf)
++                visible.append(policy.perc.orient(instance, camera, estimate))
++
++        merge_estimates(self.estimates, (e for e in visible if e.part_id in self.target_ids))
++        st.target = policy._select(self.goal, self.estimates, st.fixture)
++        if st.target is not None and self.record["target_view"] is None:
++            self.record["target_view"] = view
++        if self.base_goal is not None:
++            bases = (e for e in visible if e.part_id in self.base_ids)
++            merge_estimates(self.base_estimates, standing_base_estimates(bases, st.fixture))
++            st.ring_base = policy._select(self.base_goal, self.base_estimates, st.fixture)
++            if st.ring_base is not None and self.record["base_view"] is None:
++                self.record["base_view"] = view
++        return [{"part": i.part_id, "confidence": round(i.conf, 3)} for i in instances]
++
++    def advance(self, policy, st, obs, q, opening):
++        """Return the next Mover action, or finish with estimates installed in state."""
++        while True:
++            if self.active_view is not None:
++                move = st.mover.action(q, opening, st.q_cmd)
++                if move is not None:
++                    self.record["steps"] += 1
++                    st.sweep_steps += 1
++                    return move
++                result = st.mover.log[-1]
++                view = self.active_view
++                self.active_view = None
++                reached = result["end"] == "reached"
++                if view == "entry":
++                    self.record["entry"] = {"end": result["end"], "steps": result["steps"]}
++                    if not reached:
++                        break
++                else:
++                    seen = self._observe(policy, st, obs, q, view) if reached else []
++                    self.record["views"].append({"view": view, "end": result["end"],
++                                                 "steps": result["steps"], "seen": seen})
++                    if st.fixture is not None and st.target is not None and (self.base_goal is None or st.ring_base is not None):
++                        self.record["handoff_view"] = view
++                        break
++
++            remaining = SWEEP_BUDGET - st.sweep_steps
++            if remaining <= 0 or self.next_view == len(self.viewpoints):
++                break
++            view, centre = self.viewpoints[self.next_view]
++            self.next_view += 1
++            self.active_view = view
++            self._move_to(st, view, centre)
++
++        success = "handoff_view" in self.record
++        self.record["target"] = st.target.part_id if st.target is not None else None
++        self.record["base"] = st.ring_base.part_id if st.ring_base is not None else None
++        outcome = f"handoff at {self.record['handoff_view']}" if success else "exhausted"
++        st.notes.append(f"goal {st.gi}: sweep {outcome} after {self.record['steps']} steps "
++                        f"(target={self.record['target']}, base={self.record['base']})")
++        return None

@@ -1,0 +1,99 @@
+diff --git a/policy/posefit/general_controller.py b/policy/posefit/general_controller.py
+index 0be9c9d..b6eedd9 100644
+--- a/policy/posefit/general_controller.py
++++ b/policy/posefit/general_controller.py
+@@ -54,6 +54,7 @@ CLOSED_TIP_DEPTH = 0.127        # gripperframe site above closed 2F-140 fingerti
+ MIN_TIP_Z = 0.009               # keep closed 2F-140 fingertips clear of the table (prevents >150N stops)
+ GRASP_MIN_OPENING = 0.095       # empty closed jaws read ~0.073; held parts >= 0.12
+ MAX_GRASP_RETRIES = 2
++GIVE_UP_DIST = 0.03             # lay-down moves: stop waiting once still this far from the target
+ 
+ TURN_HEADINGS_DEG = (0.0, 25.0, -25.0, 50.0, -50.0, 75.0, -75.0, 100.0, -100.0, 125.0, -125.0, 150.0, -150.0, 180.0)
+ 
+@@ -339,7 +340,8 @@ class SafeArm:
+ 
+     # Generator motion primitives: yield (dq, gripper) once per control step.
+     def move(self, target_fn, Rd: np.ndarray, grip: float, tol: float = 0.006,
+-             timeout: int = 180, speed: float = 1.0, stall_tol: float | None = None):
++             timeout: int = 180, speed: float = 1.0, stall_tol: float | None = None,
++             give_up: float | None = None):
+         prev_pos = self.pos
+         still = 0
+         comp = np.zeros(3)
+@@ -361,6 +363,10 @@ class SafeArm:
+                 still += 1
+                 if stall_tol is not None and still >= 7 and dist < stall_tol:
+                     return True
++                # Stationary while still far from the target: blocked or unreachable. The caller carries on
++                # the same way after a timeout, so stop burning steps here (lay-down moves only).
++                if give_up is not None and still >= 7 and dist > give_up:
++                    return False
+                 # If joint command already converged to IK solution and arm is stationary, don't burn timeout
+                 if still >= 9 and self._sol is not None and float(np.abs(self._sol - self.q_cmd).max()) < 0.003:
+                     if dist < max(tol * 2.5, stall_tol or 0.012):
+@@ -479,8 +485,10 @@ class GeneralController:
+         return np.array([0.62, -0.26])
+ 
+     def _go(self, target_fn, Rd: np.ndarray, grip: float, tol: float = 0.006,
+-            timeout: int = 180, speed: float = 1.0, stall_tol: float | None = None):
+-        ok = yield from self.arm.move(target_fn, Rd, grip, tol=tol, timeout=timeout, speed=speed, stall_tol=stall_tol)
++            timeout: int = 180, speed: float = 1.0, stall_tol: float | None = None,
++            give_up: float | None = None):
++        ok = yield from self.arm.move(target_fn, Rd, grip, tol=tol, timeout=timeout, speed=speed, stall_tol=stall_tol,
++                                      give_up=give_up)
+         if not ok:
+             self.failures.append(self.stage)
+         return ok
+@@ -581,12 +589,12 @@ class GeneralController:
+             for c in (c0, -c0):
+                 R0 = down_frame(c)
+                 yield from arm.turn(hover, R0, 1.0, n=20)
+-                yield from arm.move(hover, R0, 1.0, tol=0.012, timeout=70)
++                yield from arm.move(hover, R0, 1.0, tol=0.012, timeout=70, give_up=GIVE_UP_DIST)
+                 if np.linalg.norm(arm.pos - hover) < 0.025:
+                     break
+-            yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.008, timeout=100)
++            yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.008, timeout=100, give_up=GIVE_UP_DIST)
+             yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 12)
+-            yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.012, timeout=100)
++            yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.012, timeout=100, give_up=GIVE_UP_DIST)
+ 
+             if self._grasp_ok():
+                 break
+@@ -630,9 +638,9 @@ class GeneralController:
+         bolt_low = min(float(pts_now["head"][2]), float(pts_now["tip"][2])) - 0.5 * part.across_flats
+         dz_down = max(0.0, bolt_low - 0.012)
+         lay_z = max(MIN_TIP_Z + 0.08, float(arm.pos[2]) - dz_down)
+-        yield from self._go(np.r_[drop, lay_z], Rh, 0.0, tol=0.008, timeout=100, stall_tol=0.015)
++        yield from self._go(np.r_[drop, lay_z], Rh, 0.0, tol=0.008, timeout=100, stall_tol=0.015, give_up=GIVE_UP_DIST)
+         yield from arm.hold(arm.pos, Rh, 1.0, 8)
+-        yield from self._go(np.r_[drop, lay_z + 0.14], Rh, 1.0, tol=0.015, timeout=80)
++        yield from self._go(np.r_[drop, lay_z + 0.14], Rh, 1.0, tol=0.015, timeout=80, give_up=GIVE_UP_DIST)
+         yield from arm.turn(np.r_[drop, lay_z + 0.14], down_frame(arm.nearest_close(arm.rot[:, 1])), 1.0, n=18)
+         yield from arm.hold(arm.pos, arm.rot, 1.0, 4)
+ 
+@@ -804,12 +812,12 @@ class GeneralController:
+             for c in (c0, -c0):
+                 R0 = down_frame(c)
+                 yield from arm.turn(hover, R0, 1.0, n=25)
+-                yield from arm.move(hover, R0, 1.0, tol=0.012, timeout=80)
++                yield from arm.move(hover, R0, 1.0, tol=0.012, timeout=80, give_up=GIVE_UP_DIST)
+                 if np.linalg.norm(arm.pos - hover) < 0.025:
+                     break
+-            yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.006, timeout=120)
++            yield from self._go(np.r_[pos[:2], gz], R0, 1.0, tol=0.006, timeout=120, give_up=GIVE_UP_DIST)
+             yield from arm.hold(np.r_[pos[:2], gz], R0, 0.0, 16)
+-            yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.012, timeout=120)
++            yield from self._go(np.r_[pos[:2], lift_z], R0, 0.0, tol=0.012, timeout=120, give_up=GIVE_UP_DIST)
+ 
+             if self._grasp_ok():
+                 break
+@@ -825,7 +833,7 @@ class GeneralController:
+         y_tilt = unit(np.cross(z_tilt, x_tilt))
+         Rv = np.column_stack([x_tilt, y_tilt, z_tilt])
+         yield from arm.turn(np.r_[drop, 0.24], Rv, 0.0, n=16)
+-        yield from self._go(np.r_[drop, 0.145], Rv, 0.0, tol=0.010, timeout=70, stall_tol=0.020)
++        yield from self._go(np.r_[drop, 0.145], Rv, 0.0, tol=0.010, timeout=70, stall_tol=0.020, give_up=GIVE_UP_DIST)
+         yield from arm.hold(arm.pos, Rv, 1.0, 8)
+         Rd = down_frame(arm.nearest_close(np.array([r[0], r[1], 0.0])))
+         yield from arm.turn(np.r_[arm.pos[:2] - 0.04 * r[:2], 0.22], Rd, 1.0, n=12)

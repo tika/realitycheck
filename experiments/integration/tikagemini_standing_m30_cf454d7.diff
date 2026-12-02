@@ -1,0 +1,68 @@
+diff --git a/policy/posefit/general_controller.py b/policy/posefit/general_controller.py
+index 0be9c9d..2a94cfc 100644
+--- a/policy/posefit/general_controller.py
++++ b/policy/posefit/general_controller.py
+@@ -15,6 +15,7 @@ Generalises `experiments/es/fixture_expert.py` + `controller.py` to handle:
+ from __future__ import annotations
+ 
+ import math
++import os
+ from pathlib import Path
+ from typing import Any
+ 
+@@ -783,6 +784,12 @@ class GeneralController:
+         R1 = down_frame(arm.nearest_close(tray_close))
+         yield from arm.turn(np.r_[tray_xy, lift_z], R1, 0.0, n=14)
+         drop_z = tray.top_z + OPEN_TIP_DEPTH + 0.045
++        if os.environ.get("RC_STANDING_M30_FIX", "1") != "0":
++            pts_now = env.bolt_points(part_id)
++            if abs(float(pts_now["axis"][2])) > 0.5:
++                head_face_z = float((pts_now["under_head"] + part.head_height * pts_now["axis"])[2])
++                bolt_low_off = min(head_face_z, float(pts_now["tip"][2])) - float(arm.pos[2])
++                drop_z = max(drop_z, tray.floor_z + 0.015 - bolt_low_off)
+         yield from self._go(np.r_[tray_xy, drop_z], R1, 0.0, tol=0.010, timeout=100)
+         yield from arm.hold(np.r_[tray_xy, drop_z], R1, 1.0, 7)
+         if not getattr(self, "_is_last_goal", False):
+@@ -1069,6 +1076,7 @@ class GeneralController:
+         grasp_along = part.under_head_x - 0.55 * part.length
+         R1 = down_frame(arm.close_dir())
+         r = np.array([1.0, 0.0, 0.0])
++        was_standing = False
+         for attempt in range(MAX_GRASP_RETRIES + 1):
+             self.stage = f"{part_id}_stand_grasp"
+             pts = env.bolt_points(part_id)
+@@ -1077,12 +1085,15 @@ class GeneralController:
+                 R0 = down_frame(arm.close_dir())
+                 g = pts["centre"] - 0.15 * part.length * a
+                 gz = max(g[2] - 0.002 * attempt, MIN_TIP_Z) + OPEN_TIP_DEPTH
++                if os.environ.get("RC_STANDING_M30_FIX", "1") != "0":
++                    lift_z = max(lift_z, min(0.365, 0.115 + gz + 0.035))
+                 yield from self._go(np.r_[g[:2], lift_z], R0, 1.0, tol=0.010, timeout=100)
+                 yield from self._go(np.r_[g[:2], gz], R0, 1.0, tol=0.006, timeout=90)
+                 yield from arm.hold(np.r_[g[:2], gz], R0, 0.0, 10)
+                 yield from self._go(np.r_[g[:2], lift_z], R0, 0.0, tol=0.012, timeout=100)
+                 if self._grasp_ok():
+                     R1 = R0
++                    was_standing = True
+                     break
+                 self.retries += 1
+                 yield from arm.hold(arm.pos, R0, 1.0, 6)
+@@ -1131,10 +1142,14 @@ class GeneralController:
+         yield from self._go(head_target(0.0015), R1, 0.0, tol=0.002, timeout=90, speed=0.45, stall_tol=0.005)
+         here = arm.pos
+         yield from arm.hold(here, R1, 1.0, 10)
+-        back = here - 0.055 * r
+-        yield from self._go(back, R1, 1.0, tol=0.012, timeout=50, speed=0.55)
+-        if not getattr(self, "_is_last_goal", False):
+-            yield from self._go(np.r_[back[:2], lift_z], R1, 1.0, tol=0.015, timeout=60)
++        if was_standing and os.environ.get("RC_STANDING_M30_FIX", "1") != "0":
++            # Vertical top-down grasp: lift straight up off the standing shank instead of pulling sideways!
++            yield from self._go(np.r_[here[:2], lift_z], R1, 1.0, tol=0.015, timeout=60)
++        else:
++            back = here - 0.055 * r
++            yield from self._go(back, R1, 1.0, tol=0.012, timeout=50, speed=0.55)
++            if not getattr(self, "_is_last_goal", False):
++                yield from self._go(np.r_[back[:2], lift_z], R1, 1.0, tol=0.015, timeout=60)
+ 
+ 
+ # ---------------------------------------------------------------------------

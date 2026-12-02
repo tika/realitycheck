@@ -1,0 +1,100 @@
+diff --git a/policy/posefit/general_controller.py b/policy/posefit/general_controller.py
+index 0be9c9d..00f4704 100644
+--- a/policy/posefit/general_controller.py
++++ b/policy/posefit/general_controller.py
+@@ -15,6 +15,7 @@ Generalises `experiments/es/fixture_expert.py` + `controller.py` to handle:
+ from __future__ import annotations
+ 
+ import math
++import os
+ from pathlib import Path
+ from typing import Any
+ 
+@@ -389,6 +390,78 @@ class SafeArm:
+                 if np.abs(self._sol - self.q_cmd).max() < 0.015:
+                     break
+ 
++    def ensure_orientation(self, target: np.ndarray, Rd: np.ndarray, grip: float,
++                           rot_tol: float = 0.08, pos_tol: float = 0.015, timeout: int = 110):
++        """Gate exit from an upright turn on actual orientation convergence.
++
++        Fast path: if current orientation error to Rd is already <= rot_tol, yields 0 steps
++        (bit-for-bit identical on episodes where arm.turn converged cleanly).
++        Recovery path: solves a clean safe IK target (trying both q_cmd and a home-like seed
++        to escape flipped/singular wrist branches) and moves synchronously in joint space high
++        above the fixture until orientation and position both converge.
++        """
++        def _rot_err() -> float:
++            tr = float(np.trace(self.rot.T @ Rd))
++            return math.acos(max(-1.0, min(1.0, 0.5 * (tr - 1.0))))
++
++        if _rot_err() <= rot_tol:
++            return True
++
++        target = np.asarray(target, dtype=float)
++        cap = FLANGE_SPEED_EMPTY if grip > 0.5 else FLANGE_SPEED_CAP
++        home_seed = np.array([-2.932028, -1.278959, -2.076159, -1.365526, 1.570474, 0.615173], dtype=float)
++
++        # Find best safe, collision-free IK solution for (target, Rd)
++        q_best = None
++        best_dist = 1e9
++        for seed in (self.q_cmd, home_seed):
++            q_cand = self.solve(target, Rd, q_init=seed, iters=250)
++            # Unwrap wrist_3 nearest to q_cmd[5] within joint limits
++            for k in (-1, 0, 1):
++                q_try = q_cand.copy()
++                q_try[5] = q_cand[5] + k * 2.0 * math.pi
++                if abs(q_try[5]) > 6.05:
++                    continue
++                p_e, r_e = self.fk_err(q_try, target, Rd)
++                if p_e <= 0.008 and r_e <= 0.06 and self.is_q_safe(q_try) and not self.has_arm_collision(q_try):
++                    d_q = float(np.linalg.norm(q_try - self.q_cmd))
++                    if d_q < best_dist:
++                        best_dist = d_q
++                        q_best = q_try
++
++        # Check whether the straight joint-space path q_cmd -> q_best stays safe & high
++        joint_path_ok = False
++        if q_best is not None:
++            q0 = self.q_cmd.copy()
++            joint_path_ok = True
++            for i in range(1, 21):
++                qs = q0 + (i / 20.0) * (q_best - q0)
++                if not self.is_q_safe(qs) or self.has_arm_collision(qs):
++                    joint_path_ok = False
++                    break
++                self.scratch.qpos[:NUM_JOINTS] = qs
++                mujoco.mj_kinematics(self.m, self.scratch)
++                if float(self.scratch.site_xpos[self.site][2]) < 0.22:
++                    joint_path_ok = False
++                    break
++
++        if joint_path_ok and q_best is not None:
++            for _ in range(timeout):
++                diff = q_best - self.q_cmd
++                max_d = float(np.max(np.abs(diff)))
++                if max_d < 0.025 and _rot_err() <= rot_tol and float(np.linalg.norm(self.pos - target)) <= pos_tol:
++                    return True
++                step_dq = diff if max_d <= 0.045 else diff * (0.045 / max_d)
++                yield self.apply_safety(step_dq, speed_cap=cap), grip
++            return _rot_err() <= rot_tol
++
++        # Fallback: direct Cartesian servo until orientation converges
++        for _ in range(timeout):
++            yield self.step_to(target, Rd, speed_cap=cap), grip
++            if _rot_err() <= rot_tol and float(np.linalg.norm(self.pos - target)) <= pos_tol:
++                return True
++        return _rot_err() <= rot_tol
++
+ 
+ # ---------------------------------------------------------------------------
+ # GeneralController
+@@ -689,6 +762,8 @@ class GeneralController:
+         above = np.r_[hole - 0.09 * r[:2], lift_z + 0.02]
+         yield from arm.turn(above, R1, 0.0, n=18)
+         yield from self._go(above, R1, 0.0, tol=0.015, timeout=60)
++        if os.environ.get("RC_BOLT_TURN_GATE", "1") != "0":
++            yield from arm.ensure_orientation(above, R1, 0.0, rot_tol=0.08, pos_tol=0.015, timeout=110)
+ 
+         # Servo bolt tip over bore mouth, then insert cleanly (M16: 34mm, M24: 38mm, M30: 68mm)
+         self.stage = f"{part_id}_insert"

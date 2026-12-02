@@ -1,0 +1,36 @@
+                            baseline      inta-fbG     inta-fbGH
+episodes                         136           136           136
+tray                            92.3          93.4          92.7
+fixture                         56.3          56.3          56.3
+stack                           44.3          44.7          44.3
+ring                            83.9          83.9          83.9
+stand                           36.0          36.0          36.0
+pair                            19.8          19.8          19.8
+TOTAL                          53.09         53.28         53.14
+protective stops                   0             0             0
+wins                              74            74            74
+-- per task
+bolt_and_nut_to_fixture         56.3          56.3          56.3
+bolt_to_tray                    92.3          93.4          92.7
+pair_16_24_nb                   12.1          12.1          12.1
+pair_16_30_any                  24.8          24.8          24.8
+pair_24_24_bn                   21.5          21.5          21.5
+pair_24_36_any                  26.2          26.2          26.2
+pair_30_36_nb                   14.2          14.2          14.2
+ring_24                         87.8          87.8          87.8
+ring_30                         80.0          80.0          80.0
+stack_24                        32.1          32.1          32.1
+stack_30                        56.5          57.2          56.5
+stand_16                        36.6          36.6          36.6
+stand_24                        23.5          23.5          23.5
+stand_30                        48.0          48.0          48.0
+-- inta-fbG: stops []
+-- inta-fbG: 1 starts changed (success flip or |score change| >= 5); up 1, down 0
+   stack_30-3     71.8 ->  76.9  
+   routes: [(('fixture', 'route: other -> rc_v1'), 20), (('pair', 'route: m36 -> rc_v1'), 16), (('pair', 'route: pair -> rc_v1'), 24), (('ring', 'route: ring -> ring_act'), 16), (('stack', 'route: stack -> lean_stack'), 16), (('stand', 'route: stand -> rc_v1'), 24), (('tray', 'route: tray -> rc_v1'), 20)]
+   act_s max 6.7 missing []
+-- inta-fbGH: stops []
+-- inta-fbGH: 1 starts changed (success flip or |score change| >= 5); up 0, down 1
+   bolt_to_tray-917  102.8 ->  95.4  
+   routes: [(('fixture', 'route: other -> rc_v1'), 20), (('pair', 'route: m36 -> rc_v1'), 16), (('pair', 'route: pair -> rc_v1'), 24), (('ring', 'route: ring -> ring_act'), 16), (('stack', 'route: stack -> lean_stack'), 16), (('stand', 'route: stand -> rc_v1'), 24), (('tray', 'route: tray -> rc_v1'), 20)]
+   act_s max 9.1 missing []
