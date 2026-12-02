@@ -1,0 +1,42 @@
+--- a/policy/rc_v1/policy.py
++++ b/policy/rc_v1/policy.py
+@@ -82,10 +82,13 @@
+         self.notes: list[str] = []
+         self.q_cmd = None  # the engine's commanded target: HOME + every delta we have sent
+         self.done_goals: list[str] = []
++        self.observation = None
+ 
+ 
+ class NataliePolicyV1(Policy):
+     """Policy class for rc_sdk (manifest entry_point: "policy.rc_v1.policy:NataliePolicyV1")."""
++
++    use_held_look = True
+ 
+     def load(self) -> None:
+         t = time.time()
+@@ -230,6 +233,11 @@
+                     if seat_name is None or (tgt.pose == bs.LYING and not tgt.head_known and tgt.head_xyz is None):
+                         raise ValueError("no matching bore or no head direction")
+                     seat = fixture_to_world(keypoint_local3(seat_name), *st.fixture)
++                    if self.use_held_look:
++                        from .held_look import HeldBoltLook
++                        calibrated = {name: camera for name, camera in cams.items()
++                                      if name != "wrist" and camera is not nominal[name]}
++                        tgt.measure_held = HeldBoltLook(tgt.part_id, lambda: st.observation, calibrated)
+                     stages = ip.plan_insert_bolt(self.kin, q, tgt, seat, st.fixture)
+                 except ValueError as exc:
+                     st.notes.append(f"goal {st.gi}: insertion declined ({exc}), skipping")
+@@ -307,7 +315,12 @@
+             st.phase = "place"
+ 
+         if st.phase == "place":
+-            a = st.mover.action(q, opening, st.q_cmd)
++            # Lazy stage targets resolve synchronously inside action().
++            st.observation = obs
++            try:
++                a = st.mover.action(q, opening, st.q_cmd)
++            finally:
++                st.observation = None
+             if a is not None:
+                 return self._out(a)
+             st.done_goals.append(st.target.part_id)

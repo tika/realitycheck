@@ -1,0 +1,111 @@
+{
+  "model": "Claude Fable 5.2 (Claude Code session, looking at right-grid.png and two magnified crops)",
+  "task": "bolt_to_tray",
+  "seed": 2,
+  "instruction": "Place the bolt in the tray.",
+  "steps": 103,
+  "done": true,
+  "success": true,
+  "score": 110.42318163312663,
+  "quality": 1.0,
+  "quality_limit": null,
+  "doneness": 1.0,
+  "episode_finished": true,
+  "calibration_offset_pixels": [
+    3.0,
+    0.9
+  ],
+  "fingers_marked": [
+    82.5,
+    212.0
+  ],
+  "bore_spacing_measured_over_drawn": 1.058,
+  "chosen_world_xy": {
+    "pinch": [
+      0.6014,
+      -0.3962
+    ],
+    "place": [
+      0.5636,
+      0.059
+    ],
+    "axis_deg": -61.5,
+    "place_axis_deg": 11.1
+  },
+  "decision": {
+    "model": "Claude Fable 5.2 (Claude Code session, looking at right-grid.png and two magnified crops)",
+    "pinch": [
+      118,
+      261
+    ],
+    "axis": [
+      [
+        135,
+        248
+      ],
+      [
+        102,
+        273
+      ]
+    ],
+    "rationale": "The M30 bolt lies at lower left, hex head at about (147,237), threaded shaft running down-left to its tip near (97,277); pinch the middle of the shaft with the jaws across it. The hex near (210,200) is a small clutter nut and its reflection. Three round holes run across the top of the cyan block; the largest, farthest one is at about (274,138) and the nearest at (322,180). The tray is behind the block from this camera, so it is located from those two holes, not from a pixel on its floor.",
+    "bore_far": [
+      274,
+      138
+    ],
+    "bore_near": [
+      322,
+      180
+    ]
+  },
+  "stages": [
+    {
+      "stage": "approach",
+      "steps_so_far": 30,
+      "distance_to_target_mm": 3.0,
+      "gripper_opening": 0.997
+    },
+    {
+      "stage": "descend",
+      "steps_so_far": 38,
+      "distance_to_target_mm": 3.3,
+      "gripper_opening": 0.997
+    },
+    {
+      "stage": "close",
+      "steps_so_far": 57,
+      "distance_to_target_mm": 5.4,
+      "gripper_opening": 0.256
+    },
+    {
+      "stage": "lift",
+      "steps_so_far": 64,
+      "distance_to_target_mm": 3.1,
+      "gripper_opening": 0.255
+    },
+    {
+      "stage": "carry",
+      "steps_so_far": 86,
+      "distance_to_target_mm": 2.7,
+      "gripper_opening": 0.255
+    },
+    {
+      "stage": "lower",
+      "steps_so_far": 94,
+      "distance_to_target_mm": 3.1,
+      "gripper_opening": 0.255
+    },
+    {
+      "stage": "release",
+      "steps_so_far": 101,
+      "distance_to_target_mm": 5.0,
+      "gripper_opening": 0.393
+    },
+    {
+      "stage": "retreat",
+      "steps_so_far": 103,
+      "distance_to_target_mm": 80.7,
+      "gripper_opening": 0.397
+    }
+  ]
+}
