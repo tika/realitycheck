@@ -1,0 +1,107 @@
+{
+  "model": "Gemini 4 Neon (Antigravity CLI, print mode, shown only right-grid.png in an empty folder)",
+  "task": "bolt_to_tray",
+  "seed": 2,
+  "instruction": "Place the bolt in the tray.",
+  "steps": 103,
+  "done": true,
+  "success": true,
+  "score": 110.42318163312663,
+  "quality": 1.0,
+  "quality_limit": null,
+  "doneness": 1.0,
+  "calibration_offset_pixels": [
+    0.0,
+    0.0
+  ],
+  "fingers_marked": null,
+  "bore_spacing_measured_over_drawn": 1.033,
+  "chosen_world_xy": {
+    "pinch": [
+      0.6039,
+      -0.3963
+    ],
+    "place": [
+      0.5769,
+      0.0655
+    ],
+    "axis_deg": -60.6,
+    "place_axis_deg": 10.4
+  },
+  "decision": {
+    "model": "Gemini 4 Neon (Antigravity CLI, print mode, shown only right-grid.png in an empty folder)",
+    "pinch": [
+      118,
+      262
+    ],
+    "axis": [
+      [
+        138,
+        247
+      ],
+      [
+        98,
+        278
+      ]
+    ],
+    "bore_far": [
+      276,
+      139
+    ],
+    "bore_near": [
+      323,
+      181
+    ],
+    "rationale": "The long grey bolt lies diagonally in the lower-left with its hex head near (144, 240) and tip near (95, 280), placing the threaded shaft midpoint at (118, 262) while ignoring the loose nut near (208, 201). Along the upper-right row of three circular holes on the cyan block's top face, the farthest (largest) hole is centered just left of u=280 at (276, 139) and the nearest hole is centered just right of u=320 at (323, 181)."
+  },
+  "stages": [
+    {
+      "stage": "approach",
+      "steps_so_far": 30,
+      "distance_to_target_mm": 3.0,
+      "gripper_opening": 0.997
+    },
+    {
+      "stage": "descend",
+      "steps_so_far": 38,
+      "distance_to_target_mm": 3.2,
+      "gripper_opening": 0.997
+    },
+    {
+      "stage": "close",
+      "steps_so_far": 57,
+      "distance_to_target_mm": 5.8,
+      "gripper_opening": 0.256
+    },
+    {
+      "stage": "lift",
+      "steps_so_far": 64,
+      "distance_to_target_mm": 3.2,
+      "gripper_opening": 0.255
+    },
+    {
+      "stage": "carry",
+      "steps_so_far": 86,
+      "distance_to_target_mm": 2.8,
+      "gripper_opening": 0.255
+    },
+    {
+      "stage": "lower",
+      "steps_so_far": 94,
+      "distance_to_target_mm": 3.0,
+      "gripper_opening": 0.255
+    },
+    {
+      "stage": "release",
+      "steps_so_far": 101,
+      "distance_to_target_mm": 2.5,
+      "gripper_opening": 0.397
+    },
+    {
+      "stage": "retreat",
+      "steps_so_far": 103,
+      "distance_to_target_mm": 81.2,
+      "gripper_opening": 0.397
+    }
+  ]
+}
