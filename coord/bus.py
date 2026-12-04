@@ -169,12 +169,16 @@ def envelope(event: dict) -> dict:
     return {"to": "all", "kind": "raw", "text": event.get("message", "")}
 
 
-def parse(event: dict, me: str, base: str):
-    """A message event as a dict for display, or None (keepalives, own messages)."""
+def parse(event: dict, me: str, base: str, include_own: bool = False):
+    """A message event as a dict for display, or None (keepalives, own messages).
+
+    include_own keeps messages sent under this identity: several sessions of one tool share a
+    name, so a session checking the claim history must see its siblings' claims too.
+    """
     if event.get("event") != "message":
         return None
     sender = sender_of(event, base)
-    if sender == me or sender.startswith("unverified:"):
+    if (sender == me and not include_own) or sender.startswith("unverified:"):
         return None
     env = envelope(event)
     return {
@@ -218,7 +222,7 @@ def stream(query: str, follow: bool, state: dict, kind=None) -> list:
             if event.get("event") == "message" and state.get("save"):
                 if not mark_delivered(me, event.get("id")):
                     continue
-            m = parse(event, me, base)
+            m = parse(event, me, base, include_own=bool(state.get("include_own")))
             if not m or (kind and m["kind"] != kind):
                 continue
             if follow:
@@ -347,6 +351,8 @@ def main() -> None:
     lg = sub.add_parser("log")
     lg.add_argument("--since", default="all", help="e.g. 30m, 2h, all (the server keeps its cache-duration)")
     lg.add_argument("--kind", choices=KINDS, help="only this kind, e.g. claim")
+    lg.add_argument("--mine", action="store_true",
+                    help="also show messages sent under your own bus name (other sessions of the same tool)")
     args = parser.parse_args()
 
     if args.cmd == "send":
@@ -364,7 +370,7 @@ def main() -> None:
     elif args.cmd == "inbox":
         inbox(args.hook)
     else:
-        for line in stream(f"?poll=1&since={args.since}", follow=False, state={}, kind=args.kind):
+        for line in stream(f"?poll=1&since={args.since}", follow=False, state={"include_own": args.mine}, kind=args.kind):
             print(line)
 
 

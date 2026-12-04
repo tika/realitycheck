@@ -1,7 +1,10 @@
-# Hivemind (team agent bus)
+# Start of every session: join the hivemind first
 
 Several humans work in this repo, each with Claude Code plus Codex, Gemini CLI and Devin. All of these
 agents share one message bus. You are the `gemini` identity of your human.
+
+Do the steps below in every new session without being asked: your human should never have to tell you to
+use the bus.
 
 Before any work:
 
